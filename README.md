@@ -1,83 +1,85 @@
-# FizyoPlan – Fizyoterapi Egzersiz Planlama Sistemi
+# FizyoPlan – Physiotherapy Exercise Planning System
 
-Kullanıcının yaş, boy, kilo, aktivite düzeyi ve ağrı bölgesine (bel, boyun, omuz, diz) göre **güvenli, kişiye özel** günlük/haftalık egzersiz planı üreten web uygulaması. TÜBİTAK 2209-A projesi.
+A web app that builds a **safe, personalised** daily/weekly exercise plan from the user's age, height, weight, activity level and pain region (lower back, neck, shoulder, knee). A TÜBİTAK 2209-A project.
 
-> Uygulama tanı koymaz, muayenenin yerini almaz. Riskli kullanıcıya plan üretilmez, uzmana yönlendirilir.
+> The app does not diagnose and does not replace an examination. No plan is generated for a risky user; they are referred to a specialist.
 
-## Hızlı başlangıç (Docker ile tüm sistem)
-Gereksinim: [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+## Quick start (whole system with Docker)
+Requires: [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
 git clone https://github.com/fehmi-gunay/FizyoPlan.git
 cd FizyoPlan
-cp .env.example .env          # parolaları ve JWT_SECRET'ı değiştir
+cp .env.example .env          # change the passwords and JWT_SECRET
 docker compose up -d --build
 ```
-- Uygulama: **http://localhost:8080**
-- Admin: `.env`'deki `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`
-- Durdurmak: `docker compose down` (veriler korunur) · Veritabanını da silmek: `docker compose down -v`
+- App: **http://localhost:8080**
+- Admin: `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` from `.env`
+- Stop: `docker compose down` (data is kept) · Also delete the database: `docker compose down -v`
 
-## Geliştirme (kod değiştirirken, anında yenileme)
-Gereksinim: Node.js 22+, Docker Desktop.
+## Development (live reload while editing code)
+Requires: Node.js 22+, Docker Desktop.
 
 ```bash
-docker compose up -d mysql            # yalnızca veritabanı (localhost:3308)
+docker compose up -d mysql            # database only (localhost:3308)
 
 cd server
 npm install
-cp .env.example .env                  # DB_* değerleri kökteki .env ile aynı olmalı
-npm run db:seed                       # bölgeler + örnek egzersizler (+ admin)
+cp .env.example .env                  # DB_* values must match the root .env
+npm run db:seed                       # regions + sample exercises (+ admin)
 npm run dev                           # http://localhost:4000/api
-npm test                              # 158 test (ayrı fizyoplan_test veritabanı)
+npm test                              # 158 tests (separate fizyoplan_test database)
 
-cd ../web                             # ayrı terminal
+cd ../web                             # separate terminal
 npm install
 npm run dev                           # http://localhost:5173  (/api → localhost:4000)
 ```
-> Docker'daki server/web açıksa `npm run dev` ile çakışmaz (Docker portları: 8080 ve 4001), ama aynı veritabanını paylaşırlar.
+> If server/web are running in Docker, `npm run dev` does not clash with them (Docker ports: 8080 and 4001), but they share the same database.
 
-## Proje yapısı
+## Project structure
 ```
 FizyoPlan/
-├─ docker-compose.yml        # mysql + backend + frontend (proje adı: fizyoplan)
-├─ .env.example              # Docker ayarları şablonu (.env git'e girmez)
-├─ docker/mysql/             # MySQL ilk açılış betikleri (test veritabanı)
+├─ docker-compose.yml        # mysql + server + web (project name: fizyoplan)
+├─ .env.example              # Docker settings template (.env is not committed)
+├─ docker/mysql/             # MySQL first-start scripts (test database)
 ├─ server/                   # Node.js + Express + TypeScript API
 │  ├─ src/
-│  │  ├─ config/             # env doğrulama, veritabanı, klinik eşikler (clinical.ts)
-│  │  ├─ models/             # Sequelize modelleri (User, HealthProfile, Exercise, Plan, AuditLog…)
-│  │  ├─ routes/ → controllers/ → services/   # katmanlar: HTTP ↔ iş mantığı
-│  │  ├─ services/           # risk, plan üretimi, klinik filtre, AI sağlayıcı, geri bildirim, admin, audit
-│  │  ├─ middlewares/        # auth (JWT + rol), doğrulama, hata yakalayıcı
-│  │  └─ validators/         # zod şemaları
-│  ├─ seeders/               # bölgeler, örnek egzersizler, admin hesabı
+│  │  ├─ config/             # env validation, database, clinical thresholds (clinical.ts)
+│  │  ├─ models/             # Sequelize models (User, HealthProfile, Exercise, Plan, AuditLog…)
+│  │  ├─ routes/ → controllers/ → services/   # layers: HTTP ↔ business logic
+│  │  ├─ services/           # risk, plan generation, clinical filter, AI provider, feedback, admin, audit
+│  │  ├─ middlewares/        # auth (JWT + role), validation, error handler
+│  │  └─ validators/         # zod schemas
+│  ├─ seeders/               # regions, sample exercises, admin account
 │  ├─ tests/                 # vitest + supertest (unit + integration)
-│  ├─ API.md                 # tüm uçlar, yanıtlar, hata kodları
+│  ├─ API.md                 # all endpoints, responses, error codes
 │  └─ Dockerfile
 ├─ web/                      # React 19 + TypeScript (Vite)
 │  ├─ src/
-│  │  ├─ api/                # fetch istemcisi, tipli uçlar, React Query anahtarları
-│  │  ├─ context/            # oturum, erişilebilirlik tercihleri
-│  │  ├─ components/         # ortak + alan bileşenleri (plans, survey, admin)
-│  │  ├─ pages/              # sayfalar (admin/ = yönetim paneli)
-│  │  └─ styles/             # tasarım tokenları (açık/koyu/yüksek kontrast)
-│  ├─ nginx.conf             # Docker'da: statik dosyalar + /api → backend
+│  │  ├─ api/                # fetch client, typed endpoints, React Query keys
+│  │  ├─ context/            # session, accessibility preferences
+│  │  ├─ components/         # shared + domain components (plans, survey, admin)
+│  │  ├─ pages/              # pages (admin/ = admin panel)
+│  │  └─ styles/             # design tokens (light/dark/high contrast)
+│  ├─ nginx.conf             # in Docker: static files + /api → server
 │  └─ Dockerfile
-├─ .github/                  # CI (otomatik testler), CODEOWNERS, PR şablonu
-├─ Proje Plani.md            # yol haritası, aşamalar, "Nerede kaldık?"
-├─ Tasarim Plani.md          # mimari, akışlar, ekran tasarımı
-└─ CONTRIBUTING.md           # dal (branch) ve Pull Request akışı
+├─ docs/
+│  ├─ PLAN.md                # roadmap, stages, "Where We Left Off"
+│  ├─ DESIGN.md              # architecture, flows, screen design
+│  └─ 2209a-project-form.pdf # TÜBİTAK 2209-A project form (source)
+├─ .github/                  # CI (automated tests), CODEOWNERS, PR template
+└─ CONTRIBUTING.md           # branch and Pull Request flow
 ```
 
-## Nasıl çalışır?
+## How it works
 ```
-Tarayıcı → nginx (8080) ─┬─ statik React uygulaması
-                         └─ /api → Express API (4000) → MySQL 8.4
+Browser → nginx (8080) ─┬─ static React app
+                        └─ /api → Express API (4000) → MySQL 8.4
 ```
-Plan üretimi: **anket → risk değerlendirmesi** (riskliyse uzman yönlendirmesi) **→ uygun onaylı egzersizler → öneri üretici** (şimdilik kural tabanlı, ileride AI) **→ şema kontrolü → klinik filtre → taslak plan → kullanıcı onayı**. Egzersiz sonrası ağrı ≥ 7 veya zorluk ≥ 9 bildirilirse plan **askıya alınır**.
+Plan generation: **survey → risk assessment** (specialist referral if risky) **→ suitable approved exercises → suggestion generator** (rule-based for now, AI later) **→ schema check → clinical filter → draft plan → user approval**. If pain ≥ 7 or difficulty ≥ 9 is reported after an exercise, the plan is **suspended**.
 
-## Ekip çalışması
-`main` korumalıdır; herkes kendi dalında çalışıp Pull Request açar. Ayrıntı: [CONTRIBUTING.md](CONTRIBUTING.md).
+## Teamwork
+`main` is protected; everyone works on their own branch and opens a Pull Request. Details: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Ekip
-Şule Nur Gül, Melisa Şakır, Fehmi Can Günay, Sümeyra Ötken · Danışman: Prof. Dr. Ozan Artun
+## Team
+Şule Nur Gül, Melisa Şakır, Fehmi Can Günay, Sümeyra Ötken · Advisor: Prof. Dr. Ozan Artun

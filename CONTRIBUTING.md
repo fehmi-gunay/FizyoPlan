@@ -1,40 +1,41 @@
-# Katkı Rehberi – FizyoPlan
+# Contributing – FizyoPlan
 
-## Dal (branch) düzeni
-- **`main`**: her zaman çalışan, incelenmiş kod. **Doğrudan push kapalıdır.** Değişiklikler yalnızca Pull Request (PR) ile ve proje sahibinin onayıyla girer.
-- Herkes kendi işini **ayrı bir dalda** yapar. Dal adları:
-  - `feature/<kisa-aciklama>` – yeni özellik (ör. `feature/egzersiz-videolari`)
-  - `fix/<kisa-aciklama>` – hata düzeltme (ör. `fix/anket-yas-kontrolu`)
-  - `docs/...`, `chore/...` – doküman / bakım
-  - `<isim>/<kisa-aciklama>` da olur (ör. `fehmi/exercise-videos`); Fehmi'nin dalları bu biçimde.
+## Branches
+- **`main`**: always working, reviewed code. **Direct pushes are blocked.** Changes go in only through a Pull Request (PR) with the project owner's approval.
+- Everyone works on **their own branch**. Branch names (short, English):
+  - `feature/<short-description>` – new feature (e.g. `feature/exercise-videos`)
+  - `fix/<short-description>` – bug fix (e.g. `fix/survey-age-check`)
+  - `docs/...`, `chore/...` – docs / maintenance
+  - `<name>/<short-description>` works too (e.g. `fehmi/exercise-videos`); Fehmi's branches use this form.
 
-## Adım adım
+## Step by step
 ```bash
-# 1) main'i güncelle ve kendi dalını aç
+# 1) Update main and open your branch
 git checkout main
 git pull
-git checkout -b feature/egzersiz-videolari
+git checkout -b feature/exercise-videos
 
-# 2) Çalış, küçük ve anlamlı commit'ler at
-git add .
-git commit -m "Egzersiz detayına video oynatıcı eklendi"
+# 2) Work, make small, meaningful commits (add files by name)
+git add web/src/pages/ExerciseDetailPage.tsx
+git commit -m "feat: add video player to exercise detail"
 
-# 3) Dalını GitHub'a gönder
-git push -u origin feature/egzersiz-videolari
+# 3) Push your branch to GitHub
+git push -u origin feature/exercise-videos
 ```
-4. GitHub'da **Pull Request** aç (`base: main` ← `compare: senin dalın`), şablonu doldur.
-5. **CI** (otomatik testler) yeşil olmalı. Proje sahibi inceler, gerekirse değişiklik ister; onaylayınca `main`'e birleştirir.
-6. Birleşmeden önce `main` ilerlediyse dalını güncelle:
+4. Open a **Pull Request** on GitHub (`base: main` ← `compare: your branch`) and fill in the template.
+5. **CI** (automated tests) must be green. The project owner reviews, asks for changes if needed and merges into `main` after approval.
+6. If `main` moved on before the merge, update your branch:
    ```bash
    git checkout main && git pull
-   git checkout feature/egzersiz-videolari && git merge main
+   git checkout feature/exercise-videos && git merge main
    ```
 
-## Kurallar
-- `.env` dosyalarını, parola ve API anahtarlarını **asla** commit'leme (şablonlar: `.env.example`).
-- Göndermeden önce: `server` → `npm test`, `web` → `npm run build`.
-- API değiştirirsen `server/API.md`'yi güncelle.
-- Sağlık verilerini loglara yazma; klinik eşik/kural değişikliklerini (`server/src/config/clinical.ts`) PR açıklamasında belirt.
+## Rules
+- **Never** commit `.env` files, passwords or API keys (templates: `.env.example`).
+- Before pushing: `server` → `npm test`, `web` → `npm run build`.
+- If you change the API, update `server/API.md`.
+- Code, comments, test names and docs are in English; text the user sees (screens, API error messages) is in Turkish.
+- Never write health data to logs; call out clinical threshold/rule changes (`server/src/config/clinical.ts`) in the PR description.
 
-## Projeyi çalıştırma
-Bkz. [README.md](README.md).
+## Running the project
+See [README.md](README.md).

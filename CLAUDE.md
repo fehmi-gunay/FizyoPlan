@@ -1,100 +1,113 @@
-# FizyoPlan — Proje kuralları
+# FizyoPlan — Project rules
 
-<!-- Ekip projesi: ortak çalışma kuralları bu dosyadaki "Genel kurallar" bölümünde. Hedef <200 satır.
-     Ekip için kurulum ve akış: README.md, CONTRIBUTING.md. Yol haritası: "Proje Plani.md". -->
+<!-- Team project: the shared working rules are in the "General rules" section of this file. Target <200 lines.
+     Team setup and flow: README.md, CONTRIBUTING.md. Roadmap: docs/PLAN.md. -->
 
-## Genel kurallar (tüm ekip)
+## General rules (whole team)
 
-- **Dil:** Kullanıcıyla Türkçe konuş ve bir terimi ilk geçtiği yerde açıkla. Kullanıcının gördüğü metin Türkçedir.
-  Bir hatayı bildirirken tam konumunu ver: `[env.ts:12](src/config/env.ts#L12) — açıklama`.
-- **Başlangıç:** Ne yapacağını 2-3 cümleyle söyle, dokunacağın dosyaları listele ve onay almadan kod yazma. 5'ten fazla
-  dosya ya da belirsiz davranış söz konusuysa önce kısa bir plan ver.
-- **Test:** Test edilmemiş iş `main`'e ulaşmaz. "Bitti" demeden önce kapıları çalıştır, çıktıyı oku ve kanıt göster
-  (komut + son satırlar ya da ekran görüntüsü); kırmızı kontrolü çıktısıyla bildir. Geçici (doğrulama) test iş bitince silinir.
-- **Hata ayıklama:** Önce "Bilinen sorunlar"ı oku, kök nedeni bul, seferde tek tahmin dene.
-- **UI:** Onaylı tasarımı ve tasarım belirteçlerini (design tokens) izle; sabit renk ya da boyut yok. Mor→mavi hazır
-  geçişler, neon, emoji, robot/parıltı ikonları ve varsayılan yazı tipleri yok. Değişen sayfada: 375px ve masaüstü,
-  konsolda hata yok, yükleniyor/boş/hata durumları.
-- **Veritabanı:** Yerelde bile `DROP`, `TRUNCATE` ya da `WHERE` olmadan `UPDATE`/`DELETE` yok. Veriyi elle yazmadan önce
-  SQL'i ve etkilenecek satır sayısını göster. Uygulanmış bir migration asla düzenlenmez; değişiklik yeni bir migration'dır.
-- **Kırmızı çizgiler:** `.env*`, şifreler, anahtarlar ve `secrets/` commit edilmez, içerikleri yazdırılmaz. Bir dosyayı
-  silmeden ya da üzerine yazmadan önce içine bak. Geri döndürülemeyen bir komuttan önce tek satırda şunu söyle: ne
-  yapılıyor, hangi hedefte, yanlış giderse ne bozulur. Yeni paket/bağımlılık veya yığın değişikliği önce Fehmi'ye sorulur.
-- **Git:** Tek satır commit `type: subject` (`feat fix refactor style docs chore test`); dosyalar adıyla eklenir
-  (`git add -A` yok). `--force` yok, `git reset --hard` ile kaydedilmiş işi silmek yok, başkasının dalına push yok.
-  Akış aşağıda.
+- **Language:** Talk to the user in Turkish and explain a term the first time it appears. Text the end user sees is
+  Turkish. Report an error with its exact location: `[env.ts:12](src/config/env.ts#L12) — explanation`.
+- **Starting:** Say what you will do in 2-3 sentences, list the files you will touch and write no code before approval.
+  More than 5 files or unclear behaviour: give a short plan first.
+- **Testing:** Untested work does not reach `main`. Before saying "done", run the gates, read the output and show proof
+  (command + last lines or a screenshot); report a red check with its output. A temporary (verification) test is deleted
+  when the work is done.
+- **Debugging:** Read "Known issues" first, find the root cause, try one hypothesis at a time.
+- **UI:** Follow the approved design and the design tokens; no hard-coded colours or sizes. No stock purple→blue
+  gradients, neon, emoji, robot/sparkle icons or default fonts. On a changed page: 375px and desktop, no console errors,
+  loading/empty/error states.
+- **Database:** Even locally no `DROP`, `TRUNCATE`, or `UPDATE`/`DELETE` without `WHERE`. Before writing data by hand,
+  show the SQL and the number of affected rows. An applied migration is never edited; a change is a new migration.
+- **Red lines:** `.env*`, passwords, keys and `secrets/` are never committed and their contents are never printed. Look
+  inside a file before deleting or overwriting it. Before an irreversible command, say in one line: what is done, on
+  which target, what breaks if it goes wrong. A new package/dependency or stack change is asked of Fehmi first.
+- **Git:** One-line commit `type: subject` (`feat fix refactor style docs chore test`); add files by name (no
+  `git add -A`). No `--force`, no throwing away committed work with `git reset --hard`, no pushing to someone else's
+  branch. Flow below.
 
-## Proje
+## Project
 
-- Yaşa, boya, kiloya, aktivite düzeyine ve ağrı bölgesine (bel, boyun, omuz, diz) göre güvenli ve kişiselleştirilmiş bir
-  egzersiz planı üreten bir web uygulaması. TÜBİTAK 2209-A projesi; takvim Mart–Temmuz 2027, prototip Haziran 2027.
-- **Sağlık uygulaması:** Teşhis koymaz. Riskli ya da değerlendirilemeyen kullanıcıya plan üretilmez; uzmana yönlendirilir.
-  Öneriler yalnızca uzman onaylı egzersizlerden seçilir ve klinik filtreden geçmeden kullanıcıya ulaşmaz.
-- Ekip: Şule Nur Gül, Melisa Şakır, Fehmi Can Günay, Sümeyra Ötken; danışman Prof. Dr. Ozan Artun.
-  Repo sahibi ve CODEOWNER: **Fehmi**.
-- Pano: `Proje Plani.md` (oturum başında "Nerede Kaldık?" bölümü; iş bitince kontrol listesini güncelle).
-  Mimari ve ekranlar: `Tasarim Plani.md`. API: `server/API.md`.
+- A web app that builds a safe, personalised exercise plan from age, height, weight, activity level and pain region
+  (lower back, neck, shoulder, knee). A TÜBİTAK 2209-A project; timeline March–July 2027, prototype June 2027.
+- **Health app:** It does not diagnose. No plan is generated for a risky or unassessable user; they are referred to a
+  specialist. Suggestions come only from specialist-approved exercises and never reach the user without the clinical filter.
+- Team: Şule Nur Gül, Melisa Şakır, Fehmi Can Günay, Sümeyra Ötken; advisor Prof. Dr. Ozan Artun.
+  Repo owner and CODEOWNER: **Fehmi**.
+- Board: `docs/PLAN.md` (read "Where We Left Off" at the start of a session; update the checklist when work is done).
+  Architecture and screens: `docs/DESIGN.md`. API: `server/API.md`. Source form: `docs/2209a-project-form.pdf`.
 
-## Yığın (değiştirme)
+## Stack (do not change)
 
-Backend Node 22 + Express + TypeScript + Sequelize + MySQL 8.4 + JWT/bcrypt + zod ·
-Frontend React 19 + TypeScript + Vite + React Query · Docker Compose (mysql + backend + frontend nginx arkasında).
-AI sağlayıcısı henüz seçilmedi: `AiProvider` arayüzünün arkasında duruyor ve şimdilik kural tabanlı.
+Server Node 22 + Express + TypeScript + Sequelize + MySQL 8.4 + JWT/bcrypt + zod ·
+Web React 19 + TypeScript + Vite + React Query · Docker Compose (mysql + server + web behind nginx).
+The AI provider is not chosen yet: it sits behind the `AiProvider` interface and is rule-based for now.
 
-## Dil (kodun içinde)
+## Folders
 
-Mevcut düzeni izle: isimler (değişken, fonksiyon, model) İngilizce; **kod yorumları ve API hata mesajları Türkçe**
-(ekip Türkçe okur). Bir dosyada iki dili karıştırma.
+`server/` API · `web/` React app (user screens + admin panel) · `docs/` plan, design, project form · `docker/` MySQL init.
 
-## Git akışı (PR üzerinden)
+## Language (inside the code)
 
-1. Güncel `main`'den `fehmi/<kısa-İngilizce-konu>` dalı aç; doğrulanan parçayı commit'le ve dala push'la (sormadan).
-2. Bir paket bittiğinde `gh pr create --base main` ile PR aç; `.github/pull_request_template.md` dosyasını Türkçe doldur.
-   Klinik eşik/kural değişikliği (`server/src/config/clinical.ts`) PR açıklamasında ayrıca belirtilir.
-3. `gh pr checks` yeşil olmadan merge yok. Fehmi "tamam" derse: `gh pr merge --squash --admin` (repoda yalnızca squash
-   açık; PR başlığı tek satırlık `type: subject` olur). `--admin` gerekli, çünkü PR yazarı kendi PR'ını onaylayamaz.
-   Merge'den sonra GitHub dalı kendisi siler (repo ayarı); yerelde `git switch main && git pull --ff-only`.
-- `main` korumalıdır (13 Kasım 2026): PR zorunlu, iki CI kontrolü (Backend, Frontend) yeşil, ekip üyesinin PR'ı için
-  CODEOWNER (Fehmi) onayı, lineer geçmiş, force push ve silme kapalı. Koruma ayarı Fehmi'ye sorulmadan değiştirilmez.
-- Bir takım arkadaşının PR'ı Fehmi'nin açık onayı olmadan merge edilmez; onun dalına push yapılmaz.
+Code is English: names, comments, test names, logs, docs. Text the end user sees is Turkish, and so are the API error
+messages (`ApiError` messages, zod messages), because the web app shows them to the user. Turkish URL paths
+(`/giris`, `/anket`, `/yonlendirme`…) and stored codes (`akut_bel_fitigi`…) stay as they are.
 
-## Komutlar
+## Git flow (through PRs)
 
-| Nerede | Komut | Ne yapar |
+1. Branch `fehmi/<short-english-topic>` from an up-to-date `main`; commit a verified piece and push it to the branch
+   (without asking).
+2. When a package is done, open a PR with `gh pr create --base main`; fill in `.github/pull_request_template.md`.
+   A clinical threshold/rule change (`server/src/config/clinical.ts`) is called out separately in the PR description.
+3. No merge before `gh pr checks` is green. If Fehmi says "tamam": `gh pr merge --squash --admin` (only squash is enabled
+   in the repo; the PR title becomes the one-line `type: subject`). `--admin` is needed because a PR author cannot
+   approve their own PR. After the merge GitHub deletes the branch (repo setting); locally `git switch main && git pull --ff-only`.
+- `main` is protected (13 November 2026): PR required, two CI checks green (`Server (typecheck + tests)`,
+  `Web (build + lint)`), CODEOWNER (Fehmi) approval for a teammate's PR, linear history, force push and deletion off.
+  The protection settings are not changed without asking Fehmi. Renaming a CI job breaks the required check: the
+  protection must be updated with it.
+- A teammate's PR is not merged without Fehmi's explicit approval; nobody pushes to their branch.
+
+## Commands
+
+| Where | Command | What it does |
 |---|---|---|
-| kök | `docker compose up -d mysql` | Yalnızca veritabanı (`127.0.0.1:3308`) |
-| kök | `docker compose up -d --build` | Tüm uygulama, http://localhost:8080 |
+| root | `docker compose up -d mysql` | Database only (`127.0.0.1:3308`) |
+| root | `docker compose up -d --build` | Whole app, http://localhost:8080 |
 | `server/` | `npm run dev` | API, http://localhost:4000/api |
-| `server/` | `npm run db:seed` | Bölgeler + örnek egzersizler (+ admin) |
-| `server/` | `npx vitest run tests/unit/riskService.test.ts` | Tek test dosyası |
+| `server/` | `npm run db:seed` | Regions + sample exercises (+ admin) |
+| `server/` | `npx vitest run tests/unit/riskService.test.ts` | One test file |
 | `web/` | `npm run dev` | http://localhost:5173 (`/api` → 4000) |
 
-**Kapılar** (CI ile aynı): backend `npm run typecheck` + `npx tsc -p tests --noEmit` + `npm test` (MySQL çalışıyor olmalı,
-ayrı `fizyoplan_test` veritabanı) · frontend `npm run build` + `npm run lint` · değişen sayfayı tarayıcıda kontrol et
-(açık/koyu/yüksek kontrast temalarında dahil).
+**Gates** (same as CI): server `npm run typecheck` + `npx tsc -p tests --noEmit` + `npm test` (MySQL must be running,
+separate `fizyoplan_test` database) · web `npm run build` + `npm run lint` · check the changed page in the browser
+(including the light/dark/high-contrast themes).
 
-## Kurallar (koddan türetilemeyenler)
+## Rules (not derivable from the code)
 
-- Sağlık verisi (ağrı, hastalık, profil) loglara ya da hata mesajlarına yazılmaz.
-- Klinik eşikler yalnızca `server/src/config/clinical.ts` içinde yaşar (ağrı ≥ 7, zorluk ≥ 9 → plan askıya alınır;
-  yaş 18–75). Değerler taslaktır; uzman/danışman onayıyla güncellenecek. Kodda sabit eşik yazılmaz; eşik değişikliği
-  Fehmi'ye sorulur.
-- Yeni bir egzersiz onaysız başlar; uzman onayından sonra kullanıcılara görünür olur.
-- API değişince `server/API.md` güncellenir. İstek doğrulaması `server/src/validators/` altındaki zod şemalarıyla yapılır.
-- Renkler ve boyutlar `web/src/styles/` içindeki tasarım belirteçlerinde yaşar; erişilebilirlik tercihleri
-  (yüksek kontrast) bozulmamalı.
+- Health data (pain, conditions, profile) is never written to logs or error messages.
+- Clinical thresholds live only in `server/src/config/clinical.ts` (pain ≥ 7, difficulty ≥ 9 → plan suspended;
+  age 18–75). The values are drafts; they will be updated with specialist/advisor approval. No hard-coded thresholds in
+  code; a threshold change is asked of Fehmi.
+- A new exercise starts unapproved; it becomes visible to users after specialist approval.
+- When the API changes, `server/API.md` is updated. Request validation uses the zod schemas in `server/src/validators/`.
+- Colours and sizes live in the design tokens in `web/src/styles/`; accessibility preferences (high contrast) must
+  not break.
 
-## Kritik testler
+## Critical tests
 
-`server/tests/` (vitest + supertest). Bozulunca pahalıya patlayan yerler:
-- Risk değerlendirmesi: riskli kullanıcıya plan üretilmez (`riskService`).
-- Klinik filtre: onaysız ya da bölgesi uyuşmayan egzersiz plana girmez (`clinicalFilter`).
-- Geri bildirim eşiği aşılınca plan askıya alınır (`feedback`).
-- Yetkiler: kullanıcı başkasının profilini ya da planını göremez; admin/uzman uçları rol ister (`auth`, `admin`).
+`server/tests/` (vitest + supertest). The places that are expensive when they break:
+- Risk assessment: no plan for a risky user (`riskService`).
+- Clinical filter: an unapproved or region-mismatched exercise never enters a plan (`clinicalFilter`).
+- The plan is suspended when the feedback threshold is crossed (`feedback`).
+- Permissions: a user cannot see another user's profile or plan; admin/specialist routes require a role (`auth`, `admin`).
 
-Bir testi geçirmek için test beklentisi değiştirilmez; klinik kural değiştiyse Fehmi onaylar.
+A test expectation is never changed just to make a test pass; if a clinical rule changed, Fehmi approves.
 
-## Bilinen sorunlar
+## Known issues
 
-- Port çakışması → FizyoPlan'ın portu değiştirilmez (ekip aynı `.env.example`'ı kullanır); gerekirse yalnızca yerel `.env`
-  içindeki `DB_PORT` değiştirilir (kök ve backend aynı olmalı).
+- Port clash → FizyoPlan's port is not changed (the team shares the same `.env.example`); if needed, change only
+  `DB_PORT` in your local `.env` (root and server must match).
+- After pulling the `backend/`→`server/`, `frontend/`→`web/` rename, untracked files stay in the old folders: move your
+  `backend/.env` to `server/.env` by hand and run `npm install` in `server/` and `web/`.
+- On Windows `git mv` of a folder fails with "Permission denied" while VS Code has the repo open (it holds the folders)
+  → close VS Code and run the command from a separate terminal.
