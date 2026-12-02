@@ -39,7 +39,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use(limiter(15 * 60 * 1000, 300));
 
 app.get('/', (_req, res) => {
-  res.json({ name: 'Fizyoterapi API', health: '/api/health', docs: 'backend/API.md' });
+  res.json({ name: 'Fizyoterapi API', health: '/api/health', docs: 'server/API.md' });
 });
 
 // Kaba kuvvet denemelerine karşı giriş/kayıt için daha sıkı sınır (geliştirmede gevşek)

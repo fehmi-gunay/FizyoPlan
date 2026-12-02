@@ -33,7 +33,7 @@
 - Ekip: Şule Nur Gül, Melisa Şakır, Fehmi Can Günay, Sümeyra Ötken; danışman Prof. Dr. Ozan Artun.
   Repo sahibi ve CODEOWNER: **Fehmi**.
 - Pano: `Proje Plani.md` (oturum başında "Nerede Kaldık?" bölümü; iş bitince kontrol listesini güncelle).
-  Mimari ve ekranlar: `Tasarim Plani.md`. API: `backend/API.md`.
+  Mimari ve ekranlar: `Tasarim Plani.md`. API: `server/API.md`.
 
 ## Yığın (değiştirme)
 
@@ -50,7 +50,7 @@ Mevcut düzeni izle: isimler (değişken, fonksiyon, model) İngilizce; **kod yo
 
 1. Güncel `main`'den `fehmi/<kısa-İngilizce-konu>` dalı aç; doğrulanan parçayı commit'le ve dala push'la (sormadan).
 2. Bir paket bittiğinde `gh pr create --base main` ile PR aç; `.github/pull_request_template.md` dosyasını Türkçe doldur.
-   Klinik eşik/kural değişikliği (`backend/src/config/clinical.ts`) PR açıklamasında ayrıca belirtilir.
+   Klinik eşik/kural değişikliği (`server/src/config/clinical.ts`) PR açıklamasında ayrıca belirtilir.
 3. `gh pr checks` yeşil olmadan merge yok. Fehmi "tamam" derse: `gh pr merge --squash --admin` (repoda yalnızca squash
    açık; PR başlığı tek satırlık `type: subject` olur). `--admin` gerekli, çünkü PR yazarı kendi PR'ını onaylayamaz.
    Merge'den sonra GitHub dalı kendisi siler (repo ayarı); yerelde `git switch main && git pull --ff-only`.
@@ -64,10 +64,10 @@ Mevcut düzeni izle: isimler (değişken, fonksiyon, model) İngilizce; **kod yo
 |---|---|---|
 | kök | `docker compose up -d mysql` | Yalnızca veritabanı (`127.0.0.1:3308`) |
 | kök | `docker compose up -d --build` | Tüm uygulama, http://localhost:8080 |
-| `backend/` | `npm run dev` | API, http://localhost:4000/api |
-| `backend/` | `npm run db:seed` | Bölgeler + örnek egzersizler (+ admin) |
-| `backend/` | `npx vitest run tests/unit/riskService.test.ts` | Tek test dosyası |
-| `frontend/` | `npm run dev` | http://localhost:5173 (`/api` → 4000) |
+| `server/` | `npm run dev` | API, http://localhost:4000/api |
+| `server/` | `npm run db:seed` | Bölgeler + örnek egzersizler (+ admin) |
+| `server/` | `npx vitest run tests/unit/riskService.test.ts` | Tek test dosyası |
+| `web/` | `npm run dev` | http://localhost:5173 (`/api` → 4000) |
 
 **Kapılar** (CI ile aynı): backend `npm run typecheck` + `npx tsc -p tests --noEmit` + `npm test` (MySQL çalışıyor olmalı,
 ayrı `fizyoplan_test` veritabanı) · frontend `npm run build` + `npm run lint` · değişen sayfayı tarayıcıda kontrol et
@@ -76,17 +76,17 @@ ayrı `fizyoplan_test` veritabanı) · frontend `npm run build` + `npm run lint`
 ## Kurallar (koddan türetilemeyenler)
 
 - Sağlık verisi (ağrı, hastalık, profil) loglara ya da hata mesajlarına yazılmaz.
-- Klinik eşikler yalnızca `backend/src/config/clinical.ts` içinde yaşar (ağrı ≥ 7, zorluk ≥ 9 → plan askıya alınır;
+- Klinik eşikler yalnızca `server/src/config/clinical.ts` içinde yaşar (ağrı ≥ 7, zorluk ≥ 9 → plan askıya alınır;
   yaş 18–75). Değerler taslaktır; uzman/danışman onayıyla güncellenecek. Kodda sabit eşik yazılmaz; eşik değişikliği
   Fehmi'ye sorulur.
 - Yeni bir egzersiz onaysız başlar; uzman onayından sonra kullanıcılara görünür olur.
-- API değişince `backend/API.md` güncellenir. İstek doğrulaması `backend/src/validators/` altındaki zod şemalarıyla yapılır.
-- Renkler ve boyutlar `frontend/src/styles/` içindeki tasarım belirteçlerinde yaşar; erişilebilirlik tercihleri
+- API değişince `server/API.md` güncellenir. İstek doğrulaması `server/src/validators/` altındaki zod şemalarıyla yapılır.
+- Renkler ve boyutlar `web/src/styles/` içindeki tasarım belirteçlerinde yaşar; erişilebilirlik tercihleri
   (yüksek kontrast) bozulmamalı.
 
 ## Kritik testler
 
-`backend/tests/` (vitest + supertest). Bozulunca pahalıya patlayan yerler:
+`server/tests/` (vitest + supertest). Bozulunca pahalıya patlayan yerler:
 - Risk değerlendirmesi: riskli kullanıcıya plan üretilmez (`riskService`).
 - Klinik filtre: onaysız ya da bölgesi uyuşmayan egzersiz plana girmez (`clinicalFilter`).
 - Geri bildirim eşiği aşılınca plan askıya alınır (`feedback`).

@@ -6,7 +6,7 @@ Temel adres: `http://localhost:4000/api` · Gövde: JSON · Kimlik: `Authorizati
 Ayrıntılı kurulum: kökteki [`README.md`](../README.md). Kısaca:
 ```bash
 docker compose up -d mysql   # (kök klasörde) yalnızca veritabanı, localhost:3308
-cd backend && npm install
+cd server && npm install
 cp .env.example .env         # DB_* değerleri kökteki .env ile aynı
 npm run db:seed              # bölgeler + örnek egzersizler (+ SEED_ADMIN_* varsa admin)
 npm run dev                  # http://localhost:4000/api

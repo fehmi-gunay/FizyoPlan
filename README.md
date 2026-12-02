@@ -23,18 +23,18 @@ Gereksinim: Node.js 22+, Docker Desktop.
 ```bash
 docker compose up -d mysql            # yalnızca veritabanı (localhost:3308)
 
-cd backend
+cd server
 npm install
 cp .env.example .env                  # DB_* değerleri kökteki .env ile aynı olmalı
 npm run db:seed                       # bölgeler + örnek egzersizler (+ admin)
 npm run dev                           # http://localhost:4000/api
 npm test                              # 158 test (ayrı fizyoplan_test veritabanı)
 
-cd ../frontend                        # ayrı terminal
+cd ../web                             # ayrı terminal
 npm install
 npm run dev                           # http://localhost:5173  (/api → localhost:4000)
 ```
-> Docker'daki backend/frontend açıksa `npm run dev` ile çakışmaz (Docker portları: 8080 ve 4001), ama aynı veritabanını paylaşırlar.
+> Docker'daki server/web açıksa `npm run dev` ile çakışmaz (Docker portları: 8080 ve 4001), ama aynı veritabanını paylaşırlar.
 
 ## Proje yapısı
 ```
@@ -42,7 +42,7 @@ FizyoPlan/
 ├─ docker-compose.yml        # mysql + backend + frontend (proje adı: fizyoplan)
 ├─ .env.example              # Docker ayarları şablonu (.env git'e girmez)
 ├─ docker/mysql/             # MySQL ilk açılış betikleri (test veritabanı)
-├─ backend/                  # Node.js + Express + TypeScript API
+├─ server/                   # Node.js + Express + TypeScript API
 │  ├─ src/
 │  │  ├─ config/             # env doğrulama, veritabanı, klinik eşikler (clinical.ts)
 │  │  ├─ models/             # Sequelize modelleri (User, HealthProfile, Exercise, Plan, AuditLog…)
@@ -54,7 +54,7 @@ FizyoPlan/
 │  ├─ tests/                 # vitest + supertest (unit + integration)
 │  ├─ API.md                 # tüm uçlar, yanıtlar, hata kodları
 │  └─ Dockerfile
-├─ frontend/                 # React 19 + TypeScript (Vite)
+├─ web/                      # React 19 + TypeScript (Vite)
 │  ├─ src/
 │  │  ├─ api/                # fetch istemcisi, tipli uçlar, React Query anahtarları
 │  │  ├─ context/            # oturum, erişilebilirlik tercihleri

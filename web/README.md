@@ -14,4 +14,4 @@ npm run build
 - `src/components/` – ortak bileşenler (`ui.tsx`, `form.tsx`, `Layout.tsx`) ve alan bileşenleri
 - `src/pages/` – sayfalar (`admin/` yönetim paneli)
 - `src/styles/global.css` – tasarım tokenları (açık / koyu / yüksek kontrast) ve ortak sınıflar
-- `src/types/api.ts` – backend DTO tipleri (`backend/API.md` ile uyumlu)
+- `src/types/api.ts` – backend DTO tipleri (`server/API.md` ile uyumlu)

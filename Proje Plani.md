@@ -32,7 +32,7 @@ Kullanıcıların yaş, boy, kilo, günlük aktivite düzeyi ve ağrı bölgesi 
 
 ## 3. Backend Klasör Yapısı
 ```
-backend/                   # docker-compose.yml artık kök dizinde (mysql + backend + frontend)
+server/                   # docker-compose.yml artık kök dizinde (mysql + backend + frontend)
 ├─ package.json  tsconfig.json  .env.example  .gitignore
 ├─ src/
 │  ├─ server.ts            # DB bağlan + listen
@@ -70,7 +70,7 @@ Katman kuralı: **route → controller (HTTP) → service (iş mantığı) → m
 Eşikler (θa, θz) ve sınır değerler uzman fizyoterapistle belirlenecek → `config`'te tutulur.
 
 ## 6. Aşamalar / Checklist
-- [x] **Aşama 1 – İskelet:** `backend/` TS kurulumu, docker-compose (MySQL), `.env`, DB bağlantısı, `GET /api/health`
+- [x] **Aşama 1 – İskelet:** `server/` TS kurulumu, docker-compose (MySQL), `.env`, DB bağlantısı, `GET /api/health`
 - [x] **Aşama 2 – Modeller + seeder:** tablolar, ilişkiler, bölgeler, örnek egzersizler
 - [x] **Aşama 3 – Auth:** kayıt/giriş, bcryptjs + JWT, auth ve rol middleware
 - [x] **Aşama 4 – Profil/anket + egzersiz kütüphanesi uçları** (sadece `approved`)
@@ -86,8 +86,8 @@ Eşikler (θa, θz) ve sınır değerler uzman fizyoterapistle belirlenecek → 
 - Durum: **İlk prototip çalışıyor, Docker'da** — backend (Aşama 1-7) + frontend (Aşama 9) + admin paneli (giriş/aktivite kayıtları). 158 backend testi geçiyor. Üç container da `healthy`.
 - 2026-10-27 görsel kontrol (Claude in Chrome, masaüstü): kayıt → anket → plan oluştur/onayla → bugünün egzersizleri akışı hatasız. Düzeltilen: frontend healthcheck (IPv6/localhost), anket soru numarası hizası (commit `05b521c`).
 - Repo: https://github.com/fehmi-gunay/FizyoPlan (**herkese açık**). `main` korumalı: ekip dal açıp PR gönderir, yalnızca proje sahibi onaylayıp birleştirir. Her PR'da CI (backend testleri + frontend derleme). Akış: `CONTRIBUTING.md`.
-- Docker (kök `docker-compose.yml`, proje `fizyoplan`): `fizyoplan_mysql` (:3308), `fizyoplan_backend` (:4001, açılışta seed + DB_SYNC), `fizyoplan_frontend` (nginx, **http://localhost:8080**). Ayarlar kök `.env` (şablon `.env.example`).
-- Geliştirme: `docker compose up -d mysql` → `backend: npm run dev` (:4000) + `frontend: npm run dev` (:5173). `backend/.env` DB_* değerleri kök `.env` ile aynı.
+- Docker (kök `docker-compose.yml`, proje `fizyoplan`): `fizyoplan_mysql` (:3308), `fizyoplan_server` (:4001, açılışta seed + DB_SYNC), `fizyoplan_web` (nginx, **http://localhost:8080**). Ayarlar kök `.env` (şablon `.env.example`).
+- Geliştirme: `docker compose up -d mysql` → `server: npm run dev` (:4000) + `web: npm run dev` (:5173). `server/.env` DB_* değerleri kök `.env` ile aynı.
 - Admin: `admin@fizyo.local` (parola kök `.env` → `SEED_ADMIN_PASSWORD`).
 - Veritabanını görmek: DBeaver / MySQL Workbench → `127.0.0.1:3308`, kullanıcı `fizyoplan`, parola kök `.env` → `DB_PASSWORD`.
 - Ekip: arkadaşlar GitHub → Settings → Collaborators ile eklenecek (henüz yalnızca proje sahibi var).

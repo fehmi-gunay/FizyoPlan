@@ -5,8 +5,8 @@
 ## 1. Sistem Mimarisi
 ```mermaid
 flowchart LR
-  U[Tarayıcı] --> N[nginx - React build<br/>fizyoplan_frontend :8080]
-  N -->|/api - REST/JSON + JWT| A[Express + TS API<br/>fizyoplan_backend]
+  U[Tarayıcı] --> N[nginx - React build<br/>fizyoplan_web :8080]
+  N -->|/api - REST/JSON + JWT| A[Express + TS API<br/>fizyoplan_server]
   A --> DB[(MySQL 8.4<br/>fizyoplan_mysql)]
   A --> AI{{AiProvider arayüzü}}
   AI --> R[Kural tabanlı yedek - şimdi]
@@ -14,7 +14,7 @@ flowchart LR
   A -.->|SMTP - planlandı| M[E-posta<br/>geliştirme: Mailpit / canlı: SMTP servisi]
 ```
 
-> Docker Compose projesi `fizyoplan`: üç container aynı `fizyoplan_net` ağında. Geliştirmede yalnızca MySQL Docker'da, backend/frontend `npm run dev` ile çalışır.
+> Docker Compose projesi `fizyoplan`: üç container aynı `fizyoplan_net` ağında. Geliştirmede yalnızca MySQL Docker'da, server/frontend `npm run dev` ile çalışır.
 
 ## 2. Plan Üretim ve Güvenlik Akışı (PDF Şekil 1)
 ```mermaid
@@ -38,7 +38,7 @@ flowchart TD
 Klinik uygunluk (Denklem 1): egzersiz onaylı kütüphanede **ve** kontrendikasyon ∩ kullanıcı sağlık durumu = ∅ **ve** set/tekrar/süre sınırlar içinde. Askıya alma (Denklem 2): `ağrı ≥ θa` veya `zorluk ≥ θz`.
 
 ## 3. API Uç Taslağı (`/api`)
-> Güncel ve ayrıntılı sürüm: **`backend/API.md`** (yanıt şekilleri, hata kodları, ekran eşleşmeleri).
+> Güncel ve ayrıntılı sürüm: **`server/API.md`** (yanıt şekilleri, hata kodları, ekran eşleşmeleri).
 
 | Method | Uç | Açıklama | Auth |
 |---|---|---|---|
@@ -74,7 +74,7 @@ Hata formatı: `{ "error": { "code": "VALIDATION_ERROR", "message": "…", "deta
 
 ### Önerilen klasör yapısı
 ```
-frontend/src/
+web/src/
 ├─ api/            # axios/fetch istemcisi, tipli uç fonksiyonları
 ├─ components/     # Button, Card, Stepper, BodyMap, PainSlider, VideoPlayer, ...
 ├─ features/       # auth, survey, plans, exercises, feedback
