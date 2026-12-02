@@ -1,4 +1,4 @@
-// Backend DTO'ları. Kaynak: backend/API.md
+// Backend DTO'ları. Kaynak: server/API.md
 
 export type Role = 'user' | 'admin' | 'physio';
 export type RegionCode = 'neck' | 'shoulder' | 'lower_back' | 'knee';

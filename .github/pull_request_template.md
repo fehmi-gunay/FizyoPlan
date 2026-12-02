@@ -5,11 +5,11 @@
 <!-- İlgili görev, sorun veya Proje Planı aşaması -->
 
 ## Nasıl test ettim?
-- [ ] `backend`: `npm test` geçiyor
-- [ ] `frontend`: `npm run build` hatasız
+- [ ] `server`: `npm test` geçiyor
+- [ ] `web`: `npm run build` hatasız
 - [ ] Tarayıcıda denedim (ekran görüntüsü ekleyebilirsin)
 
 ## Kontrol listesi
 - [ ] `.env` veya parola/anahtar eklemedim
-- [ ] API değiştiyse `backend/API.md` güncellendi
+- [ ] API değiştiyse `server/API.md` güncellendi
 - [ ] Sağlık verisi loglara yazılmıyor

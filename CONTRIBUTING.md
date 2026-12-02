@@ -32,9 +32,9 @@ git push -u origin feature/egzersiz-videolari
 
 ## Kurallar
 - `.env` dosyalarını, parola ve API anahtarlarını **asla** commit'leme (şablonlar: `.env.example`).
-- Göndermeden önce: `backend` → `npm test`, `frontend` → `npm run build`.
-- API değiştirirsen `backend/API.md`'yi güncelle.
-- Sağlık verilerini loglara yazma; klinik eşik/kural değişikliklerini (`backend/src/config/clinical.ts`) PR açıklamasında belirt.
+- Göndermeden önce: `server` → `npm test`, `web` → `npm run build`.
+- API değiştirirsen `server/API.md`'yi güncelle.
+- Sağlık verilerini loglara yazma; klinik eşik/kural değişikliklerini (`server/src/config/clinical.ts`) PR açıklamasında belirt.
 
 ## Projeyi çalıştırma
 Bkz. [README.md](README.md).

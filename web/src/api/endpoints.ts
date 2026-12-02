@@ -15,7 +15,7 @@ import type {
 } from '../types/api';
 import { api } from './client';
 
-// Kullanıcı tarafı uçlar (admin uçları: api/admin.ts). Ayrıntı: backend/API.md
+// Kullanıcı tarafı uçlar (admin uçları: api/admin.ts). Ayrıntı: server/API.md
 
 // React Query anahtarları – geçersiz kılma (invalidate) için tek kaynak
 export const qk = {

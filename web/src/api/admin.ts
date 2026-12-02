@@ -1,7 +1,7 @@
 import type { Difficulty, Exercise, RegionCode, Role } from '../types/api';
 import { api } from './client';
 
-// Yönetim paneli uçları (backend/API.md → Admin / uzman)
+// Yönetim paneli uçları (server/API.md → Admin / uzman)
 
 export type AuditAction =
   | 'login_success'

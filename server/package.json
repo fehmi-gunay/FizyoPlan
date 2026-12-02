@@ -1,5 +1,5 @@
 {
-  "name": "fizyoplan-backend",
+  "name": "fizyoplan-server",
   "version": "1.0.0",
   "description": "FizyoPlan - Fizyoterapi Egzersiz Planlama Sistemi - Backend API",
   "private": true,

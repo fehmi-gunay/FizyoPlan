@@ -1,6 +1,6 @@
 # FizyoPlan – tüm sistem: MySQL + Backend (Express) + Frontend (React, nginx)
 #   Tam uygulama:          docker compose up -d --build      → http://localhost:8080
-#   Sadece veritabanı:     docker compose up -d mysql         (backend/frontend'i npm run dev ile çalıştırırken)
+#   Sadece veritabanı:     docker compose up -d mysql         (server/web'i npm run dev ile çalıştırırken)
 # Ayarlar kökteki .env dosyasından okunur (şablon: .env.example).
 name: fizyoplan
 
@@ -38,9 +38,9 @@ services:
     networks:
       - fizyoplan_net
 
-  backend:
-    build: ./backend
-    container_name: fizyoplan_backend
+  server:
+    build: ./server
+    container_name: fizyoplan_server
     restart: unless-stopped
     logging: *default-logging
     environment:
@@ -66,15 +66,15 @@ services:
     networks:
       - fizyoplan_net
 
-  frontend:
-    build: ./frontend
-    container_name: fizyoplan_frontend
+  web:
+    build: ./web
+    container_name: fizyoplan_web
     restart: unless-stopped
     logging: *default-logging
     ports:
       - '127.0.0.1:${FRONTEND_PORT:-8080}:80'
     depends_on:
-      backend:
+      server:
         condition: service_healthy
     networks:
       - fizyoplan_net
