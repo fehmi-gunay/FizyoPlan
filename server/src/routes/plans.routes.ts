@@ -17,7 +17,7 @@ const router = Router();
 router.use(authenticate);
 router.get('/', listPlans);
 router.post('/generate', validate(generatePlanSchema), generatePlan);
-// /active uçları /:id'den önce tanımlanmalı
+// /active routes must be defined before /:id
 router.get('/active', getActivePlan);
 router.get('/active/today', getToday);
 router.get('/:id', getPlan);

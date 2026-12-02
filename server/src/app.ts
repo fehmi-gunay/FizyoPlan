@@ -8,12 +8,12 @@ import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
 import routes from './routes';
 import { ApiError } from './utils/ApiError';
 
-// Varsayılan doğrulama mesajları Türkçe
+// Default validation messages in Turkish
 z.config(z.locales.tr());
 
 const app = express();
 
-// Testlerde istek sınırı uygulanmaz
+// No rate limit in tests
 const limiter = (windowMs: number, limit: number) =>
   rateLimit({
     windowMs,
@@ -42,7 +42,7 @@ app.get('/', (_req, res) => {
   res.json({ name: 'Fizyoterapi API', health: '/api/health', docs: 'server/API.md' });
 });
 
-// Kaba kuvvet denemelerine karşı giriş/kayıt için daha sıkı sınır (geliştirmede gevşek)
+// Stricter limit for login/register against brute force (relaxed in development)
 const authLimit = env.NODE_ENV === 'production' ? 10 : 200;
 app.use('/api/auth/login', limiter(15 * 60 * 1000, authLimit));
 app.use('/api/auth/register', limiter(60 * 60 * 1000, authLimit));

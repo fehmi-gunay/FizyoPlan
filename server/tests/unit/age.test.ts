@@ -9,10 +9,10 @@ function yearsAgo(years: number, dayShift = 0) {
 }
 
 describe('ageFrom', () => {
-  it('doğum günü geçtiyse tam yaşı verir', () => {
+  it('gives the full age if the birthday has passed', () => {
     expect(ageFrom(yearsAgo(30, -1))).toBe(30);
   });
-  it('doğum günü yarınsa bir eksik yaş verir', () => {
+  it('gives one year less if the birthday is tomorrow', () => {
     expect(ageFrom(yearsAgo(30, 1))).toBe(29);
   });
 });

@@ -1,8 +1,8 @@
-# Bağımlılıklar ve derleme çıktıları
+# Dependencies and build output
 node_modules/
 dist/
 
-# Gizli bilgiler (şablon: server/.env.example)
+# Secrets (template: server/.env.example)
 .env
 .env.*
 !.env.example
@@ -10,7 +10,7 @@ dist/
 # Loglar
 *.log
 
-# Editör / işletim sistemi
+# Editor / operating system
 .vscode/
 .idea/
 .DS_Store

@@ -13,10 +13,10 @@ export interface RejectedItem {
 
 const within = (v: number, min: number, max: number) => v >= min && v <= max;
 
-// Klinik doğrulama (Denklem 1): bir öneri ancak
-//   e ∈ onaylı kütüphane (kullanıcıya uygun aday kümesi) VE
-//   K(e) ∩ kullanıcı sağlık durumu = ∅ VE
-//   set/tekrar/süre egzersizin sınırları içindeyse kabul edilir.
+// Clinical validation (Equation 1): a suggestion is accepted only if
+//   e ∈ approved library (the candidate set suitable for the user) AND
+//   K(e) ∩ user's health conditions = ∅ AND
+//   sets/reps/duration are within the exercise's limits.
 export function clinicalFilter(items: SuggestedItem[], library: Map<number, LibraryEntry>, userConditions: string[]) {
   const conditions = new Set(userConditions.map((c) => c.toLowerCase()));
   const accepted: SuggestedItem[] = [];

@@ -8,7 +8,7 @@ const SUSPEND_MESSAGE =
   'Bildirdiğiniz ağrı/zorluk güvenli sınırın üzerinde. Planınız askıya alındı; egzersizlere ara verin ve ' +
   'yeniden değerlendirme yapın. Şikâyetiniz sürerse bir fizyoterapiste veya hekime başvurun.';
 
-// Denklem 2: a ≥ θa veya z ≥ θz ise plan askıya alınır
+// Equation 2: the plan is suspended if a ≥ θa or z ≥ θz
 export function exceedsThreshold(input: FeedbackInput): boolean {
   return input.pain >= clinicalConfig.painThreshold || input.difficulty >= clinicalConfig.difficultyThreshold;
 }
@@ -16,7 +16,7 @@ export function exceedsThreshold(input: FeedbackInput): boolean {
 export async function submitFeedback(userId: number, planItemId: number, input: FeedbackInput) {
   const item = await PlanItem.findByPk(planItemId);
   const plan = item ? await Plan.findOne({ where: { id: item.planId, userId } }) : null;
-  // Başkasının plan kalemi için de 404 (varlığını belli etmemek için)
+  // 404 for someone else's plan item too (so its existence is not revealed)
   if (!item || !plan) throw ApiError.notFound('Plan kalemi bulunamadı');
   if (plan.status !== 'active') throw ApiError.conflict('Geri bildirim yalnızca aktif plan için verilebilir');
 

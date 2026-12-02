@@ -6,7 +6,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import { GuestOnly, RequireAuth } from './routes/guards';
 
-// Sayfalar ihtiyaç anında yüklenir (ilk açılış hızlı kalsın; admin paneli normal kullanıcıya hiç inmez)
+// Pages load on demand (keeps first load fast; regular users never download the admin panel)
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const SurveyPage = lazy(() => import('./pages/SurveyPage'));
 const ReferralPage = lazy(() => import('./pages/ReferralPage'));

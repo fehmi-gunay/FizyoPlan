@@ -1,8 +1,8 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { cloneElement } from 'react';
 
-// Etiket + ipucu + hata mesajını erişilebilir şekilde input'a bağlar.
-// Kullanım: <Field label="E-posta" error={errors.email?.message}><input className="input" {...register('email')} /></Field>
+// Links label + hint + error message to the input accessibly.
+// Usage: <Field label="E-posta" error={errors.email?.message}><input className="input" {...register('email')} /></Field>
 export function Field({
   label,
   hint,

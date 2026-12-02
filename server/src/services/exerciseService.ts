@@ -1,7 +1,7 @@
 import { WhereOptions } from 'sequelize';
 import { BodyRegion, Exercise, ExerciseContraindication } from '../models';
 
-// Kullanıcıya yalnızca uzman onaylı (approved=true) egzersizler gösterilir.
+// Users see only specialist-approved (approved=true) exercises.
 const includes = (region?: string) => [
   {
     model: BodyRegion,

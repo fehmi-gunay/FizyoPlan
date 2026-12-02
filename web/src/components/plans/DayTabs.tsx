@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from 'react';
 import type { PlanItem } from '../../types/api';
 
-// Haftalık plan için 7 gün sekmesi (ok tuşlarıyla gezinme, WAI-ARIA tabs)
+// 7 day tabs for a weekly plan (arrow-key navigation, WAI-ARIA tabs)
 export function DayTabs({
   items,
   selected,

@@ -7,7 +7,7 @@ export function ageFrom(birthDate: string): number {
   return age;
 }
 
-// AI'a kesin yaş yerine aralık gönderilir (veri minimizasyonu): 18-29, 30-39, ...
+// The AI gets an age range instead of the exact age (data minimisation): 18-29, 30-39, ...
 export function ageRange(age: number): string {
   if (age < 30) return '18-29';
   const start = Math.floor(age / 10) * 10;

@@ -9,8 +9,8 @@ type Item = { day: number; sets: number; reps: number; durationSec: number; exer
 
 const generate = (token: string, body: object = {}) => api().post('/api/plans/generate').set(auth(token)).send(body);
 
-describe('POST /api/plans/generate – uzman yönlendirmesi', () => {
-  it('profil yoksa referral (unassessable), plan kaydedilmez', async () => {
+describe('POST /api/plans/generate – specialist referral', () => {
+  it('no profile → referral (unassessable), no plan saved', async () => {
     const u = await createUser();
     const res = await generate(u.token);
     expect(res.status).toBe(200);
@@ -32,15 +32,15 @@ describe('POST /api/plans/generate – uzman yönlendirmesi', () => {
     expect(res.body.plan).toBeUndefined();
   });
 
-  it('sadece şiddeti 0 olan bölge → unassessable', async () => {
+  it('only regions with severity 0 → unassessable', async () => {
     const u = await createUser();
     await saveProfile(u.token, { painRegions: [{ regionCode: 'knee', severity: 0 }] });
     expect((await generate(u.token)).body).toMatchObject({ outcome: 'referral', riskLevel: 'unassessable' });
   });
 });
 
-describe('POST /api/plans/generate – plan oluşturma', () => {
-  it('haftalık plan: 7 gün, taslak, sadece onaylı ve uygun egzersizler', async () => {
+describe('POST /api/plans/generate – plan creation', () => {
+  it('weekly plan: 7 days, draft, only approved and suitable exercises', async () => {
     const u = await createUser();
     await saveProfile(u.token, { painRegions: [{ regionCode: 'lower_back', severity: 3 }] });
     const res = await generate(u.token, { type: 'weekly' });
@@ -60,13 +60,13 @@ describe('POST /api/plans/generate – plan oluşturma', () => {
     }
   });
 
-  it('varsayılan tip weekly', async () => {
+  it('default type is weekly', async () => {
     const u = await createUser();
     await saveProfile(u.token);
     expect((await generate(u.token)).body.plan.type).toBe('weekly');
   });
 
-  it('günlük plan: tüm kalemler gün 1', async () => {
+  it('daily plan: all items on day 1', async () => {
     const u = await createUser();
     await saveProfile(u.token);
     const res = await generate(u.token, { type: 'daily' });
@@ -75,7 +75,7 @@ describe('POST /api/plans/generate – plan oluşturma', () => {
     expect(res.body.plan.items.every((i: Item) => i.day === 1)).toBe(true);
   });
 
-  it('ağrı ≥ 6 → sadece kolay egzersizler (Test Köprü hard elenir)', async () => {
+  it('pain ≥ 6 → easy exercises only (hard "Test Köprü" is filtered out)', async () => {
     const u = await createUser();
     await saveProfile(u.token, { painRegions: [{ regionCode: 'lower_back', severity: 6 }] });
     const res = await generate(u.token);
@@ -93,7 +93,7 @@ describe('POST /api/plans/generate – plan oluşturma', () => {
     expect(titles).toContain('Test Düz Bacak');
   });
 
-  it('onaysız egzersiz asla plana girmez', async () => {
+  it('an unapproved exercise never enters a plan', async () => {
     const u = await createUser();
     await saveProfile(u.token, { painRegions: [{ regionCode: 'neck', severity: 2 }] });
     const res = await generate(u.token);
@@ -101,7 +101,7 @@ describe('POST /api/plans/generate – plan oluşturma', () => {
     expect(titles).not.toContain('Test Onaysız Boyun');
   });
 
-  it('uygun egzersiz yoksa (omuz) → 422 NO_SUITABLE_EXERCISES', async () => {
+  it('no suitable exercise (shoulder) → 422 NO_SUITABLE_EXERCISES', async () => {
     const u = await createUser();
     await saveProfile(u.token, { painRegions: [{ regionCode: 'shoulder', severity: 3 }] });
     const res = await generate(u.token);
@@ -109,7 +109,7 @@ describe('POST /api/plans/generate – plan oluşturma', () => {
     expect(res.body.error.code).toBe('NO_SUITABLE_EXERCISES');
   });
 
-  it('geçersiz tip → 400', async () => {
+  it('invalid type → 400', async () => {
     const u = await createUser();
     await saveProfile(u.token);
     expect((await generate(u.token, { type: 'monthly' })).status).toBe(400);
@@ -120,8 +120,8 @@ describe('POST /api/plans/generate – plan oluşturma', () => {
   });
 });
 
-describe('GET /api/plans/:id ve POST /api/plans/:id/activate', () => {
-  it('plan sahibi planı görür; başka kullanıcı 404 alır', async () => {
+describe('GET /api/plans/:id and POST /api/plans/:id/activate', () => {
+  it('the owner sees the plan; another user gets 404', async () => {
     const owner = await createUser();
     const other = await createUser();
     await saveProfile(owner.token);
@@ -132,7 +132,7 @@ describe('GET /api/plans/:id ve POST /api/plans/:id/activate', () => {
     expect((await api().post(`/api/plans/${plan.id}/activate`).set(auth(other.token))).status).toBe(404);
   });
 
-  it('geçersiz id → 400, olmayan id → 404', async () => {
+  it('invalid id → 400, missing id → 404', async () => {
     const u = await createUser();
     expect((await api().get('/api/plans/abc').set(auth(u.token))).status).toBe(400);
     expect((await api().get('/api/plans/999999').set(auth(u.token))).status).toBe(404);
@@ -152,7 +152,7 @@ describe('GET /api/plans/:id ve POST /api/plans/:id/activate', () => {
     expect(second.body.error.code).toBe('CONFLICT');
   });
 
-  it('yeni plan onaylanınca önceki aktif plan completed olur', async () => {
+  it('activating a new plan completes the previous active plan', async () => {
     const u = await createUser();
     await saveProfile(u.token);
     const p1 = (await generate(u.token)).body.plan;

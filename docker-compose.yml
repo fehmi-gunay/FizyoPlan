@@ -1,10 +1,10 @@
-# FizyoPlan – tüm sistem: MySQL + Backend (Express) + Frontend (React, nginx)
-#   Tam uygulama:          docker compose up -d --build      → http://localhost:8080
-#   Sadece veritabanı:     docker compose up -d mysql         (server/web'i npm run dev ile çalıştırırken)
-# Ayarlar kökteki .env dosyasından okunur (şablon: .env.example).
+# FizyoPlan – full stack: MySQL + server (Express) + web (React, nginx)
+#   Full app:              docker compose up -d --build      → http://localhost:8080
+#   Database only:         docker compose up -d mysql         (when running server/web with npm run dev)
+# Settings are read from the root .env file (template: .env.example).
 name: fizyoplan
 
-# Container logları diski doldurmasın (servis başına 5 x 10 MB)
+# Keep container logs from filling the disk (5 x 10 MB per service)
 x-logging: &default-logging
   driver: json-file
   options:
@@ -25,12 +25,12 @@ services:
       TZ: Europe/Istanbul
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     ports:
-      - '127.0.0.1:${DB_PORT:-3308}:3306' # 3306 yerel MySQL ile çakışmasın
+      - '127.0.0.1:${DB_PORT:-3308}:3306' # avoid clashing with a local MySQL on 3306
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./docker/mysql:/docker-entrypoint-initdb.d:ro # ilk açılışta test veritabanını da oluşturur
+      - ./docker/mysql:/docker-entrypoint-initdb.d:ro # also creates the test database on first start
     healthcheck:
-      # TCP (127.0.0.1) ile: ilk açılıştaki geçici kurulum sunucusu ağı kapalı çalışır, yanlışlıkla "hazır" görünmez
+      # Over TCP (127.0.0.1): the temporary init server on first start runs without networking, so it never looks "ready" by mistake
       test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u root -p"$$MYSQL_ROOT_PASSWORD" --silent']
       interval: 5s
       timeout: 5s
@@ -51,15 +51,15 @@ services:
       DB_NAME: ${DB_NAME:-fizyoplan}
       DB_USER: ${DB_USER:-fizyoplan}
       DB_PASSWORD: ${DB_PASSWORD}
-      DB_SYNC: 'true' # migration gelene kadar tablolar modellerden oluşturulur
+      DB_SYNC: 'true' # until migrations exist, tables are created from the models
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
       CLIENT_URL: http://localhost:${FRONTEND_PORT:-8080}
-      TRUST_PROXY: 'true' # nginx arkasında: giriş kayıtlarında gerçek IP
+      TRUST_PROXY: 'true' # behind nginx: real client IP in login records
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
     ports:
-      - '127.0.0.1:${BACKEND_PORT:-4001}:4000' # doğrudan API testi için (npm run dev'in 4000'i ile çakışmaz)
+      - '127.0.0.1:${BACKEND_PORT:-4001}:4000' # for direct API testing (does not clash with npm run dev on 4000)
     depends_on:
       mysql:
         condition: service_healthy

@@ -1,6 +1,6 @@
 import type { ActivityLevel, Difficulty, PlanStatus, PlanType, RegionCode, Role } from '../types/api';
 
-// Ekranda gösterilen Türkçe karşılıklar (tek yerde)
+// Turkish labels shown on screen (in one place)
 
 export const REGION_LABELS: Record<RegionCode, string> = {
   neck: 'Boyun',
@@ -40,7 +40,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: 'Yönetici',
 };
 
-// Backend: src/config/clinical.ts RED_FLAGS ile aynı kodlar
+// Same codes as server: src/config/clinical.ts RED_FLAGS
 export const RED_FLAG_QUESTIONS: { code: string; question: string }[] = [
   { code: 'unexplained_weight_loss', question: 'Son zamanlarda açıklanamayan kilo kaybı yaşadınız mı?' },
   { code: 'night_pain', question: 'Geceleri dinlenirken bile dinmeyen ağrınız var mı?' },
@@ -52,7 +52,7 @@ export const RED_FLAG_QUESTIONS: { code: string; question: string }[] = [
   { code: 'chest_pain', question: 'Göğüs ağrısı veya nefes darlığı yaşıyor musunuz?' },
 ];
 
-// Backend: src/config/clinical.ts (Denklem 2) ile aynı tutulmalı – ağrı ≥ θa veya zorluk ≥ θz → plan askıya
+// Keep in sync with server: src/config/clinical.ts (Equation 2) – pain ≥ θa or difficulty ≥ θz → plan suspended
 export const PAIN_THRESHOLD = 7;
 export const DIFFICULTY_THRESHOLD = 9;
 

@@ -1,11 +1,11 @@
-/* Sağlık anketi + uzman yönlendirme ekranı */
+/* Health survey + specialist referral screen */
 
 .survey {
   max-width: 820px;
   margin: 0 auto;
 }
 
-/* Adım göstergesi */
+/* Step indicator */
 .stepper {
   list-style: none;
   margin: 0;
@@ -103,7 +103,7 @@
   margin: var(--space-2) 0 0;
 }
 
-/* Aktivite kartları */
+/* Activity cards */
 .choice-grid {
   display: grid;
   gap: var(--space-3);
@@ -146,7 +146,7 @@
   color: var(--text-muted);
 }
 
-/* Ağrı bölgeleri */
+/* Pain regions */
 .pain-step {
   display: grid;
   gap: var(--space-5);
@@ -231,8 +231,8 @@
   font-weight: 600;
 }
 
-/* Kırmızı bayrak soruları */
-/* Numara legend içinde: li işareti fieldset'te legend yerine Evet/Hayır satırına hizalanıyordu */
+/* Red flag questions */
+/* Number inside the legend: in a fieldset the li marker aligned with the Evet/Hayır row instead of the legend */
 .flag-list {
   margin: 0;
   padding-left: 0;
@@ -266,7 +266,7 @@
   align-items: center;
 }
 
-/* Özet */
+/* Summary */
 .summary-list {
   margin: 0;
   display: grid;
@@ -302,7 +302,7 @@
   padding-top: var(--space-4);
 }
 
-/* Uzman yönlendirme */
+/* Specialist referral */
 .referral {
   max-width: 720px;
   margin: 0 auto;

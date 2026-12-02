@@ -15,13 +15,13 @@ import type {
 } from '../types/api';
 import { api } from './client';
 
-// Kullanıcı tarafı uçlar (admin uçları: api/admin.ts). Ayrıntı: server/API.md
+// User-facing endpoints (admin endpoints: api/admin.ts). Details: server/API.md
 
-// React Query anahtarları – geçersiz kılma (invalidate) için tek kaynak
+// React Query keys – single source for invalidation
 export const qk = {
   profile: ['profile'] as const,
   regions: ['regions'] as const,
-  plans: ['plans'] as const, // tüm plan sorgularının öneki
+  plans: ['plans'] as const, // prefix of all plan queries
   planList: (filters: object = {}) => ['plans', 'list', filters] as const,
   activePlan: ['plans', 'active'] as const,
   today: (day?: number) => ['plans', 'today', day ?? 'auto'] as const,
@@ -29,7 +29,7 @@ export const qk = {
   exercise: (id: number) => ['exercise', id] as const,
 };
 
-// Profil yoksa backend 404 döner; burada null'a çevrilir
+// The server returns 404 when there is no profile; turned into null here
 export async function getProfile(): Promise<Profile | null> {
   try {
     return (await api<{ profile: Profile }>('/profile')).profile;

@@ -6,16 +6,16 @@ import { syncDatabase } from './models';
 async function main() {
   try {
     await connectDatabase();
-    // Geliştirmede (veya DB_SYNC=true ile) tabloları modellere göre oluşturur; ileride migration'a geçilecek
+    // In development (or with DB_SYNC=true) creates tables from the models; migrations will replace this later
     if (env.NODE_ENV === 'development' || env.DB_SYNC) await syncDatabase();
   } catch (err) {
-    console.error('MySQL bağlantısı kurulamadı. `npm run db:up` ile veritabanını başlattın mı?');
+    console.error('Could not connect to MySQL. Did you start the database with `npm run db:up`?');
     console.error(err instanceof Error ? err.message : err);
     process.exit(1);
   }
 
   app.listen(env.PORT, () => {
-    console.log(`API http://localhost:${env.PORT}/api hazır`);
+    console.log(`API ready at http://localhost:${env.PORT}/api`);
   });
 }
 

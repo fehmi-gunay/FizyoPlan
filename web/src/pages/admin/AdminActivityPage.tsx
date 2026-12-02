@@ -38,8 +38,8 @@ export default function AdminActivityPage() {
     pageSize: PAGE_SIZE,
   };
 
-  // Form taslağı; "Filtrele" ile URL'ye yazılır
-  // (URL değişince, örn. geri tuşu veya "Temizle", taslak URL'den yeniden okunur)
+  // Form draft; written to the URL with "Filtrele"
+  // (when the URL changes, e.g. back button or "Temizle", the draft is re-read from the URL)
   const [draft, setDraft] = useState(() => draftFrom(params));
   const [draftParams, setDraftParams] = useState(params);
   if (draftParams !== params) {

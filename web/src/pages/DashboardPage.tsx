@@ -20,7 +20,7 @@ export default function DashboardPage() {
   if (profile.isPending) return <LoadingState />;
   if (profile.isError) return <ErrorState error={profile.error} onRetry={() => profile.refetch()} />;
 
-  // 1) Anket doldurulmamış
+  // 1) Survey not filled in
   if (!profile.data) {
     return (
       <div className="stack-lg">
@@ -61,7 +61,7 @@ export default function DashboardPage() {
 
   const { plan, day, items } = today.data;
 
-  // 2) Aktif plan yok
+  // 2) No active plan
   if (!plan) {
     if (others.isPending) return <LoadingState />;
     const draft = others.data?.find((p) => p.status === 'draft');
@@ -101,7 +101,7 @@ export default function DashboardPage() {
     );
   }
 
-  // 3) Aktif plan: bugünün egzersizleri
+  // 3) Active plan: today's exercises
   const done = items.filter((i) => i.completed).length;
   const pct = items.length ? Math.round((done / items.length) * 100) : 0;
 

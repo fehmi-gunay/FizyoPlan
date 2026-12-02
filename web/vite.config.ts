@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Geliştirmede /api istekleri backend'e (localhost:4000) yönlendirilir; CORS gerekmez.
+// In development /api requests are proxied to the server (localhost:4000); no CORS needed.
 export default defineConfig({
   plugins: [react()],
   server: {

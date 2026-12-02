@@ -7,7 +7,7 @@ function face(value: number, min: number, max: number) {
   return FACES[Math.min(FACES.length - 1, Math.round(ratio * (FACES.length - 1)))];
 }
 
-// 0-10 / 1-10 kaydırıcı: yüz ifadesi + sayı, eşik aşılınca kırmızı uyarı
+// 0-10 / 1-10 slider: face + number, red warning above the threshold
 export function RatingSlider({
   label,
   value,

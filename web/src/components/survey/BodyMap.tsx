@@ -2,7 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { REGION_LABELS } from '../../lib/labels';
 import type { RegionCode } from '../../types/api';
 
-// Basit ön görünüm vücut şeması. Bölgeler tıklanabilir ve klavyeyle (Tab + Boşluk/Enter) seçilebilir.
+// Simple front-view body map. Regions are clickable and keyboard-selectable (Tab + Space/Enter).
 export function BodyMap({ selected, onToggle }: { selected: RegionCode[]; onToggle: (code: RegionCode) => void }) {
   const isOn = (c: RegionCode) => selected.includes(c);
 
@@ -23,7 +23,7 @@ export function BodyMap({ selected, onToggle }: { selected: RegionCode[]; onTogg
 
   return (
     <svg className="body-map" viewBox="0 0 200 400" role="group" aria-label="Vücut şeması: ağrı bölgesi seçin">
-      {/* Gövde silueti (dekoratif) */}
+      {/* Body silhouette (decorative) */}
       <g className="body-shape" aria-hidden="true">
         <circle cx="100" cy="38" r="24" />
         <rect x="88" y="58" width="24" height="24" rx="6" />

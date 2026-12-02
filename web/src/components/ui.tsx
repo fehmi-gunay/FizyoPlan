@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { errorMessage } from '../api/client';
 
-// Ortak arayüz bileşenleri. Stiller: styles/global.css
+// Shared UI components. Styles: styles/global.css
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -47,7 +47,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 type AlertTone = 'info' | 'success' | 'warning' | 'danger';
 
 export function Alert({ tone = 'info', title, children }: { tone?: AlertTone; title?: string; children?: ReactNode }) {
-  // Hata ve uyarılar ekran okuyucuya hemen duyurulur
+  // Errors and warnings are announced to screen readers immediately
   const role = tone === 'danger' || tone === 'warning' ? 'alert' : 'status';
   return (
     <div className={`alert alert-${tone}`} role={role}>

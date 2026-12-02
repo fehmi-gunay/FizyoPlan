@@ -23,7 +23,7 @@ export default function AdminUsersPage() {
     mutationFn: ({ user, role }: { user: AdminUser; role: Role }) => updateUserRole(user.id, role),
     onSuccess: (updated) => {
       setNotice({ tone: 'success', text: `${updated.email} artık "${ROLE_LABELS[updated.role]}".` });
-      // Kullanıcılar, istatistikler ve aktivite kayıtları (rol değişikliği kaydı) birlikte yenilenir
+      // Users, stats and activity logs (role change entry) refresh together
       queryClient.invalidateQueries({ queryKey: adminKeys.all });
     },
     onError: (err) => setNotice({ tone: 'danger', text: errorMessage(err) }),

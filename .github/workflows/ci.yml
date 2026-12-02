@@ -1,4 +1,4 @@
-# Her push ve pull request'te: backend tip kontrolü + testler (MySQL ile), frontend derleme
+# On every push and pull request: server typecheck + tests (with MySQL), web build + lint
 name: CI
 
 on:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   server:
-    name: Backend (tip kontrolü + testler)
+    name: Server (typecheck + tests)
     runs-on: ubuntu-latest
     services:
       mysql:
@@ -46,7 +46,7 @@ jobs:
       - run: npm test
 
   web:
-    name: Frontend (derleme + lint)
+    name: Web (build + lint)
     runs-on: ubuntu-latest
     defaults:
       run:

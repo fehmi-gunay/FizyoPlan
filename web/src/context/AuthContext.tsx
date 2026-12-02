@@ -13,10 +13,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenStore.clear();
     setUser(null);
     setStatus('anonymous');
-    queryClient.clear(); // başka kullanıcının verisi önbellekte kalmasın
+    queryClient.clear(); // no other user's data stays in the cache
   }, [queryClient]);
 
-  // Sayfa yenilenince kayıtlı token ile oturumu geri yükle
+  // On page reload, restore the session from the stored token
   useEffect(() => {
     if (!tokenStore.get()) return;
     api<{ user: User }>('/auth/me')
@@ -25,8 +25,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('authenticated');
       })
       .catch((err) => {
-        // Yalnızca 401'de oturum kapanır (client UNAUTHORIZED_EVENT ile tetikler). Sunucu geçici olarak
-        // ulaşılamazsa token silinmez; kullanıcı giriş ekranını görür, sayfa yenilenince oturum geri gelir.
+        // The session ends only on 401 (client fires UNAUTHORIZED_EVENT). If the server is briefly
+        // unreachable the token is kept; the user sees the login screen and the session returns on reload.
         if (err instanceof ApiError && err.status === 401) logout();
         else setStatus('anonymous');
       });

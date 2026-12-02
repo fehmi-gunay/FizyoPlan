@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { painInfo, REFERRAL_PAIN } from '../../lib/survey';
 
-// 0-10 ağrı şiddeti kaydırıcısı: sayı + yüz ifadesi + sözel karşılık
+// 0-10 pain severity slider: number + face + verbal label
 export function PainSlider({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   const id = useId();
   const info = painInfo(value);

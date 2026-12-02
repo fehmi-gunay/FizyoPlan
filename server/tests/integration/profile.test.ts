@@ -7,7 +7,7 @@ afterAll(closeDb);
 function birthDateForAge(age: number) {
   const d = new Date();
   d.setFullYear(d.getFullYear() - age);
-  d.setDate(d.getDate() + 1); // doğum günü yarın → henüz bu yaşa girmedi
+  d.setDate(d.getDate() + 1); // birthday is tomorrow → not this age yet
   return d.toISOString().slice(0, 10);
 }
 
@@ -18,7 +18,7 @@ describe('profil / anket', () => {
     expect(res.status).toBe(404);
   });
 
-  it('PUT profili oluşturur, GET aynı veriyi döner (weightKg sayı)', async () => {
+  it('PUT creates the profile, GET returns the same data (weightKg is a number)', async () => {
     const u = await createUser();
     const put = await saveProfile(u.token, { painRegions: [{ regionCode: 'knee', severity: 3 }] });
     expect(put.status).toBe(200);
@@ -34,7 +34,7 @@ describe('profil / anket', () => {
     });
   });
 
-  it('ikinci PUT günceller ve ağrı bölgelerini baştan yazar', async () => {
+  it('a second PUT updates and rewrites the pain regions', async () => {
     const u = await createUser();
     await saveProfile(u.token, { painRegions: [{ regionCode: 'knee', severity: 3 }] });
     await saveProfile(u.token, { weightKg: 80, painRegions: [{ regionCode: 'neck', severity: 5 }] });
@@ -43,7 +43,7 @@ describe('profil / anket', () => {
     expect(res.body.profile.painRegions).toEqual([{ regionCode: 'neck', severity: 5 }]);
   });
 
-  it('18 yaş altı → 400', async () => {
+  it('under 18 → 400', async () => {
     const u = await createUser();
     const res = await saveProfile(u.token, { birthDate: birthDateForAge(18) });
     expect(res.status).toBe(400);
@@ -61,7 +61,7 @@ describe('profil / anket', () => {
     expect(res.status).toBe(400);
   });
 
-  it('kullanıcılar birbirinin profilini göremez', async () => {
+  it('users cannot see each other\'s profiles', async () => {
     const a = await createUser();
     const b = await createUser();
     await saveProfile(a.token, { weightKg: 90 });
@@ -73,14 +73,14 @@ describe('profil / anket', () => {
   });
 });
 
-describe('bölgeler ve egzersiz kütüphanesi', () => {
-  it('GET /regions herkese açık, 4 bölge', async () => {
+describe('regions and exercise library', () => {
+  it('GET /regions is public, 4 regions', async () => {
     const res = await api().get('/api/regions');
     expect(res.status).toBe(200);
     expect(res.body.regions.map((r: { code: string }) => r.code).sort()).toEqual(['knee', 'lower_back', 'neck', 'shoulder']);
   });
 
-  it('GET /exercises sadece onaylıları döner', async () => {
+  it('GET /exercises returns approved ones only', async () => {
     const u = await createUser();
     const res = await api().get('/api/exercises').set(auth(u.token));
     expect(res.status).toBe(200);
@@ -89,18 +89,18 @@ describe('bölgeler ve egzersiz kütüphanesi', () => {
     expect(titles).not.toContain('Test Onaysız Boyun');
   });
 
-  it('bölge ve zorluk filtresi çalışır', async () => {
+  it('region and difficulty filters work', async () => {
     const u = await createUser();
     const res = await api().get('/api/exercises?region=knee&difficulty=easy').set(auth(u.token));
     expect(res.body.exercises.map((e: { title: string }) => e.title)).toEqual(['Test Düz Bacak']);
   });
 
-  it('geçersiz filtre → 400', async () => {
+  it('invalid filter → 400', async () => {
     const u = await createUser();
     expect((await api().get('/api/exercises?region=el').set(auth(u.token))).status).toBe(400);
   });
 
-  it('onaysız egzersiz detayı → 404, onaylı → 200 (kontrendikasyonlarla)', async () => {
+  it('unapproved exercise detail → 404, approved → 200 (with contraindications)', async () => {
     const u = await createUser();
     const all = await api().get('/api/exercises').set(auth(u.token));
     const squat = all.body.exercises.find((e: { title: string }) => e.title === 'Test Duvar Squat');
@@ -109,7 +109,7 @@ describe('bölgeler ve egzersiz kütüphanesi', () => {
     expect(detail.body.exercise.contraindications).toEqual([{ condition: 'akut_diz' }]);
 
     const maxId = Math.max(...all.body.exercises.map((e: { id: number }) => e.id));
-    // Onaysız fixture en son eklendi → onaylıların en büyük id'sinden sonra gelir
+    // The unapproved fixture was added last → comes after the highest approved id
     expect((await api().get(`/api/exercises/${maxId + 1}`).set(auth(u.token))).status).toBe(404);
   });
 

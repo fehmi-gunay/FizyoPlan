@@ -17,7 +17,7 @@ export const todayQuerySchema = z.object({
   day: z.coerce.number().int().min(1).max(7).optional(),
 });
 
-// Öneri üreticinin (AI / kural tabanlı) JSON çıktısı için şema kontrolü (PDF Şekil 1, adım 5).
+// Schema check for the suggestion generator's (AI / rule-based) JSON output (PDF Figure 1, step 5).
 export function suggestionSchema(days: number) {
   return z.object({
     items: z

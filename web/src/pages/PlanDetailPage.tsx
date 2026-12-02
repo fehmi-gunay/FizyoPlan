@@ -19,7 +19,7 @@ export default function PlanDetailPage() {
   const isActive = plan.data?.status === 'active';
   const today = useQuery({ queryKey: qk.today(), queryFn: () => getToday(), enabled: isActive });
   const todayDay = isActive && today.data?.plan?.id === id ? today.data.day : null;
-  // Kullanıcı sekme seçmediyse aktif haftalık planda bugünün sekmesiyle aç
+  // If the user picked no tab, open today's tab in an active weekly plan
   const [pickedDay, setDay] = useState<number | null>(null);
   const day = pickedDay ?? todayDay ?? 1;
 

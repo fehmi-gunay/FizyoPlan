@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import { ZodType } from 'zod';
 import { ApiError } from '../utils/ApiError';
 
-// İstek gövdesini zod şemasıyla doğrular; başarılıysa temizlenmiş veriyi req.body'ye yazar.
+// Validates the request body with a zod schema; on success writes the cleaned data to req.body.
 export function validate(schema: ZodType) {
   return (req: Request, _res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body);

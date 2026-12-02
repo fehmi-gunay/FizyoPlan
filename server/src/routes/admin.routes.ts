@@ -8,7 +8,7 @@ const router = Router();
 
 router.use(authenticate);
 
-// Egzersiz kütüphanesi: uzman (physio) ve admin
+// Exercise library: specialist (physio) and admin
 const staff = requireRole('admin', 'physio');
 router.get('/exercises', staff, adminController.listExercises);
 router.post('/exercises', staff, validate(createExerciseSchema), adminController.createExercise);
@@ -16,13 +16,13 @@ router.put('/exercises/:id', staff, validate(updateExerciseSchema), adminControl
 router.post('/exercises/:id/approve', staff, adminController.approveExercise);
 router.post('/exercises/:id/unapprove', staff, adminController.unapproveExercise);
 
-// Kullanıcı yönetimi: yalnızca admin
+// User management: admin only
 const adminOnly = requireRole('admin');
 router.get('/users', adminOnly, adminController.listUsers);
 router.patch('/users/:id/role', adminOnly, validate(updateRoleSchema), adminController.updateUserRole);
 router.get('/audit-logs', adminOnly, adminController.listAuditLogs);
 
-// Panel özeti (yalnızca sayılar)
+// Dashboard summary (counts only)
 router.get('/stats', staff, adminController.getStats);
 
 export default router;

@@ -13,12 +13,12 @@ export async function getProfile(userId: number) {
 
   return {
     ...profile.toJSON(),
-    weightKg: Number(profile.weightKg), // DECIMAL sütunu string döner
+    weightKg: Number(profile.weightKg), // DECIMAL column comes back as a string
     painRegions: pains.map((p) => ({ regionCode: codeById.get(p.regionId), severity: p.severity })),
   };
 }
 
-// Profil yoksa oluşturur, varsa günceller; ağrı bölgelerini baştan yazar.
+// Creates the profile if missing, otherwise updates it; rewrites the pain regions from scratch.
 export async function saveProfile(userId: number, input: ProfileInput) {
   const { painRegions, ...data } = input;
 
@@ -32,7 +32,7 @@ export async function saveProfile(userId: number, input: ProfileInput) {
     const existing = await HealthProfile.findOne({ where: { userId }, transaction });
     if (existing) {
       existing.set(data);
-      // Değer aynı kalsa da anketin yeniden doldurulduğu zaman kaydedilsin (yeniden değerlendirme bunu kullanır)
+      // Record when the survey was refilled even if values are unchanged (reassessment uses this)
       existing.changed('updatedAt', true);
       await existing.save({ transaction });
     }

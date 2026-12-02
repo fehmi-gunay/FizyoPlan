@@ -17,25 +17,25 @@ const base: RiskInput = {
 };
 
 describe('assessRisk', () => {
-  it('uygun profil için ok döner', () => {
+  it('returns ok for a suitable profile', () => {
     expect(assessRisk(base)).toEqual({ level: 'ok', reasons: [] });
   });
 
-  it('DECIMAL string kilo değerini kabul eder', () => {
+  it('accepts a DECIMAL string weight', () => {
     expect(assessRisk({ ...base, weightKg: '72.0' }).level).toBe('ok');
   });
 
-  describe('değerlendirilemez', () => {
-    it('profil yoksa', () => {
+  describe('unassessable', () => {
+    it('when there is no profile', () => {
       expect(assessRisk(null).level).toBe('unassessable');
     });
-    it('ağrı bölgesi yoksa', () => {
+    it('when there is no pain region', () => {
       expect(assessRisk({ ...base, painRegions: [] }).level).toBe('unassessable');
     });
-    it('tüm bölgelerde şiddet 0 ise', () => {
+    it('when severity is 0 in all regions', () => {
       expect(assessRisk({ ...base, painRegions: [{ regionCode: 'knee', severity: 0 }] }).level).toBe('unassessable');
     });
-    it('boy geçersizse (VKİ hesaplanamaz)', () => {
+    it('when height is invalid (BMI cannot be computed)', () => {
       expect(assessRisk({ ...base, heightCm: 0 }).level).toBe('unassessable');
     });
   });
@@ -55,13 +55,13 @@ describe('assessRisk', () => {
       expect(result.reasons.length).toBeGreaterThan(0);
     });
 
-    it('birden çok nedeni birlikte listeler', () => {
+    it('lists several reasons together', () => {
       const result = assessRisk({ ...base, redFlags: ['fever'], painRegions: [{ regionCode: 'knee', severity: 9 }] });
       expect(result.reasons).toHaveLength(2);
     });
   });
 
-  it('sınır değerleri: 75 yaş ve ağrı 7 hâlâ ok', () => {
+  it('boundary values: age 75 and pain 7 are still ok', () => {
     const result = assessRisk({ ...base, birthDate: birthDateForAge(75), painRegions: [{ regionCode: 'knee', severity: 7 }] });
     expect(result.level).toBe('ok');
   });

@@ -1,4 +1,4 @@
-// Anket adım göstergesi. Geçerli adım aria-current="step" ile işaretlenir.
+// Survey step indicator. The current step is marked with aria-current="step".
 export function Stepper({ steps, current }: { steps: string[]; current: number }) {
   return (
     <nav aria-label="Anket adımları">

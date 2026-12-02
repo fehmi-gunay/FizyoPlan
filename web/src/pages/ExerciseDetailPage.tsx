@@ -18,7 +18,7 @@ import { CONDITION_OPTIONS } from '../lib/survey';
 import type { FeedbackResult } from '../types/api';
 import '../styles/plans.css';
 
-// Kontrendikasyon kodunu ankette gösterilen Türkçe karşılığına çevirir ("akut_bel_fitigi" → "Akut bel fıtığı")
+// Turns a contraindication code into the Turkish label shown in the survey ("akut_bel_fitigi" → "Akut bel fıtığı")
 function conditionLabel(code: string): string {
   return CONDITION_OPTIONS.find((o) => o.code === code)?.label ?? code.replaceAll('_', ' ');
 }
@@ -97,7 +97,7 @@ export default function ExerciseDetailPage() {
   const [pain, setPain] = useState(0);
   const [difficulty, setDifficulty] = useState(3);
   const [result, setResult] = useState<FeedbackResult | null>(null);
-  // Bugünün başlangıcı sayfa açılışında bir kez hesaplanır (render saf kalsın)
+  // Start of today is computed once on page load (keeps render pure)
   const [startOfToday] = useState(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);

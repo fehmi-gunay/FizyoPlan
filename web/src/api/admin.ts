@@ -1,7 +1,7 @@
 import type { Difficulty, Exercise, RegionCode, Role } from '../types/api';
 import { api } from './client';
 
-// Yönetim paneli uçları (server/API.md → Admin / uzman)
+// Admin panel endpoints (server/API.md → Admin / specialist)
 
 export type AuditAction =
   | 'login_success'
@@ -105,7 +105,7 @@ export const getAuditLogs = (filters: AuditFilters = {}) => api<AuditPage>(`/adm
 export const listAdminExercises = (filters: AdminExerciseFilters = {}) =>
   api<{ exercises: Exercise[] }>(`/admin/exercises${query({ ...filters })}`).then((r) => r.exercises);
 
-// Tek egzersiz ucu yok; listeden bulunur (kütüphane küçük)
+// There is no single-exercise endpoint; it is found in the list (the library is small)
 export const getAdminExercise = async (id: number) => {
   const found = (await listAdminExercises()).find((e) => e.id === id);
   if (!found) throw new Error('Egzersiz bulunamadı');
@@ -141,7 +141,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, { label: string; tone?: 'p
   exercise_unapprove: { label: 'Onay kaldırıldı', tone: 'warning' },
 };
 
-// User-Agent'tan kısa özet: "Chrome · Windows"
+// Short summary from the User-Agent: "Chrome · Windows"
 export function summarizeUserAgent(ua: string | null): string {
   if (!ua) return '–';
   const browser =

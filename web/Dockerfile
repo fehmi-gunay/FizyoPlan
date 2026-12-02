@@ -1,4 +1,4 @@
-# --- 1) Derleme: Vite ile statik dosyalar ---
+# --- 1) Build: static files with Vite ---
 FROM node:22-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
@@ -6,7 +6,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# --- 2) Sunum: nginx (statik dosyalar + /api → backend) ---
+# --- 2) Serve: nginx (static files + /api → server) ---
 FROM nginx:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf

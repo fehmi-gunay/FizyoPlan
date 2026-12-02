@@ -1,4 +1,4 @@
-// Backend DTO'ları. Kaynak: server/API.md
+// Server DTOs. Source: server/API.md
 
 export type Role = 'user' | 'admin' | 'physio';
 export type RegionCode = 'neck' | 'shoulder' | 'lower_back' | 'knee';
@@ -124,7 +124,7 @@ export type ReassessResult =
   | { canGenerate: true; message: string }
   | { canGenerate: false; riskLevel: Exclude<RiskLevel, 'ok'>; reasons: string[] };
 
-// Uzman yönlendirme ekranına (/yonlendirme) navigate state olarak geçilir
+// Passed to the specialist referral screen (/yonlendirme) as navigate state
 export interface ReferralState {
   riskLevel: Exclude<RiskLevel, 'ok'>;
   reasons: string[];
