@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
-// .env değerlerini başlangıçta doğrular; eksik/hatalı varsa uygulama açılmaz.
+// Validates env values at startup; the app does not start if any are missing or invalid.
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().default(4000),
@@ -15,22 +15,22 @@ const envSchema = z.object({
 
   JWT_SECRET: z.string().min(32, 'JWT_SECRET en az 32 karakter olmalı'),
   JWT_EXPIRES_IN: z.string().default('1d'),
-  // Migration gelene kadar: true ise açılışta tablolar modellerden oluşturulur (Docker'da açık)
+  // Until migrations exist: if true, tables are created from the models at startup (on in Docker)
   DB_SYNC: z.stringbool().default(false),
-  // Ters vekil (nginx vb.) arkasında çalışırken rate limit gerçek IP'yi görsün
+  // Behind a reverse proxy (nginx etc.) so the rate limit sees the real IP
   TRUST_PROXY: z.stringbool().default(false),
 });
 
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.error('Geçersiz ortam değişkenleri (.env):');
+  console.error('Invalid environment variables (.env):');
   console.error(z.prettifyError(parsed.error));
   process.exit(1);
 }
 
 if (parsed.data.NODE_ENV === 'production' && parsed.data.JWT_SECRET.startsWith('degistir-bunu')) {
-  console.error('Production ortamında örnek JWT_SECRET kullanılamaz');
+  console.error('The example JWT_SECRET cannot be used in production');
   process.exit(1);
 }
 

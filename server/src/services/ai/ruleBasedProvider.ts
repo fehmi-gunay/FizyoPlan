@@ -3,7 +3,7 @@ import { AiProvider, CandidateExercise, SuggestionInput } from './types';
 
 const HIGH_PAIN = 5;
 
-// Ağrı yüksekse alt sınırla başla, değilse aralığın ortasından; haftalık planda 4. günden sonra hafif artış.
+// Start at the lower bound if pain is high, otherwise mid-range; in a weekly plan, a slight increase after day 4.
 function dose(min: number, max: number, severity: number, day: number): number {
   const base = severity >= HIGH_PAIN ? min : Math.floor((min + max) / 2);
   const progressed = severity < HIGH_PAIN && day >= 4 ? base + 1 : base;
@@ -13,7 +13,7 @@ function dose(min: number, max: number, severity: number, day: number): number {
 function pickForDay(input: SuggestionInput, day: number) {
   const items = [];
   const usedToday = new Set<number>();
-  // Önce en çok ağrıyan bölge
+  // Most painful region first
   const regions = [...input.painRegions].sort((a, b) => b.severity - a.severity);
 
   for (const region of regions) {
@@ -24,7 +24,7 @@ function pickForDay(input: SuggestionInput, day: number) {
 
     const count = Math.min(clinicalConfig.maxExercisesPerRegion, pool.length);
     for (let i = 0; i < count; i++) {
-      // Günler arasında çeşitlilik için havuzda kaydır
+      // Rotate through the pool for variety across days
       const e: CandidateExercise = pool[(day - 1 + i) % pool.length];
       if (usedToday.has(e.id) || items.length >= clinicalConfig.maxItemsPerDay) continue;
       usedToday.add(e.id);
@@ -40,7 +40,7 @@ function pickForDay(input: SuggestionInput, day: number) {
   return items;
 }
 
-// AI seçilene kadar kullanılan deterministik öneri üretici.
+// Deterministic suggestion generator used until an AI is chosen.
 export const ruleBasedProvider: AiProvider = {
   name: 'rule-based',
   async suggest(input) {

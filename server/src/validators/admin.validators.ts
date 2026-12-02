@@ -21,7 +21,7 @@ const exerciseFields = {
 
 type Ranged = Partial<Record<'setsMin' | 'setsMax' | 'repsMin' | 'repsMax' | 'durationMin' | 'durationMax', number>>;
 
-// min ≤ max kontrolü; güncellemede yalnızca iki değer de gönderildiyse burada bakılır (gerisi serviste)
+// min ≤ max check; on update it runs here only if both values are sent (the rest is in the service)
 function checkRanges(v: Ranged, ctx: z.RefinementCtx) {
   for (const k of ['sets', 'reps', 'duration'] as const) {
     const min = v[`${k}Min`];
@@ -55,7 +55,7 @@ export type CreateExerciseInput = z.infer<typeof createExerciseSchema>;
 export type UpdateExerciseInput = z.infer<typeof updateExerciseSchema>;
 export type AdminExerciseQuery = z.infer<typeof adminExerciseQuerySchema>;
 
-// Tarih filtresi: 'YYYY-MM-DD' gelirse gün başı / gün sonu (yerel saat) kabul edilir
+// Date filter: 'YYYY-MM-DD' is taken as start / end of day (local time)
 const dateParam = (edge: 'start' | 'end') =>
   z
     .string()

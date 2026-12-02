@@ -13,7 +13,7 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 30_000,
       refetchOnWindowFocus: false,
-      // 4xx hatalarını tekrar deneme (yetki/doğrulama/bulunamadı)
+      // Do not retry 4xx errors (auth/validation/not found)
       retry: (count, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 2,
     },
   },

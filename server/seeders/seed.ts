@@ -21,7 +21,7 @@ const regions: { code: RegionCode; name: string }[] = [
   { code: 'knee', name: 'Diz' },
 ];
 
-// NOT: Örnek içeriktir; gerçek set/tekrar/kontrendikasyon değerleri fizyoterapist onayı gerektirir.
+// NOTE: Sample content; real set/rep/contraindication values need physiotherapist approval.
 const exercises: Record<RegionCode, SeedExercise[]> = {
   neck: [
     { title: 'Boyun Yana Esnetme', description: 'Dik oturun, kulağınızı omzunuza yaklaştırın ve bekleyin.', difficulty: 'easy', sets: [2, 3], reps: [3, 5], duration: [15, 30], contraindications: ['servikal_disk_hernisi_akut'] },
@@ -47,7 +47,7 @@ const exercises: Record<RegionCode, SeedExercise[]> = {
 
 async function seed() {
   await connectDatabase();
-  // Tablolar yoksa oluşturur, varsa dokunmaz
+  // Creates tables if missing, leaves existing ones alone
   await syncDatabase();
 
   for (const r of regions) {
@@ -80,26 +80,26 @@ async function seed() {
   }
 
   await seedAdmin();
-  console.log('Seed tamamlandı');
+  console.log('Seed completed');
 }
 
-// Opsiyonel: .env'de SEED_ADMIN_EMAIL ve SEED_ADMIN_PASSWORD varsa admin hesabı oluşturur (varsa dokunmaz)
+// Optional: creates an admin account if SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are set (leaves an existing one alone)
 async function seedAdmin() {
   const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!email || !password) return;
-  if (password.length < 12) throw new Error('SEED_ADMIN_PASSWORD en az 12 karakter olmalı');
+  if (password.length < 12) throw new Error('SEED_ADMIN_PASSWORD must be at least 12 characters');
 
   const [, created] = await User.findOrCreate({
     where: { email },
     defaults: { email, passwordHash: await bcrypt.hash(password, 12), role: 'admin' },
   });
-  console.log(created ? `Admin hesabı oluşturuldu: ${email}` : `Admin hesabı zaten var: ${email}`);
+  console.log(created ? `Admin account created: ${email}` : `Admin account already exists: ${email}`);
 }
 
 seed()
   .catch((err) => {
-    console.error('Seed hatası:', err);
+    console.error('Seed error:', err);
     process.exitCode = 1;
   })
   .finally(() => sequelize.close());

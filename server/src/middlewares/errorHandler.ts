@@ -6,7 +6,7 @@ export function notFoundHandler(req: Request, _res: Response, next: NextFunction
   next(ApiError.notFound(`Uç bulunamadı: ${req.method} ${req.originalUrl}`));
 }
 
-// body-parser hataları (bozuk JSON, çok büyük gövde) 500 değil 4xx dönmeli
+// body-parser errors (malformed JSON, body too large) must return 4xx, not 500
 function fromBodyParser(err: unknown): ApiError | null {
   const e = err as { type?: string };
   if (e?.type === 'entity.parse.failed') return ApiError.badRequest('İstek gövdesi geçerli bir JSON değil');
@@ -14,7 +14,7 @@ function fromBodyParser(err: unknown): ApiError | null {
   return null;
 }
 
-// Tüm hatalar buraya düşer ve tek formatta döner:
+// All errors end up here and are returned in one format:
 // { error: { code, message, details? } }
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   const known = err instanceof ApiError ? err : fromBodyParser(err);
@@ -24,7 +24,7 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     });
   }
 
-  // SQL hataları sağlık verisi içerebilir; production'da yalnızca hata adı loglanır
+  // SQL errors may contain health data; in production only the error name is logged
   if (env.NODE_ENV === 'production') console.error('Beklenmeyen hata:', (err as Error)?.name);
   else console.error(err);
   return res.status(500).json({

@@ -1,4 +1,4 @@
-// Backend ile tek iletişim noktası: token ekler, hataları tek tipe (ApiError) çevirir.
+// Single point of contact with the server: adds the token, turns errors into one type (ApiError).
 
 const TOKEN_KEY = 'fizyo_token';
 
@@ -14,14 +14,14 @@ export const tokenStore = {
     try {
       localStorage.setItem(TOKEN_KEY, token);
     } catch {
-      /* gizli pencere vb. – oturum yalnızca bellekte kalır */
+      /* private window etc. – the session stays in memory only */
     }
   },
   clear() {
     try {
       localStorage.removeItem(TOKEN_KEY);
     } catch {
-      /* yok say */
+      /* ignore */
     }
   },
 };
@@ -38,7 +38,7 @@ export class ApiError extends Error {
     this.details = details;
   }
 
-  // Doğrulama hatalarını alan adına göre döndürür: { email: 'mesaj' }
+  // Returns validation errors by field name: { email: 'message' }
   fieldErrors(): Record<string, string> {
     if (!Array.isArray(this.details)) return {};
     const out: Record<string, string> = {};
@@ -49,7 +49,7 @@ export class ApiError extends Error {
   }
 }
 
-// Oturum geçersizleşince AuthContext dinler ve çıkış yapar
+// When the session becomes invalid, AuthContext listens and logs out
 export const UNAUTHORIZED_EVENT = 'auth:unauthorized';
 
 type Options = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; signal?: AbortSignal };

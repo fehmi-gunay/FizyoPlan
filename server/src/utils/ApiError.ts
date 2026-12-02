@@ -1,4 +1,4 @@
-// Kontrollü hata: HTTP durum kodu + makine tarafından okunabilir kod taşır.
+// Handled error: carries an HTTP status code + a machine-readable code.
 export class ApiError extends Error {
   constructor(
     public statusCode: number,

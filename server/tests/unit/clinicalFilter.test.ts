@@ -17,21 +17,21 @@ const library = new Map([[1, entry]]);
 const item = { exerciseId: 1, day: 1, sets: 2, reps: 10, durationSec: 5 };
 
 describe('clinicalFilter (Denklem 1)', () => {
-  it('tüm koşulları sağlayan öneriyi kabul eder', () => {
+  it('accepts a suggestion that meets all conditions', () => {
     expect(clinicalFilter([item], library, [])).toEqual({ accepted: [item], rejected: [] });
   });
 
-  it('sınır değerlerini (max) kabul eder', () => {
+  it('accepts boundary values (max)', () => {
     const atMax = { ...item, sets: 3, reps: 15, durationSec: 10 };
     expect(clinicalFilter([atMax], library, []).accepted).toEqual([atMax]);
   });
 
-  it('kütüphanede olmayan egzersizi reddeder', () => {
+  it('rejects an exercise not in the library', () => {
     const { rejected } = clinicalFilter([{ ...item, exerciseId: 99 }], library, []);
     expect(rejected[0].reason).toMatch(/kütüphane/);
   });
 
-  it('kontrendikasyonla kesişeni reddeder (büyük/küçük harf duyarsız)', () => {
+  it('rejects one that overlaps a contraindication (case-insensitive)', () => {
     const { accepted, rejected } = clinicalFilter([item], library, ['AKUT_DIZ']);
     expect(accepted).toHaveLength(0);
     expect(rejected[0].reason).toMatch(/Kontrendikasyon/);
@@ -48,7 +48,7 @@ describe('clinicalFilter (Denklem 1)', () => {
     expect(rejected[0].reason).toMatch(/sınır/);
   });
 
-  it('aynı gün tekrar eden egzersizi reddeder, farklı günde kabul eder', () => {
+  it('rejects an exercise repeated on the same day, accepts it on another day', () => {
     const { accepted, rejected } = clinicalFilter([item, item, { ...item, day: 2 }], library, []);
     expect(accepted).toHaveLength(2);
     expect(rejected).toHaveLength(1);

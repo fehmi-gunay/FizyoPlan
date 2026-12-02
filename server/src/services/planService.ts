@@ -24,7 +24,7 @@ function maxDifficultyFor(severity: number, activityLevel: ActivityLevel): Diffi
   return max;
 }
 
-// Adım 3: kullanıcının ağrı bölgelerine uyan, onaylı, kontrendikasyonsuz ve zorluk sınırı içindeki egzersizler.
+// Step 3: approved exercises that match the user's pain regions, have no contraindication and are within the difficulty limit.
 async function selectCandidates(
   painRegions: { regionCode: RegionCode; severity: number }[],
   activityLevel: ActivityLevel,
@@ -53,7 +53,7 @@ async function selectCandidates(
     const contraindications = ((e as any).contraindications as ExerciseContraindication[]).map((c) => c.condition);
     if (contraindications.some((k) => conditions.has(k.toLowerCase()))) continue;
 
-    // Birden çok bölgeye uyuyorsa en yüksek ağrı şiddeti esas alınır (temkinli)
+    // If it matches several regions, the highest pain severity applies (cautious)
     const severity = Math.max(...regionCodes.map((c) => severityByRegion.get(c) ?? 0));
     const maxDifficulty = maxDifficultyFor(severity, activityLevel);
     if (DIFFICULTY_ORDER.indexOf(e.difficulty) > DIFFICULTY_ORDER.indexOf(maxDifficulty)) continue;
@@ -80,7 +80,7 @@ async function loadRiskContext(userId: number) {
   return { profile, risk };
 }
 
-// PDF Şekil 1 akışı: risk → aday seçimi → öneri → şema kontrolü → klinik doğrulama → kayıt (taslak)
+// PDF Figure 1 flow: risk → candidate selection → suggestion → schema check → clinical validation → save (draft)
 export async function generatePlan(userId: number, input: GeneratePlanInput) {
   const { profile, risk } = await loadRiskContext(userId);
   if (!profile || risk.level !== 'ok') {
@@ -148,8 +148,8 @@ export async function getPlan(userId: number, planId: number) {
   return plan;
 }
 
-// Kullanıcı onayı (adım 8): taslak plan aktif olur, önceki aktif plan tamamlanmış sayılır.
-// Profil üretimden sonra değişmiş olabileceği için risk yeniden kontrol edilir.
+// User approval (step 8): the draft plan becomes active, the previous active plan counts as completed.
+// Risk is checked again because the profile may have changed since generation.
 export async function activatePlan(userId: number, planId: number) {
   const plan = await getPlan(userId, planId);
   if (plan.status !== 'draft') {
@@ -168,7 +168,7 @@ export async function activatePlan(userId: number, planId: number) {
   return getPlan(userId, planId);
 }
 
-// Planlarım: özet liste (kalemler olmadan, kalem sayısıyla), yeniden eskiye
+// My plans: summary list (item count, no items), newest first
 export async function listPlans(userId: number, filters: ListPlansQuery) {
   const where: WhereOptions = { userId };
   if (filters.status) Object.assign(where, { status: filters.status });
@@ -195,7 +195,7 @@ export async function getActivePlan(userId: number) {
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
-// Haftalık planda gün indeksi aktif edildiği günden itibaren döner: ((gün farkı % 7) + 1)
+// In a weekly plan the day index cycles from the activation day: ((day difference % 7) + 1)
 function currentDay(plan: Plan): number {
   if (plan.type === 'daily') return 1;
   const start = startOfDay(plan.activatedAt ?? (plan.get('createdAt') as Date));
@@ -203,7 +203,7 @@ function currentDay(plan: Plan): number {
   return (((diff % 7) + 7) % 7) + 1;
 }
 
-// Bugünün egzersizleri + bugün geri bildirim verilmiş mi (completed)
+// Today's exercises + whether feedback was given today (completed)
 export async function getToday(userId: number, dayOverride?: number) {
   const plan = await Plan.findOne({ where: { userId, status: 'active' } });
   if (!plan) return { plan: null, day: null, items: [] };
@@ -235,14 +235,14 @@ export async function getToday(userId: number, dayOverride?: number) {
   };
 }
 
-// Askıdaki plan için yeniden değerlendirme: risk uygunsa plan kapanır, yeni plan üretilebilir
+// Reassessment of a suspended plan: if the risk is acceptable the plan closes and a new one can be generated
 export async function reassessPlan(userId: number, planId: number) {
   const plan = await Plan.findOne({ where: { id: planId, userId } });
   if (!plan) throw ApiError.notFound('Plan bulunamadı');
   if (plan.status !== 'suspended') throw ApiError.conflict('Yalnızca askıya alınmış plan yeniden değerlendirilebilir');
 
   const { profile, risk } = await loadRiskContext(userId);
-  // Askıya alınma ağrı/zorluk bildirimiyle oldu; kullanıcı güncel durumunu anketle yeniden bildirmeli
+  // The suspension came from a pain/difficulty report; the user must report their current state again via the survey
   const surveyUpdated = profile && plan.suspendedAt && new Date(profile.updatedAt) > plan.suspendedAt;
   if (!surveyUpdated) {
     return {

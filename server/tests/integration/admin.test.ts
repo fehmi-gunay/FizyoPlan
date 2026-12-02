@@ -33,7 +33,7 @@ const publicTitles = async () =>
   (await api().get('/api/exercises').set(auth(user.token))).body.exercises.map((e: { title: string }) => e.title);
 
 describe('yetkilendirme', () => {
-  it('normal kullanıcı admin uçlarına 403 alır', async () => {
+  it('regular user gets 403 on admin routes', async () => {
     expect((await api().get('/api/admin/exercises').set(auth(user.token))).status).toBe(403);
     expect((await create(user.token)).status).toBe(403);
     expect((await api().get('/api/admin/users').set(auth(user.token))).status).toBe(403);
@@ -43,21 +43,21 @@ describe('yetkilendirme', () => {
     expect((await api().get('/api/admin/exercises')).status).toBe(401);
   });
 
-  it('physio egzersizleri yönetebilir ama kullanıcı listesini göremez', async () => {
+  it('physio can manage exercises but cannot see the user list', async () => {
     expect((await api().get('/api/admin/exercises').set(auth(physio.token))).status).toBe(200);
     expect((await api().get('/api/admin/users').set(auth(physio.token))).status).toBe(403);
   });
 });
 
-describe('egzersiz yönetimi', () => {
-  it('oluşturulan egzersiz onaysız başlar ve kullanıcıya görünmez', async () => {
+describe('exercise management', () => {
+  it('a created exercise starts unapproved and is hidden from users', async () => {
     const res = await create(physio.token);
     expect(res.status).toBe(201);
     expect(res.body.exercise).toMatchObject({ title: 'Yeni Diz Egzersizi', approved: false });
     expect(await publicTitles()).not.toContain('Yeni Diz Egzersizi');
   });
 
-  it('admin listesi onaylı + onaysızları gösterir, approved filtresi çalışır', async () => {
+  it('admin list shows approved + unapproved, approved filter works', async () => {
     const all = await api().get('/api/admin/exercises').set(auth(admin.token));
     const titles = all.body.exercises.map((e: { title: string }) => e.title);
     expect(titles).toContain('Test Onaysız Boyun');
@@ -71,7 +71,7 @@ describe('egzersiz yönetimi', () => {
     expect(knee.body.exercises.every((e: { regions: { code: string }[] }) => e.regions.some((r) => r.code === 'knee'))).toBe(true);
   });
 
-  it('onay → kullanıcıya görünür, approvedBy onaylayan; onay kaldırma → görünmez', async () => {
+  it('approve → visible to users, approvedBy is the approver; unapprove → hidden', async () => {
     const created = (await create(physio.token, newExercise({ title: 'Onay Akışı Egzersizi' }))).body.exercise;
 
     const approved = await api().post(`/api/admin/exercises/${created.id}/approve`).set(auth(physio.token));
@@ -84,7 +84,7 @@ describe('egzersiz yönetimi', () => {
     expect(await publicTitles()).not.toContain('Onay Akışı Egzersizi');
   });
 
-  it('onaylı egzersiz düzenlenince onay düşer', async () => {
+  it('editing an approved exercise removes the approval', async () => {
     const created = (await create(physio.token, newExercise({ title: 'Düzenlenecek Egzersiz' }))).body.exercise;
     await api().post(`/api/admin/exercises/${created.id}/approve`).set(auth(physio.token));
 
@@ -108,21 +108,21 @@ describe('egzersiz yönetimi', () => {
     expect((await create(admin.token, body)).status).toBe(400);
   });
 
-  it('güncellemede tek tarafı verilen aralık mevcut değerle çelişirse 400', async () => {
+  it('update with one side of a range that conflicts with the current value → 400', async () => {
     const created = (await create(admin.token, newExercise({ title: 'Aralık Testi' }))).body.exercise;
     const res = await api().put(`/api/admin/exercises/${created.id}`).set(auth(admin.token)).send({ setsMin: 10 });
     expect(res.status).toBe(400);
   });
 
-  it('boş güncelleme → 400; olmayan egzersiz → 404', async () => {
+  it('empty update → 400; missing exercise → 404', async () => {
     const created = (await create(admin.token, newExercise({ title: 'Boş Güncelleme' }))).body.exercise;
     expect((await api().put(`/api/admin/exercises/${created.id}`).set(auth(admin.token)).send({})).status).toBe(400);
     expect((await api().post('/api/admin/exercises/999999/approve').set(auth(admin.token))).status).toBe(404);
   });
 });
 
-describe('kullanıcı yönetimi (yalnız admin)', () => {
-  it('GET /users sağlık verisi ve parola hash içermez', async () => {
+describe('user management (admin only)', () => {
+  it('GET /users has no health data or password hash', async () => {
     const res = await api().get('/api/admin/users').set(auth(admin.token));
     expect(res.status).toBe(200);
     for (const u of res.body.users) {
@@ -130,7 +130,7 @@ describe('kullanıcı yönetimi (yalnız admin)', () => {
     }
   });
 
-  it('rol değiştirme: yeni rol hemen geçerli olur', async () => {
+  it('role change: the new role applies immediately', async () => {
     const target = await createUser();
     const res = await api().patch(`/api/admin/users/${target.id}/role`).set(auth(admin.token)).send({ role: 'physio' });
     expect(res.status).toBe(200);
@@ -138,7 +138,7 @@ describe('kullanıcı yönetimi (yalnız admin)', () => {
     expect((await api().get('/api/admin/exercises').set(auth(target.token))).status).toBe(200);
   });
 
-  it('admin kendi rolünü değiştiremez → 400; geçersiz rol → 400; olmayan kullanıcı → 404', async () => {
+  it('admin cannot change own role → 400; invalid role → 400; missing user → 404', async () => {
     expect((await api().patch(`/api/admin/users/${admin.id}/role`).set(auth(admin.token)).send({ role: 'user' })).status).toBe(400);
     expect((await api().patch(`/api/admin/users/${user.id}/role`).set(auth(admin.token)).send({ role: 'superuser' })).status).toBe(400);
     expect((await api().patch('/api/admin/users/999999/role').set(auth(admin.token)).send({ role: 'user' })).status).toBe(404);

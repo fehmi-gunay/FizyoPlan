@@ -6,7 +6,7 @@ export type RiskLevel = 'ok' | 'risky' | 'unassessable';
 export interface RiskInput {
   birthDate: string;
   heightCm: number;
-  weightKg: number | string; // DECIMAL sütunu string dönebilir
+  weightKg: number | string; // DECIMAL column may come back as a string
   redFlags: string[];
   painRegions: { regionCode?: string; severity: number }[];
 }
@@ -16,8 +16,8 @@ export interface RiskResult {
   reasons: string[];
 }
 
-// Plan üretiminden önceki güvenlik kapısı: 'ok' dışındaki her sonuçta plan üretilmez,
-// kullanıcı uzmana yönlendirilir. Sistem tanı koymaz; yalnızca güvenli tarafta kalır.
+// Safety gate before plan generation: for any result other than 'ok' no plan is generated
+// and the user is referred to a specialist. The system does not diagnose; it only errs on the safe side.
 export function assessRisk(profile: RiskInput | null): RiskResult {
   if (!profile) return { level: 'unassessable', reasons: ['Sağlık anketi doldurulmamış'] };
 

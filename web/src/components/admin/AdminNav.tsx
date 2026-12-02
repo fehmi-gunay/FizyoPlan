@@ -2,7 +2,7 @@ import { NavLink } from 'react-router';
 import { useAuth } from '../../context/useAuth';
 import '../../styles/admin.css';
 
-// Yönetim sayfalarının alt menüsü. Kullanıcılar ve kayıtlar yalnızca admin rolüne açık.
+// Sub-menu of the admin pages. Users and logs are open to the admin role only.
 export function AdminNav() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';

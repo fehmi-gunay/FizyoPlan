@@ -9,16 +9,16 @@ export const sequelize = new Sequelize(env.DB_NAME, env.DB_USER, env.DB_PASSWORD
   timezone: '+03:00',
 });
 
-// Veritabanı henüz açılmadıysa (ör. Docker'da ilk açılış) birkaç kez yeniden dener
+// Retries a few times if the database is not up yet (e.g. first start in Docker)
 export async function connectDatabase(retries = 10, delayMs = 3000): Promise<void> {
   for (let attempt = 1; ; attempt++) {
     try {
       await sequelize.authenticate();
-      console.log('MySQL bağlantısı başarılı');
+      console.log('MySQL connection established');
       return;
     } catch (err) {
       if (attempt >= retries) throw err;
-      console.warn(`MySQL'e bağlanılamadı (deneme ${attempt}/${retries}), ${delayMs / 1000} sn sonra tekrar denenecek…`);
+      console.warn(`Could not connect to MySQL (attempt ${attempt}/${retries}), retrying in ${delayMs / 1000} s…`);
       await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
   }

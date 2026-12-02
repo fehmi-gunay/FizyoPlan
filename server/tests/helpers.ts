@@ -9,7 +9,7 @@ import type { UserRole } from '../src/models/User';
 export const api = () => request(app);
 
 if (sequelize.getDatabaseName() !== 'fizyoplan_test') {
-  throw new Error(`Testler yalnızca fizyoplan_test veritabanında çalışır (şu an: ${sequelize.getDatabaseName()})`);
+  throw new Error(`Tests only run on the fizyoplan_test database (current: ${sequelize.getDatabaseName()})`);
 }
 
 type FixtureExercise = {
@@ -30,7 +30,7 @@ export const FIXTURE_EXERCISES: FixtureExercise[] = [
   { title: 'Test Onaysız Boyun', region: 'neck', difficulty: 'easy', approved: false },
 ];
 
-// Tabloları sıfırlar ve bölgeler + test egzersizlerini yükler.
+// Resets the tables and loads regions + test exercises.
 export async function resetDb() {
   await syncDatabase({ force: true });
   const regions = await BodyRegion.bulkCreate([
@@ -70,11 +70,11 @@ export async function closeDb() {
 let counter = 0;
 export const PASSWORD = 'parola1234';
 
-// Kayıt olur ve token döner. Rol her istekte DB'den okunduğu için admin/physio rolü doğrudan DB'de verilir.
+// Registers and returns a token. The role is read from the DB on every request, so admin/physio is set directly in the DB.
 export async function createUser(role: UserRole = 'user') {
   const email = `kullanici${Date.now()}_${counter++}@test.com`;
   const reg = await api().post('/api/auth/register').send({ email, password: PASSWORD });
-  if (reg.status !== 201) throw new Error(`Kayıt başarısız: ${reg.status} ${JSON.stringify(reg.body)}`);
+  if (reg.status !== 201) throw new Error(`Registration failed: ${reg.status} ${JSON.stringify(reg.body)}`);
 
   if (role !== 'user') await User.update({ role }, { where: { id: reg.body.user.id } });
   return { id: reg.body.user.id as number, email, token: reg.body.token as string };

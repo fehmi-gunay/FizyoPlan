@@ -3,7 +3,7 @@ import type { Difficulty } from '../../models/Exercise';
 import type { ActivityLevel } from '../../models/HealthProfile';
 import type { PlanType } from '../../models/Plan';
 
-// Öneri üreticiye giden veri: kimlik bilgisi yok, yalnızca onaylı egzersiz ID'leri ve sınırları.
+// Data sent to the suggestion generator: no identity data, only approved exercise IDs and limits.
 export interface CandidateExercise {
   id: number;
   regionCodes: RegionCode[];
@@ -25,8 +25,8 @@ export interface SuggestionInput {
   candidates: CandidateExercise[];
 }
 
-// Gerçek AI (Aşama 8) ve kural tabanlı yedek bu arayüzü uygular.
-// Çıktı `unknown` döner; güvenilmez kabul edilir ve şema + klinik kontrolden geçer.
+// The real AI (Stage 8) and the rule-based fallback implement this interface.
+// Output is `unknown`; it is treated as untrusted and goes through schema + clinical checks.
 export interface AiProvider {
   name: string;
   suggest(input: SuggestionInput): Promise<unknown>;

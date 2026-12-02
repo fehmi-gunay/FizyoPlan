@@ -23,7 +23,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(KEY, JSON.stringify(prefs));
     } catch {
-      /* yok say */
+      /* ignore */
     }
   }, [prefs]);
 

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Tasarım tokenları – sakin, güven veren sağlık teması (tek vurgu: teal)
-   Temalar: açık (varsayılan) · koyu (sistem veya data-theme="dark") · yüksek kontrast
+   Design tokens – calm, trustworthy health theme (single accent: teal)
+   Themes: light (default) · dark (system or data-theme="dark") · high contrast
    ========================================================================== */
 :root {
   --bg: #f6f8f8;
@@ -33,7 +33,7 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --tap: 44px; /* en küçük dokunma hedefi */
+  --tap: 44px; /* minimum tap target */
   --content: 1080px;
 
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -90,7 +90,7 @@
   color-scheme: dark;
 }
 
-/* Yüksek kontrast: siyah zemin, beyaz metin, sarı vurgu, kalın kenarlar */
+/* High contrast: black background, white text, yellow accent, thick borders */
 :root[data-theme='contrast'] {
   --bg: #000000;
   --surface: #000000;
@@ -208,7 +208,7 @@ iframe {
 }
 
 /* ==========================================================================
-   Yerleşim yardımcıları
+   Layout helpers
    ========================================================================== */
 .container {
   width: 100%;
@@ -271,7 +271,7 @@ iframe {
 }
 
 /* ==========================================================================
-   Uygulama kabuğu
+   App shell
    ========================================================================== */
 .app {
   min-height: 100vh;
@@ -383,7 +383,7 @@ iframe {
 }
 
 /* ==========================================================================
-   Bileşenler
+   Components
    ========================================================================== */
 .card {
   background: var(--surface);

@@ -8,7 +8,7 @@ import { Field } from '../components/form';
 import { Alert, Button, Card } from '../components/ui';
 import { useAuth } from '../context/useAuth';
 
-// Backend kuralıyla aynı: 8-72 karakter, en az bir harf ve bir rakam
+// Same rule as the server: 8-72 characters, at least one letter and one digit
 const schema = z
   .object({
     email: z.email('Geçerli bir e-posta girin'),
@@ -39,7 +39,7 @@ export default function RegisterPage() {
     setServerError(null);
     try {
       await registerUser(email, password);
-      navigate('/anket', { replace: true }); // yeni kullanıcı önce anketi doldurur
+      navigate('/anket', { replace: true }); // a new user fills in the survey first
     } catch (err) {
       const fields = err instanceof ApiError ? err.fieldErrors() : {};
       if (fields.email) setError('email', { message: fields.email });

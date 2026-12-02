@@ -5,7 +5,7 @@ import { Badge } from '../ui';
 
 const DIFFICULTY_TONE = { easy: 'success', medium: 'warning', hard: 'danger' } as const;
 
-// Plan kalemi kartı: egzersiz detayına (kalem ve plan bağlamıyla) gider
+// Plan item card: links to the exercise detail (with item and plan context)
 export function ExerciseCard({ item, planId, completed }: { item: PlanItem; planId: number; completed?: boolean }) {
   const last = item.feedback?.at(-1);
   return (

@@ -3,7 +3,7 @@ import { sequelize } from '../config/database';
 
 const router = Router();
 
-// GET /api/health -> sunucu ve veritabanı ayakta mı?
+// GET /api/health -> are the server and database up?
 router.get('/', async (_req, res) => {
   let db: 'up' | 'down' = 'up';
   try {

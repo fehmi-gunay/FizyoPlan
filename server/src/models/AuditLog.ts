@@ -16,7 +16,7 @@ export const AUDIT_ACTIONS = [
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
-// Güvenlik amaçlı giriş/aktivite kaydı. Sağlık verisi içermez.
+// Login/activity log for security. Contains no health data.
 export class AuditLog extends Model<InferAttributes<AuditLog>, InferCreationAttributes<AuditLog>> {
   declare id: CreationOptional<number>;
   declare userId: ForeignKey<User['id']> | null;

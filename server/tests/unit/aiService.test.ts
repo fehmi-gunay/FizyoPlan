@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 describe('requestSuggestion', () => {
-  it('geçerli öneriyi döner', async () => {
+  it('returns a valid suggestion', async () => {
     setProvider({ name: 'sahte', suggest: async () => ({ items: [validItem] }) });
     await expect(requestSuggestion(input)).resolves.toEqual({ items: [validItem] });
   });
@@ -38,7 +38,7 @@ describe('requestSuggestion', () => {
     await expect(requestSuggestion(input)).rejects.toMatchObject({ statusCode: 502, code: 'SUGGESTION_INVALID' });
   });
 
-  it('sağlayıcı hatası → 502 SUGGESTION_FAILED', async () => {
+  it('provider error → 502 SUGGESTION_FAILED', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     setProvider({
       name: 'sahte',
@@ -49,7 +49,7 @@ describe('requestSuggestion', () => {
     await expect(requestSuggestion(input)).rejects.toMatchObject({ statusCode: 502, code: 'SUGGESTION_FAILED' });
   });
 
-  it('zaman aşımı → 504 SUGGESTION_TIMEOUT', async () => {
+  it('timeout → 504 SUGGESTION_TIMEOUT', async () => {
     clinicalConfig.aiTimeoutMs = 50;
     setProvider({ name: 'yavaş', suggest: () => new Promise((r) => setTimeout(() => r({ items: [] }), 500)) });
     await expect(requestSuggestion(input)).rejects.toMatchObject({ statusCode: 504, code: 'SUGGESTION_TIMEOUT' });

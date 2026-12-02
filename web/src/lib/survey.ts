@@ -1,6 +1,6 @@
-// Anket ve profil ekranlarında kullanılan yardımcılar
+// Helpers used by the survey and profile screens
 
-// Backend egzersiz kontrendikasyon kodlarıyla eşleşen, kullanıcıya anlaşılır tanı seçenekleri
+// User-friendly diagnosis options that match the server's exercise contraindication codes
 export const CONDITION_OPTIONS: { code: string; label: string }[] = [
   { code: 'akut_bel_fitigi', label: 'Akut bel fıtığı' },
   { code: 'servikal_disk_hernisi_akut', label: 'Akut boyun fıtığı' },
@@ -32,7 +32,7 @@ export function bmiLabel(value: number): string {
   return 'Obez';
 }
 
-// Ağrı şiddeti için sözel karşılık + yüz ifadesi (ekran okuyucuya sözel kısım okunur)
+// Verbal label + face for pain severity (screen readers read the verbal part)
 export function painInfo(severity: number): { label: string; face: string } {
   if (severity === 0) return { label: 'Ağrı yok', face: '😀' };
   if (severity <= 3) return { label: 'Hafif ağrı', face: '🙂' };
@@ -44,7 +44,7 @@ export function painInfo(severity: number): { label: string; face: string } {
 // Backend: clinicalConfig.referralPainSeverity
 export const REFERRAL_PAIN = 8;
 
-// ?donus= parametresi yalnızca uygulama içi adres olabilir (açık yönlendirme engeli)
+// The ?donus= parameter may only be an in-app path (prevents open redirects)
 export function safeReturnPath(value: string | null): string | null {
   if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null;
   return value;

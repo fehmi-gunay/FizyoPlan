@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../ui';
 
-// Tutma süresi zamanlayıcısı (geri sayım) – sesli uyarı yok, bitince ekran okuyucuya duyurulur
+// Hold-time timer (countdown) – no sound, announced to screen readers when done
 export function HoldTimer({ seconds }: { seconds: number }) {
   const [left, setLeft] = useState(seconds);
   const [running, setRunning] = useState(false);
@@ -36,7 +36,7 @@ export function HoldTimer({ seconds }: { seconds: number }) {
       <div className="timer-display" aria-hidden="true">
         {String(Math.floor(left / 60)).padStart(2, '0')}:{String(left % 60).padStart(2, '0')}
       </div>
-      {/* Her saniye değil, yalnızca durum değişince duyur */}
+      {/* Announce only on state change, not every second */}
       <span className="sr-only" aria-live="polite">
         {left === 0 ? 'Süre doldu' : running ? '' : `${left} saniye`}
       </span>

@@ -2,7 +2,7 @@ import { CreationOptional, DataTypes, ForeignKey, InferAttributes, InferCreation
 import { sequelize } from '../config/database';
 import { Exercise } from './Exercise';
 
-// K(e): egzersizin kontrendikasyon kümesi (kullanıcının conditions/redFlags değerleriyle karşılaştırılır)
+// K(e): the exercise's contraindication set (compared with the user's conditions/redFlags)
 export class ExerciseContraindication extends Model<
   InferAttributes<ExerciseContraindication>,
   InferCreationAttributes<ExerciseContraindication>

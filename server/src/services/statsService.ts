@@ -16,7 +16,7 @@ async function countBy<K extends string>(model: typeof User | typeof Plan, field
   return out;
 }
 
-// Yönetim paneli özeti: yalnızca sayılar, kişisel veri yok
+// Admin dashboard summary: counts only, no personal data
 export async function getStats() {
   const now = Date.now();
   const last7 = new Date(now - 7 * DAY);

@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-// Erişilebilirlik tercihleri (PDF hedef 5): yazı boyutu ve tema. Tarayıcıda saklanır.
+// Accessibility preferences (PDF goal 5): font size and theme. Stored in the browser.
 export type Theme = 'system' | 'light' | 'dark' | 'contrast';
 export const FONT_SCALES = [0.9, 1, 1.15, 1.3, 1.5] as const;
 
@@ -20,6 +20,6 @@ export const PreferencesContext = createContext<PrefsValue | null>(null);
 
 export function usePreferences(): PrefsValue {
   const ctx = useContext(PreferencesContext);
-  if (!ctx) throw new Error('usePreferences, PreferencesProvider içinde kullanılmalı');
+  if (!ctx) throw new Error('usePreferences must be used inside PreferencesProvider');
   return ctx;
 }

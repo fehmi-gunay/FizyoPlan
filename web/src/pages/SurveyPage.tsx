@@ -82,7 +82,7 @@ function SurveyForm({ profile }: { profile: Profile | null }) {
   const [saved, setSaved] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
-  // Doğum tarihi en fazla bugün olabilir (yerel tarih; toISOString UTC'ye göre bir gün geride kalabilir)
+  // Birth date can be today at most (local date; toISOString can be a day behind because of UTC)
   const [today] = useState(() => new Date().toLocaleDateString('en-CA'));
 
   const {
@@ -102,7 +102,7 @@ function SurveyForm({ profile }: { profile: Profile | null }) {
     },
   });
 
-  // Adım değişince başlığa odaklan (ekran okuyucu ve klavye kullanıcıları için)
+  // Focus the heading when the step changes (for screen reader and keyboard users)
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
@@ -117,7 +117,7 @@ function SurveyForm({ profile }: { profile: Profile | null }) {
   const back = () => setStep((s) => Math.max(s - 1, 0));
 
   const onSubmit = handleSubmit((v) => {
-    // Listede olmayan, daha önce kayıtlı tanılar korunur
+    // Previously saved diagnoses that are not in the list are kept
     const extra = profile?.conditions.filter((c) => !CONDITION_CODES.includes(c)) ?? [];
     save.mutate({
       birthDate: v.birthDate,

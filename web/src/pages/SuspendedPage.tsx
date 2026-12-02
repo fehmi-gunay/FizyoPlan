@@ -28,7 +28,7 @@ export default function SuspendedPage() {
 
   const r = reassess.data;
 
-  // Yeniden değerlendirme olumlu: plan kapandı, yeni plan oluşturulabilir
+  // Reassessment passed: the plan is closed, a new plan can be created
   if (r?.canGenerate) {
     return (
       <div className="stack-lg">

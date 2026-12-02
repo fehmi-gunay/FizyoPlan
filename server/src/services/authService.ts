@@ -7,7 +7,7 @@ import { ApiError } from '../utils/ApiError';
 import { anonymizeUser, logEvent, RequestContext } from './auditService';
 
 const BCRYPT_ROUNDS = 12;
-// Kullanıcı yokken de bcrypt çalışsın diye: yanıt süresinden e-postanın kayıtlı olup olmadığı anlaşılmaz
+// Run bcrypt even when the user does not exist, so response time does not reveal whether the email is registered
 const DUMMY_HASH = bcrypt.hashSync('zamanlama-saldirisina-karsi', BCRYPT_ROUNDS);
 
 export interface PublicUser {
@@ -32,8 +32,8 @@ function signToken(user: User): string {
   } as SignOptions);
 }
 
-// Token yalnızca kimliği taşır; rol her istekte veritabanından okunur,
-// böylece rol değişikliği veya hesap silme hemen geçerli olur.
+// The token carries only the id; the role is read from the database on every request,
+// so a role change or account deletion takes effect immediately.
 export async function verifyToken(token: string): Promise<TokenPayload> {
   let id: unknown;
   try {
@@ -60,7 +60,7 @@ export async function register(input: RegisterInput, ctx: RequestContext = {}) {
 
 export async function login(input: LoginInput, ctx: RequestContext = {}) {
   const user = await User.findOne({ where: { email: input.email } });
-  // Hangisinin yanlış olduğunu belli etmemek için tek mesaj
+  // One message so it does not reveal which one was wrong
   const ok = await bcrypt.compare(input.password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok) {
     await logEvent({ action: 'login_failed', userId: user?.id ?? null, email: input.email, ...ctx });
@@ -80,7 +80,7 @@ export async function getCurrentUser(id: number): Promise<PublicUser> {
 async function verifyPassword(id: number, password: string): Promise<User> {
   const user = await User.findByPk(id);
   if (!user) throw ApiError.unauthorized('Kullanıcı bulunamadı');
-  // 401 değil: oturum geçerli, yalnızca onay parolası yanlış (frontend oturumu kapatmasın)
+  // Not 401: the session is valid, only the confirmation password is wrong (the web app must not log out)
   if (!(await bcrypt.compare(password, user.passwordHash))) throw new ApiError(403, 'INVALID_PASSWORD', 'Parola hatalı');
   return user;
 }
@@ -91,11 +91,11 @@ export async function changePassword(id: number, input: ChangePasswordInput, ctx
   await logEvent({ action: 'password_change', userId: user.id, email: user.email, ...ctx });
 }
 
-// KVKK: hesap ve bağlı tüm sağlık verileri (profil, ağrı bölgeleri, planlar, geri bildirimler) silinir.
+// KVKK: the account and all linked health data (profile, pain regions, plans, feedback) are deleted.
 export async function deleteAccount(id: number, input: DeleteAccountInput, ctx: RequestContext = {}) {
   const user = await verifyPassword(id, input.password);
   await anonymizeUser(user.id);
   await user.destroy();
-  // Silinen hesabın kaydında kimlik bilgisi tutulmaz (yalnızca işlem + zaman)
+  // The log entry for a deleted account keeps no identity data (only action + time)
   await logEvent({ action: 'account_delete', ip: ctx.ip, userAgent: ctx.userAgent });
 }

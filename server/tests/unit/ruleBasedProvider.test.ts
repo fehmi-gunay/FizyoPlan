@@ -44,11 +44,11 @@ type Items = { items: { exerciseId: number; day: number; sets: number; reps: num
 const suggest = async (over: Partial<SuggestionInput> = {}) => (await ruleBasedProvider.suggest(input(over))) as Items;
 
 describe('ruleBasedProvider', () => {
-  it('şema kontrolünden geçen çıktı üretir', async () => {
+  it('produces output that passes the schema check', async () => {
     expect(suggestionSchema(7).safeParse(await suggest()).success).toBe(true);
   });
 
-  it('haftalık planda 7 günün hepsini doldurur, günlükte sadece gün 1', async () => {
+  it('fills all 7 days in a weekly plan, only day 1 in a daily plan', async () => {
     const weekly = await suggest();
     expect(new Set(weekly.items.map((i) => i.day))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7]));
     const daily = await suggest({ planType: 'daily', days: 1 });
@@ -56,7 +56,7 @@ describe('ruleBasedProvider', () => {
     expect(daily.items.every((i) => i.day === 1)).toBe(true);
   });
 
-  it('set/tekrar/süre her zaman egzersiz sınırları içinde', async () => {
+  it('sets/reps/duration always within the exercise limits', async () => {
     for (const severity of [1, 4, 5, 7]) {
       const out = await suggest({ painRegions: [{ regionCode: 'lower_back', severity }] });
       for (const i of out.items) {
@@ -71,7 +71,7 @@ describe('ruleBasedProvider', () => {
     }
   });
 
-  it('yüksek ağrıda alt sınırla başlar', async () => {
+  it('starts at the lower bound when pain is high', async () => {
     const out = await suggest({ painRegions: [{ regionCode: 'lower_back', severity: 6 }] });
     for (const i of out.items) {
       const e = byId.get(i.exerciseId)!;
@@ -79,13 +79,13 @@ describe('ruleBasedProvider', () => {
     }
   });
 
-  it('sadece kullanıcının ağrı bölgesinden seçer ve bölge başına sınırı aşmaz', async () => {
+  it('picks only from the user\'s pain regions and stays within the per-region limit', async () => {
     const out = await suggest({ planType: 'daily', days: 1 });
     expect(out.items.every((i) => byId.get(i.exerciseId)!.regionCodes.includes('lower_back'))).toBe(true);
     expect(out.items.length).toBeLessThanOrEqual(clinicalConfig.maxExercisesPerRegion);
   });
 
-  it('günlük toplam maxItemsPerDay sınırını ve aynı gün tekrarı aşmaz', async () => {
+  it('stays within maxItemsPerDay and has no same-day repeats', async () => {
     const out = await suggest({
       painRegions: [
         { regionCode: 'lower_back', severity: 3 },
@@ -101,7 +101,7 @@ describe('ruleBasedProvider', () => {
     }
   });
 
-  it('aday yoksa boş liste döner', async () => {
+  it('returns an empty list when there are no candidates', async () => {
     expect((await suggest({ candidates: [] })).items).toEqual([]);
   });
 });

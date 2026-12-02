@@ -8,7 +8,7 @@ afterAll(closeDb);
 type Item = { id: number; day: number };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// Kullanıcı + profil + plan; activate=true ise aktif edilir
+// User + profile + plan; activated if activate=true
 async function userWithPlan(opts: { type?: 'daily' | 'weekly'; activate?: boolean } = {}) {
   const u = await createUser();
   await saveProfile(u.token);
@@ -22,7 +22,7 @@ const feedback = (token: string, itemId: number, body: object) =>
   api().post(`/api/plan-items/${itemId}/feedback`).set(auth(token)).send(body);
 
 describe('POST /api/plan-items/:id/feedback (Denklem 2)', () => {
-  it('eşik altı bildirim → 201, plan aktif kalır', async () => {
+  it('report below threshold → 201, plan stays active', async () => {
     const u = await userWithPlan();
     const res = await feedback(u.token, u.plan.items[0].id, { pain: 2, difficulty: 4 });
     expect(res.status).toBe(201);
@@ -44,7 +44,7 @@ describe('POST /api/plan-items/:id/feedback (Denklem 2)', () => {
     expect(plan.body.plan.status).toBe('suspended');
   });
 
-  it('eşiğin hemen altı askıya almaz', async () => {
+  it('just below the threshold does not suspend', async () => {
     const u = await userWithPlan();
     const res = await feedback(u.token, u.plan.items[0].id, {
       pain: clinicalConfig.painThreshold - 1,
@@ -53,7 +53,7 @@ describe('POST /api/plan-items/:id/feedback (Denklem 2)', () => {
     expect(res.body.suspended).toBe(false);
   });
 
-  it('askıdaki plana yeni bildirim → 409', async () => {
+  it('new report on a suspended plan → 409', async () => {
     const u = await userWithPlan();
     await feedback(u.token, u.plan.items[0].id, { pain: 9, difficulty: 1 });
     const res = await feedback(u.token, u.plan.items[1].id, { pain: 1, difficulty: 1 });
@@ -65,7 +65,7 @@ describe('POST /api/plan-items/:id/feedback (Denklem 2)', () => {
     expect((await feedback(u.token, u.plan.items[0].id, { pain: 1, difficulty: 1 })).status).toBe(409);
   });
 
-  it('başka kullanıcının kalemi → 404, olmayan kalem → 404, geçersiz id → 400', async () => {
+  it('another user\'s item → 404, missing item → 404, invalid id → 400', async () => {
     const owner = await userWithPlan();
     const other = await createUser();
     expect((await feedback(other.token, owner.plan.items[0].id, { pain: 1, difficulty: 1 })).status).toBe(404);
@@ -92,7 +92,7 @@ describe('POST /api/plan-items/:id/feedback (Denklem 2)', () => {
 });
 
 describe('plan listeleme', () => {
-  it('GET /plans yeniden eskiye, itemCount ile; status/type filtresi', async () => {
+  it('GET /plans newest first, with itemCount; status/type filter', async () => {
     const u = await createUser();
     await saveProfile(u.token);
     const weekly = (await api().post('/api/plans/generate').set(auth(u.token)).send({ type: 'weekly' })).body.plan;
@@ -111,14 +111,14 @@ describe('plan listeleme', () => {
     expect(dailies.body.plans.map((p: { id: number }) => p.id)).toEqual([daily.id]);
   });
 
-  it('başka kullanıcının planları listelenmez; geçersiz filtre → 400', async () => {
+  it('another user\'s plans are not listed; invalid filter → 400', async () => {
     await userWithPlan();
     const other = await createUser();
     expect((await api().get('/api/plans').set(auth(other.token))).body.plans).toEqual([]);
     expect((await api().get('/api/plans?status=bilinmeyen').set(auth(other.token))).status).toBe(400);
   });
 
-  it('GET /plans/active: yoksa {plan:null}, varsa kalemleriyle plan', async () => {
+  it('GET /plans/active: {plan:null} if none, otherwise the plan with items', async () => {
     const empty = await createUser();
     const none = await api().get('/api/plans/active').set(auth(empty.token));
     expect(none.status).toBe(200);
@@ -141,14 +141,14 @@ describe('plan listeleme', () => {
 });
 
 describe('GET /api/plans/active/today', () => {
-  it('aktif plan yoksa boş yanıt', async () => {
+  it('empty response when there is no active plan', async () => {
     const u = await createUser();
     const res = await api().get('/api/plans/active/today').set(auth(u.token));
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ plan: null, day: null, items: [] });
   });
 
-  it('haftalık plan: aktif edildiği gün = gün 1; ?day ile başka gün', async () => {
+  it('weekly plan: activation day = day 1; ?day selects another day', async () => {
     const u = await userWithPlan();
     const today = await api().get('/api/plans/active/today').set(auth(u.token));
     expect(today.body.day).toBe(1);
@@ -159,7 +159,7 @@ describe('GET /api/plans/active/today', () => {
     expect(day3.body.items.map((i: Item) => i.id).sort()).toEqual(u.plan.items.filter((i) => i.day === 3).map((i) => i.id).sort());
   });
 
-  it('bugün bildirim verilen kalem completed olur', async () => {
+  it('an item reported today is completed', async () => {
     const u = await userWithPlan();
     const first = u.plan.items.find((i) => i.day === 1)!;
     await feedback(u.token, first.id, { pain: 1, difficulty: 2 });
@@ -171,13 +171,13 @@ describe('GET /api/plans/active/today', () => {
     expect(res.body.items.filter((i: { completed: boolean }) => !i.completed).length).toBe(res.body.items.length - 1);
   });
 
-  it('günlük planda day her zaman 1', async () => {
+  it('day is always 1 in a daily plan', async () => {
     const u = await userWithPlan({ type: 'daily' });
     const res = await api().get('/api/plans/active/today?day=5').set(auth(u.token));
     expect(res.body.day).toBe(1);
   });
 
-  it('day 1-7 dışı → 400', async () => {
+  it('day outside 1-7 → 400', async () => {
     const u = await userWithPlan();
     expect((await api().get('/api/plans/active/today?day=8').set(auth(u.token))).status).toBe(400);
     expect((await api().get('/api/plans/active/today?day=0').set(auth(u.token))).status).toBe(400);
@@ -191,25 +191,25 @@ describe('POST /api/plans/:id/reassess', () => {
     return u;
   }
 
-  it('askıda olmayan plan → 409', async () => {
+  it('plan not suspended → 409', async () => {
     const u = await userWithPlan();
     expect((await api().post(`/api/plans/${u.plan.id}/reassess`).set(auth(u.token))).status).toBe(409);
   });
 
-  it('başka kullanıcının planı → 404', async () => {
+  it('another user\'s plan → 404', async () => {
     const u = await suspendedPlan();
     const other = await createUser();
     expect((await api().post(`/api/plans/${u.plan.id}/reassess`).set(auth(other.token))).status).toBe(404);
   });
 
-  it('anket yeniden doldurulmadıysa canGenerate=false (unassessable)', async () => {
+  it('survey not refilled → canGenerate=false (unassessable)', async () => {
     const u = await suspendedPlan();
     const res = await api().post(`/api/plans/${u.plan.id}/reassess`).set(auth(u.token));
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ canGenerate: false, riskLevel: 'unassessable' });
   });
 
-  it('anket güncellendi ve risk uygun → canGenerate=true, plan completed', async () => {
+  it('survey updated and risk ok → canGenerate=true, plan completed', async () => {
     const u = await suspendedPlan();
     await sleep(1100); // DATETIME saniye hassasiyeti
     await saveProfile(u.token, { painRegions: [{ regionCode: 'lower_back', severity: 2 }] });
@@ -219,7 +219,7 @@ describe('POST /api/plans/:id/reassess', () => {
     expect((await api().get(`/api/plans/${u.plan.id}`).set(auth(u.token))).body.plan.status).toBe('completed');
   });
 
-  it('anket güncellendi ama riskli → canGenerate=false, plan askıda kalır', async () => {
+  it('survey updated but risky → canGenerate=false, plan stays suspended', async () => {
     const u = await suspendedPlan();
     await sleep(1100);
     await saveProfile(u.token, { painRegions: [{ regionCode: 'lower_back', severity: 9 }] });

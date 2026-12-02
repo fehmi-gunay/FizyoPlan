@@ -16,8 +16,8 @@ const logs = (token: string, query = '') => api().get(`/api/admin/audit-logs${qu
 const login = (email: string, password: string) =>
   api().post('/api/auth/login').set('User-Agent', 'vitest-agent').send({ email, password });
 
-describe('aktivite kaydı oluşturma', () => {
-  it('kayıt, başarılı ve başarısız giriş kaydedilir (IP + tarayıcı ile)', async () => {
+describe('activity log creation', () => {
+  it('register, successful and failed login are logged (with IP + browser)', async () => {
     const u = await createUser();
     expect((await login(u.email, 'yanlisParola1')).status).toBe(401);
     expect((await login(u.email, PASSWORD)).status).toBe(200);
@@ -29,14 +29,14 @@ describe('aktivite kaydı oluşturma', () => {
     expect(rows[2].ip).toBeTruthy();
   });
 
-  it('kayıtlı olmayan e-postayla deneme de kaydedilir (userId boş)', async () => {
+  it('an attempt with an unregistered email is logged too (userId null)', async () => {
     await login('olmayan@test.com', 'herhangi1');
     const row = await AuditLog.findOne({ where: { email: 'olmayan@test.com' } });
     expect(row?.action).toBe('login_failed');
     expect(row?.userId).toBeNull();
   });
 
-  it('parola değişikliği, rol değişikliği ve egzersiz işlemleri kaydedilir', async () => {
+  it('password change, role change and exercise actions are logged', async () => {
     const u = await createUser();
     await api().put('/api/auth/password').set(auth(u.token)).send({ currentPassword: PASSWORD, newPassword: 'yeniParola99' });
     await api().patch(`/api/admin/users/${u.id}/role`).set(auth(admin.token)).send({ role: 'physio' });
@@ -70,7 +70,7 @@ describe('aktivite kaydı oluşturma', () => {
     }
   });
 
-  it('hesap silinince eski kayıtlarda e-posta ve kullanıcı bağı kalmaz', async () => {
+  it('after account deletion old records keep no email or user link', async () => {
     const u = await createUser();
     await login(u.email, PASSWORD);
     expect((await api().delete('/api/auth/me').set(auth(u.token)).send({ password: PASSWORD })).status).toBe(204);
@@ -84,14 +84,14 @@ describe('aktivite kaydı oluşturma', () => {
 });
 
 describe('GET /api/admin/audit-logs', () => {
-  it('yalnız admin erişir', async () => {
+  it('admin only', async () => {
     const u = await createUser();
     expect((await logs(physio.token)).status).toBe(403);
     expect((await logs(u.token)).status).toBe(403);
     expect((await api().get('/api/admin/audit-logs')).status).toBe(401);
   });
 
-  it('yeniden eskiye sıralı, kullanıcı bilgisiyle döner', async () => {
+  it('returns newest first, with user info', async () => {
     const res = await logs(admin.token);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ page: 1, pageSize: 25 });
@@ -102,7 +102,7 @@ describe('GET /api/admin/audit-logs', () => {
     expect(Object.keys(withUser.user).sort()).toEqual(['email', 'id', 'role']);
   });
 
-  it('işlem, kullanıcı ve e-posta filtresi', async () => {
+  it('action, user and email filters', async () => {
     const failed = await logs(admin.token, '?action=login_failed');
     expect(failed.body.logs.length).toBeGreaterThan(0);
     expect(failed.body.logs.every((l: { action: string }) => l.action === 'login_failed')).toBe(true);
@@ -114,7 +114,7 @@ describe('GET /api/admin/audit-logs', () => {
     expect(byEmail.body.total).toBe(1);
   });
 
-  it('sayfalama: toplam sabit, sayfalar çakışmaz', async () => {
+  it('pagination: total is stable, pages do not overlap', async () => {
     const p1 = await logs(admin.token, '?pageSize=2&page=1');
     const p2 = await logs(admin.token, '?pageSize=2&page=2');
     expect(p1.body.logs).toHaveLength(2);
@@ -123,7 +123,7 @@ describe('GET /api/admin/audit-logs', () => {
     expect(p2.body.logs.some((l: { id: number }) => ids1.includes(l.id))).toBe(false);
   });
 
-  it('tarih aralığı filtresi ve geçersiz sorgular', async () => {
+  it('date range filter and invalid queries', async () => {
     expect((await logs(admin.token, '?from=2000-01-01&to=2000-01-02')).body.total).toBe(0);
     const today = new Date().toISOString().slice(0, 10);
     expect((await logs(admin.token, `?from=${today}`)).body.total).toBeGreaterThan(0);
@@ -134,14 +134,14 @@ describe('GET /api/admin/audit-logs', () => {
 });
 
 describe('GET /api/admin/stats', () => {
-  it('admin ve physio erişir, kullanıcı 403', async () => {
+  it('admin and physio have access, user gets 403', async () => {
     const u = await createUser();
     expect((await api().get('/api/admin/stats').set(auth(admin.token))).status).toBe(200);
     expect((await api().get('/api/admin/stats').set(auth(physio.token))).status).toBe(200);
     expect((await api().get('/api/admin/stats').set(auth(u.token))).status).toBe(403);
   });
 
-  it('şekil ve sayılar tutarlı', async () => {
+  it('shape and counts are consistent', async () => {
     const u = await createUser();
     await saveProfile(u.token);
     const gen = await api().post('/api/plans/generate').set(auth(u.token)).send({ type: 'daily' });

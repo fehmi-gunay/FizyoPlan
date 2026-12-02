@@ -5,7 +5,7 @@ import { UserRole } from '../models/User';
 import { ApiError } from '../utils/ApiError';
 import { logEvent, RequestContext } from './auditService';
 
-// İşlemi yapan uzman/admin (aktivite kaydı için)
+// The specialist/admin performing the action (for the activity log)
 export interface Actor extends RequestContext {
   id: number;
 }
@@ -26,7 +26,7 @@ const includes = (region?: string) => [
   { model: ExerciseContraindication, as: 'contraindications', attributes: ['condition'] },
 ];
 
-// Uzman paneli: onaylı + onaysız tüm egzersizler
+// Specialist panel: all exercises, approved and unapproved
 export async function listExercises(filters: AdminExerciseQuery) {
   const where: WhereOptions = {};
   if (filters.approved !== undefined) Object.assign(where, { approved: filters.approved });
@@ -63,7 +63,7 @@ async function writeRelations(
   }
 }
 
-// Yeni egzersiz onaysız başlar; kullanıcıya ancak uzman onayından sonra görünür.
+// A new exercise starts unapproved; users see it only after specialist approval.
 export async function createExercise(input: CreateExerciseInput, actor?: Actor) {
   const { regionCodes, contraindications, ...fields } = input;
   const id = await sequelize.transaction(async (transaction) => {
@@ -78,12 +78,12 @@ export async function createExercise(input: CreateExerciseInput, actor?: Actor) 
   return getExerciseOrFail(id);
 }
 
-// Güvenlik: onaylı içerik değişince yeniden uzman onayı gerekir.
+// Safety: changing approved content requires specialist approval again.
 export async function updateExercise(id: number, input: UpdateExerciseInput, actor?: Actor) {
   const exercise = await getExerciseOrFail(id);
   const { regionCodes, contraindications, ...fields } = input;
 
-  // Kısmi güncellemede mevcut değerlerle birleştirip min ≤ max kontrolü
+  // On partial update, merge with current values and check min ≤ max
   const merged = { ...exercise.get({ plain: true }), ...fields };
   for (const k of ['sets', 'reps', 'duration'] as const) {
     if (merged[`${k}Min`] > merged[`${k}Max`]) {
@@ -106,7 +106,7 @@ export async function setApproval(id: number, approved: boolean, actor: Actor) {
   return getExerciseOrFail(id);
 }
 
-// Kullanıcı listesi: yalnızca hesap bilgisi, sağlık verisi yok
+// User list: account info only, no health data
 export async function listUsers() {
   return User.findAll({ attributes: ['id', 'email', 'role', 'createdAt'], order: [['id', 'ASC']] });
 }

@@ -14,7 +14,7 @@ function generateErrorText(err: unknown): string {
   return errorMessage(err);
 }
 
-// Haftalık/günlük seçimi + plan oluştur (sonuca göre yönlendirme useGeneratePlan içinde)
+// Weekly/daily choice + create plan (navigation by result lives in useGeneratePlan)
 export function GeneratePlanPanel({ title = 'Yeni plan oluştur' }: { title?: string }) {
   const [type, setType] = useState<PlanType>('weekly');
   const generate = useGeneratePlan();

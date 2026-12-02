@@ -21,7 +21,7 @@ const int = (min: number, max: number) =>
     .min(min, `En az ${min}`)
     .max(max, `En fazla ${max}`);
 
-// Backend: validators/admin.validators.ts ile aynı kurallar
+// Same rules as server: validators/admin.validators.ts
 const schema = z
   .object({
     title: z.string().trim().min(2, 'En az 2 karakter').max(150, 'En fazla 150 karakter'),
@@ -78,7 +78,7 @@ function toForm(e: Exercise): FormValues {
   };
 }
 
-// Kontrendikasyon kodları: yaz + Enter / virgül ile ekle, × ile sil
+// Contraindication codes: type + Enter / comma to add, × to remove
 function ChipInput({ value, onChange, id }: { value: string[]; onChange(v: string[]): void; id: string }) {
   const [draft, setDraft] = useState('');
   const add = () => {
@@ -107,7 +107,7 @@ function ChipInput({ value, onChange, id }: { value: string[]; onChange(v: strin
           placeholder="örn. akut_bel_fitigi"
           list={`${id}-known`}
         />
-        {/* Ankette sorulan tanılarla eşleşen kodlar; listede olmayan kod hiçbir kullanıcıyla eşleşmez */}
+        {/* Codes that match the diagnoses asked in the survey; a code not in the list matches no user */}
         <datalist id={`${id}-known`}>
           {CONDITION_OPTIONS.map((o) => (
             <option key={o.code} value={o.code}>

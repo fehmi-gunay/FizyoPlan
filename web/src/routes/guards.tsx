@@ -3,7 +3,7 @@ import { LoadingState } from '../components/ui';
 import { useAuth } from '../context/useAuth';
 import type { Role } from '../types/api';
 
-// Giriş yapmamış kullanıcıyı /giris'e yollar, döndükten sonra geldiği sayfaya geri götürür.
+// Sends a logged-out user to /giris and brings them back to the original page afterwards.
 export function RequireAuth({ roles }: { roles?: Role[] }) {
   const { user, status } = useAuth();
   const location = useLocation();
@@ -14,7 +14,7 @@ export function RequireAuth({ roles }: { roles?: Role[] }) {
   return <Outlet />;
 }
 
-// Giriş yapmış kullanıcı giriş/kayıt sayfasını görmesin
+// A logged-in user should not see the login/register page
 export function GuestOnly() {
   const { user, status } = useAuth();
   if (status === 'loading') return <LoadingState label="Oturum kontrol ediliyor…" />;

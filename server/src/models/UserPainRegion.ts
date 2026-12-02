@@ -3,7 +3,7 @@ import { sequelize } from '../config/database';
 import { BodyRegion } from './BodyRegion';
 import { User } from './User';
 
-// Kullanıcı <-> bölge (M:N), ağrı şiddeti 0-10
+// User <-> region (M:N), pain severity 0-10
 export class UserPainRegion extends Model<InferAttributes<UserPainRegion>, InferCreationAttributes<UserPainRegion>> {
   declare userId: ForeignKey<User['id']>;
   declare regionId: ForeignKey<BodyRegion['id']>;
