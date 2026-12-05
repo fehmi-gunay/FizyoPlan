@@ -1,113 +1,107 @@
 # FizyoPlan — Project rules
 
-<!-- Team project: the shared working rules are in the "General rules" section of this file. Target <200 lines.
-     Team setup and flow: README.md, CONTRIBUTING.md. Roadmap: docs/PLAN.md. -->
+<!-- Only what cannot be read from the code goes here. Product rules live in docs/KAPSAM.md; this file points to
+     them, it does not copy them. Gotchas: one line each, "symptom → cause → fix", only after it happened. -->
 
-## General rules (whole team)
+<!-- Team project: teammates do not have Fehmi's workspace rules (C:\dev\CLAUDE.md). "Team rules" and
+     "Team workflow" carry the shared rules every person and every AI tool follows. -->
+## Team rules (every person, every AI tool)
+- Talk to the person in Turkish and explain a term the first time it appears. Code, comments, logs, commit
+  messages and docs are English; text the end user sees is Turkish. Report an error as `[file.ts:12](path#L12) — why`.
+- Starting a task: say what you will do in 2-3 sentences and list the files; write nothing before approval.
+  More than 5 files or unclear behaviour: a short plan first. A new idea goes to `docs/PLAN.md`, not into code.
+- Done means checked: run the checks in "Commands" and show the command with the last lines of its output; a red
+  check is reported with its output. Business rules and bug fixes are test-first.
+- Bugs: find the root cause before a fix, one hypothesis at a time; read "Gotchas" first.
+- Secrets: never read, print or commit `.env*` (only `.env.example`), keys, tokens or passwords. When a secret is
+  needed, ask its owner to put it in place.
+- Data: no `DROP`, `TRUNCATE`, or `UPDATE`/`DELETE` without `WHERE`, even locally. Before a manual write show the
+  SQL, the database and the expected row count. An applied migration is never edited. Tests use `fizyoplan_test`.
+- Before deleting or overwriting a file, look inside it. Before an irreversible command say in one line: what, on
+  which target, what breaks if it goes wrong.
+- Design: a page is coded only after its design, or the panel pattern it uses, is approved in `design/`; a new
+  colour or component goes into the design language first. No stock purple/neon gradients, robot or sparkle icons,
+  emoji as icons.
+- Ask Fehmi first: a new package or stack change, a clinical rule or threshold, a KAPSAM change, anything live
+  (server, domain, live database, GitHub settings).
 
-- **Language:** Talk to the user in Turkish and explain a term the first time it appears. Text the end user sees is
-  Turkish. Report an error with its exact location: `[env.ts:12](src/config/env.ts#L12) — explanation`.
-- **Starting:** Say what you will do in 2-3 sentences, list the files you will touch and write no code before approval.
-  More than 5 files or unclear behaviour: give a short plan first.
-- **Testing:** Untested work does not reach `main`. Before saying "done", run the gates, read the output and show proof
-  (command + last lines or a screenshot); report a red check with its output. A temporary (verification) test is deleted
-  when the work is done.
-- **Debugging:** Read "Known issues" first, find the root cause, try one hypothesis at a time.
-- **UI:** Follow the approved design and the design tokens; no hard-coded colours or sizes. No stock purple→blue
-  gradients, neon, emoji, robot/sparkle icons or default fonts. On a changed page: 375px and desktop, no console errors,
-  loading/empty/error states.
-- **Database:** Even locally no `DROP`, `TRUNCATE`, or `UPDATE`/`DELETE` without `WHERE`. Before writing data by hand,
-  show the SQL and the number of affected rows. An applied migration is never edited; a change is a new migration.
-- **Red lines:** `.env*`, passwords, keys and `secrets/` are never committed and their contents are never printed. Look
-  inside a file before deleting or overwriting it. Before an irreversible command, say in one line: what is done, on
-  which target, what breaks if it goes wrong. A new package/dependency or stack change is asked of Fehmi first.
-- **Git:** One-line commit `type: subject` (`feat fix refactor style docs chore test`); add files by name (no
-  `git add -A`). No `--force`, no throwing away committed work with `git reset --hard`, no pushing to someone else's
-  branch. Flow below.
+## Team workflow
+- One work package = one branch `<name>/<short-english-topic>` from an up-to-date `main`.
+- Commits: one line `type: subject` (`feat fix refactor style docs chore test`), no body, no `Co-Authored-By`; add
+  files by name. Never `--force`, `git reset --hard`, `git clean`, `git add -A` / `git add .`, push to someone
+  else's branch or delete a remote branch.
+- PR to `main` with the template; call out a clinical rule, threshold or KAPSAM change. Merge only when
+  `gh pr checks` is green and Fehmi approved: `gh pr merge --squash --admin` (Fehmi). Then `git switch main` and
+  `git pull --ff-only`.
+- `main` is protected: PR, two green CI checks, CODEOWNER approval, linear history. Renaming a CI job breaks the
+  required check; Fehmi updates the protection with it.
 
 ## Project
-
-- A web app that builds a safe, personalised exercise plan from age, height, weight, activity level and pain region
-  (lower back, neck, shoulder, knee). A TÜBİTAK 2209-A project; timeline March–July 2027, prototype June 2027.
-- **Health app:** It does not diagnose. No plan is generated for a risky or unassessable user; they are referred to a
-  specialist. Suggestions come only from specialist-approved exercises and never reach the user without the clinical filter.
+- A responsive web app (TÜBİTAK 2209-A + graduation project): an adult with a lower back, neck, shoulder or knee
+  complaint fills in a health survey; the system screens for risk, lets an AI pick exercises only from the
+  specialist-approved library, checks them against clinical rules and gives a safe 4-week plan with animated videos.
+  It does not diagnose; health data stays on our server; the AI never sees identity data.
+- Product rules (K-1…K-28), screen codes (LA AU TD SV PL EX PR ST SU XP AD GE) and decisions: `docs/KAPSAM.md`.
+  Source form: `docs/2209a-project-form.pdf`. Timeline March–July 2027; prototype and SUS test June 2027.
 - Team: Şule Nur Gül, Melisa Şakır, Fehmi Can Günay, Sümeyra Ötken; advisor Prof. Dr. Ozan Artun.
-  Repo owner and CODEOWNER: **Fehmi**.
-- Board: `docs/PLAN.md` (read "Where We Left Off" at the start of a session; update the checklist when work is done).
-  Architecture and screens: `docs/DESIGN.md`. API: `server/API.md`. Source form: `docs/2209a-project-form.pdf`.
+  Fehmi owns the repo, `main`, GitHub settings, the server, the database and the domain, and is the CODEOWNER.
 
 ## Stack (do not change)
-
-Server Node 22 + Express + TypeScript + Sequelize + MySQL 8.4 + JWT/bcrypt + zod ·
-Web React 19 + TypeScript + Vite + React Query · Docker Compose (mysql + server + web behind nginx).
-The AI provider is not chosen yet: it sits behind the `AiProvider` interface and is rule-based for now.
-
-## Folders
-
-`server/` API · `web/` React app (user screens + admin panel) · `docs/` plan, design, project form · `docker/` MySQL init.
-
-## Language (inside the code)
-
-Code is English: names, comments, test names, logs, docs. Text the end user sees is Turkish, and so are the API error
-messages (`ApiError` messages, zod messages), because the web app shows them to the user. Turkish URL paths
-(`/giris`, `/anket`, `/yonlendirme`…) and stored codes (`akut_bel_fitigi`…) stay as they are.
-
-## Git flow (through PRs)
-
-1. Branch `fehmi/<short-english-topic>` from an up-to-date `main`; commit a verified piece and push it to the branch
-   (without asking).
-2. When a package is done, open a PR with `gh pr create --base main`; fill in `.github/pull_request_template.md`.
-   A clinical threshold/rule change (`server/src/config/clinical.ts`) is called out separately in the PR description.
-3. No merge before `gh pr checks` is green. If Fehmi says "tamam": `gh pr merge --squash --admin` (only squash is enabled
-   in the repo; the PR title becomes the one-line `type: subject`). `--admin` is needed because a PR author cannot
-   approve their own PR. After the merge GitHub deletes the branch (repo setting); locally `git switch main && git pull --ff-only`.
-- `main` is protected (13 November 2026): PR required, two CI checks green (`Server (typecheck + tests)`,
-  `Web (build + lint)`), CODEOWNER (Fehmi) approval for a teammate's PR, linear history, force push and deletion off.
-  The protection settings are not changed without asking Fehmi. Renaming a CI job breaks the required check: the
-  protection must be updated with it.
-- A teammate's PR is not merged without Fehmi's explicit approval; nobody pushes to their branch.
+- Server (`server/`): Node + TypeScript + Express — the documents and the team know it. `helmet` for security headers.
+- MySQL — KAPSAM § 2 exception. Drizzle with drizzle-kit migrations — typed schema and generated, reviewable
+  migrations (Fehmi's usual stack; the prototype's Sequelize had no migrations).
+- Own JWT + bcrypt sign-in — email/password accounts and reset codes (K-1, K-23, K-24), health data stays on our
+  server (KAPSAM § 8), so no Firebase. `express-rate-limit` in memory for K-27 (one server, no Redis).
+- zod validates every request. nodemailer for email; Mailpit catches mail locally (KAPSAM § 5).
+- AI: behind an `AiProvider` interface; provider and model are chosen in the AI work package (KAPSAM § 11).
+- Web (`web/`): React + Vite + TypeScript single-page app, React Router, TanStack Query (loading, error and retry
+  states, GE-1), react-hook-form + zod.
+- Styling: the design language as CSS custom properties (tokens) + CSS Modules; `react-aria-components` for keyboard
+  and screen-reader behaviour (İG-16), we draw the look. No Bootstrap, Tailwind or component kit.
+- Tests: vitest (+ supertest on the server). Lint: ESLint. No realtime (no Socket.io, no Redis).
+- Local: Docker Compose with MySQL, Mailpit, server and web (nginx serves the app and proxies `/api`).
+  Live: the same Compose setup on one server behind HTTPS (KAPSAM § 2 "Hosting"); none yet.
 
 ## Commands
+<!-- Planned: verified and corrected in the skeleton work package. -->
+- Database and mail only: `docker compose up -d mysql mailpit` · whole app: `docker compose up -d --build` → http://localhost:8080
+- Server (`server/`): `npm run dev` (http://localhost:4000/api) · `npm run db:generate` (migration from schema) ·
+  `npm run db:migrate` · `npm run db:seed`
+- Web (`web/`): `npm run dev` (http://localhost:5173, `/api` → 4000)
+- Checks (same as CI): server `npm run typecheck` · `npm run lint` · `npm test` (MySQL running) ·
+  web `npm run build` (includes the type check) · `npm run lint`
+- One test: `npx vitest run <file> -t "<test name>"`
 
-| Where | Command | What it does |
-|---|---|---|
-| root | `docker compose up -d mysql` | Database only (`127.0.0.1:3308`) |
-| root | `docker compose up -d --build` | Whole app, http://localhost:8080 |
-| `server/` | `npm run dev` | API, http://localhost:4000/api |
-| `server/` | `npm run db:seed` | Regions + sample exercises (+ admin) |
-| `server/` | `npx vitest run tests/unit/riskService.test.ts` | One test file |
-| `web/` | `npm run dev` | http://localhost:5173 (`/api` → 4000) |
+## Decisions (do not change without Fehmi)
+- Session: the JWT lives in an `httpOnly`, `Secure`, `SameSite=Strict` cookie, never in `localStorage`. The web and
+  the API share one origin (`/api` behind nginx and the Vite proxy), so there is no CORS.
+- Turkish UI text lives only in `web/src/strings/`. The API returns `ERR_` codes and field names, never Turkish
+  text; the web turns them into messages. Code comments cite rules as `KAPSAM § <n> K-<n>`.
+- Clinical lists and thresholds are data (`ClinicalRule`, K-18), never constants in code. Risk, candidate list,
+  clinical filter, suspension, reassessment and SUS math (K-4…K-8, K-13, K-14, K-21) are pure functions, apart from
+  Express and the database, so they can be unit-tested.
+- Health data never reaches logs, error messages or the error log (K-26). `role`, `status`, `userId`, `approved`
+  and version fields are never read from a request body (K-2). Dates use `Europe/Istanbul` (K-10).
+- Ports: MySQL `127.0.0.1:3308`, API 4000, web 5173, Docker app 8080. Change a port only in your own `.env`.
+- The October 2026 prototype is the tag `prototype-2026-10`: reference only, nothing is copied without review.
+- No live server yet: merging into `main` deploys nothing. Deploying, the domain and the live database are Fehmi's.
 
-**Gates** (same as CI): server `npm run typecheck` + `npx tsc -p tests --noEmit` + `npm test` (MySQL must be running,
-separate `fizyoplan_test` database) · web `npm run build` + `npm run lint` · check the changed page in the browser
-(including the light/dark/high-contrast themes).
-
-## Rules (not derivable from the code)
-
-- Health data (pain, conditions, profile) is never written to logs or error messages.
-- Clinical thresholds live only in `server/src/config/clinical.ts` (pain ≥ 7, difficulty ≥ 9 → plan suspended;
-  age 18–75). The values are drafts; they will be updated with specialist/advisor approval. No hard-coded thresholds in
-  code; a threshold change is asked of Fehmi.
-- A new exercise starts unapproved; it becomes visible to users after specialist approval.
-- When the API changes, `server/API.md` is updated. Request validation uses the zod schemas in `server/src/validators/`.
-- Colours and sizes live in the design tokens in `web/src/styles/`; accessibility preferences (high contrast) must
-  not break.
+## Workflow
+- Board: `docs/PLAN.md` (stage 5). One work package = one branch.
+- A rule changes or is added: `docs/KAPSAM.md` first (Fehmi approves), then the code.
+- Done for this project = the checks are green, plus: the page matches its KAPSAM screen code and the approved
+  design; it was opened at 375 px and on desktop in Chrome and one more browser from KAPSAM § 2, in the light, dark
+  and high-contrast themes, with loading, empty and error states, no console errors and full keyboard use; every 🧪
+  rule it touches has a passing test.
 
 ## Critical tests
+Only where a mistake is expensive (an unsafe exercise, leaked health data, a wrong study result), on the server,
+no permanent page tests:
+- The 🧪 rules in KAPSAM: access (K-1, K-2, K-23, K-24), plan safety (K-3…K-9, K-11), doing the plan (K-12…K-14,
+  K-17), content and anonymity (K-16, K-19), SUS math (K-21), deletion (K-22), no health data in logs (K-26).
+- Before a release, every new migration runs on a copy of the live schema with rows in it.
+A test expectation is never changed just to make it pass; a changed clinical rule needs Fehmi.
 
-`server/tests/` (vitest + supertest). The places that are expensive when they break:
-- Risk assessment: no plan for a risky user (`riskService`).
-- Clinical filter: an unapproved or region-mismatched exercise never enters a plan (`clinicalFilter`).
-- The plan is suspended when the feedback threshold is crossed (`feedback`).
-- Permissions: a user cannot see another user's profile or plan; admin/specialist routes require a role (`auth`, `admin`).
-
-A test expectation is never changed just to make a test pass; if a clinical rule changed, Fehmi approves.
-
-## Known issues
-
-- Port clash → FizyoPlan's port is not changed (the team shares the same `.env.example`); if needed, change only
-  `DB_PORT` in your local `.env` (root and server must match).
-- After pulling the `backend/`→`server/`, `frontend/`→`web/` rename, untracked files stay in the old folders: move your
-  `backend/.env` to `server/.env` by hand and run `npm install` in `server/` and `web/`.
-- On Windows `git mv` of a folder fails with "Permission denied" while VS Code has the repo open (it holds the folders)
-  → close VS Code and run the command from a separate terminal.
+## Gotchas
+- `git mv` of a folder fails with "Permission denied" on Windows → VS Code holds the folders open → close VS Code
+  and run it from a separate terminal.

@@ -1,13 +1,20 @@
-# Dependencies and build output
+# Dependencies, build and test output
 node_modules/
 dist/
+coverage/
 
-# Secrets (template: server/.env.example)
+# Secrets: never commit (template: .env.example)
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+secrets/
 
-# Loglar
+# Personal Claude notes
+CLAUDE.local.md
+
+# Logs
 *.log
 
 # Editor / operating system
