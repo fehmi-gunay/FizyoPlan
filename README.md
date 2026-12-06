@@ -51,7 +51,7 @@ branch and open a pull request with the template. CI must be green and Fehmi app
 (for people and AI tools) are in [CLAUDE.md](CLAUDE.md) → "Team rules" and "Team workflow".
 
 ## Docs
-- [Scope](docs/KAPSAM.md) · [Work plan](docs/PLAN.md) · [TÜBİTAK 2209-A form](docs/2209a-project-form.pdf)
+- [Scope](docs/KAPSAM.md) · [Work plan](docs/PLAN.md) · [Project documents](docs/sources/)
 
 ## Team
 Şule Nur Gül, Melisa Şakır, Fehmi Can Günay, Sümeyra Ötken · Advisor: Prof. Dr. Ozan Artun

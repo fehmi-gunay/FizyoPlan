@@ -1,8 +1,9 @@
 # FizyoPlan — Product scope (MVP)
 
-> Output of stage 3 (scope), 2026-12-05. Built on the four project documents instead of an idea report and a
-> competitor analysis: the project proposal (PÖ, 2026-10-10), the requirements specification (GŞÖA, 2026-10-14),
-> the TÜBİTAK 2209-A application form (`docs/2209a-project-form.pdf`) and the preliminary design (ÖT, 2026-11-29).
+> Output of stage 3 (scope), 2026-12-05. Built on the four project documents in `docs/sources/` instead of an idea
+> report and a competitor analysis: the project proposal (PÖ, 2026-10-10, `projeöneri.pdf`), the requirements
+> specification (GŞÖA, 2026-10-14, `gsoagereksinimlersartnamesionanalizbelgesi.pdf`), the TÜBİTAK 2209-A application
+> form (`2209A_Proje_Formu10.docx`) and the preliminary design (ÖT, 2026-11-29, `otontasarimbelgesi.docx`).
 > On a conflict between those documents and anything else, the documents win, except the two decisions in § 2
 > marked "exception". Requirement and use-case IDs (İG-xx, UCxx) refer to GŞÖA; equations (Denklem 1–6) to the 2209-A form.
 > Project setup (stage 4), the work plan (stage 5) and design (stage 6) follow this document.

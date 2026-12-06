@@ -42,7 +42,8 @@
   specialist-approved library, checks them against clinical rules and gives a safe 4-week plan with animated videos.
   It does not diagnose; health data stays on our server; the AI never sees identity data.
 - Product rules (K-1…K-28), screen codes (LA AU TD SV PL EX PR ST SU XP AD GE) and decisions: `docs/KAPSAM.md`.
-  Source form: `docs/2209a-project-form.pdf`. Timeline March–July 2027; prototype and SUS test June 2027.
+  Source documents (proposal, requirements spec, 2209-A form, preliminary design; Turkish): `docs/sources/`.
+  Timeline March–July 2027; prototype and SUS test June 2027.
 - Team: Şule Nur Gül, Melisa Şakır, Fehmi Can Günay, Sümeyra Ötken; advisor Prof. Dr. Ozan Artun.
   Fehmi owns the repo, `main`, GitHub settings, the server, the database and the domain, and is the CODEOWNER.
 
