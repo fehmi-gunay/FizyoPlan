@@ -71,7 +71,7 @@ private test server → before-release packages → release.
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
-| İP-01 | Design language (`design/tasarim-dili.md` + `.html`): light, dark and high-contrast colours with a contrast table (WCAG, İG-16), font-size steps, plan-state and risk colours; components: buttons, form fields and per-field errors, step-by-step form, body-region picker, cards, dialog, toast, top bar (desktop) and bottom bar (phone), side menu, table, filter, pagination, empty / loading / error states; delete the old `docs/DESIGN.md` | — | İP-04, İP-08 | ⬜ | |
+| İP-01 | Design language (`design/tasarim-dili.md` + `.html`): light, dark and high-contrast colours with a contrast table (WCAG, İG-16), font-size steps, plan-state and risk colours; components: buttons, form fields and per-field errors, step-by-step form, body-region picker, cards, dialog, toast, top bar (on phones a menu button with a drop-down panel), side menu, table, filter, pagination, empty / loading / error states; delete the old `docs/DESIGN.md` | — | İP-04, İP-08 | ✅ | fehmi/design-language |
 | İP-02 | Core page designs (`design/ekranlar.md` + `ekranlar.html`), 375 px and desktop: **AU-1 Sign up**, **AU-2 Sign in**, **TD-1 Today** (all states), **SV-1 Health survey**, **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval**, **EX-1 Exercise detail and video**, **EX-2 Done + feedback**; the user app shell with the K-28 notice; **GE-1** and **GE-2** | İP-01 | İP-03, İP-04, İP-05, İP-08 | ⬜ | |
 | İP-03 | Panel patterns: side-menu panel shell, list page (filters, table, pagination, phone layout), form page, detail page; drawn on **XP-3 Exercises** as the sample | İP-01 | İP-02, İP-04, İP-05, İP-08 | ⬜ | |
 
@@ -85,7 +85,7 @@ stay as they are (the `main` protection requires them).
 |----|--------------|------|---------|--------|--------|
 | İP-04 | Skeleton: `server/` (Express + TS + Drizzle, helmet, `GET /api/health`) and `web/` (Vite + React + TS, a page that calls the health endpoint); Docker Compose (MySQL, Mailpit, server, nginx web proxying `/api`); test database `fizyoplan_test`; CI; verify every command in `CLAUDE.md` | — | İP-01, İP-02, İP-03 | ⬜ | |
 | İP-05 | Server foundation: `ERR_` codes and error handler, zod validation middleware, `ErrorLog` and a logger that never writes health data (K-26) 🧪, rate-limit helper (K-27), supertest + test-database helpers | İP-04 | İP-02, İP-03, İP-06, İP-08 | ⬜ | |
-| İP-06 | Web shared foundation: tokens from İP-01 as CSS custom properties (three themes, system theme, font size), base components on `react-aria-components`, user app shell (top / bottom bar, K-28 notice) and panel shell, router, API client + TanStack Query with **GE-1** states, `web/src/strings/` with `ERR_` code messages, **GE-2 Not found / no permission** | İP-02, İP-03, İP-04 | İP-05, İP-07a, İP-08 | ⬜ | |
+| İP-06 | Web shared foundation: tokens from İP-01 as CSS custom properties (three themes, system theme, font size), base components on `react-aria-components`, user app shell (top bar with the phone menu panel, K-28 notice) and panel shell, router, API client + TanStack Query with **GE-1** states, `web/src/strings/` with `ERR_` code messages, **GE-2 Not found / no permission** | İP-02, İP-03, İP-04 | İP-05, İP-07a, İP-08 | ⬜ | |
 | İP-07a | Sign-in server: `User`, sign-up (K-1, KVKK consent + time) 🧪, sign-in / sign-out with the JWT cookie, role middleware and field allowlist (K-2) 🧪, deactivated accounts cannot sign in, `LoginLog` writes (K-25), sign-in rate limit (K-27), a session version on `User` so a reset or a deactivation ends older sessions (K-2, K-23); seed command for the admin and one expert account (expert accounts by screen come in İP-34a) | İP-05 | İP-06, İP-07b, İP-08 | ⬜ | |
 | İP-07b | **AU-1 Sign up** (KVKK disclosure as a draft text in a dialog + explicit consent checkbox; final texts in İP-37), **AU-2 Sign in**, session in the web app, sign-out, route guards per role | İP-06 | İP-07a, İP-09 | ⬜ | |
 | İP-08 | Clinical core as pure functions, test-first 🧪: risk assessment (K-4), candidate list (K-7), clinical filter Denklem 1 (K-8), plan dates in `Europe/Istanbul` (K-10), suspension Denklem 2 (K-13), reassessment adjustment (K-14), completion check (K-15) | İP-04 | İP-01, İP-02, İP-03, İP-05, İP-06, İP-07a | ⬜ | |
@@ -216,11 +216,14 @@ KAPSAM. The public release is 3–4 weeks before the SUS test (June 2027).
 | Date | Change | Reason | İP |
 |------|--------|--------|----|
 | 2026-12-06 | Board created | Stage 5 | — |
+| 2026-12-06 | User menu: top bar with a phone menu panel instead of a bottom bar (KAPSAM § 9) | A website, not a mobile app (Fehmi) | İP-01, İP-06 |
 
 ## Sonra (later)
 
 Goes here, not into code. Items from KAPSAM § 10 are not repeated; this list holds ideas and debt found while working.
 
 ### Product ideas
+
+- A mobile app version of FizyoPlan in a later release; Fehmi may build it (KAPSAM § 10, 2026-12-06).
 
 ### Technical debt
