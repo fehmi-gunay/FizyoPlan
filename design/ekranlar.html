@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="tr" data-theme="light" data-text="100">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sayfalar — FizyoPlan</title>
+<!-- Clickable mirror of design/ekranlar.md (the .md wins on a conflict). Rules (kontrol.py --ekran checks the first four):
+     - #tokens: the colour lines between the /* tokens:… */ markers are written by tokens.py --page ekranlar.html from
+       tasarim-dili.md; the other values are the same as in tasarim-dili.html. Page-only values start with --page-.
+     - Everything else uses var(--…). Colour names are written whole, also in JS.
+     - Each frame is declared once in GROUPS as no:"TD-1a"; every quoted page code ("TD-1b") must be a frame;
+       a page of a later package is "sonra:İP-xx (KOD Ad)"; an explanation is git("not", "…").
+     - Every frame code is described in ekranlar.md.
+     - #app-css: the component CSS of tasarim-dili.html, copied unchanged (class names too), then the page layouts of
+       ekranlar.md. Sizes in rem, so the text-size switch (100 / 115 / 130 %) scales the frames like the site setting.
+     - Each frame is a browser window of the chosen width (375 / 768 / 1280) with its own container query, so the
+       breakpoints of tasarim-dili.md § 4.4 work inside it. Overlays (dialog, toast) sit on the window, not the page.
+     - Page classes (this document around the frames) start with pg-.
+     - Inside a frame only what the user will see, in Turkish. Code names only in labels outside the frames. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<style id="tokens">
+/* Values mirror design/tasarim-dili.md (same blocks as tasarim-dili.html); on a conflict the .md wins. */
+:root {
+  /* tokens:light */
+  --primary:#2F5470; --primaryHover:#24445C; --onPrimary:#FFFFFF; --primaryContainer:#DCE6EF;
+  --onPrimaryContainer:#1A3448; --background:#F3F5F7; --surface:#FFFFFF; --surfaceVariant:#E6EAEE;
+  --border:#C3CCD5; --outline:#6B7A88; --textPrimary:#1B232B; --textSecondary:#495765; --textDisabled:#8C97A2;
+  --icon:#495765; --inverseSurface:#27313A; --onInverseSurface:#F1F4F6; --inversePrimary:#9EC1DD;
+  --focus:#2F5470; --scrim:rgba(11,16,21,.45); --success:#2B6A38; --successContainer:#DDEFE0; --warning:#7F4F00;
+  --warningContainer:#FBE9C4; --danger:#B02A20; --dangerContainer:#FADBD7; --onDanger:#FFFFFF;
+  --neutral:#4D555C; --neutralContainer:#E6E8EA;
+  /* /tokens:light */
+  --font:"Atkinson Hyperlegible Next", system-ui, sans-serif; --textScale:100%;
+  --space4:.25rem; --space8:.5rem; --space12:.75rem; --space16:1rem; --space20:1.25rem; --space24:1.5rem; --space32:2rem; --space48:3rem;
+  --radiusSmall:6px; --radiusMedium:8px; --radiusLarge:12px; --radiusFull:999px;
+  --borderWidth:1px; --outlineWidth:1.5px;
+  --shadowOverlay:0 8px 24px rgba(11,16,21,.18);
+  --motionFast:150ms; --motionStandard:200ms;
+  --page-fw:375px; --page-fh:740px;
+}
+[data-theme="dark"] {
+  /* tokens:dark */
+  --primary:#9EC1DD; --primaryHover:#B7D3E9; --onPrimary:#10283A; --primaryContainer:#22394D;
+  --onPrimaryContainer:#CFE1F0; --background:#12171C; --surface:#1A2128; --surfaceVariant:#242D36;
+  --border:#3A4652; --outline:#7F8D9A; --textPrimary:#E6EBEF; --textSecondary:#A9B5C0; --textDisabled:#5E6A75;
+  --icon:#A9B5C0; --inverseSurface:#E6EBEF; --onInverseSurface:#1B232B; --inversePrimary:#2F5470;
+  --focus:#9EC1DD; --scrim:rgba(0,0,0,.60); --success:#8BD198; --successContainer:#1D3A23; --warning:#EFBF62;
+  --warningContainer:#3E2E0A; --danger:#FF9D94; --dangerContainer:#4A1813; --onDanger:#4A0E09;
+  --neutral:#C2C8CE; --neutralContainer:#2C3238;
+  /* /tokens:dark */
+  --shadowOverlay:0 8px 24px rgba(0,0,0,.5);
+}
+[data-theme="hc"] {
+  /* tokens:hc */
+  --primary:#1E3A52; --primaryHover:#0F2638; --onPrimary:#FFFFFF; --primaryContainer:#D6E2EC;
+  --onPrimaryContainer:#0B1C2A; --background:#FFFFFF; --surface:#FFFFFF; --surfaceVariant:#EDEFF1;
+  --border:#1B232B; --outline:#000000; --textPrimary:#000000; --textSecondary:#1F2A33; --textDisabled:#5E6A75;
+  --icon:#1F2A33; --inverseSurface:#000000; --onInverseSurface:#FFFFFF; --inversePrimary:#A9C8E2;
+  --focus:#000000; --scrim:rgba(0,0,0,.60); --success:#174A21; --successContainer:#FFFFFF; --warning:#4F3100;
+  --warningContainer:#FFFFFF; --danger:#7E1610; --dangerContainer:#FFFFFF; --onDanger:#FFFFFF;
+  --neutral:#2A2F33; --neutralContainer:#FFFFFF;
+  /* /tokens:hc */
+  --shadowOverlay:none; --borderWidth:2px; --outlineWidth:2px;
+}
+[data-text="115"] { --textScale:115%; }
+[data-text="130"] { --textScale:130%; }
+@media (prefers-reduced-motion: reduce) { :root { --motionFast:0ms; --motionStandard:0ms; } }
+</style>
+
+<style id="app-css">
+html { font-size:var(--textScale); }
+* { box-sizing:border-box; }
+.num { font-variant-numeric:tabular-nums; }
+.mi { font-family:"Material Symbols Outlined"; font-weight:normal; font-style:normal; font-size:1.5rem; line-height:1; display:inline-block;
+  white-space:nowrap; direction:ltr; font-feature-settings:'liga'; vertical-align:middle; flex:none; }
+:focus-visible, .is-focus { outline:3px solid var(--focus); outline-offset:2px; }
+@media (forced-colors: active) { :focus-visible, .is-focus { outline-color:Highlight; } }
+/* ===== Copied unchanged from tasarim-dili.html (7.5 … 7.22) ===== */
+/* ---------- 7.5 Buttons ---------- */
+.btn { font:600 1rem/1.5rem var(--font); display:inline-flex; align-items:center; justify-content:center; gap:.375rem; min-height:3rem;
+  padding:0 1.25rem; border-radius:var(--radiusSmall); border:0; cursor:pointer; text-decoration:none; transition:background var(--motionFast); }
+.btn .mi { font-size:1.25rem; }
+.btn.primary { background:var(--primary); color:var(--onPrimary); }
+.btn.primary:hover, .btn.primary.is-hover { background:var(--primaryHover); }
+.btn.outline { background:transparent; color:var(--primary); box-shadow:inset 0 0 0 var(--outlineWidth) var(--primary); }
+.btn.outline:hover, .btn.outline.is-hover, .btn.text:hover, .btn.text.is-hover { background:var(--surfaceVariant); }
+.btn.text { background:transparent; color:var(--primary); padding:0 .75rem; }
+.btn.danger { background:var(--danger); color:var(--onDanger); }
+.btn.sm { min-height:2.5rem; padding:0 .9rem; }
+.btn:disabled, .btn.is-disabled { background:var(--surfaceVariant); color:var(--textDisabled); box-shadow:none; cursor:default; }
+.btn.full { width:100%; }
+.spinner { width:1.25rem; height:1.25rem; border-radius:50%; border:2.5px solid currentColor; border-right-color:transparent; animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation:none; border-right-color:currentColor; opacity:.6; } }
+a.link { color:var(--primary); text-decoration:underline; text-underline-offset:.15em; }
+
+/* ---------- 7.6 Badge ---------- */
+.badge { display:inline-flex; align-items:center; gap:.3rem; min-height:1.75rem; padding:.125rem .625rem; border-radius:var(--radiusSmall);
+  font:600 .875rem/1.25rem var(--font); white-space:nowrap; }
+.badge .mi { font-size:1.25rem; }
+.t-active { background:var(--primaryContainer); color:var(--onPrimaryContainer); }
+.t-success { background:var(--successContainer); color:var(--success); }
+.t-warning { background:var(--warningContainer); color:var(--warning); }
+.t-danger { background:var(--dangerContainer); color:var(--danger); }
+.t-neutral { background:var(--neutralContainer); color:var(--neutral); }
+[data-theme="hc"] .badge { box-shadow:inset 0 0 0 2px currentColor; }
+
+/* ---------- 7.7 Alert ---------- */
+.alert { display:flex; gap:.75rem; align-items:flex-start; border-radius:var(--radiusMedium); padding:.75rem 1rem; color:var(--textPrimary); max-width:42.5rem; }
+.alert .mi { margin-top:.05rem; }
+.alert b { display:block; }
+.alert p { margin:.1rem 0 0; }
+.alert .act { margin-top:.5rem; }
+.a-info { background:var(--primaryContainer); } .a-info > .mi { color:var(--primary); }
+.a-warning { background:var(--warningContainer); } .a-warning > .mi { color:var(--warning); }
+.a-danger { background:var(--dangerContainer); } .a-danger > .mi { color:var(--danger); }
+.a-success { background:var(--successContainer); } .a-success > .mi { color:var(--success); }
+[data-theme="hc"] .a-info { box-shadow:inset 0 0 0 2px var(--primary); }
+[data-theme="hc"] .a-warning { box-shadow:inset 0 0 0 2px var(--warning); }
+[data-theme="hc"] .a-danger { box-shadow:inset 0 0 0 2px var(--danger); }
+[data-theme="hc"] .a-success { box-shadow:inset 0 0 0 2px var(--success); }
+
+/* ---------- 7.8 Fields ---------- */
+.field { display:grid; gap:.375rem; width:min(100%, 22rem); }
+.field label, .field .lab { font:600 1rem/1.5rem var(--font); }
+.field .opt { font-weight:400; color:var(--textSecondary); }
+.input { min-height:3rem; display:flex; align-items:center; gap:.5rem; background:var(--surface); border-radius:var(--radiusSmall);
+  box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); padding:0 .75rem; color:var(--textPrimary); font:400 1rem var(--font); }
+.input .ph { color:var(--textSecondary); }
+.input .unit { margin-left:auto; color:var(--textSecondary); }
+.input.is-invalid { box-shadow:inset 0 0 0 2px var(--danger); }
+.input.is-disabled { background:var(--surfaceVariant); color:var(--textDisabled); box-shadow:inset 0 0 0 var(--borderWidth) var(--border); }
+.input.area { min-height:6rem; align-items:flex-start; padding-top:.6rem; }
+.help { font-size:.8125rem; line-height:1.125rem; color:var(--textSecondary); }
+.err { display:flex; gap:.35rem; align-items:flex-start; color:var(--danger); font-size:1rem; }
+.err .mi { font-size:1.25rem; }
+.counter { text-align:right; font-size:.8125rem; color:var(--textSecondary); }
+
+/* ---------- 7.9 Choices ---------- */
+.check { display:flex; gap:.75rem; align-items:center; min-height:3rem; cursor:pointer; }
+.box24 { width:1.5rem; height:1.5rem; border-radius:4px; box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); display:grid; place-items:center; flex:none; background:var(--surface); }
+.box24.on { background:var(--primary); box-shadow:none; color:var(--onPrimary); }
+.box24 .mi { font-size:1.125rem; }
+.radio24 { width:1.5rem; height:1.5rem; border-radius:50%; box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); flex:none; display:grid; place-items:center; background:var(--surface); }
+.radio24.on { box-shadow:inset 0 0 0 2px var(--primary); }
+.radio24.on::after { content:""; width:.75rem; height:.75rem; border-radius:50%; background:var(--primary); }
+.choice { display:grid; grid-template-columns:1fr auto; gap:.15rem .75rem; padding:.9rem 1rem; border-radius:var(--radiusMedium); background:var(--surface);
+  box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); width:min(100%, 22rem); }
+.choice b { font-weight:700; } .choice span { color:var(--textSecondary); grid-column:1; }
+.choice .mi { grid-row:1 / span 2; grid-column:2; align-self:center; color:var(--primary); }
+.choice.on { background:var(--primaryContainer); box-shadow:inset 0 0 0 2px var(--primary); }
+.choice.on span { color:var(--onPrimaryContainer); }
+.segm { display:inline-flex; border-radius:var(--radiusSmall); box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); overflow:hidden; }
+.segm button { min-height:3rem; padding:0 1rem; border:0; background:transparent; color:var(--textPrimary); font:600 1rem var(--font); display:flex; gap:.3rem; align-items:center; cursor:pointer; }
+.segm button + button { box-shadow:inset var(--outlineWidth) 0 0 var(--outline); }
+.segm button[aria-checked="true"] { background:var(--primaryContainer); color:var(--onPrimaryContainer); }
+.segm .mi { font-size:1.25rem; }
+
+/* ---------- 7.10 Stepper ---------- */
+.stepper { display:grid; gap:.5rem; width:min(100%, 40rem); }
+.stepper .bars { display:grid; grid-template-columns:repeat(6, 1fr); gap:.25rem; }
+.stepper .bars i { height:.5rem; border-radius:var(--radiusFull); background:var(--surfaceVariant); }
+.stepper .bars i.done { background:var(--primary); }
+.stepper .bars i.now { background:var(--surface); box-shadow:inset 0 0 0 2px var(--primary); }
+.stepper .names { display:grid; grid-template-columns:repeat(6, 1fr); gap:.25rem; font-size:.8125rem; color:var(--textSecondary); }
+.stepper .names .now { color:var(--textPrimary); font-weight:700; }
+@container (max-width: 43.99em) { .stepper .names { display:none; } }
+
+/* ---------- 7.11 Body region picker ---------- */
+.bodypick { display:flex; flex-wrap:wrap; gap:1.5rem; align-items:center; }
+.bodypick svg { width:9rem; height:auto; }
+.bodypick .shape { fill:var(--surfaceVariant); stroke:var(--outline); stroke-width:1.5; }
+.bodypick .reg { fill:var(--surface); stroke:var(--outline); stroke-width:1.5; stroke-dasharray:4 3; }
+.bodypick .reg.on { fill:var(--primary); stroke:var(--primary); stroke-dasharray:none; }
+fieldset { border:0; margin:0; padding:0; }
+legend { font:600 1rem/1.5rem var(--font); padding:0; margin-bottom:.25rem; }
+
+/* ---------- 7.12 Scale ---------- */
+.scale-wrap { container-type:inline-size; width:min(100%, 36rem); }
+.scale { display:grid; grid-template-columns:repeat(11, minmax(0, 1fr)); gap:.25rem; }
+.scale button { min-height:3rem; border-radius:var(--radiusSmall); border:0; box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); background:var(--surface);
+  color:var(--textPrimary); font:600 1rem var(--font); font-variant-numeric:tabular-nums; padding:0; cursor:pointer; }
+.scale button[aria-checked="true"] { background:var(--primary); color:var(--onPrimary); box-shadow:none; }
+@container (max-width: 35em) { .scale { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:.375rem; } }
+.scale-ends { display:flex; justify-content:space-between; color:var(--textSecondary); font-size:.8125rem; margin-top:.25rem; }
+
+/* ---------- 7.4 / 7.13 / 7.14 Card, exercise card, week ---------- */
+.card { background:var(--surface); border:var(--borderWidth) solid var(--border); border-radius:var(--radiusMedium); padding:1.25rem; }
+.ex { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:.25rem 1rem; width:min(100%, 34rem); }
+.ex .ico { width:3rem; height:3rem; border-radius:var(--radiusSmall); display:grid; place-items:center; background:var(--surfaceVariant); color:var(--icon); }
+.ex h4 { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.ex .meta { color:var(--textSecondary); }
+.ex .reps { font:800 1.75rem/2.125rem var(--font); font-variant-numeric:tabular-nums; }
+.ex .act { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; margin-top:.5rem; }
+.lockmsg { display:flex; gap:.5rem; align-items:center; background:var(--warningContainer); color:var(--textPrimary); border-radius:var(--radiusSmall); padding:.5rem .75rem; }
+.lockmsg .mi { color:var(--warning); }
+[data-theme="hc"] .lockmsg { box-shadow:inset 0 0 0 2px var(--warning); }
+.progress { height:.75rem; background:var(--surfaceVariant); border-radius:var(--radiusFull); overflow:hidden; }
+.progress > i { display:block; height:100%; width:64%; background:var(--primary); }
+[data-theme="hc"] .progress { box-shadow:inset 0 0 0 1px var(--textPrimary); }
+.week { width:min(100%, 22rem); display:grid; gap:.75rem; }
+.days { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:.25rem; align-items:start; }
+.day { display:grid; justify-items:center; align-content:start; gap:.15rem; font-size:.8125rem; color:var(--textSecondary); text-align:center; line-height:1.2; }
+.day b { width:100%; max-width:2.75rem; aspect-ratio:1; border-radius:var(--radiusSmall); display:grid; place-items:center; font-size:1.0625rem; font-weight:700;
+  box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); color:var(--textPrimary); background:var(--surface); font-variant-numeric:tabular-nums; }
+.day.ok b { background:var(--successContainer); color:var(--textPrimary); box-shadow:none; }
+.day.rest b { background:var(--surfaceVariant); color:var(--textSecondary); box-shadow:none; outline:var(--outlineWidth) dashed var(--outline); outline-offset:-2px; }
+.day.now b { background:var(--primary); color:var(--onPrimary); box-shadow:none; }
+.day .mi { font-size:1.05rem; }
+.day.ok .mi { color:var(--success); }
+[data-theme="hc"] .day.ok b { box-shadow:inset 0 0 0 2px var(--success); }
+.legend { display:flex; flex-wrap:wrap; gap:.25rem .9rem; font-size:.8125rem; color:var(--textSecondary); }
+.legend .mi { font-size:1.1rem; }
+
+/* ---------- 7.15 Dialog, 7.16 Toast ---------- */
+.dlg-stage { position:relative; background:var(--scrim); border-radius:var(--radiusMedium); padding:1.5rem; display:grid; place-items:center; }
+.dialog { background:var(--surface); border-radius:var(--radiusLarge); box-shadow:var(--shadowOverlay); padding:1.5rem; width:min(100%, 35rem); display:grid; gap:1rem; }
+[data-theme="dark"] .dialog, [data-theme="hc"] .dialog { border:var(--borderWidth) solid var(--border); }
+.dialog h4 { margin:0; font:700 1.375rem/1.875rem var(--font); }
+.dialog .actions { display:flex; flex-wrap:wrap; gap:.75rem; justify-content:flex-end; }
+.toast { display:flex; gap:.75rem; align-items:center; background:var(--inverseSurface); color:var(--onInverseSurface); border-radius:var(--radiusSmall);
+  box-shadow:var(--shadowOverlay); padding:.75rem 1rem; max-width:30rem; }
+.toast .btn.text { color:var(--inversePrimary); margin-left:auto; min-height:2.5rem; }
+
+/* ---------- 7.1 / 7.17 Shells (container-query frames) ---------- */
+.topbar { display:flex; align-items:center; gap:1rem; min-height:4rem; padding:0 1rem; background:var(--surface); border-bottom:var(--borderWidth) solid var(--border); }
+.wordmark { font:800 1.375rem/1 var(--font); color:var(--primary); letter-spacing:-.01em; text-decoration:none; }
+.topnav { display:none; gap:.25rem; margin-left:1rem; }
+.navlink { color:var(--textSecondary); text-decoration:none; font:600 1rem var(--font); display:flex; align-items:center; gap:.5rem;
+  padding:.6rem .875rem; border-radius:var(--radiusSmall); min-height:3rem; }
+.navlink:hover { background:var(--surfaceVariant); }
+.navlink[aria-current] { background:var(--primaryContainer); color:var(--onPrimaryContainer); }
+.avatar { margin-left:auto; width:2.5rem; height:2.5rem; border-radius:var(--radiusFull); background:var(--surfaceVariant); color:var(--textPrimary);
+  display:grid; place-items:center; font-weight:700; text-decoration:none; flex:none; }
+.menubtn { min-height:3rem; }
+.menupanel { display:grid; gap:.25rem; padding:.5rem 1rem 1rem; background:var(--surface); border-bottom:var(--borderWidth) solid var(--border); box-shadow:var(--shadowOverlay); }
+.menupanel[hidden] { display:none; }
+.menupanel .navlink { font-size:1.125rem; }
+.notice { display:flex; gap:.5rem; align-items:center; padding:.6rem 1rem; background:var(--surfaceVariant); color:var(--textSecondary); }
+.pagebody { padding:1.25rem 1rem 1.5rem; display:grid; gap:1rem; }
+.pagehead { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; }
+.pagehead h4 { margin:0; font:700 1.75rem/2.25rem var(--font); }
+.pagehead p { margin:0; width:100%; color:var(--textSecondary); }
+.cols { display:grid; gap:1rem; grid-template-columns:minmax(0, 1fr); }
+@container (min-width: 44em) { .user .topnav { display:flex; } .user .menubtn, .user .menupanel { display:none !important; } }
+@container (min-width: 56em) { .cols { grid-template-columns:minmax(0, 1fr) 20rem; } .pagebody { padding:2rem; } }
+
+.panel { display:grid; grid-template-columns:minmax(0, 1fr); }
+.side { display:none; background:var(--surface); border-right:var(--borderWidth) solid var(--border); padding:1rem .75rem; align-content:start; gap:.25rem; }
+.side .wordmark { display:block; padding:.4rem .5rem 1rem; }
+.side .grp { font-size:.8125rem; font-weight:600; color:var(--textSecondary); padding:.75rem .75rem .25rem; }
+.side .who { margin-top:1rem; padding:.5rem .75rem; font-size:.875rem; color:var(--textSecondary); border-top:var(--borderWidth) solid var(--border); }
+.pmain { padding:1.25rem 1rem; display:grid; gap:1rem; align-content:start; min-width:0; }
+.phead { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
+.phead h4 { margin:0 auto 0 0; font:700 1.75rem/2.25rem var(--font); }
+.filters { display:flex; flex-wrap:wrap; gap:.5rem .75rem; align-items:center; }
+.filters .input { min-width:15rem; }
+.chips { display:flex; flex-wrap:wrap; gap:.5rem; }
+.chip { min-height:2.5rem; padding:0 .875rem; border-radius:var(--radiusSmall); border:0; box-shadow:inset 0 0 0 var(--outlineWidth) var(--border);
+  background:var(--surface); color:var(--textPrimary); font:600 .875rem var(--font); cursor:pointer; white-space:nowrap; display:inline-flex; gap:.3rem; align-items:center; }
+.chip[aria-pressed="true"] { background:var(--primaryContainer); color:var(--onPrimaryContainer); box-shadow:inset 0 0 0 var(--outlineWidth) var(--primary); }
+.chip .mi { font-size:1.1rem; }
+table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:var(--surface); border:var(--borderWidth) solid var(--border); border-radius:var(--radiusMedium); overflow:hidden; display:none; }
+.tbl th { text-align:left; font:600 .875rem/1.25rem var(--font); color:var(--textSecondary); padding:0 1rem; height:2.5rem; background:var(--surfaceVariant); }
+.tbl th.r, .tbl td.r { text-align:right; }
+.tbl th button { all:unset; cursor:pointer; display:inline-flex; gap:.2rem; align-items:center; }
+.tbl th button .mi { font-size:1.1rem; }
+.tbl td { padding:0 1rem; height:3rem; border-top:1px solid var(--border); }
+.tbl tr.is-hover td { background:var(--surfaceVariant); }
+.tbl td a { color:var(--primary); font-weight:600; text-decoration:none; }
+.tbl td a:hover { text-decoration:underline; }
+.cardlist { display:grid; gap:.6rem; }
+.rc { padding:.9rem 1rem; display:grid; gap:.25rem; }
+.rc a { color:var(--primary); font-weight:600; text-decoration:none; font-size:1.0625rem; }
+.rc .meta { color:var(--textSecondary); }
+.pager { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; color:var(--textSecondary); }
+.pager .info { margin-right:auto; }
+.pg { min-width:2.5rem; min-height:2.5rem; border-radius:var(--radiusSmall); border:0; box-shadow:inset 0 0 0 var(--outlineWidth) var(--border); background:var(--surface);
+  color:var(--textPrimary); font:600 1rem var(--font); cursor:pointer; display:inline-grid; place-items:center; }
+.pg[aria-current] { background:var(--primary); color:var(--onPrimary); box-shadow:none; }
+.pager .wide { display:none; } .pager .narrow { display:flex; gap:.5rem; align-items:center; }
+@container (min-width: 44em) { table.tbl { display:table; } .cardlist { display:none; } .pager .wide { display:flex; gap:.5rem; align-items:center; } .pager .narrow { display:none; } }
+@container (min-width: 56em) { .panel { grid-template-columns:15rem minmax(0, 1fr); } .side { display:grid; } .panel .ptop, .panel .menupanel { display:none !important; } .pmain { padding:1.75rem 2rem; } }
+
+/* ---------- 7.8 Date field · 7.3 Back link · 7.15 Long dialog ---------- */
+.dateparts { display:flex; flex-wrap:wrap; gap:.5rem; width:min(100%, 22rem); }
+.dateparts .field { width:auto; min-width:0; }
+.dateparts .dd { flex:1 1 4.5rem; } .dateparts .dm { flex:1.6 1 7rem; } .dateparts .dy { flex:1.3 1 6rem; }
+.input.sel { justify-content:space-between; cursor:pointer; }
+.backlink { align-self:start; justify-self:start; margin-left:-.75rem; }
+.dialog .longtext { max-height:60vh; overflow-y:auto; max-width:42.5rem; padding-right:.5rem; }
+.dialog .longtext p { margin:0 0 .75rem; }
+
+/* ---------- 7.25 Plan day card · 7.26 Answer summary ---------- */
+.daycards { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; grid-template-columns:minmax(0, 1fr); }
+@container (min-width: 44em) { .daycards { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 56em) { .daycards { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+.daycard { padding:1rem; display:grid; gap:.25rem; align-content:start; }
+.daycard .dh { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .75rem; }
+.daycard h3 { margin:0 auto 0 0; font:700 1.125rem/1.625rem var(--font); }
+.daycard .cnt { color:var(--textSecondary); }
+.daycard .exrow { display:flex; gap:.25rem .75rem; align-items:center; min-height:3rem; border-top:1px solid var(--border); padding:.25rem 0; }
+.daycard .exrow span:first-child { font-size:1.125rem; line-height:1.75rem; }
+.daycard .exrow .reg { color:var(--textSecondary); }
+.daycard .exrow b { margin-left:auto; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.daycard.rest { background:var(--surfaceVariant); border:var(--outlineWidth) dashed var(--outline); }
+.answers { margin:0; padding:.25rem 1.25rem; }
+.answers > div { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:0 1rem; padding:.75rem 0; border-top:1px solid var(--border); min-height:3rem; }
+.answers > div:first-child { border-top:0; }
+.answers dt { font-weight:600; color:var(--textSecondary); grid-column:1; }
+.answers dd { margin:0; font-size:1.125rem; line-height:1.75rem; grid-column:1; }
+.answers .btn { grid-column:2; grid-row:1 / span 2; align-self:center; }
+
+/* ---------- 7.21 Wait block ---------- */
+.wait { display:grid; justify-items:center; text-align:center; gap:.75rem; width:min(100%, 30rem); margin:0 auto; padding:2rem 1rem; }
+.spinner.lg { width:3rem; height:3rem; border-width:4px; color:var(--primary); }
+.wait h2, .wait h4 { margin:0; font:700 1.375rem/1.875rem var(--font); }
+.wait p { margin:0; font-size:1.125rem; line-height:1.75rem; }
+.wait p.more { color:var(--textSecondary); font-size:1rem; line-height:1.5rem; }
+
+/* ---------- 7.21 Empty / loading / error ---------- */
+.empty { display:grid; justify-items:center; text-align:center; gap:.5rem; padding:2rem 1rem; width:min(100%, 26rem); }
+.empty > .mi { font-size:3rem; color:var(--icon); }
+.empty h4 { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.empty p { margin:0 0 .5rem; color:var(--textSecondary); }
+.sk { background:var(--surfaceVariant); border-radius:var(--radiusSmall); }
+.skel { display:grid; gap:.6rem; width:min(100%, 26rem); }
+
+/* ---------- 7.22 Video ---------- */
+.video { aspect-ratio:16 / 9; width:min(100%, 28rem); border-radius:var(--radiusMedium); background:var(--surfaceVariant); display:grid; place-items:center; color:var(--icon); }
+.video .mi { font-size:3rem; }
+.bignum { font:800 2.5rem/3rem var(--font); font-variant-numeric:tabular-nums; }
+/* ===== End of the copy ===== */
+
+/* ---------- Page layouts of ekranlar.md (tasarim-dili.md § 4.1, § 7.3, § 7.15, § 7.16) ---------- */
+main.pagebody { max-width:70rem; margin-inline:auto; width:100%; align-content:start; }
+.center { margin-inline:auto; }
+.sectitle { margin:.5rem 0 0; font:700 1.375rem/1.875rem var(--font); }
+.exlist { display:grid; gap:.75rem; align-content:start; }
+.exlist .ex, .cols > .week { width:auto; }
+.cols > .weekcol { order:-1; }
+@container (min-width: 56em) { .cols > .weekcol { order:0; align-self:start; } }
+.formcard { width:min(100%, 30rem); margin:1rem auto 2rem; display:grid; gap:1.25rem; }
+@container (min-width: 44em) { .formcard { margin-top:2rem; } }
+.formcard h4 { margin:0; font:700 1.75rem/2.25rem var(--font); }
+.formcard .field, .narrowpage .field { width:100%; }
+.formcard p { margin:0; }
+.formcard .sub { color:var(--textSecondary); }
+.narrowpage { width:100%; max-width:42.5rem; margin-inline:auto; display:grid; gap:1.25rem; }
+.narrowpage h3 { margin:0; font:700 1.375rem/1.875rem var(--font); }
+.formacts { display:flex; flex-direction:column-reverse; gap:.75rem; }
+.formacts .btn { width:100%; }
+@container (min-width: 44em) { .formacts { flex-direction:row; justify-content:space-between; } .formacts .btn { width:auto; } .formacts.end { justify-content:flex-end; } }
+.mainact { width:100%; }
+@container (min-width: 44em) { .mainact { width:auto; justify-self:start; } }
+.reasons { margin:0; padding-left:1.5rem; font-size:1.125rem; line-height:1.75rem; }
+.prose { margin:0; font-size:1.125rem; line-height:1.75rem; max-width:42.5rem; }
+.stats { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:1rem; }
+@container (min-width: 44em) { .stats { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+.stats div { display:grid; }
+.stats b { font:800 1.75rem/2.125rem var(--font); font-variant-numeric:tabular-nums; }
+.stats span { color:var(--textSecondary); }
+.weeksel { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); width:100%; }
+.weeksel button { justify-content:center; padding:0 .5rem; text-align:center; }
+@container (min-width: 44em) { .weeksel { display:inline-flex; width:auto; justify-self:start; } .weeksel button { padding:0 1rem; } }
+.exdetail { display:grid; gap:1rem; grid-template-columns:minmax(0, 1fr); align-items:start; }
+@container (min-width: 56em) { .exdetail { grid-template-columns:minmax(0, 1fr) 20rem; } }
+.exdetail .video { width:100%; }
+.vbox { display:grid; gap:.5rem; }
+.vctl { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; color:var(--textSecondary); }
+.vbox .notice { border-radius:var(--radiusSmall); }
+.dose { display:grid; gap:.5rem; justify-items:start; }
+.dose .lab { font-weight:600; color:var(--textSecondary); }
+.dose .dosesm { font:800 1.75rem/2.125rem var(--font); font-variant-numeric:tabular-nums; }
+.dose .tacts { display:flex; flex-wrap:wrap; gap:.5rem; }
+.dose .over { display:flex; gap:.5rem; align-items:center; color:var(--success); font-weight:700; }
+.steps { margin:0; padding-left:1.75rem; display:grid; gap:.5rem; font-size:1.125rem; line-height:1.75rem; max-width:42.5rem; }
+.video .vmsg { display:grid; justify-items:center; gap:.5rem; text-align:center; padding:1rem; color:var(--textPrimary); }
+.video .vmsg .mi { font-size:3rem; color:var(--icon); }
+.video .vmsg p { margin:0; color:var(--textSecondary); }
+.overlay { position:absolute; inset:0; z-index:5; background:var(--scrim); display:flex; justify-content:center; align-items:flex-start;
+  padding:3rem 1rem; overflow-y:auto; }
+.overlay .dialog { margin:0; }
+.dialog p.sub { margin:-.5rem 0 0; color:var(--textSecondary); }
+.dialog .scale-wrap { width:100%; }
+@container (max-width: 43.99em) {
+  .overlay { padding:2rem 0 0; }
+  .overlay .dialog { margin-top:auto; width:100%; border-radius:var(--radiusLarge) var(--radiusLarge) 0 0; }
+  .dialog .actions { flex-direction:column; } .dialog .actions .btn { width:100%; }
+}
+.toastpos { position:absolute; z-index:6; right:1rem; bottom:1rem; }
+@container (max-width: 43.99em) { .toastpos { left:1rem; } .toastpos .toast { max-width:none; } }
+</style>
+
+<style id="page-css">
+/* Document page around the frames (not app values). */
+body { margin:0; background:var(--background); color:var(--textPrimary); font:400 1rem/1.5 var(--font); }
+html.pg-gray .pg-frames { filter:grayscale(1); }
+.pg-bar { position:sticky; top:0; z-index:30; background:var(--background); border-bottom:var(--borderWidth) solid var(--border); }
+.pg-bar-in { max-width:84rem; margin:0 auto; padding:.6rem 1rem; display:flex; flex-wrap:wrap; gap:.4rem .5rem; align-items:center; }
+.pg-bar strong { margin-right:auto; }
+.pg-seg { display:inline-flex; border:var(--borderWidth) solid var(--outline); border-radius:var(--radiusSmall); overflow:hidden; }
+.pg-seg button, .pg-btn { font:600 .875rem var(--font); border:0; background:var(--surface); color:var(--textPrimary); padding:0 .7rem; cursor:pointer; min-height:2.5rem; }
+.pg-seg button + button { border-left:var(--borderWidth) solid var(--outline); }
+.pg-btn { border:var(--borderWidth) solid var(--outline); border-radius:var(--radiusSmall); }
+.pg-seg button[aria-pressed="true"], .pg-btn[aria-pressed="true"] { background:var(--primaryContainer); color:var(--onPrimaryContainer); }
+.pg-btn:disabled { color:var(--textDisabled); cursor:default; }
+.pg-onetools { display:none; gap:.5rem; align-items:center; flex-wrap:wrap; width:100%; }
+.pg-onetools select { font:600 .875rem var(--font); min-height:2.5rem; border-radius:var(--radiusSmall); border:var(--borderWidth) solid var(--outline);
+  background:var(--surface); color:var(--textPrimary); padding:0 .6rem; max-width:100%; }
+body.pg-mode-one .pg-onetools { display:flex; }
+.pg-doc { max-width:84rem; margin:0 auto; padding:0 1rem 5rem; }
+.pg-doc h1 { font-size:1.75rem; line-height:2.25rem; margin:1.75rem 0 .25rem; }
+.pg-lead { color:var(--textSecondary); margin:0 0 .5rem; max-width:52rem; }
+.pg-legend { font-size:.875rem; color:var(--textSecondary); margin:.25rem 0 0; max-width:52rem; }
+.pg-group h2 { font-size:1.375rem; line-height:1.875rem; margin:3rem 0 .15rem; }
+.pg-group > p { color:var(--textSecondary); font-size:.875rem; margin:0 0 .9rem; max-width:52rem; }
+.pg-frames { display:flex; flex-wrap:wrap; gap:1.75rem; align-items:flex-start; }
+.pg-frame { max-width:100%; }
+.pg-frame > .pg-lbl { display:block; font:600 .8125rem/1.125rem var(--font); color:var(--textSecondary); margin-bottom:.4rem; cursor:pointer;
+  background:none; border:0; text-align:left; padding:0; }
+.pg-frame > .pg-lbl b { color:var(--textPrimary); }
+.pg-frame > .pg-lbl:hover b { text-decoration:underline; }
+.pg-wrap { max-width:100%; overflow-x:auto; border:2px solid var(--border); border-radius:var(--radiusMedium); }
+.pg-screen { width:var(--page-fw); height:var(--page-fh); position:relative; overflow:hidden; container-type:inline-size;
+  background:var(--background); color:var(--textPrimary); font:400 1rem/1.5 var(--font); }
+.pg-scroll { height:100%; overflow-y:auto; display:flex; flex-direction:column; }
+body.pg-mode-one .pg-intro, body.pg-mode-one .pg-group > h2, body.pg-mode-one .pg-group > p { display:none; }
+body.pg-mode-one .pg-frame { display:none; }
+body.pg-mode-one .pg-frame.pg-on { display:block; margin:0 auto; }
+body.pg-mode-one .pg-frames { justify-content:center; }
+body.pg-mode-one .pg-group:not(.pg-has-on) { display:none; }
+body.pg-mode-one .pg-doc { padding-top:1.25rem; }
+body.pg-tap .pg-screen [data-git], body.pg-tap .pg-screen .menubtn { outline:2px dashed var(--primary); outline-offset:-2px; }
+body.pg-tap .pg-screen [data-git^="sonra"], body.pg-tap .pg-screen [data-git="not"] { outline-color:var(--textSecondary); }
+.pg-toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); z-index:40; max-width:min(34rem, calc(100% - 2rem));
+  background:var(--inverseSurface); color:var(--onInverseSurface); border-radius:var(--radiusSmall); padding:.75rem 1rem; font-size:.875rem; display:none; }
+.pg-toast.show { display:block; }
+.pg-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+</style>
+</head>
+<body class="pg-mode-all">
+<div class="pg-bar"><div class="pg-bar-in">
+  <strong>FizyoPlan · Sayfalar</strong>
+  <span class="pg-seg" role="group" aria-label="Görünüm"><button type="button" data-mode="all" aria-pressed="true">Tüm sayfalar</button><button type="button" data-mode="one" aria-pressed="false">Tek sayfa</button></span>
+  <span class="pg-seg" role="group" aria-label="Pencere genişliği"><button type="button" data-fw="375" aria-pressed="true">375</button><button type="button" data-fw="768" aria-pressed="false">768</button><button type="button" data-fw="1280" aria-pressed="false">1280</button></span>
+  <button class="pg-btn" type="button" id="pgTap" aria-pressed="false" title="Tıklanabilir yerleri göster (G)">Tıklanabilirler</button>
+  <span class="pg-seg" role="group" aria-label="Tema"><button type="button" data-theme-btn="light" aria-pressed="true">Açık</button><button type="button" data-theme-btn="dark" aria-pressed="false">Koyu</button><button type="button" data-theme-btn="hc" aria-pressed="false">Yüksek kontrast</button></span>
+  <span class="pg-seg" role="group" aria-label="Yazı boyutu"><button type="button" data-text-btn="100" aria-pressed="true">%100</button><button type="button" data-text-btn="115" aria-pressed="false">%115</button><button type="button" data-text-btn="130" aria-pressed="false">%130</button></span>
+  <button class="pg-btn" type="button" id="pgGray" aria-pressed="false">Gri ton</button>
+  <div class="pg-onetools">
+    <button class="pg-btn" type="button" id="pgBack" disabled>← Geri</button>
+    <button class="pg-btn" type="button" id="pgPrev" aria-label="Önceki sayfa">‹</button>
+    <select id="pgPick" aria-label="Sayfa seç"></select>
+    <button class="pg-btn" type="button" id="pgNext" aria-label="Sonraki sayfa">›</button>
+  </div>
+</div></div>
+
+<div class="pg-doc">
+  <div class="pg-intro">
+    <h1>FizyoPlan — Çekirdek sayfalar</h1>
+    <p class="pg-lead">İP-02 · Metinlerin ve kuralların tek kaynağı <code>design/ekranlar.md</code>; bu sayfa onun tıklanabilir örneğidir ve çelişirse <code>.md</code> kazanır. Renk, yazı ve bileşenler <code>tasarim-dili.md</code>'den. Ana an: 7 Nisan 2027 Çarşamba, 09:30 (planın 17. günü). Her çerçeve seçilen genişlikte bir tarayıcı penceresidir; içi kayar. Bir sayfanın adına ya da içindeki bir öğeye tıklayınca Tek sayfa görünümünde açılır.</p>
+    <p class="pg-legend">Tıklanabilirler: mavi kesikli çizgi bir sayfaya gider; gri kesikli çizgi henüz tasarlanmamış bir sayfaya ya da bir açıklamaya gider. Dar pencerede "Menü" düğmesi paneli açar.</p>
+  </div>
+  <div id="pgGroups"></div>
+</div>
+<div class="pg-toast" id="pgToast" role="status"></div>
+
+<script>
+"use strict";
+// ---------- Building blocks: one function per design-language component (§ number in a comment) ----------
+const ic = n => `<span class="mi" aria-hidden="true">${n}</span>`;
+// data-git: a frame code, "geri", "sonra:İP-xx (KOD Ad)" for a later page, "not" with an explanation.
+const git = (to, note) => to ? ` data-git="${to}"${note ? ` data-not="${note}"` : ""}` : "";
+const LATER = {
+  plan: "sonra:İP-22 (PL-5 Planım)", prog: "sonra:İP-22 (PR-1 İlerleme)", prof: "sonra:İP-31 (ST-1 Profil)",
+  pl6: "sonra:İP-22 (PL-6 Plan askıda / yeniden değerlendirme)", forgot: "sonra:İP-31 (AU-3 Şifremi unuttum)",
+  land: "sonra:İP-37 (LA-1 Tanıtım)",
+};
+// § 7.5 button; § 7.6 badge; § 7.7 alert
+const btn = (cls, text, icon, to, note) => `<button class="btn ${cls}" type="button"${git(to, note)}>${icon ? ic(icon) : ""}${text}</button>`;
+const badge = (t, i, x) => `<span class="badge ${t}">${ic(i)}${x}</span>`;
+const B = {
+  active: badge("t-active", "play_circle", "Aktif"), pending: badge("t-warning", "hourglass_top", "Onay bekliyor"),
+  susp: badge("t-danger", "pause_circle", "Askıda"), done: badge("t-success", "task_alt", "Tamamlandı"),
+  ok: badge("t-success", "check", "Yapıldı"), no: badge("t-neutral", "remove", "Yapılmadı"),
+};
+const alert = (kind, icon, title, text, act, extra) => `<div class="alert a-${kind}"${extra || ""}>${ic(icon)}<div><b>${title}</b>${text ? `<p>${text}</p>` : ""}${act ? `<div class="act">${act}</div>` : ""}</div></div>`;
+const errSummary = (n, links) => `<div class="alert a-danger" role="alert" tabindex="-1">${ic("error")}<div><b>${n} alanı düzeltin:</b><p>${links.map(l => `<a class="link" href="#"${git("not", "Bağlantı o alana odaklanır.")}>${l}</a>`).join(" · ")}</p></div></div>`;
+const errLine = t => `<span class="err">${ic("error")}${t}</span>`;
+// § 7.2 notice
+const NOTICE = `<div class="notice">${ic("info")}<span>FizyoPlan tanı koymaz, muayenenin yerini almaz.</span></div>`;
+// § 7.16 toast (on the window)
+const toast = t => `<div class="toastpos"><div class="toast" role="status">${ic("check_circle")}${t}</div></div>`;
+// § 7.1 user top bar + phone menu panel; § 7.3 shell content
+const NAV = [["today", "Bugün", "TD-1a"], ["calendar_month", "Planım", LATER.plan], ["show_chart", "İlerleme", LATER.prog], ["person", "Profil", LATER.prof]];
+const navItems = cur => NAV.map(([i, t, g]) => `<a class="navlink" href="#"${t === cur ? ' aria-current="page"' : ""}${git(g)}>${ic(i)}${t}</a>`).join("");
+const user = o => `<div class="pg-scroll user"><header class="topbar"><a class="wordmark" href="#"${git("TD-1a")}>FizyoPlan</a>
+  <nav class="topnav" aria-label="Ana menü">${navItems(o.cur)}</nav><a class="avatar" href="#" aria-label="Profil: Ayşe Yılmaz"${git(LATER.prof)}>AY</a>
+  <button class="btn text menubtn" type="button" aria-expanded="false">${ic("menu")}<span>Menü</span></button></header>
+  <nav class="menupanel" aria-label="Ana menü" hidden>${navItems(o.cur)}</nav>${NOTICE}<main class="pagebody">${o.body}</main></div>${o.over || ""}${o.toast ? toast(o.toast) : ""}`;
+// § 7.1 signed-out top bar
+const pub = o => `<div class="pg-scroll"><header class="topbar"><a class="wordmark" href="#"${git(LATER.land)}>FizyoPlan</a>
+  <button class="btn outline" type="button" style="margin-left:auto"${git(o.to)}>${o.link}</button></header>${NOTICE}<main class="pagebody">${o.body}</main></div>${o.over || ""}`;
+// § 7.3 page header
+const head = (title, bdg, desc) => `<div class="pagehead"><h4>${title}</h4>${bdg || ""}${desc ? `<p>${desc}</p>` : ""}</div>`;
+// § 7.13 exercise card
+const EXS = {
+  kedi: ["Kedi-deve esnetmesi", "Bel · Kolay", "directions_run", "0:40"], kopru: ["Köprü kurma", "Bel · Orta", "directions_run", "0:45"],
+  cene: ["Çene içe çekme", "Boyun · Kolay", "timer", "0:30"], yana: ["Boyun yana esnetme", "Boyun · Kolay", "timer", "0:35"],
+};
+const exCard = (k, dose, state, to, extra) => {
+  const [n, meta, icon, vid] = EXS[k];
+  const act = state === "next" ? `${btn("primary", "Başla", "play_arrow", to, extra)}<span class="meta">Video ${vid}</span>`
+    : state === "wait" ? `${btn("outline", "Başla", "play_arrow", to, extra)}<span class="meta">Video ${vid}</span>`
+    : state === "no" ? `${B.no}${btn("text", "Şimdi işaretle", "", to)}`
+    : `${B.ok}<span class="meta">${extra}</span>`;
+  return `<article class="card ex"><span class="ico">${ic(state === "done" ? "check_circle" : icon)}</span><div><h4>${n}</h4><div class="meta">${meta}${state === "no" ? " · 6 Nisan Salı" : ""}</div><div class="reps">${dose}</div></div><div class="act">${act}</div></article>`;
+};
+const OTHER = "Boyun yana esnetme de Çene içe çekme gibi süreli egzersiz sayfasını açar (EX-1b kalıbı).";
+// § 7.14 week strip
+const day = (n, d, st, cap) => `<div class="day ${st}"><b>${n}</b><span>${d}</span>${st.includes("rest") ? `<span class="mi" role="img" aria-label="dinlenme">bedtime</span>`
+  : st.includes("ok") ? `<span class="mi" role="img" aria-label="yapıldı">check</span>` : st.includes("now") ? `<span class="mi" role="img" aria-label="bugün">radio_button_checked</span>` : ""}${cap ? `<span class="num">${cap}</span>` : ""}</div>`;
+const week = (days, done, total) => { const pct = Math.round(done * 100 / total); return `<div class="card week weekcol"><b style="font-size:1.125rem">Bu hafta</b>
+  <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Bu hafta ${total} egzersizden ${done} tanesi yapıldı"><i style="width:${pct}%"></i></div>
+  <span class="num">${done} / ${total} egzersiz · %${pct}</span><div class="days">${days}</div>
+  <div class="legend"><span>${ic("check")} yapıldı</span><span>${ic("radio_button_checked")} bugün</span><span>${ic("bedtime")} dinlenme (kesik kenar)</span></div>
+  ${btn("text", `Planımın tamamı${ic("chevron_right")}`, "", LATER.plan).replace('type="button"', 'type="button" style="justify-self:start"')}</div>`; };
+const W3 = (d7, d8, d9) => day(5, "Pzt", "ok") + day(6, "Sal", "", "3/4") + d7 + d8 + d9 + day(10, "Cmt", "") + day(11, "Paz", "rest");
+// § 7.21 empty block and skeleton
+const empty = (icon, title, text, acts) => `<div class="card empty center">${ic(icon)}<h4>${title}</h4><p>${text}</p>${acts || ""}</div>`;
+const sk = (h, w, r) => `<div class="sk" style="height:${h}rem; width:${w || 100}%${r ? "; border-radius:var(--radiusMedium)" : ""}"></div>`;
+// § 7.8 fields
+const field = (label, inner, o = {}) => `<div class="field"><label>${label}${o.opt ? ' <span class="opt">(isteğe bağlı)</span>' : ""}</label>${inner}${o.help ? `<span class="help">${o.help}</span>` : ""}${o.err ? errLine(o.err) : ""}</div>`;
+const input = (v, o = {}) => `<div class="input${o.bad ? " is-invalid" : ""}${o.off ? " is-disabled" : ""}">${v ? `<span class="num">${v}</span>` : `<span class="ph">${o.ph || ""}</span>`}${o.unit ? `<span class="unit">${o.unit}</span>` : ""}</div>`;
+const pass = (v, bad) => `<div class="input${bad ? " is-invalid" : ""}"><span>${v}</span><button class="btn text sm" type="button" style="margin-left:auto"${git("not", "Basınca şifre görünür ve düğme Gizle olur.")}>${ic("visibility")}Göster</button></div>`;
+const sel = (v, bad) => `<div class="input sel${bad ? " is-invalid" : ""}">${v ? `<span class="num">${v}</span>` : `<span class="ph">Seçin</span>`}${ic("expand_more")}</div>`;
+const dateField = (d, m, y, err) => `<fieldset class="field"><legend>Doğum tarihi</legend><div class="dateparts">
+  <div class="field dd"><label>Gün</label>${sel(d, err)}</div><div class="field dm"><label>Ay</label>${sel(m, err)}</div><div class="field dy"><label>Yıl</label>${sel(y, err)}</div></div>${err ? errLine(err) : ""}</fieldset>`;
+// § 7.9 choices
+const check = (t, on) => `<label class="check"><span class="box24${on ? " on" : ""}">${on ? ic("check") : ""}</span>${t}</label>`;
+const choice = (t, s, on) => `<div class="choice${on ? " on" : ""}" role="radio" aria-checked="${!!on}"><b>${t}</b><span>${s}</span>${on ? ic("check_circle") : ""}</div>`;
+const yesNo = (label, yes) => `<div class="field"><span class="lab" style="font-weight:600">${label}</span><div class="segm" role="radiogroup" aria-label="${label}">
+  <button type="button" role="radio" aria-checked="${yes}">${yes ? ic("check") : ""}Evet</button><button type="button" role="radio" aria-checked="${!yes}">${!yes ? ic("check") : ""}Hayır</button></div></div>`;
+// § 7.10 stepper
+const STEPS = ["Vücut", "Aktivite", "Ağrı bölgesi", "Kronik", "Belirtiler", "Özet"];
+const stepper = n => `<div class="stepper"><b>Adım ${n} / 6 · ${STEPS[n - 1]}</b><div class="bars" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i < n - 1 ? "done" : i === n - 1 ? "now" : ""}"></i>`).join("")}</div>
+  <div class="names">${STEPS.map((s, i) => `<span${i === n - 1 ? ' class="now"' : ""}>${s}</span>`).join("")}</div></div>`;
+// § 7.11 body region picker (neck and lower back selected)
+const BODY = `<div class="bodypick"><svg viewBox="0 0 200 360" aria-hidden="true">
+  <circle class="shape" cx="100" cy="34" r="24"/><rect class="shape" x="62" y="80" width="76" height="120" rx="18"/>
+  <rect class="shape" x="34" y="86" width="22" height="104" rx="11"/><rect class="shape" x="144" y="86" width="22" height="104" rx="11"/>
+  <rect class="shape" x="68" y="196" width="28" height="150" rx="14"/><rect class="shape" x="104" y="196" width="28" height="150" rx="14"/>
+  <rect class="reg on" x="89" y="58" width="22" height="20" rx="6"/><circle class="reg" cx="58" cy="90" r="13"/><circle class="reg" cx="142" cy="90" r="13"/>
+  <rect class="reg on" x="66" y="160" width="68" height="28" rx="8"/><circle class="reg" cx="82" cy="276" r="12"/><circle class="reg" cx="118" cy="276" r="12"/></svg>
+  <fieldset><legend>Ağrınız nerede? (en az bir)</legend>${check("Boyun", 1)}${check("Omuz")}${check("Bel", 1)}${check("Diz")}</fieldset></div>`;
+// § 7.12 scale
+const scale = (label, s, lo, hi, err) => `<div class="scale-wrap"><span class="lab" style="font-weight:600">${label}</span>
+  <div class="scale" role="radiogroup" aria-label="${label}">${[...Array(11).keys()].map(i => `<button type="button" role="radio" aria-checked="${i === s}">${i}</button>`).join("")}</div>
+  <div class="scale-ends"><span>${lo}</span><span>${hi}</span></div>${err ? errLine(err) : ""}</div>`;
+// § 7.15 dialog on the window
+const dialog = (title, inner, acts, w) => `<div class="overlay"${git("not", "Pencerenin dışına tıklamak ya da Esc pencereyi kapatır (Vazgeç ile aynı).")}><section class="dialog" role="dialog" aria-label="${title}" style="width:min(100%, ${w || 35}rem)"><h4>${title}</h4>${inner}<div class="actions">${acts}</div></section></div>`;
+// § 7.25 plan day card
+const PLAN1 = [["Kedi-deve esnetmesi", "Bel", "2 × 8"], ["Köprü kurma", "Bel", "2 × 10"], ["Çene içe çekme", "Boyun", "2 × 20 sn"], ["Boyun yana esnetme", "Boyun", "2 × 15 sn"]];
+const dayCard = (d, rest) => rest ? `<li class="card daycard rest"><div class="dh"><h3>${d}</h3>${badge("t-neutral", "bedtime", "Dinlenme")}</div></li>`
+  : `<li class="card daycard"><div class="dh"><h3>${d}</h3><span class="cnt">4 egzersiz</span></div>${PLAN1.map(([n, r, x]) => `<div class="exrow"><span>${n}</span><span class="reg">${r}</span><b>${x}</b></div>`).join("")}</li>`;
+// § 7.26 answer summary
+const answers = rows => `<div class="card" style="padding:0"><dl class="answers">${rows.map(([q, a, n]) => `<div><dt>${q}</dt><dd class="num">${a}</dd><a class="btn text" href="#" aria-label="${q} cevabını düzenle"${git(n)}>${ic("edit")}Düzenle</a></div>`).join("")}</dl></div>`;
+// § 7.22 video and dose
+const video = (name, msg) => `<div class="vbox">${msg ? `<div class="video"><div class="vmsg">${ic("videocam_off")}<b>Video yüklenemedi.</b><p>Adımları okuyarak devam edebilirsiniz.</p>${btn("outline", "Tekrar dene", "refresh", "not", "Videoyu yeniden yükler.")}</div></div>`
+  : `<div class="video" role="img" aria-label="${name} videosu">${ic("directions_run")}</div><div class="vctl">${btn("outline", "Durdur", "pause", "not", "Video durur, düğme Oynat olur.")}<span class="num">0:12 / 0:45</span></div>`}
+  <div class="notice">${ic("info")}<span>FizyoPlan tanı koymaz, muayenenin yerini almaz. Hareketiniz otomatik olarak kontrol edilmez.</span></div></div>`;
+const STEPS_KOPRU = ["Sırtüstü uzanın, dizlerinizi bükün, ayak tabanlarınızı kalça genişliğinde yere basın.", "Kollarınız yanlarda, avuçlarınız yere dönük dursun.",
+  "Karnınızı hafifçe sıkın ve kalçanızı, omuzlarınızla dizleriniz düz bir çizgi olana kadar kaldırın.", "2 saniye bekleyin, sonra kalçanızı yavaşça indirin.", "Ağrınız artarsa durun."];
+const STEPS_CENE = ["Dik oturun, omuzlarınızı gevşek bırakın.", "Başınızı eğmeden çenenizi düz bir çizgide geriye doğru çekin.",
+  "Bu konumda süre dolana kadar kalın, normal nefes alın.", "Yavaşça bırakın."];
+const steps = list => `<h4 class="sectitle">Nasıl yapılır?</h4><ol class="steps">${list.map(s => `<li>${s}</li>`).join("")}</ol>`;
+const BACK = `<a class="btn text backlink" href="#"${git("TD-1a")}>${ic("chevron_left")}Bugün</a>`;
+const exPage = o => `${BACK}${head(o.name, o.badge, o.meta)}${o.alert || ""}<div class="exdetail">${video(o.name, o.vfail)}${o.dose}</div>${steps(o.steps)}${o.act}`;
+const DONE_BTN = (to) => btn("primary mainact", "Tamamladım", "check", to || "EX-2a");
+const doseReps = `<div class="card dose"><span class="bignum">3 × 12</span><span style="font-size:1.125rem">tekrar</span></div>`;
+const doseTimer = (set, t, run, over) => `<div class="card dose"><span class="dosesm">2 × 30 sn</span><span class="lab">Set ${set} / 2</span><span class="bignum">${t}</span>
+  ${over ? `<span class="over">${ic("check_circle")}Süre doldu</span><span>Şimdi Tamamladım'a basabilirsiniz.</span>` : ""}
+  <div class="tacts">${over ? "" : run ? btn("primary", "Duraklat", "pause", "not", "Sayaç durur, düğme Devam et olur.") : btn("primary", "Başlat", "play_arrow", "EX-1b")}${btn("text", "Sıfırla", "", "not", "Sayaç bu setin başına döner.")}</div></div>`;
+// EX-2 dialog content
+const feedback = (p, z, note, o = {}) => dialog("Köprü kurma nasıldı?",
+  `<p class="sub">Egzersiz sırasında ve hemen sonrasında hissettiklerinizi seçin.</p>${o.sum || ""}
+  ${scale("Ağrı", p, "0 hiç yok", "10 dayanılmaz", o.perr)}${p >= 7 ? alert("warning", "warning", "7 ve üstü planınızı durdurur.", "Kaydederseniz plan askıya alınır; anketi güncelleyip yeniden değerlendirme istemeniz gerekir.", "", ' aria-live="polite"') : ""}
+  ${scale("Zorluk", z, "0 çok kolay", "10 yapamadım", o.zerr)}
+  <div class="field" style="width:100%"><label>Not <span class="opt">(isteğe bağlı)</span></label><div class="input area">${note || ""}</div><span class="counter num">${note ? note.length : 0} / 500</span></div>`,
+  o.busy ? `<button class="btn text" type="button" disabled>Vazgeç</button><button class="btn primary" type="button" aria-disabled="true"><span class="spinner" aria-hidden="true"></span>Kaydediliyor…</button>`
+    : `${btn("text", "Vazgeç", "", "geri")}${btn("primary", "Kaydet", "", o.to || "not", o.note)}`, 40);
+const EXB = exPage({ name: "Köprü kurma", meta: "Bel · Orta · 3. hafta, 3. gün", dose: doseReps, steps: STEPS_KOPRU, act: DONE_BTN() });
+// Pages shared by several frames
+const TD_NOW = (cards, missed, wk, desc, bdg) => user({ cur: "Bugün", body: `${head("Bugün, 7 Nisan Çarşamba", bdg || B.active, desc)}
+  <div class="cols"><div class="exlist"><h4 class="sectitle">Bugünün egzersizleri</h4>${cards}${missed ? `<h4 class="sectitle">Bu hafta yapılmayanlar</h4>${missed}` : ""}</div>${wk}</div>` });
+const MISSED = exCard("cene", "2 × 30 sn", "no", "EX-1e");
+const SURVEY = (n, title, inner, o = {}) => user({ body: `<div class="narrowpage">${head("Sağlık anketi", "", "Cevaplarınız yalnız planınızı hazırlamak için kullanılır.")}${stepper(n)}${o.sum || ""}
+  <h3>${title}</h3>${inner}<div class="formacts">${n === 1 ? btn("text", "Vazgeç", "", "TD-1b") : btn("outline", "Geri", "", "geri")}${n === 6 ? btn("primary", "Kaydet", "", "TD-1c") : btn("primary", "İleri", "", o.next)}</div></div>` });
+const PL3 = (title, text, acts) => user({ body: `${head("Plan oluşturulamadı")}${alert("warning", "info", title, text)}<div class="formacts end">${acts}</div>` });
+const PL4 = over => user({ body: `${head("Planınız hazır", B.pending, "Onaylarsanız bugün (22 Mart Pazartesi) başlar, 18 Nisan Pazar biter.")}
+  <div class="card stats"><div><b>4</b><span>hafta</span></div><div><b>5</b><span>gün / hafta</span></div><div><b>4</b><span>egzersiz / gün</span></div><div><b>Bel, boyun</b><span>bölgeler</span></div></div>
+  ${alert("info", "info", "Egzersizler uzman onaylı kütüphaneden seçildi ve klinik kurallarla denetlendi.", "Bir egzersiz ağrınızı artırırsa durun ve egzersizden sonra bildirin.")}
+  <div class="field" style="width:100%"><span class="lab" style="font-weight:600">Hafta</span><div class="segm weeksel" role="radiogroup" aria-label="Hafta">
+  <button type="button" role="radio" aria-checked="true">${ic("check")}1. hafta</button>${[2, 3, 4].map(n => `<button type="button" role="radio" aria-checked="false"${git("not", `${n}. hafta seçilince gün kartları o haftanın dozlarıyla değişir (örnekte yalnız 1. hafta çizildi).`)}>${n}. hafta</button>`).join("")}</div></div>
+  <ol class="daycards">${dayCard("Pazartesi · 22 Mart")}${dayCard("Salı · 23 Mart")}${dayCard("Çarşamba · 24 Mart")}${dayCard("Perşembe · 25 Mart")}${dayCard("Cuma · 26 Mart", 1)}${dayCard("Cumartesi · 27 Mart")}${dayCard("Pazar · 28 Mart", 1)}</ol>
+  <div class="formacts end">${btn("outline", "Reddet", "", "PL-4b")}${btn("primary", "Planı onayla", "check", "TD-1j")}</div>`, over });
+const AU1 = (o = {}) => pub({ link: "Giriş yap", to: "AU-2a", over: o.over, body: `<div class="card formcard"><h4>Hesap oluşturun</h4><p class="sub">FizyoPlan ücretsizdir. 18 yaşından büyükler kullanabilir.</p>${o.sum || ""}
+  ${field("Ad", input(o.f ? "Ayşe" : ""))}${field("Soyad", input(o.f ? "Yılmaz" : ""))}
+  ${o.b ? dateField("30", "Aralık", "2009", "FizyoPlan'ı 18 yaşından büyükler kullanabilir.") : o.f ? dateField("14", "Mayıs", "1974") : dateField()}
+  ${field("E-posta", input(o.f ? "ayse.yilmaz@ornek.com" : "", { bad: o.b }), { err: o.b && "Bu e-postayla bir hesap var. Giriş yapın ya da başka bir e-posta yazın." })}
+  ${field("Şifre", pass(o.f ? (o.b ? "••••••" : "••••••••••") : "", o.b), { help: "En az 8 karakter; harf ve rakam içersin.", err: o.b && "Şifre en az 8 karakter olmalı, harf ve rakam içermeli." })}
+  <div>${check("Sağlık verilerimin aydınlatma metninde anlatıldığı gibi işlenmesine açık rıza veriyorum.", o.f)}<a class="link" href="#"${git("AU-1c")}>Aydınlatma metnini okuyun</a></div>
+  ${o.busy ? `<button class="btn primary full" type="button" aria-disabled="true"><span class="spinner" aria-hidden="true"></span>Hesap oluşturuluyor…</button>` : btn("primary full", "Hesap oluştur", "", o.f && !o.b ? "AU-1d" : "AU-1b")}
+  <p>Hesabınız var mı? <a class="link" href="#"${git("AU-2a")}>Giriş yapın</a></p></div>` });
+const AU2 = (box, mail) => pub({ link: "Kayıt ol", to: "AU-1a", body: `<div class="card formcard"><h4>Giriş yapın</h4>${box || ""}
+  ${field("E-posta", input(mail || ""))}${field("Şifre", pass(mail && !box?.includes("a-info") ? "••••••••••" : ""))}
+  <p><a class="link" href="#"${git(LATER.forgot)}>Şifremi unuttum</a></p>${btn("primary full", "Giriş yap", "", "TD-1a")}
+  <p>Hesabınız yok mu? <a class="link" href="#"${git("AU-1a")}>Kayıt olun</a></p></div>` });
+const SKEL_TD = `<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 55)}${sk(1, 35)}</div>
+  <div class="cols"><div class="exlist">${sk(6.5, 100, 1)}${sk(6.5, 100, 1)}${sk(6.5, 100, 1)}</div><div class="weekcol">${sk(12, 100, 1)}</div></div>`;
+const GE1B = alert("danger", "wifi_off", "Bağlantı kurulamadı.", "İnternet bağlantınızı kontrol edip tekrar deneyin.", btn("outline", "Tekrar dene", "refresh", "not", "Sayfa yeniden yüklenmeyi dener."));
+
+// ---------- Pages: groups follow ekranlar.md; one entry per frame ----------
+const GROUPS = [
+ { id:"AU-1", title:"AU-1 · Kayıt ol", md:"ekranlar.md § 2 · Giriş yapılmamış üst çubuk; tek kart en çok 480. Doğum tarihi üç açılır liste (telefonda sistemin seçicisi). Rıza kutusu boş açılır.", screens:[
+  { no:"AU-1a", name:"Boş form", html: AU1() },
+  { no:"AU-1b", name:"Hata özeti", html: AU1({ f:1, b:1, sum: errSummary(3, ["Doğum tarihi", "E-posta", "Şifre"]) }) },
+  { no:"AU-1c", name:"Aydınlatma metni penceresi", html: AU1({ over: dialog("Aydınlatma metni", `<div class="longtext" tabindex="0">
+    <p>Bu metin taslaktır; son hâli yayından önce yazılacaktır.</p>
+    <p>FizyoPlan, sağlık anketinizdeki bilgileri (boy, kilo, aktivite düzeyi, ağrı bölgeleri, kronik rahatsızlıklar, belirtiler) yalnız size egzersiz planı hazırlamak ve planınızı izlemek için işler.</p>
+    <p>Bilgileriniz yalnız bizim sunucumuzda saklanır. Plan hazırlanırken yapay zekâ hizmetine adınız, e-postanız ve doğum tarihiniz gönderilmez; yalnız yaşınız, boyunuz, kilonuz, aktivite düzeyiniz, ağrı bölgeleriniz ve kronik rahatsızlıklarınız gönderilir.</p>
+    <p>Uzmanlar planları adınızı görmeden, bir kullanıcı koduyla inceler.</p>
+    <p>Hesabınızı istediğiniz zaman Profil sayfasından silebilirsiniz; bütün verileriniz birlikte silinir.</p></div>`, btn("outline", "Kapat", "", "geri"), 40) }) },
+  { no:"AU-1d", name:"Gönderiliyor", html: AU1({ f:1, busy:1 }) } ]},
+ { id:"AU-2", title:"AU-2 · Giriş yap", md:"ekranlar.md § 3 · Yanlış bilgide hangi alanın yanlış olduğu söylenmez. Giriş sonrası kullanıcı Bugün'e, uzman ve yönetici panele (İP-14) gider.", screens:[
+  { no:"AU-2a", name:"Normal", html: AU2() },
+  { no:"AU-2b", name:"Bilgiler yanlış", html: AU2(alert("danger", "error", "E-posta ya da şifre yanlış.", "Bilgilerinizi kontrol edip tekrar deneyin. Şifrenizi unuttuysanız sıfırlayabilirsiniz.", "", ' role="alert"'), "ayse.yilmaz@ornek.com") },
+  { no:"AU-2c", name:"Çok deneme", html: AU2(alert("warning", "warning", "Çok fazla deneme yaptınız.", "Güvenliğiniz için girişi kısa bir süre durdurduk. Birkaç dakika sonra tekrar deneyin."), "ayse.yilmaz@ornek.com") },
+  { no:"AU-2d", name:"Oturum süresi doldu", html: AU2(alert("info", "info", "Oturumunuzun süresi doldu.", "Kaldığınız yere dönmek için yeniden giriş yapın."), "ayse.yilmaz@ornek.com") } ]},
+ { id:"TD-1", title:"TD-1 · Bugün", md:"ekranlar.md § 4 · Sıradaki egzersiz en üstte, yapılanlar en altta; 56 em üstünde \"Bu hafta\" kartı sağda, altında listenin üstünde. Durumlar: anket yok, plan yok, onay bekliyor, aktif, askıda, tamamlandı.", screens:[
+  { no:"TD-1a", name:"Aktif plan", html: TD_NOW(exCard("kopru", "3 × 12 tekrar", "next", "EX-1a") + exCard("cene", "2 × 30 sn", "wait", "EX-1b") + exCard("yana", "2 × 20 sn", "wait", "not", OTHER) + exCard("kedi", "2 × 10 tekrar", "done", "", "Ağrı 2 · Zorluk 3"),
+      MISSED, week(W3(day(7, "Çar", "now", "1/4"), day(8, "Per", ""), day(9, "Cum", "rest")), 8, 20), "3. hafta, 3. gün · 4 egzersizden 1'i yapıldı") },
+  { no:"TD-1b", name:"Anket yok (ilk kullanım)", html: user({ cur:"Bugün", toast:"Hesabınız oluşturuldu.", body: `${head("Bugün, 22 Mart Pazartesi", "", "Hoş geldiniz, Ayşe.")}
+      ${empty("edit_note", "Önce sağlık anketini doldurun.", "Size uygun bir plan hazırlayabilmemiz için 6 kısa adımda ağrınızı ve sağlık durumunuzu soracağız. Yaklaşık 5 dakika sürer.", btn("primary", "Anketi doldur", "", "SV-1a"))}` }) },
+  { no:"TD-1c", name:"Plan yok", html: user({ cur:"Bugün", toast:"Anketiniz kaydedildi.", body: `${head("Bugün, 22 Mart Pazartesi")}
+      ${empty("event_note", "Henüz planınız yok.", "Sağlık anketinize göre size özel 4 haftalık bir plan oluşturabiliriz.", `<div style="display:grid; gap:.5rem; justify-items:center">${btn("primary", "Plan oluştur", "", "PL-1a")}${btn("text", "Anketi güncelle", "", "SV-1g")}</div>`)}` }) },
+  { no:"TD-1d", name:"Onay bekliyor", html: user({ cur:"Bugün", body: `${head("Bugün, 22 Mart Pazartesi", B.pending)}
+      ${alert("info", "info", "Planınız onayınızı bekliyor.", "4 haftalık planı inceleyip onaylayınca ilk gün bugün başlar.", btn("primary", "Planı incele", "", "PL-4a"))}` }) },
+  { no:"TD-1e", name:"Askıda", html: user({ cur:"Bugün", body: `${head("Bugün, 7 Nisan Çarşamba", B.susp)}
+      <div class="cols"><div class="exlist">${alert("danger", "pause_circle", "Planınız askıya alındı.", "Köprü kurma için ağrıyı 7 olarak bildirdiniz. Güvenliğiniz için egzersizleri durdurduk. Anketinizi güncelleyip yeniden değerlendirme isteyin. Ağrınız şiddetliyse bir uzmana başvurun.", btn("primary", "Ne yapmalıyım?", "", LATER.pl6))}</div>
+      ${week(W3(day(7, "Çar", "now", "2/4"), day(8, "Per", ""), day(9, "Cum", "rest")), 9, 20)}</div>` }) },
+  { no:"TD-1f", name:"İşaretlendikten sonra", html: user({ cur:"Bugün", toast:"Kaydedildi.", body: `${head("Bugün, 7 Nisan Çarşamba", B.active, "3. hafta, 3. gün · 4 egzersizden 2'si yapıldı")}
+      <div class="cols"><div class="exlist"><h4 class="sectitle">Bugünün egzersizleri</h4>${exCard("cene", "2 × 30 sn", "next", "EX-1b") + exCard("yana", "2 × 20 sn", "wait", "not", OTHER) + exCard("kedi", "2 × 10 tekrar", "done", "", "Ağrı 2 · Zorluk 3") + exCard("kopru", "3 × 12 tekrar", "done", "", "Ağrı 3 · Zorluk 4")}
+      <h4 class="sectitle">Bu hafta yapılmayanlar</h4>${MISSED}</div>${week(W3(day(7, "Çar", "now", "2/4"), day(8, "Per", ""), day(9, "Cum", "rest")), 9, 20)}</div>` }) },
+  { no:"TD-1g", name:"Dinlenme günü", html: user({ cur:"Bugün", body: `${head("Bugün, 9 Nisan Cuma", B.active, "3. hafta, 5. gün · Dinlenme günü")}
+      <div class="cols"><div class="exlist">${empty("bedtime", "Bugün dinlenme günü.", "Dinlenmek de planın bir parçası. Yarın 4 egzersiziniz var.")}<h4 class="sectitle">Bu hafta yapılmayanlar</h4>${MISSED}</div>
+      ${week(W3(day(7, "Çar", "ok"), day(8, "Per", "ok"), day(9, "Cum", "now rest")), 15, 20)}</div>` }) },
+  { no:"TD-1h", name:"Bugün bitti", html: TD_NOW(alert("success", "check_circle", "Bugünün egzersizleri bitti.", "Yarın 4 egzersiziniz var.") + exCard("kedi", "2 × 10 tekrar", "done", "", "Ağrı 2 · Zorluk 3") + exCard("kopru", "3 × 12 tekrar", "done", "", "Ağrı 3 · Zorluk 4") + exCard("cene", "2 × 30 sn", "done", "", "Ağrı 1 · Zorluk 2") + exCard("yana", "2 × 20 sn", "done", "", "Ağrı 2 · Zorluk 2"),
+      MISSED, week(W3(day(7, "Çar", "now", "4/4"), day(8, "Per", ""), day(9, "Cum", "rest")), 11, 20), "3. hafta, 3. gün · 4 egzersizden 4'ü yapıldı") },
+  { no:"TD-1i", name:"Plan tamamlandı", html: user({ cur:"Bugün", body: `${head("Bugün, 19 Nisan Pazartesi", B.done)}
+      ${alert("success", "task_alt", "Planınızı tamamladınız.", "22 Mart – 18 Nisan planında 80 egzersizin 72'sini yaptınız (%90).", `<div style="display:flex; flex-wrap:wrap; gap:.5rem">${btn("primary", "Yeni plan oluştur", "", "PL-1a")}${btn("text", "Anketi güncelle", "", "SV-1g")}</div>`)}` }) },
+  { no:"TD-1j", name:"Onaydan hemen sonra (1. gün)", html: user({ cur:"Bugün", toast:"Planınız başladı.", body: `${head("Bugün, 22 Mart Pazartesi", B.active, "1. hafta, 1. gün · 4 egzersizden 0'ı yapıldı")}
+      <div class="cols"><div class="exlist"><h4 class="sectitle">Bugünün egzersizleri</h4>${exCard("kedi", "2 × 8 tekrar", "next", "not", "Egzersiz detayını açar (EX-1a kalıbı).") + exCard("kopru", "2 × 10 tekrar", "wait", "EX-1a") + exCard("cene", "2 × 20 sn", "wait", "EX-1b") + exCard("yana", "2 × 15 sn", "wait", "not", OTHER)}</div>
+      ${week(day(22, "Pzt", "now") + day(23, "Sal", "") + day(24, "Çar", "") + day(25, "Per", "") + day(26, "Cum", "rest") + day(27, "Cmt", "") + day(28, "Paz", "rest"), 0, 20)}</div>` }) },
+  { no:"TD-1k", name:"Yükleniyor", html: user({ cur:"Bugün", body: SKEL_TD }) },
+  { no:"TD-1l", name:"Hata", html: user({ cur:"Bugün", body: `${head("Bugün, 7 Nisan Çarşamba")}${GE1B}` }) } ]},
+ { id:"SV-1", title:"SV-1 · Sağlık anketi", md:"ekranlar.md § 5 · 6 adım, en çok 680 genişlik. Cevaplar Kaydet'e kadar tarayıcıda tutulur; sunucuya bütün anket birden gider. Telefonda adım adları gizli.", screens:[
+  { no:"SV-1a", name:"Vücut bilgileri", html: SURVEY(1, "Vücut bilgileriniz", `${field("Yaş", input("52", { off:1 }), { help:"Doğum tarihinizden hesaplanır." })}${field("Boy", input("165", { unit:"cm" }))}${field("Kilo", input("72", { unit:"kg" }))}`, { next:"SV-1c" }) },
+  { no:"SV-1b", name:"Alan hataları", html: SURVEY(1, "Vücut bilgileriniz", `${field("Yaş", input("52", { off:1 }), { help:"Doğum tarihinizden hesaplanır." })}${field("Boy", input("95", { unit:"cm", bad:1 }), { err:"Boy 100 ile 250 cm arasında olmalı." })}${field("Kilo", input("", { unit:"kg", bad:1 }), { err:"Kilonuzu yazın." })}`, { next:"SV-1c", sum: errSummary(2, ["Boy", "Kilo"]) }) },
+  { no:"SV-1c", name:"Aktivite düzeyi", html: SURVEY(2, "Gün içinde ne kadar hareketlisiniz?", `<div role="radiogroup" aria-label="Aktivite düzeyi" style="display:grid; gap:.5rem">${choice("Az hareketli", "Günün çoğu oturarak geçiyor.", 1)}${choice("Orta", "Haftada 1-3 gün yürüyüş ya da spor.")}${choice("Çok hareketli", "Haftada 4 gün ve üstü spor.")}</div>`, { next:"SV-1d" }) },
+  { no:"SV-1d", name:"Ağrı bölgesi", html: SURVEY(3, "Ağrınız nerede?", `<span class="help">Birden fazla seçebilirsiniz.</span>${BODY}`, { next:"SV-1e" }) },
+  { no:"SV-1e", name:"Kronik rahatsızlıklar", html: SURVEY(4, "Kronik bir rahatsızlığınız var mı?", `<span class="help">Doktorunuzun koyduğu bir tanı varsa seçin.</span><fieldset><legend class="pg-sr">Kronik rahatsızlıklar</legend>${check("Bel fıtığı")}${check("Boyun fıtığı")}${check("Kemik erimesi (osteoporoz)")}${check("Romatoid artrit")}<hr style="border:0; border-top:1px solid var(--border); margin:.25rem 0">${check("Hiçbiri", 1)}</fieldset>`, { next:"SV-1f" }) },
+  { no:"SV-1f", name:"Belirtiler, ameliyat, darbe", html: SURVEY(5, "Şu belirtilerden biri var mı?", `<fieldset><legend class="pg-sr">Belirtiler</legend>${check("Kasık bölgesinde uyuşma")}${check("İdrar ya da dışkı kontrolünde sorun")}${check("Açıklanamayan kilo kaybı")}${check("Ağrıyla birlikte ateş")}${check("Geceleri geçmeyen ağrı")}${check("Bacaklarda giderek artan güçsüzlük")}<hr style="border:0; border-top:1px solid var(--border); margin:.25rem 0">${check("Hiçbiri", 1)}</fieldset>
+      ${yesNo("Yakın zamanda ameliyat oldunuz mu?", false)}${yesNo("Ağrınız bir düşme, kaza ya da darbeyle mi başladı?", false)}`, { next:"SV-1g" }) },
+  { no:"SV-1g", name:"Özet ve kaydet", html: SURVEY(6, "Cevaplarınızı kontrol edin", `${answers([["Boy ve kilo", "165 cm · 72 kg", "SV-1a"], ["Aktivite düzeyi", "Az hareketli", "SV-1c"], ["Ağrı bölgeleri", "Bel, boyun", "SV-1d"], ["Kronik rahatsızlıklar", "Hiçbiri", "SV-1e"], ["Belirtiler", "Hiçbiri", "SV-1f"], ["Yakın zamanda ameliyat", "Hayır", "SV-1f"], ["Darbeyle başlayan ağrı", "Hayır", "SV-1f"]])}
+      <p class="prose">Kaydettiğinizde planınız bu cevaplara göre hazırlanır.</p>`) } ]},
+ { id:"PL-1", title:"PL-1 · Plan hazırlanıyor", md:"ekranlar.md § 6 · En çok 30 sn. Sonuç gelince kendiliğinden PL-4a, PL-2a ya da PL-3 açılır (örnekte seçiciden ya da › ile geçin). Vazgeç yok.", screens:[
+  { no:"PL-1a", name:"Bekleme", html: user({ body: `<div class="wait" role="status" aria-live="polite"${git("not", "Sonuç gelince kendiliğinden açılır: plan hazır → Plan önizleme (PL-4a), riskli → Risk uyarısı (PL-2a), olmadı → Plan oluşturulamadı (PL-3).")}><span class="spinner lg" aria-hidden="true"></span><h4>Planınız hazırlanıyor</h4><p>Anketiniz kontrol ediliyor ve size uygun egzersizler seçiliyor.</p></div>` }) },
+  { no:"PL-1b", name:"Uzun sürdü (10 sn sonra)", html: user({ body: `<div class="wait" role="status" aria-live="polite"><span class="spinner lg" aria-hidden="true"></span><h4>Planınız hazırlanıyor</h4><p>Anketiniz kontrol ediliyor ve size uygun egzersizler seçiliyor.</p><p class="more">Bu 30 saniyeye kadar sürebilir. Sayfayı kapatmayın.</p></div>` }) } ]},
+ { id:"PL-2", title:"PL-2 · Risk uyarısı", md:"ekranlar.md § 7 · Plan yok; nedeni yalnız kullanıcının kendi cevaplarıyla söylenir. Dolu ana düğme yok: asıl eylem sitenin dışında (uzmana gitmek).", screens:[
+  { no:"PL-2a", name:"Riskli sonuç", html: user({ body: `${head("Size plan oluşturamıyoruz")}${alert("danger", "report", "Bir uzmana başvurun.", "Şikâyetleriniz ağırsa acil sağlık hizmetine başvurun.")}
+      <div class="card" style="display:grid; gap:.5rem"><h4 class="sectitle" style="margin:0; font-size:1.125rem; line-height:1.625rem">Bu sonuca yol açan cevaplarınız</h4><ul class="reasons"><li>Geceleri geçmeyen ağrı</li><li>Yakın zamanda ameliyat: Evet</li></ul></div>
+      <p class="prose">Bu bir tanı değildir. Bu cevaplar, egzersize başlamadan önce bir uzmanın sizi görmesi gerektiğini gösteriyor. Cevaplarınızdan biri yanlışsa anketi düzeltebilirsiniz.</p>
+      <div class="formacts end">${btn("text", "Bugün'e dön", "", "TD-1c")}${btn("outline", "Anketi güncelle", "", "SV-1g")}</div>` }) } ]},
+ { id:"PL-3", title:"PL-3 · Plan oluşturulamadı", md:"ekranlar.md § 8 · Hiçbir şey kaydedilmedi (K-5). Hata kodu gösterilmez; nedene göre tek doğru eylem.", screens:[
+  { no:"PL-3a", name:"Anket eksik", html: PL3("Anketinizde eksik cevap var.", "Anketi gözden geçirip kaydedin, sonra tekrar plan isteyin.", btn("primary", "Anketi güncelle", "", "SV-1g")) },
+  { no:"PL-3b", name:"Uygun egzersiz yok", html: PL3("Size uygun egzersiz bulamadık.", "Kütüphanemizde şu an ağrı bölgelerinize ve sağlık durumunuza uyan egzersiz yok. Bu sizinle ilgili bir sorun değil; kütüphane büyüdükçe tekrar deneyebilirsiniz.", btn("outline", "Bugün'e dön", "", "TD-1c")) },
+  { no:"PL-3c", name:"Geçici hata", html: PL3("Plan şu anda hazırlanamadı.", "Sistemde geçici bir sorun oldu; hiçbir şey kaydedilmedi. Birkaç dakika sonra tekrar deneyin.", btn("text", "Bugün'e dön", "", "TD-1c") + btn("primary", "Tekrar dene", "refresh", "PL-1a")) },
+  { no:"PL-3d", name:"Çok sık istek", html: PL3("Kısa sürede çok fazla plan istediniz.", "Biraz bekleyip tekrar deneyin.", btn("outline", "Bugün'e dön", "", "TD-1c")) } ]},
+ { id:"PL-4", title:"PL-4 · Plan önizleme ve onay", md:"ekranlar.md § 9 · Hafta segmenti + seçili haftanın 7 gün kartı (telefonda tek, 44 em'de iki, 56 em'de üç sütun). Onaylanınca 1. gün bugündür (K-10).", screens:[
+  { no:"PL-4a", name:"1. hafta", html: PL4() },
+  { no:"PL-4b", name:"Reddet penceresi", html: PL4(dialog("Planı reddetmek istiyor musunuz?", `<p style="margin:0">Reddedilen plan kullanılamaz. İsterseniz anketinizi güncelleyip yeni bir plan isteyebilirsiniz.</p>`, btn("text", "Vazgeç", "", "geri") + btn("danger", "Planı reddet", "", "TD-1c"))) } ]},
+ { id:"EX-1", title:"EX-1 · Egzersiz detayı ve video", md:"ekranlar.md § 10 · Bugün'den 1 tıklama. 56 em üstünde video solda, doz kartı sağda. Süreli egzersizde sayaç düğmesi de ana düğme (§ 7.5 istisnası).", screens:[
+  { no:"EX-1a", name:"Tekrarlı egzersiz", html: user({ cur:"Bugün", body: EXB }) },
+  { no:"EX-1b", name:"Süreli, sayaç çalışıyor", html: user({ cur:"Bugün", body: exPage({ name:"Çene içe çekme", meta:"Boyun · Kolay · 3. hafta, 3. gün", dose: doseTimer(1, "0:18", 1), steps: STEPS_CENE, act: btn("primary mainact", "Tamamladım", "check", "not", "Süreli egzersizde de \"Nasıldı?\" penceresi açılır (EX-2 kalıbı).") }) }) },
+  { no:"EX-1c", name:"Süre doldu", html: user({ cur:"Bugün", body: exPage({ name:"Çene içe çekme", meta:"Boyun · Kolay · 3. hafta, 3. gün", dose: doseTimer(2, "0:00", 0, 1), steps: STEPS_CENE, act: btn("primary mainact", "Tamamladım", "check", "not", "Süreli egzersizde de \"Nasıldı?\" penceresi açılır (EX-2 kalıbı).") }) }) },
+  { no:"EX-1d", name:"Bugün zaten yapıldı", html: user({ cur:"Bugün", body: exPage({ name:"Kedi-deve esnetmesi", badge: B.ok, meta:"Bel · Kolay · 3. hafta, 3. gün", dose:`<div class="card dose"><span class="bignum">2 × 10</span><span style="font-size:1.125rem">tekrar</span></div>`,
+      steps:["Dört ayak üzerine gelin; elleriniz omuzlarınızın, dizleriniz kalçanızın altında olsun.", "Nefes verirken sırtınızı yukarı doğru yuvarlayın, başınızı aşağı bırakın.", "Nefes alırken sırtınızı yavaşça aşağı indirin, başınızı hafifçe kaldırın.", "Hareketi acele etmeden tekrarlayın."],
+      act: alert("success", "check_circle", "Bu egzersizi bugün yaptınız.", "Ağrı 2 · Zorluk 3") }) }) },
+  { no:"EX-1e", name:"Geçmiş günü işaretleme", html: user({ cur:"Bugün", body: exPage({ name:"Çene içe çekme", meta:"Boyun · Kolay · 3. hafta, 2. gün", alert: alert("info", "info", "Bu egzersiz 6 Nisan Salı gününe ait.", "Yaptıysanız şimdi işaretleyebilirsiniz; plan bitene kadar (18 Nisan) açık."),
+      dose: doseTimer(1, "0:30", 0), steps: STEPS_CENE, act: btn("primary mainact", "Tamamladım", "check", "not", "6 Nisan için \"Nasıldı?\" penceresi açılır (EX-2 kalıbı).") }) }) },
+  { no:"EX-1f", name:"Video yüklenemedi", html: user({ cur:"Bugün", body: exPage({ name:"Köprü kurma", meta:"Bel · Orta · 3. hafta, 3. gün", vfail:1, dose: doseReps, steps: STEPS_KOPRU, act: DONE_BTN() }) }) },
+  { no:"EX-1g", name:"Yükleniyor", html: user({ cur:"Bugün", body: `<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.5, 20)}${sk(2.25, 50)}${sk(1, 35)}</div>
+      <div class="exdetail"><div class="sk" style="aspect-ratio:16 / 9; border-radius:var(--radiusMedium)"></div>${sk(9, 100, 1)}</div><div class="skel" style="width:100%">${sk(1.25, 90)}${sk(1.25, 80)}${sk(1.25, 85)}${sk(1.25, 60)}</div>` }) } ]},
+ { id:"EX-2", title:"EX-2 · \"Nasıldı?\" penceresi", md:"ekranlar.md § 11 · Egzersiz detayının üstünde; telefonda alttan tam genişlik. Eşik sayıları kuraldan gelir (taslak: ağrı 7, zorluk 9).", screens:[
+  { no:"EX-2a", name:"Boş", html: user({ cur:"Bugün", body: EXB, over: feedback(-1, -1, "", { to:"EX-2d" }) }) },
+  { no:"EX-2b", name:"Dolu", html: user({ cur:"Bugün", body: EXB, over: feedback(3, 4, "", { to:"EX-2e" }) }) },
+  { no:"EX-2c", name:"Eşik uyarısı", html: user({ cur:"Bugün", body: EXB, over: feedback(7, 4, "Kalçamı kaldırınca belime batma oldu.", { to:"TD-1e" }) }) },
+  { no:"EX-2d", name:"Seçim yapılmadan Kaydet", html: user({ cur:"Bugün", body: EXB, over: feedback(-1, -1, "", { to:"not", note:"Hatalar düzeltilene kadar kaydedilmez.", sum: errSummary(2, ["Ağrı", "Zorluk"]), perr:"Ağrı için 0 ile 10 arasında bir değer seçin.", zerr:"Zorluk için 0 ile 10 arasında bir değer seçin." }) }) },
+  { no:"EX-2e", name:"Kaydediliyor", html: user({ cur:"Bugün", body: EXB, over: feedback(3, 4, "", { busy:1 }) }) } ]},
+ { id:"GE-1", title:"GE-1 · Yükleniyor ve hata (kalıp)", md:"ekranlar.md § 12 · Kabuk durur, içerik yerinde iskelet ya da hata kutusu. Oturum süresi dolunca AU-2d.", screens:[
+  { no:"GE-1a", name:"Yükleniyor (genel)", html: user({ body: `<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 50)}${sk(1, 30)}${sk(6, 100, 1)}${sk(6, 100, 1)}${sk(6, 100, 1)}</div>` }) },
+  { no:"GE-1b", name:"Bağlantı yok", html: user({ body: GE1B }) },
+  { no:"GE-1c", name:"Sunucu hatası", html: user({ body: alert("danger", "error", "Bir sorun oluştu.", "Sorun bizden kaynaklanıyor. Birkaç dakika sonra tekrar deneyin.", btn("outline", "Tekrar dene", "refresh", "not", "Sayfa yeniden yüklenmeyi dener.")) }) } ]},
+ { id:"GE-2", title:"GE-2 · Bulunamadı, izin yok", md:"ekranlar.md § 12 · Eve dönüş yolu; giriş yapılmamışsa giriş sayfasına, uzman ve yönetici için panele (İP-14).", screens:[
+  { no:"GE-2a", name:"Sayfa bulunamadı (404)", html: user({ body: empty("search_off", "Bu sayfayı bulamadık.", "Adres yanlış yazılmış ya da sayfa kaldırılmış olabilir.", btn("primary", "Bugün'e dön", "", "TD-1a")) }) },
+  { no:"GE-2b", name:"İzin yok (403)", html: user({ body: empty("lock_person", "Bu sayfayı görme izniniz yok.", "Bu sayfa hesabınızın erişebileceği sayfalardan biri değil.", btn("primary", "Bugün'e dön", "", "TD-1a")) }) } ]},
+];
+
+// ---------- Render ----------
+document.getElementById("pgGroups").innerHTML = GROUPS.map(g => `<section class="pg-group" id="g-${g.id}"><h2>${g.title}</h2><p>${g.md}</p><div class="pg-frames">${
+  g.screens.map(s => `<div class="pg-frame" data-no="${s.no}"><button class="pg-lbl" type="button" data-open="${s.no}"><b>${s.no}</b> · ${s.name}</button><div class="pg-wrap"><div class="pg-screen">${s.html}</div></div></div>`).join("")}</div></section>`).join("");
+const ORDER = GROUPS.flatMap(g => g.screens.map(s => s.no));
+const NAME = Object.fromEntries(GROUPS.flatMap(g => g.screens.map(s => [s.no, s.name])));
+const pick = document.getElementById("pgPick");
+pick.innerHTML = GROUPS.map(g => `<optgroup label="${g.title.replace(/"/g, "")}">${g.screens.map(s => `<option value="${s.no}">${s.no} · ${s.name}</option>`).join("")}</optgroup>`).join("");
+
+// ---------- Prototype engine: Tüm sayfalar · Tek sayfa · Tıklanabilirler ----------
+let mode = "all", current = ORDER[0], stack = [];
+const toastEl = document.getElementById("pgToast"); let toastT;
+function note(t) { toastEl.textContent = t; toastEl.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("show"), 5000); }
+const press = b => b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+function setMode(m) {
+  mode = m; document.body.classList.toggle("pg-mode-one", m === "one"); document.body.classList.toggle("pg-mode-all", m === "all");
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  if (m === "one") show(current, false); else history.replaceState(null, "", "#tum");
+}
+function show(no, push) {
+  if (!NAME[no]) return;
+  if (push && no !== current) stack.push(current);
+  current = no;
+  document.querySelectorAll(".pg-frame").forEach(f => f.classList.toggle("pg-on", f.dataset.no === no));
+  document.querySelectorAll(".pg-group").forEach(g => g.classList.toggle("pg-has-on", !!g.querySelector(".pg-on")));
+  pick.value = no; document.getElementById("pgBack").disabled = !stack.length;
+  const i = ORDER.indexOf(no); document.getElementById("pgPrev").disabled = i <= 0; document.getElementById("pgNext").disabled = i >= ORDER.length - 1;
+  history.replaceState(null, "", "#sayfa/" + no);
+  const sc = document.querySelector(".pg-on .pg-scroll"); if (sc) sc.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+function goTo(no) { if (mode !== "one") { stack = []; current = no; setMode("one"); } else show(no, true); }
+function back() { if (stack.length) { current = stack.pop(); show(current, false); } }
+document.addEventListener("click", e => {
+  const open = e.target.closest("[data-open]"); if (open) { stack = []; current = open.dataset.open; setMode("one"); return; }
+  const mb = e.target.closest(".pg-screen .menubtn");
+  if (mb) { const p = mb.closest(".pg-screen").querySelector(".menupanel"); const on = mb.getAttribute("aria-expanded") !== "true";
+    mb.setAttribute("aria-expanded", String(on)); mb.querySelector(".mi").textContent = on ? "close" : "menu"; mb.querySelector(".mi + span").textContent = on ? "Kapat" : "Menü"; p.hidden = !on; return; }
+  const el = e.target.closest(".pg-screen [data-git]");
+  if (!el) { if (e.target.closest(".pg-screen a")) e.preventDefault(); return; }
+  if (el.classList.contains("overlay") && e.target !== el) return;   // clicks inside the dialog are not the scrim
+  e.preventDefault(); e.stopPropagation();
+  const to = el.dataset.git;
+  if (to === "geri") { if (mode === "one" && stack.length) back(); else note("Geri: bir önceki sayfaya döner."); return; }
+  if (to.startsWith("sonra:")) { note("Henüz tasarlanmadı: " + to.slice(6) + "."); return; }
+  if (to === "not") { note(el.dataset.not || ""); return; }
+  if (to === current && mode === "one") return;
+  goTo(to);
+});
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.getElementById("pgBack").onclick = back;
+document.getElementById("pgPrev").onclick = () => show(ORDER[ORDER.indexOf(current) - 1], true);
+document.getElementById("pgNext").onclick = () => show(ORDER[ORDER.indexOf(current) + 1], true);
+pick.onchange = () => show(pick.value, true);
+
+// Width, theme, text size, grayscale, tappable areas
+const SIZES = { 375: "740px", 768: "960px", 1280: "800px" };
+document.querySelectorAll("[data-fw]").forEach(b => b.onclick = () => {
+  document.documentElement.style.setProperty("--page-fw", b.dataset.fw + "px"); document.documentElement.style.setProperty("--page-fh", SIZES[b.dataset.fw]); press(b); });
+document.querySelectorAll("[data-theme-btn]").forEach(b => b.onclick = () => { document.documentElement.dataset.theme = b.dataset.themeBtn; press(b); });
+document.querySelectorAll("[data-text-btn]").forEach(b => b.onclick = () => { document.documentElement.dataset.text = b.dataset.textBtn; press(b); });
+document.getElementById("pgGray").onclick = e => e.currentTarget.setAttribute("aria-pressed", String(document.documentElement.classList.toggle("pg-gray")));
+const tapBtn = document.getElementById("pgTap");
+tapBtn.onclick = () => tapBtn.setAttribute("aria-pressed", String(document.body.classList.toggle("pg-tap")));
+document.addEventListener("keydown", e => { if ((e.key === "g" || e.key === "G") && !e.target.closest("select, input")) tapBtn.click();
+  if (mode === "one" && e.key === "Escape") back(); });
+
+// Start from the address: #sayfa/TD-1a or #tum; options after "&": w=375|768|1280, t=light|dark|hc, x=100|115|130,
+// m=1 (phone menu open), s=end (scroll the window to the end) — used by the review screenshots.
+const [h, ...opts] = decodeURIComponent(location.hash).split("&");
+const opt = Object.fromEntries(opts.map(o => o.split("=")));
+if (opt.w) document.querySelector(`[data-fw="${opt.w}"]`)?.click();
+if (opt.t) document.querySelector(`[data-theme-btn="${opt.t}"]`)?.click();
+if (opt.x) document.querySelector(`[data-text-btn="${opt.x}"]`)?.click();
+if (h.startsWith("#sayfa/") && NAME[h.slice(7)]) { current = h.slice(7); setMode("one"); }
+if (opt.m) document.querySelector(".pg-on .menubtn")?.click();
+if (opt.s === "end") setTimeout(() => document.querySelectorAll(".pg-on .pg-scroll").forEach(s => s.scrollTop = s.scrollHeight), 300);
+</script>
+</body>
+</html>

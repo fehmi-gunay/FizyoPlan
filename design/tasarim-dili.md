@@ -50,8 +50,7 @@ Ayarlar'dan (ST-2) değiştirilir. Yüksek kontrast açık zemin üzerine kurulu
 ## 2. Renkler
 
 Kod adları CSS'de `--<ad>` olur (birebir aynı). Her rengin açık, koyu ve yüksek kontrast değeri vardır; koyu değerler
-açık paletin tersi değildir, ayrıca seçilir. Kontrast oranları § 2.6'da, `kontrol.py` ile hesaplanır (yüksek kontrast
-sütunu ayrı betikle; bkz. § 2.6).
+açık paletin tersi değildir, ayrıca seçilir. Kontrast oranları § 2.6'da, `kontrol.py` ile hesaplanır (üç tema).
 
 ### 2.1 Ana renk
 
@@ -134,13 +133,13 @@ Bu uygulamada yeni renk yok. 0-10 ölçeği nötrdür (renk sıralaması yok, "k
 
 ### 2.5 Kullanıcıya verilen renkler
 
-Bu uygulamada yok. Grafik renkleri (İlerleme ve İstatistik sayfaları) o sayfaların tasarım paketinde eklenir (§ 7.25).
+Bu uygulamada yok. Grafik renkleri (İlerleme ve İstatistik sayfaları) o sayfaların tasarım paketinde eklenir (§ 7.27).
 
 ### 2.6 Kontrast çiftleri
 
-`kontrol.py` "Açık" ve "Koyu" sütunlarını okur ve oranları kendisi hesaplar; sayı yanlışsa ya da eşiğin altındaysa hata
-verir. "YK" (yüksek kontrast) sütununu İP-01 sırasında ayrı betik denetledi (eşik metinde 7, simge ve kenarda 4.5; bkz.
-`kontrol.py` için öneri, İP-01 notları). Eşik: metin 4.5, büyük metin (24+ ya da 18,5+ kalın), simge ve form kenarı 3.
+`kontrol.py` "Açık", "Koyu" ve "YK" (yüksek kontrast) sütunlarını okur ve oranları kendisi hesaplar; sayı yanlışsa ya da
+eşiğin altındaysa hata verir. Eşik: metin 4.5, büyük metin (24+ ya da 18,5+ kalın), simge ve form kenarı 3; YK'da metin 7,
+simge ve kenar 4.5.
 Dekoratif çiftler (`border`) tabloya girmez.
 
 | Ön | Zemin | Eşik | Açık | Koyu | YK |
@@ -222,6 +221,8 @@ Sayfa %130'da ve 375 genişlikte yatay kaymaz; uzun Türkçe sözcükler alt sat
 |-----|-------|
 | Sayfa kenar boşluğu | 16 telefon · 24 tablet · 32 masaüstü |
 | Kullanıcı sayfası içerik genişliği | en çok 1120, ortada; okunacak metin satırı en çok 680 |
+| Form sayfası (giriş, kayıt) | tek kart (§ 7.4), en çok 480, ortada; üstte 32 boşluk (telefonda 16) |
+| Sağlık anketi (SV-1) | en çok 680, ortada |
 | Kart iç boşluğu | 20 kullanıcı (rahat) · 16 panel (orta) |
 | Kartlar arası | 12 |
 | Bölümler arası | 32 |
@@ -294,7 +295,8 @@ Simge her zaman metinle birlikte kullanılır; metnin yanındaki simge süstür 
 | Panel menüsü | Planlar `assignment` · Egzersizler `directions_run` · Klinik kurallar `rule` · Genel bakış `dashboard` · Kullanıcılar `group` · Giriş kayıtları `history` · İstatistik `monitoring` |
 | Egzersiz | Başla `play_arrow` · Durdur `pause` · Sayaç `timer` · Tamamladım `check` |
 | Durumlar | § 2.3 tablosunda |
-| Form ve gezinme | Ara `search` · Açılır liste `expand_more` · Önceki / sonraki `chevron_left` / `chevron_right` · Ekle `add` · Düzenle `edit` · Şifreyi göster / gizle `visibility` / `visibility_off` · Bilgi `info` · Uyarı `warning` · Hata `error` |
+| Form ve gezinme | Ara `search` · Açılır liste `expand_more` · Önceki / sonraki `chevron_left` / `chevron_right` · Ekle `add` · Düzenle `edit` · Şifreyi göster / gizle `visibility` / `visibility_off` · Bilgi `info` · Uyarı `warning` · Hata `error` · Çıkış yap `logout` |
+| Sonuç ve sayfa durumları | Başarı `check_circle` · Bugün (hafta şeridi) `radio_button_checked` · Bağlantı yok `wifi_off` · Tekrar dene `refresh` · Plan yok `event_note` · Anket `edit_note` · Sayfa bulunamadı `search_off` · Yetki yok `lock_person` · Video yüklenemedi `videocam_off` |
 
 ## 7. Bileşenler
 
@@ -328,6 +330,9 @@ kodda `web/src/strings/` içinde durur. Her bileşen `react-aria-components` üz
 - Erişilebilirlik: `<nav aria-label="Ana menü">`; seçili öğede `aria-current="page"`; profil dairesi "Profil:
   Ayşe Yılmaz" diye okunur.
 - %130'da: tablette dört öğe sığmazsa düzen "Menü" düğmesine iner (kırılma noktası `em` olduğu için kendiliğinden).
+- **Giriş yapılmamış sayfalarda (AU-1, AU-2, GE-2) üst çubuk:** aynı yükseklik ve zemin; solda yazı-logo, sağda tek
+  bağlantı düğmesi (çerçeveli: kayıtta "Giriş yap", girişte "Kayıt ol"). Menü, "Menü" düğmesi ve profil dairesi yok.
+  K-28 şeridi (§ 7.2) bu sayfalarda da durur.
 
 ### 7.2 "Tanı koymaz" şeridi (K-28)
 
@@ -340,6 +345,8 @@ iç boşluk 10 × 16. Metin: "FizyoPlan tanı koymaz, muayenenin yerini almaz." 
 `headline` başlık; yanında (sığmazsa altında) durum rozeti; altında `bodyMedium` `textSecondary` açıklama satırı
 ("3. hafta, 3. gün · 4 egzersizden 1'i yapıldı"). Sağda (telefonda başlığın altında) sayfanın tek ana eylemi.
 Başlık `h1`; sayfada bir tane.
+Menüde olmayan bir alt sayfada (egzersiz detayı) başlığın üstünde geri bağlantısı: metin düğme görünümünde `chevron_left`
++ dönülecek sayfanın adı ("Bugün"); bu bir bağlantıdır (`<a>`), tarayıcının geri tuşuyla aynı yere gider.
 
 ### 7.4 Kart
 
@@ -357,8 +364,9 @@ içindeki düğme ya da bağlantı tıklanır (klavye ve ekran okuyucu için tek
 
 - Yükseklik 48 (panel tablosunda küçük 40), iç boşluk 0 × 20, `radiusSmall`, `labelLarge`, simge 20 + 6 boşluk.
 - Durumlar: § 7.0 (üzerine gelme, odak, pasif, yükleniyor).
-- Bir sayfada en çok bir ana düğme; istisna: Bugün listesinde sıradaki egzersizin "Başla" düğmesi ana, diğerleri
-  çerçeveli.
+- Bir sayfada en çok bir ana düğme; istisnalar: Bugün listesinde sıradaki egzersizin "Başla" düğmesi ana, diğerleri
+  çerçeveli · egzersiz detayında süreli egzersizin sayaç düğmesi ("Başlat" / "Duraklat", § 7.22) "Tamamladım" ile
+  birlikte ana (matta uzaktan basılır).
 - Telefonda formun ana düğmesi tam genişlik.
 - Bağlantı (`<a>`) metin içinde `primary`, altı çizili; "düğme gibi görünen bağlantı" yalnız sayfa değiştiren ana
   eylemde ("Planımın tamamı").
@@ -391,6 +399,15 @@ hizmetine başvurun." Kapatılamaz. `role="alert"` yalnız sonradan çıkan uyar
 - Çok satırlı metin (not): en az 96 yükseklik, sağ altta "0 / 500" sayacı (`caption`).
 - Şifre: sağda "Göster" metin düğmesi (`visibility`), basılınca "Gizle".
 - Pasif alan: zemin `surfaceVariant`, yazı `textDisabled`, kenar `border`.
+- **Tarih alanı (doğum tarihi):** `<fieldset>` + `<legend>` ("Doğum tarihi"); içinde üç açılır liste yan yana, her
+  birinin kendi etiketi: "Gün" (1-31, en az 72), "Ay" (Ocak … Aralık, en az 112), "Yıl" (yeniden eskiye, bu yıldan 18 yıl
+  öncesinden 100 yıl öncesine; en az 96), aralarında 8, kalan yeri 1 : 1,6 : 1,3 paylaşırlar; 375'te üçü bir satıra
+  sığar, %130'da yıl alt satıra iner.
+  İlk seçenek boş ("Seçin"). Tarayıcının kendi listesi kullanılır (`<select>`): telefonda sistemin çark ya da liste
+  seçicisi açılır, masaüstünde açılır liste; klavyeyle yazınca ("1974", "May") o seçeneğe atlar. Görünüm metin kutusuyla
+  aynı (48, `outline` kenar, sağda `expand_more`). Hata tek metinle bütün alan için ("Doğum tarihinin gününü, ayını ve
+  yılını seçin."); yalnız boş ya da hatalı liste(ler) 2 px `danger` kenar alır. Hata özetindeki bağlantı ilk hatalı
+  listeye odaklanır. Ay ve yıla göre olmayan gün (31 Şubat) hata verir: "Bu ayda bu gün yok."
 
 ### 7.9 Seçim alanları
 
@@ -462,6 +479,9 @@ Arkada `scrim`; pencere `surface`, `radiusLarge`, `shadowOverlay`, en çok 560 g
 altından yukarı tam genişlik, üst köşeler yuvarlak. Başlık `titleLarge`; sağ altta eylemler (telefonda tam genişlik, ana
 eylem en altta). Odak pencerenin içinde kalır; Esc ve "Vazgeç" kapatır; kapanınca odak açan düğmeye döner. Geri
 alınamaz eylemde (hesap silme) "Vazgeç" önce odaklanır.
+**Uzun metinli pencere** (KVKK aydınlatma metni): başlık ve eylemler sabit, aradaki metin kendi içinde kayar (en çok
+ekran yüksekliğinin %60'ı; telefonda %70), `bodyMedium`, satır en çok 680; metin alanı klavyeyle kaydırılabilsin diye
+odaklanabilir (`tabindex="0"`). Tek eylem "Kapat" (çerçeveli); pencere onay vermez, onay kutusu formda kalır.
 
 ### 7.16 Bildirim (toast)
 
@@ -510,6 +530,10 @@ Telefonda yalnız "Önceki" / "Sonraki" ve "Sayfa 1 / 7". Sayfa başına 20 sat�
   sürede bir şey göstermez; hareket azaltılmışsa iskelet durağan. Ekran okuyucuya "Yükleniyor" (`aria-busy`).
 - **Bağlantı hatası:** `danger` uyarı kutusu: "Bağlantı kurulamadı." "İnternet bağlantınızı kontrol edip tekrar deneyin."
   + "Tekrar dene" düğmesi.
+- **Bekleme bloğu (PL-1):** sunucunun uzun süren işi (en çok 30 sn) için tam sayfa: ortada 48 dönen gösterge (`primary`,
+  § 7.0 göstergenin büyüğü, kenar 4), altında `titleLarge` başlık ve `bodyLarge` açıklama; en çok 480 genişlik. 10 sn'den
+  sonra ikinci satır çıkar (`textSecondary`). Kutu `role="status"` + `aria-live="polite"`; hareket azaltılmışsa gösterge
+  dönmez, durağan halka kalır. Sahte ilerleme çubuğu ya da adım sayacı yok (sunucu adımı bildirmiyor).
 
 ### 7.22 Video çerçevesi ve sayaç (EX-1)
 
@@ -532,7 +556,26 @@ olunca iki satıra iner, § 7.12): başlık "Köprü kurma nasıldı?", "Ağrı"
 
 40 daire, `surfaceVariant` zemin, `textPrimary` baş harfler (`labelLarge`). Bağlantıdır (Profil sayfası).
 
-### 7.25 Sonraya kalanlar
+### 7.25 Plan gün kartı (PL-4)
+
+- Kart (§ 7.4, iç boşluk 16): başlık satırı gün adı ve tarih ("Pazartesi · 22 Mart", `titleMedium`) ve sağda egzersiz
+  sayısı ("4 egzersiz", `bodyMedium` `textSecondary`). Altında her egzersiz bir satır: ad (`bodyLarge`), "Bel"
+  (`textSecondary`) ve sağa yaslı set × tekrar ya da süre (`labelLarge`, eşit genişlikte rakam); satırlar arası 1 px
+  `border`, satır en az 48.
+- Dinlenme günü: aynı kart, zemin `surfaceVariant`, kenar `outlineWidth` kesik `outline` (hafta şeridiyle aynı dil),
+  başlığın yanında "Dinlenme" rozeti (§ 2.3); satır yok.
+- Kartlar telefonda alt alta, `bpTablet` ve üstünde iki sütun, `bpDesktop` ve üstünde üç sütun (gün sırası soldan sağa,
+  yukarıdan aşağı). Liste `<ol>`; her kart `<li>`, başlık `h3`.
+
+### 7.26 Özet listesi (SV-1)
+
+- Anketin son adımında verilen cevaplar: kart (§ 7.4) içinde `<dl>`; her satır soru (`labelLarge` `textSecondary`),
+  cevap (`bodyLarge`) ve sağda "Düzenle" metin bağlantısı (`edit`), satırlar arası 1 px `border`, satır en az 48.
+- "Düzenle" o adıma götürür; adım bitince "İleri" yerine "Özete dön" ana düğmesi çıkar. Bağlantının erişilebilir adı
+  "Boy ve kiloyu düzenle" gibi tam adı söyler.
+- Telefonda soru üstte, cevap altında, "Düzenle" sağ üstte.
+
+### 7.27 Sonraya kalanlar
 
 | Bileşen | Paket |
 |---------|-------|
@@ -595,6 +638,10 @@ olunca iki satıra iner, § 7.12): başlık "Köprü kurma nasıldı?", "Ağrı"
 | Filtre, sayfalama (§ 7.19-7.20) | `SearchField`, `ToggleButton` | `FilterBar`, `Pagination` |
 | Boş, yükleniyor, hata (§ 7.21) | — | `EmptyState`, `Skeleton`, `ErrorState` |
 | Video ve sayaç (§ 7.22) | `Button` | `ExerciseVideo`, `Timer` |
+| Tarih alanı (§ 7.8) | `DateField` kullanılmaz: üç yerel `<select>` + `Label`, `Group` | `DateParts` |
+| Bekleme bloğu (§ 7.21) | `ProgressBar` (`isIndeterminate`) | `WaitBlock` |
+| Plan gün kartı, özet listesi (§ 7.25-7.26) | — | `PlanDayCard`, `AnswerSummary` |
+| Geri bağlantısı (§ 7.3) | `Link` | `BackLink` |
 
 react-aria durum öznitelikleri CSS'de doğrudan kullanılır: `[data-focus-visible]`, `[data-hovered]`, `[data-pressed]`,
 `[data-selected]`, `[data-disabled]`, `[data-invalid]`, `[data-expanded]`. Bileşen adları ve öznitelikler İP-06'da
