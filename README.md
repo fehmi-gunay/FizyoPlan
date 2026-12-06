@@ -5,8 +5,9 @@ plan: risk screening first, then exercises picked only from a specialist-approve
 clinical rules. Free, no ads; it does not diagnose or replace an examination.
 
 ## Status
-Stage 4 of 10 — project setup (restart). The October 2026 prototype is kept as the tag `prototype-2026-10`; the new
-code starts in stage 5. TÜBİTAK 2209-A project, prototype and usability (SUS) test in June 2027.
+Stage 7 — development (work plan in [docs/PLAN.md](docs/PLAN.md)). The skeleton is in place: an empty API with a
+health check, an empty web app and the Docker setup. The October 2026 prototype is kept as the tag
+`prototype-2026-10`. TÜBİTAK 2209-A project, prototype and usability (SUS) test in June 2027.
 Live site: none yet.
 
 ## Features (first release)
@@ -21,25 +22,26 @@ Full scope: [docs/KAPSAM.md](docs/KAPSAM.md)
 
 ## Requirements
 - **To use:** a current Chrome, Firefox, Safari or Edge, from phone to desktop.
-- **To develop:** Node.js 22+, Docker Desktop, Git, and access to this private repo (ask Fehmi).
+- **To develop:** Node.js 26+, Docker Desktop, Git.
 
 ## Getting started
-Available after the skeleton work package (stage 5). Planned:
 ```powershell
 git clone https://github.com/fehmi-gunay/FizyoPlan.git
 cd FizyoPlan
 copy .env.example .env          # fill in your own local passwords
-docker compose up -d --build    # http://localhost:8080
+docker compose up -d --build    # app: http://localhost:8080 · caught emails (Mailpit): http://localhost:8025
 ```
 Development with live reload: `docker compose up -d mysql mailpit`, then `npm install` and `npm run dev` in
-`server/` and in `web/`.
+`server/` (http://localhost:4000/api) and in `web/` (http://localhost:5173). Checks and other commands:
+[CLAUDE.md](CLAUDE.md) → "Commands".
 
 ## Layout
 | Path | What |
 |---|---|
-| `server/` | API: Node, Express, Drizzle, MySQL |
-| `web/` | React app (user pages, expert and admin panels) |
-| `docker/` | Local database setup |
+| `server/` | API: Node, Express, Drizzle, MySQL; migrations in `server/drizzle/` |
+| `web/` | React app (user pages, expert and admin panels); nginx config for Docker |
+| `docker/` | MySQL first-start script (creates the test database) |
+| `docker-compose.yml` | Local stack: MySQL, Mailpit, server, web |
 | `docs/` | Scope (`KAPSAM.md`), work plan (`PLAN.md`), project form |
 | `design/` | Design language and approved screens (stage 6) |
 | `.github/` | CI, CODEOWNERS, PR template |

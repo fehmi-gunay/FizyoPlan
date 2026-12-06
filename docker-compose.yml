@@ -1,10 +1,8 @@
-# FizyoPlan – full stack: MySQL + server (Express) + web (React, nginx)
-#   Full app:              docker compose up -d --build      → http://localhost:8080
-#   Database only:         docker compose up -d mysql         (when running server/web with npm run dev)
-# Settings are read from the root .env file (template: .env.example).
+# FizyoPlan local stack. Settings come from the root .env (template: .env.example).
+#   Whole app:            docker compose up -d --build        → http://localhost:8080 (Mailpit: http://localhost:8025)
+#   Database and mail:    docker compose up -d mysql mailpit  (then npm run dev in server/ and web/)
 name: fizyoplan
 
-# Keep container logs from filling the disk (5 x 10 MB per service)
 x-logging: &default-logging
   driver: json-file
   options:
@@ -13,34 +11,41 @@ x-logging: &default-logging
 
 services:
   mysql:
-    image: mysql:8.4
     container_name: fizyoplan_mysql
+    image: mysql:8.4
     restart: unless-stopped
     logging: *default-logging
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: ${DB_NAME:-fizyoplan}
       MYSQL_USER: ${DB_USER:-fizyoplan}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      TZ: Europe/Istanbul
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      TZ: UTC
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     ports:
-      - '127.0.0.1:${DB_PORT:-3308}:3306' # avoid clashing with a local MySQL on 3306
+      - '127.0.0.1:${DB_PORT:-3308}:3306'
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./docker/mysql:/docker-entrypoint-initdb.d:ro # also creates the test database on first start
+      - ./docker/mysql:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      # Over TCP (127.0.0.1): the temporary init server on first start runs without networking, so it never looks "ready" by mistake
+      # Over TCP: the temporary server of the first start has no networking, so it never looks ready by mistake
       test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u root -p"$$MYSQL_ROOT_PASSWORD" --silent']
       interval: 5s
       timeout: 5s
-      retries: 20
-    networks:
-      - fizyoplan_net
+      retries: 30
+
+  mailpit:
+    container_name: fizyoplan_mailpit
+    image: axllent/mailpit:v1.29
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - '127.0.0.1:${MAIL_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${MAIL_UI_PORT:-8025}:8025'
 
   server:
-    build: ./server
     container_name: fizyoplan_server
+    build: ./server
     restart: unless-stopped
     logging: *default-logging
     environment:
@@ -51,38 +56,26 @@ services:
       DB_NAME: ${DB_NAME:-fizyoplan}
       DB_USER: ${DB_USER:-fizyoplan}
       DB_PASSWORD: ${DB_PASSWORD}
-      DB_SYNC: 'true' # until migrations exist, tables are created from the models
-      JWT_SECRET: ${JWT_SECRET}
-      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
-      CLIENT_URL: http://localhost:${FRONTEND_PORT:-8080}
-      TRUST_PROXY: 'true' # behind nginx: real client IP in login records
-      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
-      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
-    ports:
-      - '127.0.0.1:${BACKEND_PORT:-4001}:4000' # for direct API testing (does not clash with npm run dev on 4000)
     depends_on:
       mysql:
         condition: service_healthy
-    networks:
-      - fizyoplan_net
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:4000/api/health || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
 
   web:
-    build: ./web
     container_name: fizyoplan_web
+    build: ./web
     restart: unless-stopped
     logging: *default-logging
     ports:
-      - '127.0.0.1:${FRONTEND_PORT:-8080}:80'
+      - '127.0.0.1:${APP_PORT:-8080}:80'
     depends_on:
       server:
         condition: service_healthy
-    networks:
-      - fizyoplan_net
 
 volumes:
   mysql_data:
-
-networks:
-  fizyoplan_net:
-    name: fizyoplan_net
-    driver: bridge

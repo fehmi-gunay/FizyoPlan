@@ -64,14 +64,19 @@
   Live: the same Compose setup on one server behind HTTPS (KAPSAM § 2 "Hosting"); none yet.
 
 ## Commands
-<!-- Planned: verified and corrected in the skeleton work package. -->
-- Database and mail only: `docker compose up -d mysql mailpit` · whole app: `docker compose up -d --build` → http://localhost:8080
-- Server (`server/`): `npm run dev` (http://localhost:4000/api) · `npm run db:generate` (migration from schema) ·
-  `npm run db:migrate` · `npm run db:seed`
+<!-- Verified in İP-04 (2026-12-06): Node 26.12, npm 11.20, Docker Compose 5.6. -->
+- Settings: the root `.env` (template `.env.example`) feeds Docker Compose and `npm run dev` in `server/`.
+- Database and mail only: `docker compose up -d mysql mailpit` · whole app: `docker compose up -d --build` →
+  http://localhost:8080 · caught emails (Mailpit): http://localhost:8025 · stop: `docker compose down`
+- Server (`server/`): `npm run dev` (http://localhost:4000/api/health) · `npm run db:generate` (migration from
+  the schema into `server/drizzle/`) · `npm run db:migrate` (development database; Docker runs it before the
+  server starts) · `npm run build` (production build into `dist/`)
 - Web (`web/`): `npm run dev` (http://localhost:5173, `/api` → 4000)
-- Checks (same as CI): server `npm run typecheck` · `npm run lint` · `npm test` (MySQL running) ·
-  web `npm run build` (includes the type check) · `npm run lint`
-- One test: `npx vitest run <file> -t "<test name>"`
+- Checks (same as CI): server `npm run typecheck` · `npm run lint` · `npm run build` · `npm test` (MySQL running,
+  uses `<DB_NAME>_test`) · web `npm run lint` · `npm run build` (includes the type check)
+- One test (in `server/`): `npx vitest run tests/<file> -t "<test name>"`
+- Browser check without a dev server: `docker compose up -d --build`, then http://localhost:8080 at 375 px and
+  desktop width
 
 ## Decisions (do not change without Fehmi)
 - Session: the JWT lives in an `httpOnly`, `Secure`, `SameSite=Strict` cookie, never in `localStorage`. The web and
@@ -82,8 +87,9 @@
   clinical filter, suspension, reassessment and SUS math (K-4…K-8, K-13, K-14, K-21) are pure functions, apart from
   Express and the database, so they can be unit-tested.
 - Health data never reaches logs, error messages or the error log (K-26). `role`, `status`, `userId`, `approved`
-  and version fields are never read from a request body (K-2). Dates use `Europe/Istanbul` (K-10).
-- Ports: MySQL `127.0.0.1:3308`, API 4000, web 5173, Docker app 8080. Change a port only in your own `.env`.
+  and version fields are never read from a request body (K-2). Dates are stored in UTC; day boundaries use
+  `Europe/Istanbul` (K-10).
+- Ports: MySQL `127.0.0.1:3308`, API 4000, web 5173, Docker app 8080, Mailpit SMTP 1025 and web 8025. Change a port only in your own `.env`.
 - The October 2026 prototype is the tag `prototype-2026-10`: reference only, nothing is copied without review.
 - No live server yet: merging into `main` deploys nothing. Deploying, the domain and the live database are Fehmi's.
 
@@ -106,3 +112,8 @@ A test expectation is never changed just to make it pass; a changed clinical rul
 ## Gotchas
 - `git mv` of a folder fails with "Permission denied" on Windows → VS Code holds the folders open → close VS Code
   and run it from a separate terminal.
+- npm installs TypeScript 7, then `eslint` fails → typescript-eslint supports TypeScript < 6.1 → keep
+  `typescript ~6.0.x` in `server/` and `web/` until typescript-eslint supports 7.
+- Database queries fail with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` → MySQL 8.4 `caching_sha2_password` without TLS
+  and mysql2 ≥ 3.26 refuses to fetch the server key → `allowPublicKeyRetrieval: true` in `server/src/db/client.ts`
+  (MySQL is reachable only on 127.0.0.1 and the Compose network).
