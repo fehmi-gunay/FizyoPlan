@@ -1,4 +1,5 @@
-# On every push and pull request: server typecheck + tests (with MySQL), web build + lint
+# On every push to main and every pull request. The two job names are required checks of the main protection:
+# renaming a job breaks the protection until Fehmi updates it.
 name: CI
 
 on:
@@ -14,22 +15,21 @@ jobs:
       mysql:
         image: mysql:8.4
         env:
-          MYSQL_ROOT_PASSWORD: rootpass
+          MYSQL_ROOT_PASSWORD: ci-root-password
           MYSQL_DATABASE: fizyoplan_test
           MYSQL_USER: fizyoplan
-          MYSQL_PASSWORD: fizyoplan-ci
+          MYSQL_PASSWORD: ci-db-password
         ports: ['3306:3306']
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -prootpass --silent"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password --silent"
           --health-interval=5s --health-timeout=5s --health-retries=30
     env:
-      NODE_ENV: test
+      # Tests switch to <DB_NAME>_test, which is the database the service creates
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
-      DB_NAME: fizyoplan_test
+      DB_NAME: fizyoplan
       DB_USER: fizyoplan
-      DB_PASSWORD: fizyoplan-ci
-      JWT_SECRET: ci-icin-en-az-32-karakterlik-test-anahtari-0123456789
+      DB_PASSWORD: ci-db-password
     defaults:
       run:
         working-directory: server
@@ -37,12 +37,13 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npx tsc -p tests --noEmit
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
       - run: npm test
 
   web:
@@ -55,9 +56,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - run: npm run lint
       - run: npm run build
-      - run: npx oxlint src

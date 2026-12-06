@@ -1,25 +1,21 @@
-# --- 1) Derleme: TypeScript → JavaScript (src + seeders) ---
-FROM node:22-alpine AS builder
+# Build stage: compile TypeScript
+FROM node:26-alpine AS build
 WORKDIR /app
-COPY package*.json ./
+COPY package.json package-lock.json ./
 RUN npm ci
-COPY tsconfig.json ./
+COPY tsconfig.json tsconfig.build.json ./
 COPY src ./src
-COPY seeders ./seeders
 RUN npm run build
 
-# --- 2) Run: production dependencies + compiled code only ---
-FROM node:22-alpine AS runner
-WORKDIR /app
+# Run stage: production dependencies, compiled code and migrations only
+FROM node:26-alpine
 ENV NODE_ENV=production
-COPY package*.json ./
+WORKDIR /app
+COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
-COPY --from=builder /app/dist ./dist
-# run as the built-in "node" user instead of root
-RUN chown -R node:node /app
+COPY --from=build /app/dist ./dist
+COPY drizzle ./drizzle
 USER node
 EXPOSE 4000
-HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
-  CMD wget -q -O /dev/null http://localhost:4000/api/health || exit 1
-# Seed first (tables + regions + sample exercises + admin; safe to re-run), then the API
-CMD ["sh", "-c", "node dist/seeders/seed.js && node dist/src/server.js"]
+# Pending migrations first, then the API; exec makes node PID 1 so it receives SIGTERM from docker stop
+CMD ["sh", "-c", "node dist/db/migrate.js && exec node dist/index.js"]

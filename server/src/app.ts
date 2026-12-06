@@ -1,54 +1,25 @@
-import cors from 'cors';
 import express from 'express';
-import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
-import { z } from 'zod';
-import { env } from './config/env';
-import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
-import routes from './routes';
-import { ApiError } from './utils/ApiError';
 
-// Default validation messages in Turkish
-z.config(z.locales.tr());
+export interface AppDeps {
+  /** Resolves when the database answers, rejects when it does not. */
+  pingDb: () => Promise<void>;
+}
 
-const app = express();
+export function createApp(deps: AppDeps) {
+  const app = express();
 
-// No rate limit in tests
-const limiter = (windowMs: number, limit: number) =>
-  rateLimit({
-    windowMs,
-    limit,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    skip: () => env.NODE_ENV === 'test',
-    handler: (_req, _res, next) => next(new ApiError(429, 'TOO_MANY_REQUESTS', 'Çok fazla istek, lütfen biraz sonra tekrar deneyin')),
+  app.use(helmet());
+  app.use(express.json({ limit: '100kb' }));
+
+  app.get('/api/health', async (_req, res) => {
+    try {
+      await deps.pingDb();
+      res.json({ status: 'ok' });
+    } catch {
+      res.status(503).json({ status: 'error', code: 'ERR_DB_UNAVAILABLE' });
+    }
   });
 
-app.disable('x-powered-by');
-if (env.TRUST_PROXY) app.set('trust proxy', 1);
-
-app.use(helmet());
-app.use(
-  cors({
-    origin: env.CLIENT_URL.split(',').map((o) => o.trim()),
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-  }),
-);
-app.use(express.json({ limit: '100kb' }));
-app.use(limiter(15 * 60 * 1000, 300));
-
-app.get('/', (_req, res) => {
-  res.json({ name: 'Fizyoterapi API', health: '/api/health', docs: 'server/API.md' });
-});
-
-// Stricter limit for login/register against brute force (relaxed in development)
-const authLimit = env.NODE_ENV === 'production' ? 10 : 200;
-app.use('/api/auth/login', limiter(15 * 60 * 1000, authLimit));
-app.use('/api/auth/register', limiter(60 * 60 * 1000, authLimit));
-app.use('/api', routes);
-
-app.use(notFoundHandler);
-app.use(errorHandler);
-
-export default app;
+  return app;
+}

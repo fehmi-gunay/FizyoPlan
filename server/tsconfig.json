@@ -1,16 +1,21 @@
 {
+  // Type check for everything in server/ (source, tests, config files); emits nothing. Build: tsconfig.build.json
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "commonjs",
-    "rootDir": ".",
-    "outDir": "dist",
+    "target": "ES2024",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2024"],
+    "types": ["node"],
     "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
-    "sourceMap": true
+    "noEmit": true
   },
-  "include": ["src/**/*", "seeders/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src", "tests", "drizzle.config.ts", "vitest.config.ts"]
 }

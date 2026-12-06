@@ -1,62 +1,26 @@
-import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router';
-import { Layout } from './components/Layout';
-import { LoadingState } from './components/ui';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import { GuestOnly, RequireAuth } from './routes/guards';
+import { useEffect, useState } from 'react';
+import { tr } from './strings/tr.ts';
 
-// Pages load on demand (keeps first load fast; regular users never download the admin panel)
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const SurveyPage = lazy(() => import('./pages/SurveyPage'));
-const ReferralPage = lazy(() => import('./pages/ReferralPage'));
-const PlansPage = lazy(() => import('./pages/PlansPage'));
-const PlanDetailPage = lazy(() => import('./pages/PlanDetailPage'));
-const ExerciseDetailPage = lazy(() => import('./pages/ExerciseDetailPage'));
-const SuspendedPage = lazy(() => import('./pages/SuspendedPage'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
-const AdminExercisesPage = lazy(() => import('./pages/admin/AdminExercisesPage'));
-const AdminExerciseFormPage = lazy(() => import('./pages/admin/AdminExerciseFormPage'));
-const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
-const AdminActivityPage = lazy(() => import('./pages/admin/AdminActivityPage'));
+type HealthState = 'checking' | 'ok' | 'error';
 
+// Skeleton page (İP-04): proves the web → /api → database path. The app shell replaces it in İP-06.
 export default function App() {
+  const [health, setHealth] = useState<HealthState>('checking');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/health', { signal: controller.signal })
+      .then((res) => setHealth(res.ok ? 'ok' : 'error'))
+      .catch(() => {
+        if (!controller.signal.aborted) setHealth('error');
+      });
+    return () => controller.abort();
+  }, []);
+
   return (
-    <Suspense fallback={<LoadingState />}>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route element={<GuestOnly />}>
-            <Route path="giris" element={<LoginPage />} />
-            <Route path="kayit" element={<RegisterPage />} />
-          </Route>
-
-          <Route element={<RequireAuth />}>
-            <Route index element={<DashboardPage />} />
-            <Route path="anket" element={<SurveyPage />} />
-            <Route path="yonlendirme" element={<ReferralPage />} />
-            <Route path="planlar" element={<PlansPage />} />
-            <Route path="planlar/:id" element={<PlanDetailPage />} />
-            <Route path="egzersiz/:exerciseId" element={<ExerciseDetailPage />} />
-            <Route path="askida/:planId" element={<SuspendedPage />} />
-            <Route path="profil" element={<ProfilePage />} />
-          </Route>
-
-          <Route path="admin" element={<RequireAuth roles={['admin', 'physio']} />}>
-            <Route index element={<AdminDashboardPage />} />
-            <Route path="egzersizler" element={<AdminExercisesPage />} />
-            <Route path="egzersizler/yeni" element={<AdminExerciseFormPage />} />
-            <Route path="egzersizler/:id" element={<AdminExerciseFormPage />} />
-            <Route element={<RequireAuth roles={['admin']} />}>
-              <Route path="kullanicilar" element={<AdminUsersPage />} />
-              <Route path="kayitlar" element={<AdminActivityPage />} />
-            </Route>
-          </Route>
-
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
-    </Suspense>
+    <main>
+      <h1>{tr.appName}</h1>
+      <p role="status">{tr.health[health]}</p>
+    </main>
   );
 }

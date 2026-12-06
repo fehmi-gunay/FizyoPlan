@@ -1,11 +1,14 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
-// In development /api requests are proxied to the server (localhost:4000); no CORS needed.
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: { '/api': 'http://localhost:4000' },
+    strictPort: true,
+    // Same origin as in Docker (nginx): /api goes to the server, so there is no CORS
+    proxy: {
+      '/api': 'http://localhost:4000',
+    },
   },
-})
+});
