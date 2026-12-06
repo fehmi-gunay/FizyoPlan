@@ -1,6 +1,6 @@
 # FizyoPlan — Tasarım dili
 
-> İP-01 çıktısı. Sayfa tasarımları (`ekranlar.md`, İP-02; panel kalıpları İP-03) ve web temeli (İP-06) bu belgeye göre
+> İP-01 çıktısı; İP-02 ve İP-03 (panel kalıpları: § 7.17, § 7.27, § 7.28) ekledi. Sayfa tasarımları (`ekranlar.md`) ve web temeli (İP-06) bu belgeye göre
 > yapılır. Görsel örnek: `design/tasarim-dili.html` (yerel sunucuyla aç; `.md` ile çelişirse `.md` kazanır). Değerler
 > yalnız Fehmi'nin onayıyla değişir. Sayfada bu belgede olmayan renk, punto, boşluk veya bileşen kullanılmaz; gerekirse
 > önce buraya eklenir.
@@ -133,7 +133,7 @@ Bu uygulamada yeni renk yok. 0-10 ölçeği nötrdür (renk sıralaması yok, "k
 
 ### 2.5 Kullanıcıya verilen renkler
 
-Bu uygulamada yok. Grafik renkleri (İlerleme ve İstatistik sayfaları) o sayfaların tasarım paketinde eklenir (§ 7.27).
+Bu uygulamada yok. Grafik renkleri (İlerleme ve İstatistik sayfaları) o sayfaların tasarım paketinde eklenir (§ 7.29).
 
 ### 2.6 Kontrast çiftleri
 
@@ -295,7 +295,7 @@ Simge her zaman metinle birlikte kullanılır; metnin yanındaki simge süstür 
 | Panel menüsü | Planlar `assignment` · Egzersizler `directions_run` · Klinik kurallar `rule` · Genel bakış `dashboard` · Kullanıcılar `group` · Giriş kayıtları `history` · İstatistik `monitoring` |
 | Egzersiz | Başla `play_arrow` · Durdur `pause` · Sayaç `timer` · Tamamladım `check` |
 | Durumlar | § 2.3 tablosunda |
-| Form ve gezinme | Ara `search` · Açılır liste `expand_more` · Önceki / sonraki `chevron_left` / `chevron_right` · Ekle `add` · Düzenle `edit` · Şifreyi göster / gizle `visibility` / `visibility_off` · Bilgi `info` · Uyarı `warning` · Hata `error` · Çıkış yap `logout` |
+| Form ve gezinme | Ara `search` · Açılır liste `expand_more` · Önceki / sonraki `chevron_left` / `chevron_right` · Ekle `add` · Düzenle `edit` · Şifreyi göster / gizle `visibility` / `visibility_off` · Bilgi `info` · Uyarı `warning` · Hata `error` · Çıkış yap `logout` · Sıralama (tablo başlığı) `arrow_upward` / `arrow_downward` |
 | Sonuç ve sayfa durumları | Başarı `check_circle` · Bugün (hafta şeridi) `radio_button_checked` · Bağlantı yok `wifi_off` · Tekrar dene `refresh` · Plan yok `event_note` · Anket `edit_note` · Sayfa bulunamadı `search_off` · Yetki yok `lock_person` · Video yüklenemedi `videocam_off` |
 
 ## 7. Bileşenler
@@ -408,6 +408,11 @@ hizmetine başvurun." Kapatılamaz. `role="alert"` yalnız sonradan çıkan uyar
   aynı (48, `outline` kenar, sağda `expand_more`). Hata tek metinle bütün alan için ("Doğum tarihinin gününü, ayını ve
   yılını seçin."); yalnız boş ya da hatalı liste(ler) 2 px `danger` kenar alır. Hata özetindeki bağlantı ilk hatalı
   listeye odaklanır. Ay ve yıla göre olmayan gün (31 Şubat) hata verir: "Bu ayda bu gün yok."
+- **Sayı aralığı (panel formu, İP-03):** `<fieldset>` + `<legend>` ("Set sayısı"); içinde iki metin kutusu, her birinin kendi
+  etiketi: "En az" ve "En çok" (her biri 112 genişlik, rakam klavyesi, eşit genişlikte rakam), aralarında `textSecondary`
+  "–" (ekran okuyucudan gizli); birim gerekiyorsa kutunun içinde sağda ("sn"). Hata tek metinle bütün alan için ("En az
+  değer en çok değerden büyük olamaz."); yalnız hatalı kutu(lar) 2 px `danger` kenar alır. Dar alanda ve %130'da ikinci
+  kutu alt satıra iner.
 
 ### 7.9 Seçim alanları
 
@@ -494,19 +499,28 @@ söylenmez: uyarı kutusu kullanılır (§ 7.7). `role="status"`.
 
 - Masaüstünde (≥ `bpDesktop`) solda 240 genişlik kenar menü: `surface`, sağ kenar `border`; üstte yazı-logo, altında
   menü öğeleri (48, simge + metin, seçili § 7.0), en altta kullanıcı adı ve rolü ("Uzman · Dr. Fzt. Elif Kara") ve
-  "Çıkış yap". Yönetici menüsü ikinci grup olarak "Yönetim" başlığı altında.
-- Daha dar ekranda kenar menü gizlenir; üstte 64 yükseklik çubuk + "Menü" düğmesi (§ 7.1 ile aynı panel).
-- İçerik alanı kenar boşluğu 32 (telefonda 16), en çok genişlik yok (tablolar geniş ekranı kullanır).
+  "Çıkış yap".
+- **Uzman menüsü** başlıksız: Planlar · Egzersizler · Klinik kurallar. **Yönetici menüsü** iki grup, her biri `caption`
+  600 `textSecondary` başlıklı: önce "Yönetim" (Genel bakış · Kullanıcılar · Giriş kayıtları · İstatistik), sonra
+  "İçerik" (Planlar · Egzersizler · Klinik kurallar). Her rol girişten sonra menüsünün ilk sayfasında açılır: uzman
+  Planlar, yönetici Genel bakış (KAPSAM § 9.3; İP-03, 6 Aralık 2026).
+- Daha dar ekranda kenar menü gizlenir; üstte 64 yükseklik çubuk: solda yazı-logo, sağda "Menü" düğmesi (§ 7.1 ile aynı
+  panel). Panelde aynı öğeler alt alta, en altta ayırıcı çizgi, kullanıcı adı ve rolü, "Çıkış yap".
+- Panelde K-28 şeridi yok (K-28 kullanıcı sayfaları içindir).
+- İçerik alanı kenar boşluğu 32 (telefonda 16), en çok genişlik yok (tablolar geniş ekranı kullanır); form ve ayrıntı
+  sayfaları kendi genişlik sınırlarını taşır (§ 7.27, § 7.28).
+- Erişilebilirlik: `<nav aria-label="Panel menüsü">`; grup başlıkları liste başlığıdır (`aria-labelledby`), menü öğesi
+  değildir.
 
 ### 7.18 Tablo (panel)
 
 - Zemin `surface`, 1 px `border` kenar, `radiusMedium`. Başlık satırı `surfaceVariant`, `labelMedium` `textSecondary`,
   yükseklik 40. Satır 48, hücre yatay 16, satırlar arası 1 px `border`. Üzerine gelince satır `surfaceVariant`.
 - İlk sütun kaydın adı ve bağlantısıdır (`primary`, 600): satırın tamamı tıklanmaz. Sayılar ve tarihler eşit genişlikte,
-  sayılar sağa yaslı. Durum sütunu rozettir.
+  sayılar sağa yaslı; sayı ve tarih hücresi satır atlamaz (dar tabloda ad sütunu alt satıra iner). Durum sütunu rozettir.
 - Sıralanabilir sütunda başlık düğmedir; yanında `arrow_upward` / `arrow_downward`, `aria-sort`.
 - Dar ekranda (< `bpTablet`) tablo kart listesine döner: her satır bir kart (ad bağlantısı, ikinci satırda diğer
-  sütunlar "Bel · Kolay · v3", altta rozet).
+  sütunlar "Bel · Kolay · Sürüm 3", altta rozet).
 - Boş tablo: § 7.21 boş blok tablonun yerinde.
 
 ### 7.19 Filtre çubuğu
@@ -520,7 +534,8 @@ bekleyen · 2"). Filtre değişince tablo hemen güncellenir ve sayfa 1'e döner
 
 Tablonun altında: solda "1–20 / 128 egzersiz" (`bodyMedium` `textSecondary`), sağda önceki / sonraki ok düğmeleri ve
 sayfa numaraları (40 × 40, `radiusSmall`, seçili `primary` dolu + `aria-current="page"`); çok sayfada "1 2 3 … 7".
-Telefonda yalnız "Önceki" / "Sonraki" ve "Sayfa 1 / 7". Sayfa başına 20 satır.
+Telefonda yalnız "Önceki" / "Sonraki" ve "Sayfa 1 / 7". Sayfa başına 20 satır. İlk sayfada önceki, son sayfada sonraki
+ok pasiftir (§ 7.0); tek sayfa varsa yalnız sol yazı kalır.
 
 ### 7.21 Boş, yükleniyor, hata (GE-1)
 
@@ -574,12 +589,49 @@ olunca iki satıra iner, § 7.12): başlık "Köprü kurma nasıldı?", "Ağrı"
 - "Düzenle" o adıma götürür; adım bitince "İleri" yerine "Özete dön" ana düğmesi çıkar. Bağlantının erişilebilir adı
   "Boy ve kiloyu düzenle" gibi tam adı söyler.
 - Telefonda soru üstte, cevap altında, "Düzenle" sağ üstte.
+- **Salt okunur hâli (panel ayrıntı sayfası, İP-03):** aynı `<dl>`, "Düzenle" bağlantısı yok; satır iç boşluğu 10, en
+  az yükseklik yok; cevap `bodyMedium`. Kartın üstünde `titleMedium` başlık ("Bilgiler"). Değer yoksa "—" değil, söz:
+  "Yok".
 
-### 7.27 Sonraya kalanlar
+### 7.27 Ayrıntı sayfası (panel)
+
+Bir kaydı (egzersiz, plan, klinik kural, kullanıcı) değiştirmeden okumak ve onunla ilgili kararı vermek için.
+- Yukarıdan aşağı: geri bağlantısı (§ 7.3) listenin adıyla ("Egzersizler"; liste filtreleri adreste durduğu için
+  geri dönünce korunur) · **ayrıntı başlığı** · gerekiyorsa durum kutusu (§ 7.7) · gövde.
+- **Ayrıntı başlığı:** `headline` ad (`h1`) + durum rozeti (§ 2.3); altında `bodyMedium` `textSecondary` açıklama satırı
+  ("Bel · Orta · Sürüm 2"). Eylemler 44 em ve üstünde başlığın sağında, altında başlığın altında; aralarında 8. En çok bir
+  ana düğme (o durumda beklenen karar: onay bekleyen egzersizde "Onayla"); "Düzenle" çerçeveli; geri alınabilir ama
+  kullanıcıları etkileyen eylem ("Onayı kaldır") çerçeveli ve önce pencereyle sorulur (§ 7.15).
+- **Gövde:** 56 em ve üstünde iki sütun (`1fr` + 20 rem): solda kaydın asıl içeriği (video, adımlar), sağda bilgi
+  kartları (§ 7.26 salt okunur); kartlar arası 12. 56 em altında tek sütun, asıl içerik önce.
+- Yetkisi olmayan rol eylemi görmez (yönetici "Onayla"yı görmez); gerekiyorsa açıklama satırı nedenini söyler
+  ("Onaylamayı yalnız uzman yapabilir.").
+- Kararın sonucu bildirimle söylenir (§ 7.16, "Egzersiz onaylandı."); rozet ve bilgi kartı hemen güncellenir.
+- Erişilebilirlik: başlık `h1`, kartların başlığı `h2`; sayfa açılınca odak `h1`'de.
+
+### 7.28 Form sayfası (panel)
+
+Bir kaydı eklemek ya da düzenlemek için uzun form (egzersiz, klinik kural, uzman hesabı).
+- Yukarıdan aşağı: geri bağlantısı (düzenlemede kaydın adı, eklemede listenin adı) · sayfa başlığı (§ 7.3; "Egzersizi
+  düzenle", açıklama "Köprü kurma · Sürüm 2") · gerekiyorsa bilgi ya da uyarı kutusu (§ 7.7) · hata özeti (§ 7.8) ·
+  bölümler · eylemler.
+- Form en çok 680 genişlik, sola yaslı (panelin içerik alanında); alanlar formun tam genişliğinde, kısa sayı alanları
+  kendi genişliğinde (§ 7.8 sayı aralığı).
+- **Bölüm:** `titleLarge` başlık (`h2`) + alanları; bölümler arası 32, alanlar arası 20 (§ 4.1). Bölüm başlığı bir
+  sözcük grubu ("Temel bilgiler", "Doz sınırları").
+- **Eylemler** formun sonunda: "Vazgeç" (metin) ve "Kaydet" (ana); 44 em ve üstünde sağa yaslı yan yana, altında alt
+  alta ve tam genişlik, ana üstte (§ 7.5). Çubuk sayfaya yapışmaz. "Kaydet" hiç pasif değildir; hata § 7.8 özetiyle.
+- **Kaydedilmemiş değişiklik:** form değiştiyse sayfadan her çıkışta ("Vazgeç", geri bağlantısı, menü, tarayıcının geri
+  tuşu) § 7.15 pencere: başlık "Değişiklikler kaydedilmedi", metin "Çıkarsanız bu sayfada yazdıklarınız silinir.",
+  eylemler "Sayfada kal" (çerçeveli, önce odaklanır) ve "Kaydetmeden çık" (tehlikeli). Sekme kapanırken tarayıcının
+  kendi uyarısı çıkar. Form değişmediyse pencere yok (KAPSAM § 9.3).
+- Kaydedince kaydın ayrıntı sayfasına dönülür ve bildirim çıkar (§ 7.16).
+- Erişilebilirlik: her bölüm `<section aria-labelledby>`; birden çok seçenekli alan `<fieldset>` + `<legend>`.
+
+### 7.29 Sonraya kalanlar
 
 | Bileşen | Paket |
 |---------|-------|
-| Panel form sayfası ve ayrıntı sayfası kalıpları | İP-03 |
 | Hafta değiştirici (PL-5) | İP-22 |
 | Ağrı / zorluk zaman grafiği (PR-1) ve grafik renkleri | İP-22 |
 | SUS 1-5 ölçeği (SU-1; § 7.12 kalıbıyla) | İP-31 |
@@ -642,6 +694,9 @@ olunca iki satıra iner, § 7.12): başlık "Köprü kurma nasıldı?", "Ağrı"
 | Bekleme bloğu (§ 7.21) | `ProgressBar` (`isIndeterminate`) | `WaitBlock` |
 | Plan gün kartı, özet listesi (§ 7.25-7.26) | — | `PlanDayCard`, `AnswerSummary` |
 | Geri bağlantısı (§ 7.3) | `Link` | `BackLink` |
+| Sayı aralığı (§ 7.8) | `NumberField` × 2, `Label`, `Group` | `RangeField` |
+| Ayrıntı sayfası, salt okunur liste (§ 7.27, § 7.26) | `Heading` | `DetailHeader`, `InfoList` |
+| Form sayfası, kaydedilmemiş değişiklik penceresi (§ 7.28) | `Form`, `Modal`, `Dialog`; React Router'ın gezinmeyi durdurma kancası | `FormPage`, `UnsavedChangesDialog` |
 
 react-aria durum öznitelikleri CSS'de doğrudan kullanılır: `[data-focus-visible]`, `[data-hovered]`, `[data-pressed]`,
 `[data-selected]`, `[data-disabled]`, `[data-invalid]`, `[data-expanded]`. Bileşen adları ve öznitelikler İP-06'da

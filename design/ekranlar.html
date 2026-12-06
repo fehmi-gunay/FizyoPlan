@@ -78,7 +78,7 @@ html { font-size:var(--textScale); }
   white-space:nowrap; direction:ltr; font-feature-settings:'liga'; vertical-align:middle; flex:none; }
 :focus-visible, .is-focus { outline:3px solid var(--focus); outline-offset:2px; }
 @media (forced-colors: active) { :focus-visible, .is-focus { outline-color:Highlight; } }
-/* ===== Copied unchanged from tasarim-dili.html (7.5 … 7.22) ===== */
+/* ===== Copied unchanged from tasarim-dili.html ===== */
 /* ---------- 7.5 Buttons ---------- */
 .btn { font:600 1rem/1.5rem var(--font); display:inline-flex; align-items:center; justify-content:center; gap:.375rem; min-height:3rem;
   padding:0 1.25rem; border-radius:var(--radiusSmall); border:0; cursor:pointer; text-decoration:none; transition:background var(--motionFast); }
@@ -153,7 +153,7 @@ a.link { color:var(--primary); text-decoration:underline; text-underline-offset:
 .choice .mi { grid-row:1 / span 2; grid-column:2; align-self:center; color:var(--primary); }
 .choice.on { background:var(--primaryContainer); box-shadow:inset 0 0 0 2px var(--primary); }
 .choice.on span { color:var(--onPrimaryContainer); }
-.segm { display:inline-flex; border-radius:var(--radiusSmall); box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); overflow:hidden; }
+.segm { display:inline-flex; border-radius:var(--radiusSmall); box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); overflow:hidden; justify-self:start; }
 .segm button { min-height:3rem; padding:0 1rem; border:0; background:transparent; color:var(--textPrimary); font:600 1rem var(--font); display:flex; gap:.3rem; align-items:center; cursor:pointer; }
 .segm button + button { box-shadow:inset var(--outlineWidth) 0 0 var(--outline); }
 .segm button[aria-checked="true"] { background:var(--primaryContainer); color:var(--onPrimaryContainer); }
@@ -269,6 +269,7 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .tbl th button { all:unset; cursor:pointer; display:inline-flex; gap:.2rem; align-items:center; }
 .tbl th button .mi { font-size:1.1rem; }
 .tbl td { padding:0 1rem; height:3rem; border-top:1px solid var(--border); }
+.tbl td.num { white-space:nowrap; }
 .tbl tr.is-hover td { background:var(--surfaceVariant); }
 .tbl td a { color:var(--primary); font-weight:600; text-decoration:none; }
 .tbl td a:hover { text-decoration:underline; }
@@ -281,6 +282,7 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .pg { min-width:2.5rem; min-height:2.5rem; border-radius:var(--radiusSmall); border:0; box-shadow:inset 0 0 0 var(--outlineWidth) var(--border); background:var(--surface);
   color:var(--textPrimary); font:600 1rem var(--font); cursor:pointer; display:inline-grid; place-items:center; }
 .pg[aria-current] { background:var(--primary); color:var(--onPrimary); box-shadow:none; }
+.pg:disabled { color:var(--textDisabled); cursor:default; }
 .pager .wide { display:none; } .pager .narrow { display:flex; gap:.5rem; align-items:center; }
 @container (min-width: 44em) { table.tbl { display:table; } .cardlist { display:none; } .pager .wide { display:flex; gap:.5rem; align-items:center; } .pager .narrow { display:none; } }
 @container (min-width: 56em) { .panel { grid-template-columns:15rem minmax(0, 1fr); } .side { display:grid; } .panel .ptop, .panel .menupanel { display:none !important; } .pmain { padding:1.75rem 2rem; } }
@@ -333,6 +335,34 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .video { aspect-ratio:16 / 9; width:min(100%, 28rem); border-radius:var(--radiusMedium); background:var(--surfaceVariant); display:grid; place-items:center; color:var(--icon); }
 .video .mi { font-size:3rem; }
 .bignum { font:800 2.5rem/3rem var(--font); font-variant-numeric:tabular-nums; }
+
+/* ---------- 7.27 Detail page · 7.28 Form page (panel) · 7.26 read-only list · 7.8 Number range ---------- */
+.dhead { display:grid; gap:.75rem 1rem; grid-template-columns:minmax(0, 1fr); align-items:start; }
+.dhead .t { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; }
+.dhead h4 { margin:0; font:700 1.75rem/2.25rem var(--font); }
+.dhead p { margin:0; width:100%; color:var(--textSecondary); }
+.dhead .acts { display:flex; flex-wrap:wrap; gap:.5rem; }
+@container (min-width: 44em) { .dhead { grid-template-columns:minmax(0, 1fr) auto; } .dhead .acts { justify-content:flex-end; } }
+.dpage { display:grid; gap:1rem; grid-template-columns:minmax(0, 1fr); align-items:start; }
+@container (min-width: 56em) { .dpage { grid-template-columns:minmax(0, 1fr) 20rem; } }
+.dpage .main, .dpage .aside { display:grid; gap:.75rem; align-content:start; min-width:0; }
+.infocard { padding:1rem; display:grid; gap:.25rem; }
+.infocard h5 { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.answers.ro { padding:0; }
+.answers.ro > div { grid-template-columns:minmax(0, 1fr); padding:.625rem 0; min-height:0; }
+.answers.ro dd { font-size:1rem; line-height:1.5rem; }
+.fpage { display:grid; gap:2rem; width:100%; max-width:42.5rem; }
+.fsec { display:grid; gap:1.25rem; }
+.fsec h5 { margin:0; font:700 1.375rem/1.875rem var(--font); }
+.fpage .field { width:100%; }
+.fpage .acts { display:flex; flex-direction:column-reverse; gap:.75rem; }
+.fpage .acts .btn { width:100%; }
+@container (min-width: 44em) { .fpage .acts { flex-direction:row; justify-content:flex-end; } .fpage .acts .btn { width:auto; } }
+.range { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.5rem; }
+.fpage .range .field, .range .field { width:7rem; }
+.range .dash { min-height:3rem; display:flex; align-items:center; color:var(--textSecondary); }
+.menupanel .grp { font-size:.8125rem; font-weight:600; color:var(--textSecondary); padding:.75rem .875rem .25rem; }
+.menupanel .who { margin-top:.5rem; padding:.75rem .875rem .25rem; font-size:.875rem; color:var(--textSecondary); border-top:var(--borderWidth) solid var(--border); }
 /* ===== End of the copy ===== */
 
 /* ---------- Page layouts of ekranlar.md (tasarim-dili.md § 4.1, § 7.3, § 7.15, § 7.16) ---------- */
@@ -461,8 +491,8 @@ body.pg-tap .pg-screen [data-git^="sonra"], body.pg-tap .pg-screen [data-git="no
 
 <div class="pg-doc">
   <div class="pg-intro">
-    <h1>FizyoPlan — Çekirdek sayfalar</h1>
-    <p class="pg-lead">İP-02 · Metinlerin ve kuralların tek kaynağı <code>design/ekranlar.md</code>; bu sayfa onun tıklanabilir örneğidir ve çelişirse <code>.md</code> kazanır. Renk, yazı ve bileşenler <code>tasarim-dili.md</code>'den. Ana an: 7 Nisan 2027 Çarşamba, 09:30 (planın 17. günü). Her çerçeve seçilen genişlikte bir tarayıcı penceresidir; içi kayar. Bir sayfanın adına ya da içindeki bir öğeye tıklayınca Tek sayfa görünümünde açılır.</p>
+    <h1>FizyoPlan — Sayfalar</h1>
+    <p class="pg-lead">İP-02 çekirdek sayfalar · İP-03 panel kalıpları (Egzersizler listesi, Egzersiz ayrıntısı, Egzersiz formu; panel ana anı aynı gün, uzman Dr. Fzt. Elif Kara). Metinlerin ve kuralların tek kaynağı <code>design/ekranlar.md</code>; bu sayfa onun tıklanabilir örneğidir ve çelişirse <code>.md</code> kazanır. Renk, yazı ve bileşenler <code>tasarim-dili.md</code>'den. Ana an: 7 Nisan 2027 Çarşamba, 09:30 (planın 17. günü). Her çerçeve seçilen genişlikte bir tarayıcı penceresidir; içi kayar. Bir sayfanın adına ya da içindeki bir öğeye tıklayınca Tek sayfa görünümünde açılır.</p>
     <p class="pg-legend">Tıklanabilirler: mavi kesikli çizgi bir sayfaya gider; gri kesikli çizgi henüz tasarlanmamış bir sayfaya ya da bir açıklamaya gider. Dar pencerede "Menü" düğmesi paneli açar.</p>
   </div>
   <div id="pgGroups"></div>
@@ -479,6 +509,8 @@ const LATER = {
   plan: "sonra:İP-22 (PL-5 Planım)", prog: "sonra:İP-22 (PR-1 İlerleme)", prof: "sonra:İP-31 (ST-1 Profil)",
   pl6: "sonra:İP-22 (PL-6 Plan askıda / yeniden değerlendirme)", forgot: "sonra:İP-31 (AU-3 Şifremi unuttum)",
   land: "sonra:İP-37 (LA-1 Tanıtım)",
+  xp1: "sonra:İP-14 (XP-1 Planlar)", xp5: "sonra:İP-14 (XP-5 Klinik kurallar)", ad1: "sonra:İP-32 (AD-1 Genel bakış)",
+  ad2: "sonra:İP-32 (AD-2 Kullanıcılar)", ad4: "sonra:İP-32 (AD-4 Giriş kayıtları)", ad5: "sonra:İP-32 (AD-5 İstatistik)",
 };
 // § 7.5 button; § 7.6 badge; § 7.7 alert
 const btn = (cls, text, icon, to, note) => `<button class="btn ${cls}" type="button"${git(to, note)}>${icon ? ic(icon) : ""}${text}</button>`;
@@ -624,6 +656,97 @@ const SKEL_TD = `<div class="skel" aria-busy="true" aria-label="Yükleniyor" sty
   <div class="cols"><div class="exlist">${sk(6.5, 100, 1)}${sk(6.5, 100, 1)}${sk(6.5, 100, 1)}</div><div class="weekcol">${sk(12, 100, 1)}</div></div>`;
 const GE1B = alert("danger", "wifi_off", "Bağlantı kurulamadı.", "İnternet bağlantınızı kontrol edip tekrar deneyin.", btn("outline", "Tekrar dene", "refresh", "not", "Sayfa yeniden yüklenmeyi dener."));
 
+// ---------- Panel (İP-03): § 7.17 shell, § 7.18-7.20 list, § 7.27 detail, § 7.28 form ----------
+const PNAV_E = [["assignment", "Planlar", LATER.xp1], ["directions_run", "Egzersizler", "XP-3a"], ["rule", "Klinik kurallar", LATER.xp5]];
+const PNAV_A = [["dashboard", "Genel bakış", LATER.ad1], ["group", "Kullanıcılar", LATER.ad2], ["history", "Giriş kayıtları", LATER.ad4], ["monitoring", "İstatistik", LATER.ad5]];
+const pItems = list => list.map(([i, t, g]) => `<a class="navlink" href="#"${t === "Egzersizler" ? ' aria-current="page"' : ""}${git(g)}>${ic(i)}${t}</a>`).join("");
+const pMenu = admin => admin ? `<span class="grp">Yönetim</span>${pItems(PNAV_A)}<span class="grp">İçerik</span>${pItems(PNAV_E)}` : pItems(PNAV_E);
+const pOut = admin => `<div class="who">${admin ? "Yönetici · Kerem Aydın" : "Uzman · Dr. Fzt. Elif Kara"}</div><a class="navlink" href="#"${git("AU-2a")}>${ic("logout")}Çıkış yap</a>`;
+const panel = o => `<div class="pg-scroll"><div class="panel" style="flex:1"><nav class="side" aria-label="Panel menüsü"><a class="wordmark" href="#"${git(o.admin ? LATER.ad1 : LATER.xp1)}>FizyoPlan</a>${pMenu(o.admin)}${pOut(o.admin)}</nav>
+  <div style="min-width:0"><header class="topbar ptop"><a class="wordmark" href="#"${git(o.admin ? LATER.ad1 : LATER.xp1)}>FizyoPlan</a><button class="btn text menubtn" type="button" aria-expanded="false" style="margin-left:auto">${ic("menu")}<span>Menü</span></button></header>
+  <nav class="menupanel" aria-label="Panel menüsü" hidden>${pMenu(o.admin)}${pOut(o.admin)}</nav><main class="pmain">${o.body}</main></div></div></div>${o.over || ""}${o.toast ? toast(o.toast) : ""}`;
+// § 7.27 header (also the list header: title, one line, the page's actions on the right)
+const dhead = (name, bdg, meta, acts) => `<div class="dhead"><div class="t"><h4>${name}</h4>${bdg || ""}${meta ? `<p>${meta}</p>` : ""}</div><div class="acts">${acts || ""}</div></div>`;
+const APPR = { ok: badge("t-success", "verified", "Onaylı"), wait: badge("t-warning", "pending", "Uzman onayı bekliyor") };
+// Sample library, first page A → Z (ekranlar.md § 1.1): name, region, difficulty, approved, version, updated
+const XROWS = [["Ayak bileği pompalama", "Diz", "Kolay", 1, 1, "12 Şubat 2027"], ["Bel esnetme, diz göğse", "Bel", "Kolay", 1, 2, "15 Şubat 2027"],
+  ["Boyun döndürme", "Boyun", "Kolay", 1, 1, "19 Şubat 2027"], ["Boyun izometrik güçlendirme", "Boyun", "Orta", 0, 1, "5 Nisan 2027"],
+  ["Boyun yana esnetme", "Boyun", "Kolay", 1, 1, "19 Şubat 2027"], ["Çene içe çekme", "Boyun", "Kolay", 1, 1, "19 Şubat 2027"],
+  ["Diz bükme, yüzüstü", "Diz", "Kolay", 1, 2, "22 Şubat 2027"], ["Duvara yaslanarak çömelme", "Diz", "Orta", 1, 2, "1 Mart 2027"],
+  ["Duvarda omuz kaydırma", "Omuz", "Kolay", 0, 4, "6 Nisan 2027"], ["Düz bacak kaldırma", "Diz", "Kolay", 1, 1, "22 Şubat 2027"],
+  ["Göğüs açma, oturarak", "Omuz", "Kolay", 1, 1, "25 Şubat 2027"], ["Havluyla omuz esnetme", "Omuz", "Orta", 1, 2, "3 Mart 2027"],
+  ["Kalça köprüsü, tek bacak", "Bel", "Zor", 1, 1, "8 Mart 2027"], ["Kapı aralığında göğüs esnetme", "Omuz", "Orta", 0, 1, "6 Nisan 2027"],
+  ["Kedi-deve esnetmesi", "Bel", "Kolay", 1, 3, "2 Mart 2027"], ["Kol çevirme, küçük daireler", "Omuz", "Kolay", 1, 1, "25 Şubat 2027"],
+  ["Köprü kurma", "Bel", "Orta", 1, 2, "26 Şubat 2027"], ["Kuş-köpek", "Bel", "Orta", 1, 2, "10 Mart 2027"],
+  ["Kürek kemiği sıkıştırma", "Omuz", "Kolay", 1, 1, "25 Şubat 2027"], ["Leğen kemiği eğme", "Bel", "Kolay", 1, 1, "15 Şubat 2027"]];
+const rowGit = n => n === "Köprü kurma" ? git("XP-7a") : n === "Duvarda omuz kaydırma" ? git("XP-7b") : git("not", "Bu egzersizin ayrıntı sayfasını açar (Köprü kurma örneğindeki kalıp).");
+const xTable = (rows, hover) => `<table class="tbl"><caption class="pg-sr">Egzersizler, ada göre sıralı</caption><thead><tr>
+  <th scope="col" aria-sort="ascending"><button type="button"${git("not", "Yeniden basınca ada göre ters sıralanır (Z → A).")}>Ad${ic("arrow_upward")}</button></th><th scope="col">Bölge</th><th scope="col">Zorluk</th><th scope="col">Onay</th>
+  <th scope="col" class="r">Sürüm</th><th scope="col"><button type="button"${git("not", "Basınca son güncellenen en üstte sıralanır.")}>Güncellendi</button></th></tr></thead>
+  <tbody>${rows.map((r, i) => `<tr${hover && i === 1 ? ' class="is-hover"' : ""}><td><a href="#"${rowGit(r[0])}>${r[0]}</a></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3] ? APPR.ok : APPR.wait}</td><td class="r num">${r[4]}</td><td class="num">${r[5]}</td></tr>`).join("")}</tbody></table>
+  <div class="cardlist">${rows.map(r => `<div class="card rc"><a href="#"${rowGit(r[0])}>${r[0]}</a><span class="meta">${r[1]} · ${r[2]} · Sürüm ${r[4]}</span><span>${r[3] ? APPR.ok : APPR.wait}</span></div>`).join("")}</div>`;
+const chip = (t, on, to, note) => `<button class="chip" type="button" aria-pressed="${!!on}"${git(to, note)}>${on ? ic("check") : ""}${t}</button>`;
+const xFilters = (o = {}) => `<div class="filters"><div class="input"${git("not", "Yazdıkça (0,3 sn sonra) tablo ada göre süzülür.")}>${ic("search")}${o.q ? `<span>${o.q}</span>` : `<span class="ph">Egzersiz ara</span>`}</div>
+  <div class="input sel" style="min-width:10rem"${git("not", "Açılır liste: Tümü, Bel, Boyun, Omuz, Diz.")}><span>Bölge: ${o.reg || "Tümü"}</span>${ic("expand_more")}</div>
+  <div class="input sel" style="min-width:10rem"${git("not", "Açılır liste: Tümü, Kolay, Orta, Zor.")}><span>Zorluk: Tümü</span>${ic("expand_more")}</div>
+  <div class="chips" role="group" aria-label="Onay durumu">${chip("Tümü", !o.pend, o.pend ? "XP-3a" : "")}${chip("Onay bekleyen · 3", o.pend, o.pend ? "" : "XP-3b")}${chip("Onaylı", 0, "not", "Yalnız onaylı egzersizler kalır.")}</div>
+  ${o.clear ? btn("text", "Filtreleri temizle", "", "XP-3a") : ""}</div>`;
+const pgBtn = (n, cur) => `<button class="pg num" type="button"${cur ? ' aria-current="page"' : git("not", `${n}. sayfayı açar.`)}>${n}</button>`;
+const xPager = full => `<div class="pager" aria-live="polite"><span class="info num">${full ? "1–20 / 128 egzersiz" : "1–3 / 3 egzersiz"}</span>${full ? `<span class="wide"><button class="pg" type="button" aria-label="Önceki sayfa" disabled>${ic("chevron_left")}</button>
+  ${pgBtn(1, 1)}${pgBtn(2)}${pgBtn(3)}<span>…</span>${pgBtn(7)}<button class="pg" type="button" aria-label="Sonraki sayfa"${git("not", "2. sayfayı açar.")}>${ic("chevron_right")}</button></span>
+  <span class="narrow"><button class="btn outline sm" type="button" disabled>Önceki</button><span class="num">Sayfa 1 / 7</span>${btn("outline sm", "Sonraki", "", "not", "2. sayfayı açar.")}</span>` : ""}</div>`;
+const NEW_EX = to => btn("primary", "Yeni egzersiz", "add", to || "XP-4b");
+const XLIST = (inner, o = {}) => panel({ body: `${dhead("Egzersizler", "", o.empty ? "" : "128 egzersiz · 3'ü onay bekliyor", o.empty ? "" : NEW_EX())}${o.empty ? "" : xFilters(o)}${inner}` });
+// § 7.27 detail page
+const BACK_X = `<a class="btn text backlink" href="#"${git("XP-3a")}>${ic("chevron_left")}Egzersizler</a>`;
+const info = (title, rows) => `<div class="card infocard"><h5>${title}</h5><dl class="answers ro">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd class="num">${v}</dd></div>`).join("")}</dl></div>`;
+const pVideo = (name, len) => `<div class="vbox"><div class="video" role="img" aria-label="${name} videosu">${ic("directions_run")}</div><div class="vctl">${btn("outline", "Durdur", "pause", "not", "Video durur, düğme Oynat olur.")}<span class="num">0:12 / ${len}</span></div></div>`;
+const STEPS_DUVAR = ["Sırtınızı ve kollarınızı duvara yaslayarak ayakta durun; dirsekleriniz 90 derece bükülü olsun.", "Kollarınızı duvara değdirerek yavaşça yukarı kaydırın.",
+  "Ağrısız gidebildiğiniz yere kadar çıkın, 2 saniye bekleyin.", "Kollarınızı yavaşça başlangıç konumuna indirin."];
+const KOPRU = { name: "Köprü kurma", meta: "Bel · Orta · Sürüm 2", desc: "Kalça ve bel kaslarını güçlendirir; bel ağrısında sık kullanılır.", len: "0:45", steps: STEPS_KOPRU,
+  info: info("Bilgiler", [["Bölge", "Bel"], ["Zorluk", "Orta"], ["Ölçü", "Tekrar"], ["Set sayısı", "2 – 3"], ["Tekrar", "8 – 15"], ["Uygun olmadığı rahatsızlıklar", "Bel fıtığı"]]) };
+const DUVAR = { name: "Duvarda omuz kaydırma", meta: "Omuz · Kolay · Sürüm 4", desc: "Omuz hareket açıklığını ve dik duruşu destekler.", len: "0:35", steps: STEPS_DUVAR,
+  info: info("Bilgiler", [["Bölge", "Omuz"], ["Zorluk", "Kolay"], ["Ölçü", "Tekrar"], ["Set sayısı", "2 – 3"], ["Tekrar", "10 – 15"], ["Uygun olmadığı rahatsızlıklar", "Yok"]]) };
+const EDIT_NOTE = "Düzenleme formu açılır (Köprü kurma örneğindeki kalıp).";
+const detail = (x, bdg, acts, appr, box) => `${BACK_X}${dhead(x.name, bdg, x.meta, acts)}${box || ""}<div class="dpage"><div class="main"><p class="prose">${x.desc}</p>${pVideo(x.name, x.len)}${steps(x.steps)}</div>
+  <div class="aside">${x.info}${info("Onay ve sürüm", appr)}</div></div>`;
+const KOPRU_APPR = [["Onay durumu", "Onaylı"], ["Onaylayan", "Dr. Fzt. Elif Kara"], ["Onay tarihi", "26 Şubat 2027"], ["Sürüm", "2"], ["Aktif planlarda", "14 plan"]];
+const DUVAR_WAIT = [["Onay durumu", "Uzman onayı bekliyor"], ["Son onaylı sürüm", "3 · Dr. Fzt. Elif Kara · 2 Mart 2027"], ["Sürüm", "4"], ["Aktif planlarda", "5 plan (3. sürüm)"]];
+const DUVAR_BOX = extra => alert("warning", "pending", "Bu sürüm uzman onayı bekliyor.", `Onaylanana kadar bu egzersiz yeni planlara girmez. 5 aktif plan onaylı 3. sürümle sürüyor.${extra || ""}`);
+const XP7A = over => panel({ over, body: detail(KOPRU, APPR.ok, btn("outline", "Düzenle", "edit", "XP-4a") + btn("outline", "Onayı kaldır", "", "XP-7c"), KOPRU_APPR) });
+// § 7.28 form page
+const fsec = (title, inner) => `<section class="fsec"><h5>${title}</h5>${inner}</section>`;
+const area = (text, count) => `<div class="input area">${text || ""}</div>${count ? `<span class="counter num">${count}</span>` : ""}`;
+const segOf = (label, opts, on, note) => `<fieldset class="field"><legend>${label}</legend><div class="segm" role="radiogroup" aria-label="${label}">${opts.map(t => `<button type="button" role="radio" aria-checked="${t === on}"${t === on ? "" : git("not", note)}>${t === on ? ic("check") : ""}${t}</button>`).join("")}</div>${""}</fieldset>`;
+const rng = (legend, a, b, o = {}) => `<fieldset class="field"><legend>${legend}</legend><div class="range"><div class="field"><label>En az</label>${input(a, { unit: o.unit, bad: o.bad })}</div><span class="dash" aria-hidden="true">–</span>
+  <div class="field"><label>En çok</label>${input(b, { unit: o.unit, bad: o.bad })}</div></div>${o.err ? errLine(o.err) : ""}</fieldset>`;
+const urlBox = (v, bad) => `<div class="input${bad ? " is-invalid" : ""}"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${v || ""}</span></div>`;
+const NOVIDEO = `<div class="video"><div class="vmsg">${ic("videocam_off")}<p>Video eklenmedi.</p></div></div>`;
+const XFORM = (o = {}) => {
+  const f = o.fill;   // 1 = Köprü kurma (edit), "err" = new exercise with three errors, 0 = empty
+  const dirtyNote = "Form değiştiyse Değişiklikler kaydedilmedi penceresi açılır (Kaydetmeden çık penceresindeki kalıp).";
+  const backTo = o.isNew ? (f ? ["not", dirtyNote] : ["XP-3a"]) : ["XP-7a"];
+  const acts = o.busy ? `<button class="btn text" type="button" disabled>Vazgeç</button><button class="btn primary" type="button" aria-disabled="true"><span class="spinner" aria-hidden="true"></span>Kaydediliyor…</button>`
+    : btn("text", "Vazgeç", "", ...backTo) + btn("primary", "Kaydet", "", ...(o.save || ["not", "Hatalar düzeltilene kadar kaydedilmez."]));
+  const box = o.isNew ? alert("info", "info", "Kaydedince egzersiz uzman onayı bekler.", "Onaylanana kadar hiçbir plana girmez.")
+    : alert("warning", "info", "Kaydedince 3. sürüm oluşur ve uzman onayı bekler.", "Onaylanana kadar bu egzersiz yeni planlara girmez; 14 aktif plan şimdiki 2. sürümle devam eder.");
+  const k = f === 1, e = f === "err";
+  return panel({ over: o.over, body: `<a class="btn text backlink" href="#"${git(...backTo)}>${ic("chevron_left")}${o.isNew ? "Egzersizler" : "Köprü kurma"}</a>
+  ${head(o.isNew ? "Yeni egzersiz" : "Egzersizi düzenle", "", o.isNew ? "" : "Köprü kurma · Sürüm 2")}
+  <div class="fpage">${box}${e ? errSummary(3, ["Ad", "Video adresi", "Set sayısı"]) : ""}
+  ${fsec("Temel bilgiler", `${field("Ad", input(k ? "Köprü kurma" : "", { bad: e }), { err: e && "Egzersizin adını yazın." })}${field("Bölge", sel(k ? "Bel" : e ? "Omuz" : ""))}
+    ${segOf("Zorluk", ["Kolay", "Orta", "Zor"], k ? "Orta" : e ? "Kolay" : "", "Zorluk bu seçenek olur.")}
+    <div class="field"><label>Açıklama</label>${area(k ? KOPRU.desc : e ? "Omuz bıçaklarını geriye toplar, duruşu destekler." : "", k ? "65 / 2000" : e ? "49 / 2000" : "0 / 2000")}</div>`)}
+  ${fsec("Nasıl yapılır?", field("Adımlar", area(k ? STEPS_KOPRU.join("<br>") : e ? "Dik oturun, kollarınız yanlarda.<br>Kürek kemiklerinizi birbirine yaklaştırın.<br>3 saniye tutup bırakın." : ""), { help: "Her adımı ayrı satıra yazın; kullanıcı numaralı liste olarak görür." }))}
+  ${fsec("Video", `${field("Video adresi", urlBox(k ? "https://video.ornek.com/kopru-kurma.mp4" : e ? "video.ornek.com/omuz.mp4" : "", e), { help: "Videonun https:// ile başlayan adresi. Videosuz egzersiz kaydedilemez.", err: e && "Video adresi https:// ile başlamalı." })}
+    <span class="lab" style="font-weight:600">Önizleme</span>${k ? pVideo("Önizleme: Köprü kurma", "0:45") : NOVIDEO}`)}
+  ${fsec("Doz sınırları", `<span class="help">Plan bu sınırların dışına çıkamaz.</span>${segOf("Ölçü", ["Tekrar", "Süre"], "Tekrar", "Süre seçilince Tekrar aralığı gizlenir, Süre (sn) aralığı çıkar.")}
+    ${rng("Set sayısı", k ? "2" : e ? "3" : "", k ? "3" : e ? "2" : "", { bad: e, err: e && "En az değer en çok değerden büyük olamaz." })}${rng("Tekrar", k ? "8" : e ? "10" : "", k ? "15" : e ? "15" : "")}`)}
+  ${fsec("Uygun olmadığı rahatsızlıklar", `<span class="help">Bu rahatsızlıklardan birini seçen kullanıcının planına girmez.</span><fieldset><legend class="pg-sr">Uygun olmadığı rahatsızlıklar</legend>
+    ${check("Bel fıtığı", k)}${check("Boyun fıtığı")}${check("Kemik erimesi (osteoporoz)")}${check("Romatoid artrit")}<hr style="border:0; border-top:1px solid var(--border); margin:.25rem 0">${check("Hiçbiri", e)}</fieldset>`)}
+  <div class="acts">${acts}</div></div>` });
+};
+
 // ---------- Pages: groups follow ekranlar.md; one entry per frame ----------
 const GROUPS = [
  { id:"AU-1", title:"AU-1 · Kayıt ol", md:"ekranlar.md § 2 · Giriş yapılmamış üst çubuk; tek kart en çok 480. Doğum tarihi üç açılır liste (telefonda sistemin seçicisi). Rıza kutusu boş açılır.", screens:[
@@ -636,7 +759,7 @@ const GROUPS = [
     <p>Uzmanlar planları adınızı görmeden, bir kullanıcı koduyla inceler.</p>
     <p>Hesabınızı istediğiniz zaman Profil sayfasından silebilirsiniz; bütün verileriniz birlikte silinir.</p></div>`, btn("outline", "Kapat", "", "geri"), 40) }) },
   { no:"AU-1d", name:"Gönderiliyor", html: AU1({ f:1, busy:1 }) } ]},
- { id:"AU-2", title:"AU-2 · Giriş yap", md:"ekranlar.md § 3 · Yanlış bilgide hangi alanın yanlış olduğu söylenmez. Giriş sonrası kullanıcı Bugün'e, uzman ve yönetici panele (İP-14) gider.", screens:[
+ { id:"AU-2", title:"AU-2 · Giriş yap", md:"ekranlar.md § 3 · Yanlış bilgide hangi alanın yanlış olduğu söylenmez. Giriş sonrası kullanıcı Bugün'e, uzman Planlar'a (İP-14), yönetici Genel bakış'a (İP-32) gider.", screens:[
   { no:"AU-2a", name:"Normal", html: AU2() },
   { no:"AU-2b", name:"Bilgiler yanlış", html: AU2(alert("danger", "error", "E-posta ya da şifre yanlış.", "Bilgilerinizi kontrol edip tekrar deneyin. Şifrenizi unuttuysanız sıfırlayabilirsiniz.", "", ' role="alert"'), "ayse.yilmaz@ornek.com") },
   { no:"AU-2c", name:"Çok deneme", html: AU2(alert("warning", "warning", "Çok fazla deneme yaptınız.", "Güvenliğiniz için girişi kısa bir süre durdurduk. Birkaç dakika sonra tekrar deneyin."), "ayse.yilmaz@ornek.com") },
@@ -716,9 +839,33 @@ const GROUPS = [
   { no:"GE-1a", name:"Yükleniyor (genel)", html: user({ body: `<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 50)}${sk(1, 30)}${sk(6, 100, 1)}${sk(6, 100, 1)}${sk(6, 100, 1)}</div>` }) },
   { no:"GE-1b", name:"Bağlantı yok", html: user({ body: GE1B }) },
   { no:"GE-1c", name:"Sunucu hatası", html: user({ body: alert("danger", "error", "Bir sorun oluştu.", "Sorun bizden kaynaklanıyor. Birkaç dakika sonra tekrar deneyin.", btn("outline", "Tekrar dene", "refresh", "not", "Sayfa yeniden yüklenmeyi dener.")) }) } ]},
- { id:"GE-2", title:"GE-2 · Bulunamadı, izin yok", md:"ekranlar.md § 12 · Eve dönüş yolu; giriş yapılmamışsa giriş sayfasına, uzman ve yönetici için panele (İP-14).", screens:[
+ { id:"GE-2", title:"GE-2 · Bulunamadı, izin yok", md:"ekranlar.md § 12 · Eve dönüş yolu; giriş yapılmamışsa giriş sayfasına; panelde düğme Panele dön (ekranlar.md § 13).", screens:[
   { no:"GE-2a", name:"Sayfa bulunamadı (404)", html: user({ body: empty("search_off", "Bu sayfayı bulamadık.", "Adres yanlış yazılmış ya da sayfa kaldırılmış olabilir.", btn("primary", "Bugün'e dön", "", "TD-1a")) }) },
   { no:"GE-2b", name:"İzin yok (403)", html: user({ body: empty("lock_person", "Bu sayfayı görme izniniz yok.", "Bu sayfa hesabınızın erişebileceği sayfalardan biri değil.", btn("primary", "Bugün'e dön", "", "TD-1a")) }) } ]},
+ { id:"XP-3", title:"XP-3 · Egzersizler (liste kalıbı)", md:"ekranlar.md § 13-14 · Panel kabuğu: 56 em'de kenar menü, altında üst çubuk + Menü. Liste kalıbı: başlık + ana eylem, filtre çubuğu, tablo (44 em altında kart listesi), sayfalama. Uzman: Dr. Fzt. Elif Kara.", screens:[
+  { no:"XP-3a", name:"Liste", html: XLIST(`${xTable(XROWS, 1)}${xPager(1)}`) },
+  { no:"XP-3b", name:"Onay bekleyenler", html: XLIST(`${xTable(XROWS.filter(r => !r[3]))}${xPager(0)}`, { pend:1, clear:1 }) },
+  { no:"XP-3c", name:"Sonuç yok", html: XLIST(empty("search_off", "Bu filtrelere uyan egzersiz yok.", "Aramayı ya da filtreleri değiştirip tekrar deneyin.", btn("outline", "Filtreleri temizle", "", "XP-3a")), { q:"kalça", reg:"Boyun", clear:1 }) },
+  { no:"XP-3d", name:"Kütüphane boş", html: XLIST(empty("directions_run", "Henüz egzersiz yok.", "İlk egzersizi ekleyin; uzman onayladıktan sonra planlara girer.", NEW_EX()), { empty:1 }) },
+  { no:"XP-3e", name:"Yükleniyor", html: XLIST(`<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.5, 100, 1)}${[1, 2, 3, 4, 5, 6].map(() => sk(3)).join("")}</div>`) },
+  { no:"XP-3f", name:"Bağlantı hatası", html: XLIST(GE1B) } ]},
+ { id:"XP-7", title:"XP-7 · Egzersiz ayrıntısı (ayrıntı kalıbı)", md:"ekranlar.md § 15 · Geri bağlantısı, başlık + rozet + eylemler (44 em'de sağda), gerekirse durum kutusu; 56 em'de solda içerik, sağda bilgi kartları. Onaylamayı yalnız uzman yapar (K-16); onayı kaldırmak aktif planlarda kilitler (K-17).", screens:[
+  { no:"XP-7a", name:"Onaylı egzersiz", html: XP7A() },
+  { no:"XP-7b", name:"Onay bekleyen sürüm", html: panel({ body: detail(DUVAR, APPR.wait, btn("primary", "Onayla", "verified", "XP-7d") + btn("outline", "Düzenle", "edit", "not", EDIT_NOTE), DUVAR_WAIT, DUVAR_BOX()) }) },
+  { no:"XP-7c", name:"Onayı kaldır penceresi", html: XP7A(dialog("Onayı kaldırmak istiyor musunuz?", `<p style="margin:0">Köprü kurma yeni planlara girmez ve 14 aktif planda kilitlenir: kullanıcılar "Bu egzersiz uzman incelemesinde, şimdilik yapmayın." uyarısını görür ve egzersizi işaretleyemez. Yeniden onayladığınızda kilit kalkar.</p>`,
+      btn("text", "Vazgeç", "", "geri") + btn("primary", "Onayı kaldır", "", "not", "Onay kalkar: rozet Uzman onayı bekliyor olur, bildirim Onay kaldırıldı, kutu 14 planda kilitli olduğunu söyler."))) },
+  { no:"XP-7d", name:"Onaylandıktan sonra", html: panel({ toast:"Egzersiz onaylandı.", body: detail(DUVAR, APPR.ok, btn("outline", "Düzenle", "edit", "not", EDIT_NOTE) + btn("outline", "Onayı kaldır", "", "not", "Onayı kaldır penceresi açılır (Köprü kurma örneğindeki kalıp)."),
+      [["Onay durumu", "Onaylı"], ["Onaylayan", "Dr. Fzt. Elif Kara"], ["Onay tarihi", "7 Nisan 2027"], ["Sürüm", "4"], ["Aktif planlarda", "5 plan (3. sürüm)"]]) }) },
+  { no:"XP-7e", name:"Yönetici görünümü", html: panel({ admin:1, body: detail(DUVAR, APPR.wait, btn("outline", "Düzenle", "edit", "not", EDIT_NOTE), DUVAR_WAIT, DUVAR_BOX(" Onaylamayı yalnız uzman yapabilir.")) }) },
+  { no:"XP-7f", name:"Yükleniyor", html: panel({ body: `${BACK_X}<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 45)}${sk(1, 30)}</div>
+      <div class="dpage"><div class="main"><div class="sk" style="aspect-ratio:16 / 9; width:min(100%, 28rem); border-radius:var(--radiusMedium)"></div><div class="skel" style="width:100%">${sk(1.25, 90)}${sk(1.25, 80)}${sk(1.25, 85)}${sk(1.25, 60)}</div></div>
+      <div class="aside">${sk(14, 100, 1)}${sk(12, 100, 1)}</div></div>` }) } ]},
+ { id:"XP-4", title:"XP-4 · Egzersiz formu (form kalıbı)", md:"ekranlar.md § 16 · En çok 680 genişlik, başlıklı bölümler, hata özeti üstte, eylemler altta. Onaylı egzersiz kaydedilince yeni sürüm onay bekler; mevcut planlar kendi sürümüyle sürer (K-16).", screens:[
+  { no:"XP-4a", name:"Onaylı egzersizi düzenle", html: XFORM({ fill:1, save:["XP-4e"] }) },
+  { no:"XP-4b", name:"Yeni egzersiz", html: XFORM({ isNew:1, fill:0, save:["XP-4c"] }) },
+  { no:"XP-4c", name:"Hata özeti", html: XFORM({ isNew:1, fill:"err" }) },
+  { no:"XP-4d", name:"Kaydetmeden çık penceresi", html: XFORM({ fill:1, save:["XP-4e"], over: dialog("Değişiklikler kaydedilmedi", `<p style="margin:0">Çıkarsanız bu sayfada yazdıklarınız silinir.</p>`, btn("outline", "Sayfada kal", "", "geri") + btn("danger", "Kaydetmeden çık", "", "XP-7a")) }) },
+  { no:"XP-4e", name:"Kaydediliyor", html: XFORM({ fill:1, busy:1 }) } ]},
 ];
 
 // ---------- Render ----------

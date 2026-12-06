@@ -73,7 +73,7 @@ private test server → before-release packages → release.
 |----|--------------|------|---------|--------|--------|
 | İP-01 | Design language (`design/tasarim-dili.md` + `.html`): light, dark and high-contrast colours with a contrast table (WCAG, İG-16), font-size steps, plan-state and risk colours; components: buttons, form fields and per-field errors, step-by-step form, body-region picker, cards, dialog, toast, top bar (on phones a menu button with a drop-down panel), side menu, table, filter, pagination, empty / loading / error states; delete the old `docs/DESIGN.md` | — | İP-04, İP-08 | ✅ | fehmi/design-language |
 | İP-02 | Core page designs (`design/ekranlar.md` + `ekranlar.html`), 375 px and desktop: **AU-1 Sign up**, **AU-2 Sign in**, **TD-1 Today** (all states), **SV-1 Health survey**, **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval**, **EX-1 Exercise detail and video**, **EX-2 Done + feedback**; the user app shell with the K-28 notice; **GE-1** and **GE-2** | İP-01 | İP-03, İP-04, İP-05, İP-08 | ✅ | fehmi/core-screens |
-| İP-03 | Panel patterns: side-menu panel shell, list page (filters, table, pagination, phone layout), form page, detail page; drawn on **XP-3 Exercises** as the sample | İP-01 | İP-02, İP-04, İP-05, İP-08 | ⬜ | |
+| İP-03 | Panel patterns: side-menu panel shell, list page (filters, table, pagination, phone layout), form page, detail page; drawn on the exercise pages as the sample (list **XP-3 Exercises**, detail **XP-7 Exercise detail**, form **XP-4 Exercise form**) | İP-01 | İP-02, İP-04, İP-05, İP-08 | ✅ | fehmi/panel-patterns |
 
 ## Phase 1 — Skeleton, shared foundation and sign-in
 
@@ -111,9 +111,9 @@ that picks deterministically from the candidate list, so the whole flow works be
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
-| İP-14 | Panel page designs on the İP-03 patterns: **XP-1 Plans**, **XP-2 Plan review**, **XP-3 Exercises**, **XP-4 Exercise form** (video preview, approval buttons), **XP-5 Clinical rules**, **XP-6 Clinical rule form** | İP-03 | İP-09…İP-13 | ⬜ | |
-| İP-15a | Exercise API: list and filters, create / edit with version + 1, new or edited starts unapproved, approve / remove approval by `expert` only with approver and time (K-16) 🧪; an unapproved exercise never enters the candidate list (K-17) 🧪 | İP-09, İP-13 | İP-15b | ⬜ | |
-| İP-15b | **XP-3 Exercises**, **XP-4 Exercise form** | İP-13, İP-14 | İP-15a | ⬜ | |
+| İP-14 | Panel page designs on the İP-03 patterns: **XP-1 Plans**, **XP-2 Plan review**, **XP-3 Exercises**, **XP-4 Exercise form** (video preview), **XP-7 Exercise detail** (approval buttons), **XP-5 Clinical rules**, **XP-6 Clinical rule form**; the exercise pages start from the İP-03 samples | İP-03 | İP-09…İP-13 | ⬜ | |
+| İP-15a | Exercise API: list and filters, create / edit with version + 1, video URL required (KAPSAM § 6), new or edited starts unapproved (an edited approved exercise leaves new plans until approved; existing plans keep their version, not locked), approve / remove approval by `expert` only with approver and time (K-16) 🧪; an unapproved exercise never enters the candidate list (K-17) 🧪 | İP-09, İP-13 | İP-15b | ⬜ | |
+| İP-15b | **XP-3 Exercises**, **XP-7 Exercise detail**, **XP-4 Exercise form** | İP-13, İP-14 | İP-15a | ⬜ | |
 | İP-16a | Clinical rule API: list, create / edit with version, draft / approved state (K-16, K-18) 🧪 | İP-15a | İP-16b | ⬜ | |
 | İP-16b | **XP-5 Clinical rules**, **XP-6 Clinical rule form** | İP-15b | İP-16a | ⬜ | |
 | İP-17a | Plan review API: anonymised plans with user code, survey values, plan, status and progress; one decision per expert, changeable, never changes the plan (K-19) 🧪 | İP-16a | İP-17b | ⬜ | |
@@ -217,6 +217,7 @@ KAPSAM. The public release is 3–4 weeks before the SUS test (June 2027).
 |------|--------|--------|----|
 | 2026-12-06 | Board created | Stage 5 | — |
 | 2026-12-06 | User menu: top bar with a phone menu panel instead of a bottom bar (KAPSAM § 9) | A website, not a mobile app (Fehmi) | İP-01, İP-06 |
+| 2026-12-06 | New page XP-7 Exercise detail with the approval buttons (XP-4 keeps only editing); an edited approved exercise awaits approval without locking existing plans (K-16); the exercise video URL is required (KAPSAM § 6) | Detail pattern of İP-03; no exercise reaches a user without a video (Fehmi) | İP-03, İP-14, İP-15a, İP-15b |
 
 ## Sonra (later)
 
