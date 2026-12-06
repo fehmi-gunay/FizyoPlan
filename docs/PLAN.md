@@ -1,124 +1,221 @@
-# Project Plan – FizyoPlan (Physiotherapy Exercise Planning System)
+# FizyoPlan — Work package board
 
-> This file is the project roadmap. At the start of each session read "Where We Left Off", and at the end of the work update the checklist and that section.
-> Source: `docs/2209a-project-form.pdf` (TÜBİTAK 2209-A). Design details: `docs/DESIGN.md`.
+İP = *iş paketi* = work package (the prefix is kept because `design/`, KAPSAM and code comments cite it).
+Status: ⬜ waiting · 🟨 in progress · ✅ done. One package = one branch = one session.
+Product scope (rules K-1…K-28, screen codes, field limits): `docs/KAPSAM.md`. Project rules and stack: `CLAUDE.md`.
+Next job: the first ⬜ package whose "Önce" (before) packages are all ✅.
+Created and changed with the `is-plani` skill; 🟨 / ✅ and the branch are set by the session doing the package.
 
-## 1. Project Summary
-A web app that builds a **safe, personalised daily/weekly physiotherapy exercise plan** from the user's age, height, weight, daily activity level and pain region (lower back, neck, shoulder, knee). Every exercise has a video/text guide.
+## How this plan works
 
-**Core safety principles (from the PDF):**
-- The system does not diagnose and does not replace an examination.
-- No plan is generated for a risky / unassessable user → specialist referral.
-- The AI picks **only from the specialist-approved exercise library**; its output never reaches the user without passing the clinical rules.
-- If the pain/difficulty reported after an exercise crosses the threshold, the plan is **suspended**.
-- Target audience: 18 and over. Goal: at least 100 specialist-approved exercises. Success: SUS test (≥15 participants, t-test against 68).
+**Order:** design language → core page designs and panel patterns → skeleton → shared foundation → vertical slices →
+private test server → before-release packages → release.
 
-**Timeline (PDF):** March 2027 – July 2027. Prototype target: June 2027.
-**Team:** Şule Nur Gül, Melisa Şakır, Fehmi Can Günay, Sümeyra Ötken. Server + AI integration: Fehmi Can Günay, Sümeyra Ötken. Advisor: Prof. Dr. Ozan Artun.
+- **Design first.** No page is coded without an approved design (or the panel pattern it uses) in `design/`. A page
+  that needs a new colour, style or component gets it added to the design language first, then the page is designed,
+  then coded. On a conflict the design wins and changes only with Fehmi's approval.
+- **Core pages first.** The core design package designs only the pages of the main flow (survey → plan → today's
+  exercise), at phone (375 px) and desktop (1280 px) width. Panel pages follow one pattern each (list, form, detail).
+  Every other page is designed in the design package of the prototype that needs it.
+- **Vertical slices.** After the skeleton and the shared foundation, code is written end to end per slice and each
+  prototype ends with a working app that the next one builds on. A slice builds only the tables, endpoints, rules and
+  components it needs. A slice touching `server/` and `web/` is split by folder: `a` server, `b` page; `a` starts by
+  fixing the API contract (zod schemas + example responses) so `b` can run at the same time.
+  **Slice recipe in this app:** Drizzle schema + migration → pure rule function + test (if the slice has a rule) →
+  zod contract → Express route + supertest → page (TanStack Query, react-hook-form) → tried in the browser at 375 px
+  and desktop.
+- **Cross-cutting work last.** Password reset and emails, the admin panel, profile / data / account deletion, the SUS
+  survey and statistics, the landing page and legal texts come right before release. Exceptions (Fehmi, 2026-12-06):
+  sign-in, roles and the KVKK consent checkbox come in Phase 1 (every page depends on them); the AI comes as an
+  interface with a fake provider in Prototype 1 and as a real provider in Prototype 4 (the AI choice is the heart of
+  the product); the expert panel comes in Prototype 2 (the exercise library must be filled early).
+  There are no push or browser notifications (KAPSAM § 5), payments or analytics (KAPSAM § 2).
+- **Content track.** The specialist-approved lists, the exercise library (≥ 100) and the animated videos are work
+  without code; their packages run beside the code from Prototype 2 on.
+- **Numbers** are not reused. A split package gets a letter (İP-12a, İP-12b); a new package gets the next free number;
+  a dropped package stays as a struck-through row.
+- **Parallel work.** The "Paralel" column names packages that can run at the same time, each by its own agent in its
+  own git worktree and branch. They do not edit the same files; shared parts (tokens, strings file, router, API client,
+  Drizzle schema index and migrations) are owned by the earlier package. Design and content packages touch no code:
+  they may run beside any code package and list their parallel packages only on their own row. When parallel branches
+  meet in `main`, the later one merges `main` first and runs the checks again. Before parallel agents start, `main` is
+  pushed (worktrees start from it).
 
-## 2. Technology Decisions
-| Layer | Choice |
-|---|---|
-| Web (frontend) | React + TypeScript (Vite) |
-| Server (backend) | Node.js + Express + **TypeScript** |
-| Database | MySQL 8.4 (in Docker), ORM: **Sequelize** |
-| Runtime | Docker Compose (`fizyoplan`): mysql + server + web (nginx) |
-| Team flow | GitHub, protected `main`, branch + Pull Request, CI (GitHub Actions) |
-| Auth | JWT + bcrypt |
-| Validation | zod |
-| AI | Ready-made model/API, chosen **later**. Behind the `AiProvider` interface; rule-based fallback for now |
+**Design files** (`design/`, Turkish, they hold the approved UI copy):
 
-> Note: the PDF also mentions MongoDB; the decision is MySQL (the PDF summary says "MySQL or MongoDB").
+| File | Content |
+|------|---------|
+| `tasarim-dili.md` | Design language: colours (light, dark, high contrast), type and font-size steps, sizes, components, mapping to CSS tokens. The single source of values. |
+| `tasarim-dili.html` | The same language as a visual sample in the browser. On a conflict `.md` wins. |
+| `ekranlar.md` | Every page and panel pattern: layout at phone and desktop width, states (loading, empty, error), all Turkish texts. Split into `ekranlar-<area>.md` only if it gets too long. |
+| `ekranlar.html` | **One file for all pages**, never split: a "Tüm ekranlar" (all pages) view with clickable pages, a width switcher (375 / 768 / 1280) and a "Tıklanabilirler" (show clickable areas) button. No flow map. On a conflict `.md` wins. |
 
-## 3. Server Folder Structure
-```
-server/                   # docker-compose.yml lives in the repo root (mysql + server + web)
-├─ package.json  tsconfig.json  .env.example  .gitignore
-├─ src/
-│  ├─ server.ts            # connect to DB + listen
-│  ├─ app.ts               # express, cors, helmet, rate limit, routes, error handler
-│  ├─ config/              # env.ts, database.ts
-│  ├─ models/              # User, HealthProfile, BodyRegion, Exercise, ...
-│  ├─ routes/  controllers/
-│  ├─ services/            # riskService, aiService, clinicalFilter, planService, feedbackService
-│  ├─ middlewares/         # auth, validate, errorHandler
-│  ├─ validators/          # zod schemas
-│  ├─ types/
-│  └─ utils/               # ApiError, asyncHandler, logger
-├─ seeders/                # regions + sample exercises
-└─ tests/
-```
-Layer rule: **route → controller (HTTP) → service (business logic) → model (data)**. No business logic in controllers.
+**Data model:** each table arrives with the migration of the package that needs it.
+`ErrorLog` → İP-05 · `User`, `LoginLog` → İP-07a · `Exercise`, `ClinicalRule`, chronic-condition and red-flag lists →
+İP-09 · `HealthSurvey` → İP-10a · `ExercisePlan`, `PlanExercise` → İP-11a · `PlanReview` → İP-17a ·
+`ProgressRecord`, `Feedback` → İP-23a · `PasswordResetCode` → İP-33a · `SusResponse` → İP-36a.
 
-## 4. Data Model (summary)
-- **User**(email, passwordHash, role: user|admin|physio)
-- **HealthProfile**(userId, birthDate, heightCm, weightKg, activityLevel, redFlags, conditions)
-- **BodyRegion**(neck, shoulder, lower_back, knee) + the user's pain regions (M:N, severity)
-- **Exercise**(title, description, videoUrl, difficulty, sets/reps/duration min-max, approved, approvedBy); ExerciseRegion (M:N); ExerciseContraindication
-- **Plan**(userId, type: daily|weekly, status: active|suspended|…); **PlanItem**(planId, exerciseId, day, sets, reps, duration)
-- **SessionFeedback**(planItemId, pain 0-10, difficulty)
+## Done before this plan (stages 1–4)
 
-## 5. Plan Generation Flow (PDF Figure 1)
-1. The survey is validated →
-2. Risk assessment: if risky/unassessable, **no plan, specialist referral** →
-3. Approved exercise IDs that fit the region are selected →
-4. The suggestion generator (AI; rule-based for now) proposes JSON →
-5. Schema check (error/timeout → no plan is saved) →
-6. Clinical validation (Equation 1): in the library, empty contraindication overlap, sets/reps/duration within limits →
-7. If no suggestion fits, "plan could not be created"; otherwise the plan is saved →
-8. User approval → active plan → after an exercise, if pain `a ≥ θa` or difficulty `z ≥ θz`, **plan suspended** (Equation 2).
-Thresholds (θa, θz) and limits will be set with a physiotherapist → kept in `config`.
+| Stage | Output | Where |
+|-------|--------|-------|
+| 1–2 Project documents | Proposal, requirements spec (GŞÖA), 2209-A form, preliminary design | `docs/sources/` |
+| 3 Scope | `docs/KAPSAM.md` | — |
+| 4 Project setup | `CLAUDE.md`, `README.md`, `.gitignore`, public GitHub repo with a protected `main` | `main` (c8fde8b) |
+| 5 Work plan | this file (replaces the October 2026 roadmap, see tag `prototype-2026-10`) | fehmi/work-plan |
 
-## 6. Stages / Checklist
-- [x] **Stage 1 – Skeleton:** `server/` TS setup, docker-compose (MySQL), `.env`, DB connection, `GET /api/health`
-- [x] **Stage 2 – Models + seeder:** tables, relations, regions, sample exercises
-- [x] **Stage 3 – Auth:** register/login, bcryptjs + JWT, auth and role middleware
-- [x] **Stage 4 – Profile/survey + exercise library endpoints** (`approved` only)
-- [x] **Stage 5 – Risk + clinicalFilter + rule-based plan generation** (full flow without AI)
-- [x] **Stage 6 – Feedback + plan suspension**, daily/weekly plan listing
-- [x] **Stage 7 – Tests, security hardening, API docs** (+ specialist/admin exercise management)
-- [ ] **Stage 8 – Real AI integration** (behind `AiProvider`)
-- [x] **Stage 9 – React + TS web app** (see `docs/DESIGN.md`) — first prototype works; desktop visual check done (2026-10-27)
-- [ ] **Stage 9b – Design improvements + email:** font size setting only in Settings, forgot password (email code), sign-up notification email, Mailpit; mobile/theme check (details: `docs/DESIGN.md` §6)
-- [ ] **Stage 10 – Video content, SUS test, final report**
+## Phase 0 — Design language, core pages and panel patterns (stage 6)
 
-## 7. Where We Left Off
-- Status: **First prototype works, in Docker** — server (Stages 1-7) + web (Stage 9) + admin panel (login/activity logs). 158 server tests pass. All three containers `healthy`.
-- 2026-10-27 visual check (Claude in Chrome, desktop): register → survey → create/approve plan → today's exercises works without errors. Fixed: web healthcheck (IPv6/localhost), survey question number alignment (commit `05b521c`).
-- 2026-12-02: folders renamed to `server/` and `web/`; code comments, test names and logs translated to English; docs moved to `docs/` in English.
-- Repo: https://github.com/fehmi-gunay/FizyoPlan (**public**). `main` is protected: the team opens branches and sends PRs, only the project owner approves and merges. CI on every PR (server tests + web build). Flow: `CONTRIBUTING.md`.
-- Docker (root `docker-compose.yml`, project `fizyoplan`): `fizyoplan_mysql` (:3308), `fizyoplan_server` (:4001, seed + DB_SYNC on start), `fizyoplan_web` (nginx, **http://localhost:8080**). Settings in the root `.env` (template `.env.example`).
-- Development: `docker compose up -d mysql` → `server: npm run dev` (:4000) + `web: npm run dev` (:5173). The DB_* values in `server/.env` match the root `.env`.
-- Admin: `admin@fizyo.local` (password: root `.env` → `SEED_ADMIN_PASSWORD`).
-- Browsing the database: DBeaver / MySQL Workbench → `127.0.0.1:3308`, user `fizyoplan`, password: root `.env` → `DB_PASSWORD`.
-- Team: teammates to be added via GitHub → Settings → Collaborators (only the project owner so far).
-- Open work: rest of the visual check (mobile, dark theme, high contrast, admin panel).
-- Next: **Stage 9b** (`docs/DESIGN.md` §6) → Stage 8 (AI + animated videos, a model that filters per person and builds the program) → Stage 10.
+**Before İP-01:** try the `ui-ux-pro-max` plugin on a small sample and decide whether the design packages use it
+(Fehmi turns the plugin on).
 
-## 8. Open Questions
-- AI provider (which ready-made model/API?) – decided in Stage 8.
-- Risk rules (red flag list), thresholds, set/rep limits – need physiotherapist/advisor approval.
-- Exercise content and video production (target 100+) – specialist support; if not ready in time, images + text (PDF plan B).
-- When an exercise is unapproved/edited, items in existing active plans are not affected — discuss with the specialist (suspend the plan?).
-- New plan after suspension: the survey must be refilled; the specialist may also want a waiting period.
-- Production: HTTPS (reverse proxy/certificate on the server), migrations instead of `DB_SYNC` in Docker.
-- Email delivery service (live): Brevo / Resend / another SMTP? Mailpit is enough in development. Sender address/domain also to be decided.
-- Data security: health data (KVKK, Turkish data protection law) – encryption, authorisation, cloud storage (PDF risk table).
+| No | Work package | Önce | Paralel | Status | Branch |
+|----|--------------|------|---------|--------|--------|
+| İP-01 | Design language (`design/tasarim-dili.md` + `.html`): light, dark and high-contrast colours with a contrast table (WCAG, İG-16), font-size steps, plan-state and risk colours; components: buttons, form fields and per-field errors, step-by-step form, body-region picker, cards, dialog, toast, top bar (desktop) and bottom bar (phone), side menu, table, filter, pagination, empty / loading / error states; delete the old `docs/DESIGN.md` | — | İP-04, İP-08 | ⬜ | |
+| İP-02 | Core page designs (`design/ekranlar.md` + `ekranlar.html`), 375 px and desktop: **AU-1 Sign up**, **AU-2 Sign in**, **TD-1 Today** (all states), **SV-1 Health survey**, **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval**, **EX-1 Exercise detail and video**, **EX-2 Done + feedback**; the user app shell with the K-28 notice; **GE-1** and **GE-2** | İP-01 | İP-03, İP-04, İP-05, İP-08 | ⬜ | |
+| İP-03 | Panel patterns: side-menu panel shell, list page (filters, table, pagination, phone layout), form page, detail page; drawn on **XP-3 Exercises** as the sample | İP-01 | İP-02, İP-04, İP-05, İP-08 | ⬜ | |
 
-## 9. Decision Log
-| Date | Decision |
-|---|---|
-| 2026-10-27 | Server Node + Express + TypeScript, MySQL (Docker), Sequelize; web React + TS |
-| 2026-10-27 | AI integration postponed; `AiProvider` interface + rule-based fallback |
-| 2026-10-27 | Code in a private GitHub repo; commit + push at the end of each stage (restore point) |
-| 2026-10-27 | A user has one active plan; when a new plan is approved the old one becomes `completed` |
-| 2026-10-27 | A new plan after a suspended one only after the survey is refilled |
-| 2026-10-27 | New/edited exercises start unapproved; physio/admin approves |
-| 2026-10-27 | Admin panel + login/activity logs (KVKK: no health data in logs, a deleted account's email is anonymised) |
-| 2026-10-27 | Web: Vite + React + TS, TanStack Query, RHF + zod, own CSS token system (instead of Bootstrap/Tailwind) |
-| 2026-10-27 | Project name **FizyoPlan**; Docker Compose with mysql + server + web (modelled on the YapYaptır setup) |
-| 2026-10-27 | Repo public; `main` protected (PR + project owner approval), CI required |
-| 2026-10-27 | Risk: red flag, age >75, BMI outside 16-40, pain ≥8 → specialist referral (draft, awaiting specialist approval) |
-| 2026-10-27 | Font size setting only in Profile → Settings; the A−/A+ in the top menu will be removed |
-| 2026-10-27 | Password reset with a code sent by email; notification email after sign-up. Mailpit in development, live SMTP service chosen later |
-| 2026-12-02 | Folders `server/` and `web/` (shared standard of the owner's projects); code comments, test names, logs and docs in English; user-facing text and API error messages stay Turkish |
+## Phase 1 — Skeleton, shared foundation and sign-in
+
+**Notes for İP-04:** the October 2026 code is deleted in the same PR as the new CI (it stays in the tag
+`prototype-2026-10`); the PR template is updated; the CI job names "Server (typecheck + tests)" and "Web (build + lint)"
+stay as they are (the `main` protection requires them).
+
+| No | Work package | Önce | Paralel | Status | Branch |
+|----|--------------|------|---------|--------|--------|
+| İP-04 | Skeleton: `server/` (Express + TS + Drizzle, helmet, `GET /api/health`) and `web/` (Vite + React + TS, a page that calls the health endpoint); Docker Compose (MySQL, Mailpit, server, nginx web proxying `/api`); test database `fizyoplan_test`; CI; verify every command in `CLAUDE.md` | — | İP-01, İP-02, İP-03 | ⬜ | |
+| İP-05 | Server foundation: `ERR_` codes and error handler, zod validation middleware, `ErrorLog` and a logger that never writes health data (K-26) 🧪, rate-limit helper (K-27), supertest + test-database helpers | İP-04 | İP-02, İP-03, İP-06, İP-08 | ⬜ | |
+| İP-06 | Web shared foundation: tokens from İP-01 as CSS custom properties (three themes, system theme, font size), base components on `react-aria-components`, user app shell (top / bottom bar, K-28 notice) and panel shell, router, API client + TanStack Query with **GE-1** states, `web/src/strings/` with `ERR_` code messages, **GE-2 Not found / no permission** | İP-02, İP-03, İP-04 | İP-05, İP-07a, İP-08 | ⬜ | |
+| İP-07a | Sign-in server: `User`, sign-up (K-1, KVKK consent + time) 🧪, sign-in / sign-out with the JWT cookie, role middleware and field allowlist (K-2) 🧪, deactivated accounts cannot sign in, `LoginLog` writes (K-25), sign-in rate limit (K-27), a session version on `User` so a reset or a deactivation ends older sessions (K-2, K-23); seed command for the admin and one expert account (expert accounts by screen come in İP-34a) | İP-05 | İP-06, İP-07b, İP-08 | ⬜ | |
+| İP-07b | **AU-1 Sign up** (KVKK disclosure as a draft text in a dialog + explicit consent checkbox; final texts in İP-37), **AU-2 Sign in**, session in the web app, sign-out, route guards per role | İP-06 | İP-07a, İP-09 | ⬜ | |
+| İP-08 | Clinical core as pure functions, test-first 🧪: risk assessment (K-4), candidate list (K-7), clinical filter Denklem 1 (K-8), plan dates in `Europe/Istanbul` (K-10), suspension Denklem 2 (K-13), reassessment adjustment (K-14), completion check (K-15) | İP-04 | İP-01, İP-02, İP-03, İP-05, İP-06, İP-07a | ⬜ | |
+
+## Prototype 1 — A user fills in the survey and approves a 4-week plan (fake AI)
+
+Moved before the real AI (Fehmi, 2026-12-06): the plan request runs with an `AiProvider` interface and a fake provider
+that picks deterministically from the candidate list, so the whole flow works before the provider is chosen
+(Prototype 4).
+
+| No | Work package | Önce | Paralel | Status | Branch |
+|----|--------------|------|---------|--------|--------|
+| İP-09 | Data model slice 1: `Exercise`, `ClinicalRule` (types `red_flag`, `threshold`, `intensity_limit`, versioned), chronic-condition and red-flag lists; draft seed: lists and θa = 7, θz = 9 marked "uzman onayı bekliyor" (K-18), about 20 sample exercises over the four regions, approved by the seeded expert so the candidate list is not empty, marked as test content and never moved to the live database (İP-41) 🧪 | İP-07a | İP-07b | ⬜ | |
+| İP-10a | Survey API: `HealthSurvey` (each update a new row), list endpoints, field rules of KAPSAM § 6 and K-3 🧪, own data only (K-2) 🧪 | İP-07a, İP-09 | İP-10b | ⬜ | |
+| İP-10b | **SV-1 Health survey** (steps, body-region picker, age from the birth date, per-field errors, summary) | İP-07b | İP-10a | ⬜ | |
+| İP-11a | Plan request API: `ExercisePlan`, `PlanExercise`; `AiProvider` + fake provider; versioned prompt template and JSON-schema check, only the K-6 fields leave the server (K-6) 🧪; strict order and one transaction (K-5) 🧪; risk and clinical filter from İP-08 (K-4, K-7, K-8) 🧪; one open plan (K-9) 🧪; approve / reject (K-11) 🧪; plan-request rate limit (K-27) | İP-08, İP-10a | İP-11b | ⬜ | |
+| İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-10b | İP-11a | ⬜ | |
+| İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | İP-12b | ⬜ | |
+| İP-12b | **TD-1 Today** (no survey / no plan / pending / active / suspended), user menu (Bugün, Planım, İlerleme, Profil) | İP-11b | İP-12a | ⬜ | |
+| İP-13 | Prototype 1 trial in the browser (375 px and desktop) + seam review (sign-up → survey → risk → plan → approval → Today; every `ERR_` code has a Turkish message) | İP-07b, İP-11a, İP-11b, İP-12a, İP-12b | — | ⬜ | |
+
+## Prototype 2 — The expert manages exercises and clinical rules and reviews plans
+
+| No | Work package | Önce | Paralel | Status | Branch |
+|----|--------------|------|---------|--------|--------|
+| İP-14 | Panel page designs on the İP-03 patterns: **XP-1 Plans**, **XP-2 Plan review**, **XP-3 Exercises**, **XP-4 Exercise form** (video preview, approval buttons), **XP-5 Clinical rules**, **XP-6 Clinical rule form** | İP-03 | İP-09…İP-13 | ⬜ | |
+| İP-15a | Exercise API: list and filters, create / edit with version + 1, new or edited starts unapproved, approve / remove approval by `expert` only with approver and time (K-16) 🧪; an unapproved exercise never enters the candidate list (K-17) 🧪 | İP-09, İP-13 | İP-15b | ⬜ | |
+| İP-15b | **XP-3 Exercises**, **XP-4 Exercise form** | İP-13, İP-14 | İP-15a | ⬜ | |
+| İP-16a | Clinical rule API: list, create / edit with version, draft / approved state (K-16, K-18) 🧪 | İP-15a | İP-16b | ⬜ | |
+| İP-16b | **XP-5 Clinical rules**, **XP-6 Clinical rule form** | İP-15b | İP-16a | ⬜ | |
+| İP-17a | Plan review API: anonymised plans with user code, survey values, plan, status and progress; one decision per expert, changeable, never changes the plan (K-19) 🧪 | İP-16a | İP-17b | ⬜ | |
+| İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-16b | İP-17a | ⬜ | |
+| İP-18 | Prototype 2 trial + seam review (an exercise added and approved in the panel reaches a new plan; removing approval keeps it out; no name, email or birth date in any panel view) | İP-15a, İP-15b, İP-16a, İP-16b, İP-17a, İP-17b | — | ⬜ | |
+
+## Content track — the library and videos (no code)
+
+**Before İP-19:** decide KAPSAM § 11 "Who is the physiotherapist / specialist who approves exercises, lists and
+thresholds" and record it in KAPSAM.
+**Before İP-41:** decide KAPSAM § 11 "Final red-flag list, chronic-condition list, θa/θz and intensity limits" (work of
+İP-19) and record it in KAPSAM.
+**Before İP-20:** decide KAPSAM § 11 "Tool for producing animated exercise videos" and record it in KAPSAM; where the
+video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN without user data).
+
+| No | Work package | Önce | Paralel | Status | Branch |
+|----|--------------|------|---------|--------|--------|
+| İP-19 | Specialist lists: the red-flag list, the chronic-condition list, θa / θz and intensity limits reviewed and approved by the specialist, entered as clinical rules (KAPSAM § 7) | İP-18 | any code package | ⬜ | |
+| İP-20 | Video tool and recipe: try the chosen tool on 5 exercises (looping, silent, short), fix format, length, file size and storage; plan B images + text if it fails (KAPSAM § 2) | — | any code package | ⬜ | |
+| İP-21 | Exercise library: at least 100 exercises over the four regions entered in the panel with steps, limits, contraindications and a video, approved by the specialist (200 is the target); if specialist support is late, narrow to lower back + neck (KAPSAM § 2) | İP-18, İP-19, İP-20 | any code package | ⬜ | |
+
+## Prototype 3 — The user does the plan day by day
+
+| No | Work package | Önce | Paralel | Status | Branch |
+|----|--------------|------|---------|--------|--------|
+| İP-22 | Page designs: **PL-5 My plan**, **PL-6 Plan suspended / reassessment**, **PR-1 Progress**, the locked-exercise state on TD-1 and EX-1 (K-17) | İP-02 | İP-15a…İP-18 | ⬜ | |
+| İP-23a | Marking done API: `ProgressRecord`, `Feedback`; owner only, `active` only, day 1 … today, once, pain and difficulty required (K-12) 🧪; suspension in the same transaction (K-13) 🧪; locked exercises cannot be marked and do not count (K-17) 🧪 | İP-12a, İP-18 | İP-23b | ⬜ | |
+| İP-23b | **EX-1 Exercise detail and video** (timer, "hareketiniz otomatik kontrol edilmez" notice, locked state), **EX-2 Done + feedback**, done marks on TD-1 | İP-12b, İP-18, İP-22 | İP-23a | ⬜ | |
+| İP-24a | Reassessment and completion API: `suspended` → `under_review` → adjusted `active` or `terminated` + referral (K-14) 🧪; completion when all done or at the end date, daily and when opened (K-15) | İP-23a | İP-24b | ⬜ | |
+| İP-24b | **PL-6 Plan suspended / reassessment**, **PL-5 My plan** (week switcher, status, dates, past plans) | İP-23b | İP-24a | ⬜ | |
+| İP-25a | Progress API: done / not done per week, D for the current plan (Denklem 4), pain and difficulty over time | İP-24a | İP-25b | ⬜ | |
+| İP-25b | **PR-1 Progress** | İP-24b | İP-25a | ⬜ | |
+| İP-26 | Prototype 3 trial + seam review (mark → suspend → reassess → active or ended; an exercise locked in the panel shows on TD-1 and EX-1; the end date completes the plan; Today → exercise detail in at most 3 interactions, GŞÖA § 6.7) | İP-25a, İP-25b | — | ⬜ | |
+
+## Prototype 4 — The real AI builds the plan
+
+**Before İP-27:** KAPSAM § 11 "AI provider and model" is decided in this package by testing and recorded in KAPSAM § 2
+and `CLAUDE.md`; a new provider package is asked first.
+
+| No | Work package | Önce | Paralel | Status | Branch |
+|----|--------------|------|---------|--------|--------|
+| İP-27 | AI provider choice: a fixed set of about 20 anonymised profiles with expected qualities; compare 2–3 providers on JSON-schema support, answer quality after the clinical filter, time, cost and KVKK retention terms; decide whether the rule-based plan B is needed (KAPSAM § 11) | İP-26 | İP-30 | ⬜ | |
+| İP-28 | Real `AiProvider`: model id in config, HTTPS, 30-second timeout, `ERR_AI_*` mapping, a test that the request holds only the K-6 fields (K-6) 🧪, per-user plan-request limit as a cost cap (K-27) | İP-27 | İP-30 | ⬜ | |
+| İP-29 | Prototype 4 trial + seam review: the whole user flow with the real AI on the fixed profiles; a risky profile never reaches the AI; error and timeout show PL-3 | İP-28 | İP-30 | ⬜ | |
+
+**Notes for İP-28 (from İP-27):** if the model fails the tests, add a rule-based provider package here (it uses the
+same candidate list and never skips the clinical filter, KAPSAM § 2).
+
+## Private test server
+
+| No | Work package | Önce | Paralel | Status | Branch |
+|----|--------------|------|---------|--------|--------|
+| İP-30 | Private test server (Fehmi approves every step): the Compose setup on a server behind HTTPS, not public, with test data only; check the `Secure` / `SameSite` cookie, `/api` proxy, a real email sent through a test SMTP account, and a migration on a schema with rows | İP-26 | İP-27, İP-28, İP-29 | ⬜ | |
+
+## Before release — cross-cutting packages
+
+**Before İP-33a:** record in `CLAUDE.md` where the Turkish email texts live (the server sends them; today the rule says
+Turkish text lives only in `web/src/strings/`).
+İP-33a … İP-36b run in series although they do not use each other's features: they share the user, session and
+route files on both sides. They do not need the real AI; only İP-37 waits for İP-28 (the privacy text names the AI
+provider).
+**Before İP-37:** decide KAPSAM § 11 "Final KVKK disclosure and privacy texts" with the advisor and record it in KAPSAM.
+
+| No | Work package | Önce | Paralel | Status | Branch |
+|----|--------------|------|---------|--------|--------|
+| İP-31 | Page designs: **AU-3 Forgot password**, **AU-4 Reset password**, **AU-5 Set new password**, **ST-1 Profile**, **ST-2 Settings**, **ST-3 My data and account deletion**, **SU-1 SUS survey** (the 10 items from a published Turkish SUS version, source cited) | İP-02 | İP-23a…İP-30 | ⬜ | |
+| İP-32 | Page designs: **LA-1 Landing**, **AU-6 Legal texts**, admin pages on the İP-03 patterns: **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AD-5 Statistics** | İP-03 | İP-23a…İP-30 | ⬜ | |
+| İP-33a | Email and password reset API: nodemailer service, welcome email (KAPSAM § 5); reset with a 6-digit hashed code, 15 minutes, single use, 5 attempts, same answer for unknown emails, older sessions invalid (K-23) 🧪; reset rate limit (K-27); reset logged (K-25) | İP-30 | İP-33b | ⬜ | |
+| İP-33b | **AU-3 Forgot password**, **AU-4 Reset password** | İP-26, İP-31 | İP-33a | ⬜ | |
+| İP-34a | Admin API: overview counts, user list without health data, expert accounts with an emailed temporary password, forced password change, deactivate / reactivate, never delete (K-24) 🧪; expert-account changes written to `LoginLog`; sign-in log list with filters and 1-year retention (K-25) | İP-33a | İP-34b | ⬜ | |
+| İP-34b | **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AU-5 Set new password** | İP-32, İP-33b | İP-34a | ⬜ | |
+| İP-35a | Profile and deletion API: edit name, all own data (İG-09), account deletion with password, all rows at once, sign-in logs show "silinmiş kullanıcı", experts and admins cannot delete themselves (K-22) 🧪 | İP-34a | İP-35b | ⬜ | |
+| İP-35b | **ST-1 Profile**, **ST-2 Settings** (theme, font size), **ST-3 My data and account deletion** | İP-34b | İP-35a | ⬜ | |
+| İP-36a | SUS and statistics API: `SusResponse`, offered after 7 active days or at the end, answered once, "Sonra"; score Denklem 5 and n, mean, s, t, p Denklem 6 (K-21) 🧪; U and D (K-20); plans by status | İP-35a | İP-36b | ⬜ | |
+| İP-36b | **SU-1 SUS survey**, **AD-5 Statistics** | İP-35b | İP-36a | ⬜ | |
+| İP-37 | **LA-1 Landing** and **AU-6 Legal texts** (KVKK disclosure, explicit consent, privacy policy naming the AI provider); the AU-1 dialog uses the final text | İP-28, İP-32, İP-36b | — | ⬜ | |
+| İP-38 | Polish before release: Chrome, Firefox and Edge here, Safari on a teammate's device or reported "not tested" (no Mac); light, dark and high-contrast themes and font sizes on every page; keyboard only; 375 px; WCAG contrast check (İG-16); loading, empty and error states on every page; K-28 notice on every user page | İP-36a, İP-37 | — | ⬜ | |
+| İP-39 | MVP seam review + end-to-end trial on the test server (user: sign-up → survey → plan → days → suspension → reassessment → completion → SUS → account deletion; expert: exercise → approval → plan review; admin: expert account → logs → statistics) | İP-38 | — | ⬜ | |
+
+## Release
+
+**Before İP-40:** decide KAPSAM § 11 "Live hosting, domain, HTTPS and email service for the SUS test" and record it in
+KAPSAM. The public release is 3–4 weeks before the SUS test (June 2027).
+
+| No | Work package | Önce | Paralel | Status | Branch |
+|----|--------------|------|---------|--------|--------|
+| İP-40 | Live server + domain + HTTPS + live email service (sender domain) + daily database backup with rotation (deleted accounts leave the backups in the next cycle, K-22) + uptime monitoring (Fehmi approves every live step) | İP-39 | — | ⬜ | |
+| İP-41 | Live data: migrations on a copy of the live schema with rows, admin and expert accounts, the specialist-approved lists and the exercise library moved to the live database (Fehmi approves every write) | İP-21, İP-40 | — | ⬜ | |
+| İP-42 | Public release + smoke test on the live site (sign-up, plan, marking, email) | İP-41 | — | ⬜ | |
+
+🧪 = a critical test is written in this package (see `CLAUDE.md` › Critical tests).
+
+## Plan changes
+
+| Date | Change | Reason | İP |
+|------|--------|--------|----|
+| 2026-12-06 | Board created | Stage 5 | — |
+
+## Sonra (later)
+
+Goes here, not into code. Items from KAPSAM § 10 are not repeated; this list holds ideas and debt found while working.
+
+### Product ideas
+
+### Technical debt
