@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yön seçimi — FizyoPlan</title>
+<!-- Mode 1 of the `tasarim` skill (web). Kept after the choice as the decision record.
+     - Each direction's tokens: `.dir-X` (light), `[data-theme="dark"] .dir-X`, `[data-theme="hc"] .dir-X` (high contrast).
+       kontrol.py reads only light and dark; high-contrast lines carry "kontrol: izin" and are checked by a separate
+       script (see the review notes of İP-01).
+     - Every direction renders the same three faces from the same functions; only tokens, font and shape differ.
+     - Faces are container-query frames: the width switcher (375 / 768 / 1280) changes the frame, not the window.
+     - Text size switcher (100 / 115 / 130 %) scales the frame's font size; all sizes inside are em. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<style>
+/* ---------- Page (not part of any direction) ---------- */
+:root { --w:1280px; --scale:1; --page-bg:#E9E9E6; --page-text:#1A1A1A; --page-muted:#55554F; --page-card:#FFFFFF; --page-border:#C9C9C2; --page-frame:#8A8A84; }
+[data-theme="dark"] { --page-bg:#0E0E0E; --page-text:#EDEDEA; --page-muted:#A6A6A0; --page-card:#181818; --page-border:#333331; --page-frame:#55554F; }
+[data-theme="hc"] { --page-bg:#FFFFFF; --page-text:#000000; --page-muted:#2A2A2A; --page-card:#FFFFFF; --page-border:#000000; --page-frame:#000000; } /* kontrol: izin — page chrome, high contrast */
+html.gray .faces { filter:grayscale(1); }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page-bg); color:var(--page-text); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
+.page { max-width:1360px; margin:0 auto; padding:24px 16px 64px; }
+.page h1 { font-size:24px; margin:0 0 4px; }
+.page > p { color:var(--page-muted); margin:0 0 8px; max-width:880px; }
+.decision { border:1px solid var(--page-border); background:var(--page-card); border-radius:12px; padding:12px 16px; margin:12px 0; }
+.bar { position:sticky; top:0; z-index:10; display:flex; gap:6px 8px; align-items:center; flex-wrap:wrap;
+  background:var(--page-bg); padding:12px 0; border-bottom:1px solid var(--page-border); margin-bottom:24px; }
+.bar .grp { display:flex; gap:4px; align-items:center; }
+.bar .lbl { color:var(--page-muted); font-size:13px; margin:0 2px 0 8px; }
+.bar button, .bar a { font:inherit; font-size:14px; padding:6px 12px; border-radius:8px; border:1px solid var(--page-border);
+  background:var(--page-card); color:var(--page-text); cursor:pointer; text-decoration:none; }
+.bar button[aria-pressed="true"] { background:var(--page-text); color:var(--page-bg); }
+.bar :focus-visible { outline:3px solid var(--page-text); outline-offset:2px; }
+.dir { background:var(--page-card); border:1px solid var(--page-border); border-radius:12px; padding:20px 16px; margin-bottom:32px; }
+.dir h2 { margin:0; font-size:22px; }
+.dir .why { color:var(--page-muted); margin:4px 0 12px; max-width:900px; }
+.dir dl { display:grid; grid-template-columns:max-content 1fr; gap:2px 12px; margin:0 0 16px; font-size:14px; }
+.dir dt { font-weight:600; } .dir dd { margin:0; color:var(--page-muted); }
+.faces { display:flex; flex-direction:column; gap:20px; overflow-x:auto; padding-bottom:8px; }
+.face > span { display:block; font-size:13px; color:var(--page-muted); margin-bottom:6px; }
+
+/* ---------- Shared state colours (same for every direction in this page) ---------- */
+.dir {
+  --success:#2B6A38; --successContainer:#DDEFE0; --onSuccessContainer:#14411D;
+  --warning:#875400; --warningContainer:#FBE9C4; --onWarningContainer:#553400;
+  --danger:#B02A20; --dangerContainer:#FADBD7; --onDangerContainer:#6A130C;
+  --neutralContainer:#E6E6E3; --onNeutralContainer:#393936; }
+[data-theme="dark"] .dir {
+  --success:#8BD198; --successContainer:#1D3A23; --onSuccessContainer:#C5EBCB;
+  --warning:#EFBF62; --warningContainer:#3E2E0A; --onWarningContainer:#F7DEA6;
+  --danger:#FF9D94; --dangerContainer:#4A1813; --onDangerContainer:#FFD4CF;
+  --neutralContainer:#2E2E2C; --onNeutralContainer:#D6D6D2; }
+[data-theme="hc"] .dir { --success:#174A21; --successContainer:#FFFFFF; --onSuccessContainer:#0C2E12; --warning:#4F3100; --warningContainer:#FFFFFF; --onWarningContainer:#3D2600; --danger:#7E1610; --dangerContainer:#FFFFFF; --onDangerContainer:#5C0D08; --neutralContainer:#FFFFFF; --onNeutralContainer:#000000; } /* kontrol: izin — high contrast */
+
+/* ---------- Directions: tokens only ---------- */
+.dir-A { --font:"Atkinson Hyperlegible Next", sans-serif; --icons:"Material Symbols Outlined";
+  --radius:8px; --radiusSm:6px; --borderW:1px; --dayRadius:6px; --repSize:1.75em; --repWeight:800; --cardBar:0px;
+  --background:#F3F5F7; --surface:#FFFFFF; --surfaceVariant:#E6EAEE; --border:#C3CCD5; --shadow:#00000000;
+  --textPrimary:#1B232B; --textSecondary:#495765; --icon:#495765;
+  --primary:#2F5470; --onPrimary:#FFFFFF; --primaryContainer:#DCE6EF; --onPrimaryContainer:#1A3448; --focus:#2F5470; }
+[data-theme="dark"] .dir-A { --background:#12171C; --surface:#1A2128; --surfaceVariant:#242D36; --border:#3A4652; --shadow:#00000000;
+  --textPrimary:#E6EBEF; --textSecondary:#A9B5C0; --icon:#A9B5C0;
+  --primary:#9EC1DD; --onPrimary:#10283A; --primaryContainer:#22394D; --onPrimaryContainer:#CFE1F0; --focus:#9EC1DD; }
+[data-theme="hc"] .dir-A { --background:#FFFFFF; --surface:#FFFFFF; --surfaceVariant:#EDEFF1; --border:#1B232B; --shadow:#00000000; --textPrimary:#000000; --textSecondary:#1F2A33; --icon:#1F2A33; --primary:#1E3A52; --onPrimary:#FFFFFF; --primaryContainer:#FFFFFF; --onPrimaryContainer:#0B1C2A; --focus:#000000; } /* kontrol: izin — high contrast */
+
+.dir-B { --font:"Lexend", sans-serif; --icons:"Material Symbols Rounded";
+  --radius:16px; --radiusSm:999px; --borderW:0px; --dayRadius:999px; --repSize:1.125em; --repWeight:600; --cardBar:0px;
+  --background:#F6F3EF; --surface:#FFFFFF; --surfaceVariant:#ECE6DF; --border:#D6CCC1; --shadow:#3B2A1A1F;
+  --textPrimary:#241C16; --textSecondary:#5A4D43; --icon:#5A4D43;
+  --primary:#7A4A2A; --onPrimary:#FFFFFF; --primaryContainer:#F1E1D3; --onPrimaryContainer:#4A2B16; --focus:#7A4A2A; }
+[data-theme="dark"] .dir-B { --background:#171310; --surface:#221C18; --surfaceVariant:#2D2621; --border:#433931; --shadow:#00000066;
+  --textPrimary:#F0E9E2; --textSecondary:#BFB1A4; --icon:#BFB1A4;
+  --primary:#E3B48F; --onPrimary:#3A2210; --primaryContainer:#4A3222; --onPrimaryContainer:#F6DCC6; --focus:#E3B48F; }
+[data-theme="hc"] .dir-B { --background:#FFFFFF; --surface:#FFFFFF; --surfaceVariant:#F1ECE6; --border:#241C16; --shadow:#00000000; --textPrimary:#000000; --textSecondary:#2E241C; --icon:#2E241C; --primary:#5A3318; --onPrimary:#FFFFFF; --primaryContainer:#FFFFFF; --onPrimaryContainer:#2E1909; --focus:#000000; } /* kontrol: izin — high contrast */
+
+.dir-C { --font:"Source Sans 3", sans-serif; --icons:"Material Symbols Sharp";
+  --radius:3px; --radiusSm:3px; --borderW:1px; --dayRadius:2px; --repSize:1.125em; --repWeight:700; --cardBar:6px;
+  --background:#F7F5F7; --surface:#FFFFFF; --surfaceVariant:#EEE8EE; --border:#D3C8D2; --shadow:#00000000;
+  --textPrimary:#1F1820; --textSecondary:#564956; --icon:#564956;
+  --primary:#6E2A5E; --onPrimary:#FFFFFF; --primaryContainer:#F3DDEC; --onPrimaryContainer:#46153B; --focus:#6E2A5E; }
+[data-theme="dark"] .dir-C { --background:#161216; --surface:#1F191F; --surfaceVariant:#2A222A; --border:#433843; --shadow:#00000000;
+  --textPrimary:#F1E9F0; --textSecondary:#BCADBA; --icon:#BCADBA;
+  --primary:#E3A9D3; --onPrimary:#3F1035; --primaryContainer:#4E2444; --onPrimaryContainer:#F8D8EE; --focus:#E3A9D3; }
+[data-theme="hc"] .dir-C { --background:#FFFFFF; --surface:#FFFFFF; --surfaceVariant:#F2ECF1; --border:#1F1820; --shadow:#00000000; --textPrimary:#000000; --textSecondary:#2B212B; --icon:#2B212B; --primary:#521D46; --onPrimary:#FFFFFF; --primaryContainer:#FFFFFF; --onPrimaryContainer:#2C0A25; --focus:#000000; } /* kontrol: izin — high contrast */
+[data-theme="hc"] .dir { --borderW:2px; }
+
+/* ---------- Sample app (shared by all directions; tokens only) ---------- */
+.frame { width:var(--w, 1280px); flex:none; container-type:inline-size; border:2px solid var(--page-frame); border-radius:10px; overflow:hidden;
+  background:var(--background); color:var(--textPrimary); font-family:var(--font); font-size:calc(16px * var(--scale, 1)); line-height:1.5; }
+.frame { --radiusField:min(var(--radiusSm), .75em); }
+.frame :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+.mi { font-family:var(--icons); font-weight:normal; font-style:normal; font-size:1.5em; line-height:1; display:inline-block;
+  white-space:nowrap; direction:ltr; font-feature-settings:'liga'; vertical-align:middle; }
+.num { font-variant-numeric:tabular-nums; }
+.btn { min-height:3em; border:0; border-radius:var(--radiusSm); background:var(--primary); color:var(--onPrimary);
+  font:600 1em var(--font); padding:0 1.25em; display:inline-flex; align-items:center; gap:.4em; cursor:pointer; }
+.btn.sec { background:transparent; color:var(--primary); border:max(1.5px, var(--borderW)) solid var(--primary); }
+.btn.ghost { background:transparent; color:var(--primary); padding:0 .75em; }
+.badge { display:inline-flex; align-items:center; gap:.3em; border-radius:var(--radiusSm); padding:.15em .65em; font-size:.875em; font-weight:600; white-space:nowrap; }
+.badge .mi { font-size:1.15em; }
+.b-active { background:var(--primaryContainer); color:var(--onPrimaryContainer); }
+.b-ok { background:var(--successContainer); color:var(--onSuccessContainer); }
+.b-wait { background:var(--warningContainer); color:var(--onWarningContainer); }
+.b-bad { background:var(--dangerContainer); color:var(--onDangerContainer); }
+.b-off { background:var(--neutralContainer); color:var(--onNeutralContainer); }
+[data-theme="hc"] .badge { border:2px solid currentColor; }
+.card { background:var(--surface); border-radius:var(--radius); border:var(--borderW) solid var(--border);
+  box-shadow:0 1px 3px var(--shadow); }
+
+/* App shell */
+.topbar { display:flex; align-items:center; gap:1em; padding:.75em 1em; background:var(--surface); border-bottom:var(--borderW) solid var(--border); }
+.wordmark { font-weight:800; font-size:1.25em; color:var(--primary); letter-spacing:-.01em; }
+.topnav { display:none; gap:.25em; margin-left:1.5em; }
+.topnav a, .menupanel a { color:var(--textSecondary); text-decoration:none; font-weight:600; display:flex; align-items:center; gap:.5em; }
+.topnav a { padding:.6em .9em; border-radius:var(--radiusSm); }
+.topnav a[aria-current], .menupanel a[aria-current] { background:var(--primaryContainer); color:var(--onPrimaryContainer); }
+.avatar { margin-left:auto; width:2.5em; height:2.5em; border-radius:999px; background:var(--surfaceVariant); color:var(--textPrimary);
+  display:grid; place-items:center; font-weight:700; }
+.menubtn { min-height:3em; padding:0 .75em; }
+.menupanel { display:grid; gap:.25em; padding:.5em 1em 1em; background:var(--surface); border-bottom:var(--borderW) solid var(--border); box-shadow:0 6px 12px var(--shadow); }
+.menupanel[hidden] { display:none; }
+.menupanel a { min-height:3em; padding:0 .9em; border-radius:var(--radiusSm); font-size:1.0625em; }
+.notice { display:flex; gap:.5em; align-items:center; padding:.6em 1em; background:var(--surfaceVariant); color:var(--textSecondary); font-size:.9375em; }
+@container (min-width: 44em) { .topnav { display:flex; } .app .menubtn, .app .menupanel { display:none !important; } }
+
+/* Face 1: Today */
+.today { padding:1.25em 1em 1.5em; display:grid; grid-template-columns:minmax(0, 1fr); gap:1.25em; max-width:72em; margin:0 auto; }
+.today-head { display:flex; flex-wrap:wrap; align-items:center; gap:.5em 1em; }
+.today-head h1 { font-size:1.75em; line-height:1.25; margin:0; }
+.today-head p { margin:0; color:var(--textSecondary); width:100%; }
+.ex-list { display:grid; gap:.75em; }
+.ex { display:grid; grid-template-columns:auto 1fr; gap:.25em 1em; padding:1em; position:relative; overflow:hidden; }
+.ex::before { content:""; position:absolute; left:0; top:0; bottom:0; width:var(--cardBar); background:var(--bar, transparent); }
+.ex .ico { width:3em; height:3em; border-radius:var(--radiusField); display:grid; place-items:center; background:var(--surfaceVariant); color:var(--icon); }
+.ex > div { min-width:0; }
+.ex h3 { margin:0; font-size:1.125em; }
+.ex .meta { color:var(--textSecondary); }
+.ex .reps { font-size:var(--repSize); font-weight:var(--repWeight); color:var(--textPrimary); line-height:1.2; }
+.ex .act { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:.5em 1em; margin-top:.5em; }
+.ex.done { --bar:var(--success); } .ex.next { --bar:var(--primary); } .ex.locked { --bar:var(--warning); }
+.ex.locked .lockmsg { color:var(--onWarningContainer); background:var(--warningContainer); border-radius:var(--radiusField); padding:.4em .7em; display:flex; gap:.4em; align-items:center; }
+.week { padding:1em; display:grid; gap:.75em; align-content:start; align-self:start; }
+.week h2 { font-size:1.125em; margin:0; }
+.progress { height:.75em; background:var(--surfaceVariant); border-radius:999px; overflow:hidden; }
+.progress > i { display:block; height:100%; width:64%; background:var(--primary); }
+.days { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:.25em; }
+.day { display:grid; justify-items:center; gap:.15em; font-size:.8125em; color:var(--textSecondary); }
+.day span { display:flex; flex-direction:column; align-items:center; line-height:1.2; }
+.day b { width:100%; max-width:2.6em; aspect-ratio:1; border-radius:var(--dayRadius); display:grid; place-items:center; font-size:1.125em; font-weight:700;
+  border:max(1.5px, var(--borderW)) solid var(--border); color:var(--textPrimary); background:var(--surface); }
+.day.ok b { background:var(--successContainer); color:var(--onSuccessContainer); border-color:transparent; }
+.day .mi { font-size:1.1em; color:var(--success); }
+[data-theme="hc"] .day.ok b { border-color:currentColor; }
+.day.rest b { background:var(--surfaceVariant); color:var(--textSecondary); border-style:dashed; }
+.day.now b { background:var(--primary); color:var(--onPrimary); border-color:var(--primary); }
+.legend { display:flex; flex-wrap:wrap; gap:.25em .9em; font-size:.8125em; color:var(--textSecondary); }
+@container (min-width: 56em) { .today { grid-template-columns:minmax(0, 1fr) 22em; padding:2em 2em 2.5em; } .today-head { grid-column:1 / -1; } }
+
+/* Face 2: Feedback dialog + states */
+.fb { padding:1.25em 1em; display:grid; gap:1.25em; background:var(--surfaceVariant); }
+.dialog { padding:1.25em; display:grid; gap:1em; max-width:34em; }
+.dialog h2 { margin:0; font-size:1.375em; }
+.field > label, .field > .lab { font-weight:600; display:block; margin-bottom:.35em; }
+.scale { display:grid; grid-template-columns:repeat(11, minmax(0, 1fr)); gap:.25em; }
+.scale button { min-height:3em; border-radius:var(--radiusField); border:max(1.5px, var(--borderW)) solid var(--border); background:var(--surface);
+  color:var(--textPrimary); font:600 1em var(--font); font-variant-numeric:tabular-nums; padding:0; cursor:pointer; }
+.scale button[aria-checked="true"] { background:var(--primary); color:var(--onPrimary); border-color:var(--primary); }
+@container (max-width: 35em) { .scale { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:.4em; } }
+.scale-ends { display:flex; justify-content:space-between; color:var(--textSecondary); font-size:.875em; margin-top:.25em; }
+.alert { display:flex; gap:.6em; align-items:flex-start; border-radius:var(--radiusField); padding:.75em .9em; }
+.alert.warn { background:var(--warningContainer); color:var(--onWarningContainer); }
+.alert.bad { background:var(--dangerContainer); color:var(--onDangerContainer); }
+[data-theme="hc"] .alert { border:2px solid currentColor; }
+.textarea { min-height:4.5em; border-radius:var(--radiusField); border:max(1.5px, var(--borderW)) solid var(--textSecondary); background:var(--surface); padding:.6em .75em; color:var(--textSecondary); }
+.dialog .actions { display:flex; gap:.75em; justify-content:flex-end; flex-wrap:wrap; }
+.states { padding:1.25em; display:grid; gap:1em; align-content:start; }
+.states h2 { margin:0; font-size:1.125em; }
+.badges { display:flex; flex-wrap:wrap; gap:.5em; }
+@container (min-width: 56em) { .fb { grid-template-columns:34em 1fr; padding:2em; align-items:start; } }
+
+/* Face 3: Expert panel, exercise list */
+.panel { display:grid; grid-template-columns:1fr; min-height:30em; }
+.side { display:none; background:var(--surface); border-right:var(--borderW) solid var(--border); padding:1em .75em; }
+.side .wordmark { display:block; padding:.25em .5em 1em; }
+.side a { display:flex; align-items:center; gap:.6em; padding:.65em .75em; border-radius:var(--radiusSm); color:var(--textSecondary); text-decoration:none; font-weight:600; }
+.side a[aria-current] { background:var(--primaryContainer); color:var(--onPrimaryContainer); }
+.side .role { margin-top:1em; padding:.5em .75em; font-size:.875em; color:var(--textSecondary); }
+.ptop { display:flex; align-items:center; gap:.75em; padding:.75em 1em; background:var(--surface); border-bottom:var(--borderW) solid var(--border); }
+.pmain { padding:1.25em 1em; display:grid; gap:1em; align-content:start; }
+.phead { display:flex; flex-wrap:wrap; align-items:center; gap:.75em; }
+.phead h1 { margin:0; font-size:1.5em; margin-right:auto; }
+.filters { display:flex; flex-wrap:wrap; gap:.5em .75em; align-items:center; }
+.input { min-height:3em; display:flex; align-items:center; gap:.4em; border:max(1.5px, var(--borderW)) solid var(--textSecondary); border-radius:var(--radiusField);
+  background:var(--surface); color:var(--textSecondary); padding:0 .75em; min-width:12em; }
+.select { min-width:9em; justify-content:space-between; color:var(--textPrimary); }
+.chips { display:flex; flex-wrap:wrap; gap:.25em; }
+.chip { min-height:2.5em; padding:0 .9em; border-radius:var(--radiusSm); border:max(1.5px, var(--borderW)) solid var(--border); background:var(--surface);
+  color:var(--textPrimary); font:600 .9375em var(--font); cursor:pointer; white-space:nowrap; }
+.chip[aria-pressed="true"] { background:var(--primaryContainer); color:var(--onPrimaryContainer); border-color:var(--primary); }
+table.tbl { width:100%; border-collapse:collapse; background:var(--surface); border-radius:var(--radius); overflow:hidden; display:none; }
+.tbl th { text-align:left; font-size:.875em; color:var(--textSecondary); font-weight:600; padding:.75em 1em; background:var(--surfaceVariant); }
+.tbl td { padding:0 1em; height:3em; border-top:1px solid var(--border); }
+.tbl td a { color:var(--primary); font-weight:600; text-decoration:none; }
+.tbl tr:hover td { background:var(--surfaceVariant); }
+.rows-cards { display:grid; gap:.6em; }
+.rc { padding:.9em 1em; display:grid; gap:.25em; }
+.rc a { color:var(--primary); font-weight:600; text-decoration:none; font-size:1.0625em; }
+.rc .meta { color:var(--textSecondary); }
+.pager { display:flex; flex-wrap:wrap; align-items:center; gap:.5em; color:var(--textSecondary); }
+.pager .pg { min-width:2.75em; min-height:2.75em; border-radius:var(--radiusField); border:max(1.5px, var(--borderW)) solid var(--border); background:var(--surface);
+  color:var(--textPrimary); font:600 1em var(--font); cursor:pointer; }
+.pager .pg[aria-current] { background:var(--primary); color:var(--onPrimary); border-color:var(--primary); }
+.pager .sp { margin-right:auto; }
+@container (min-width: 44em) { table.tbl { display:table; } .rows-cards { display:none; } }
+@container (min-width: 56em) { .panel { grid-template-columns:15em 1fr; } .side { display:block; } .ptop, .panel .menupanel { display:none !important; } .pmain { padding:1.75em 2em; } }
+</style>
+</head>
+<body data-theme="light">
+<div class="page">
+  <h1>Tasarım yönü seçimi — FizyoPlan</h1>
+  <p>Kullanıcı: bel, boyun, omuz ya da diz ağrısı olan, teknolojiyle arası farklı farklı (yaşlı da olabilen) yetişkin. En sık an:
+  evde, matın yanında, ekran bir iki metre uzakta "Bugün" sayfasına bakmak. His: güven veren, sakin, açık. Uzman paneli
+  masaüstünde, tabloyla çalışır. Her yönde aynı üç yüz: <b>Bugün</b> sayfası, <b>"Nasıldı?" penceresi + durum renkleri</b>,
+  uzmanın <b>Egzersizler</b> tablosu. Yalnız renk, yazı ve şekil değişiyor. Karıştırmak serbest ("A'nın rengi, B'nin yazısı").</p>
+  <p>Kaçınılan renkler: rakiplerin limon yeşili ve koyu yeşili (Hinge Health), parlak mavi + krem-pembe (Sword), lacivert
+  (Kaia, Exakt), camgöbeği + mor-turuncu gradyan (Physitrack); önceki uygulamalarımızın camgöbeği-yeşili (Refakatçim) ve
+  kobalt mavisi (Üniversite Cep Asistanı). Durum renkleri (yeşil, amber, kırmızı) üç yönde ortak.</p>
+  <div class="decision"><b>Karar:</b> A · Arduvaz (6 Aralık 2026, Fehmi). Okunaklılık ve büyük set × tekrar sayıları brief'e
+  en uygun. Seçimle birlikte: bu bir web sitesi, mobil uygulama değil; telefonda alt çubuk yok, üst çubukta "Menü" düğmesi aşağı
+  açılan paneli açar (KAPSAM § 9). B · Ceviz seçilmedi: kahve, uyarı ve risk renklerine yakın. C · Erik seçilmedi: mora kayma
+  ve kozmetik görünme riski.</div>
+
+  <div class="bar" role="toolbar" aria-label="Görünüm">
+    <div class="grp"><a href="#dir-A">A</a><a href="#dir-B">B</a><a href="#dir-C">C</a></div>
+    <div class="grp" data-group="theme"><span class="lbl">Tema</span>
+      <button type="button" data-theme-btn="light" aria-pressed="true">Açık</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Koyu</button>
+      <button type="button" data-theme-btn="hc" aria-pressed="false">Yüksek kontrast</button></div>
+    <div class="grp" data-group="width"><span class="lbl">Genişlik</span>
+      <button type="button" data-w="375" aria-pressed="false">375</button>
+      <button type="button" data-w="768" aria-pressed="false">768</button>
+      <button type="button" data-w="1280" aria-pressed="true">1280</button></div>
+    <div class="grp" data-group="scale"><span class="lbl">Yazı</span>
+      <button type="button" data-scale="1" aria-pressed="true">%100</button>
+      <button type="button" data-scale="1.15" aria-pressed="false">%115</button>
+      <button type="button" data-scale="1.3" aria-pressed="false">%130</button></div>
+    <div class="grp"><button type="button" id="grayBtn" aria-pressed="false">Gri ton</button></div>
+  </div>
+
+  <div id="dirs"></div>
+</div>
+
+<script>
+const DIRS = [
+  { id:"A", name:"A · Arduvaz", why:"Serin, düzenli, \"klinik ama soğuk değil\": kurşun mavisi tek renk, bol beyaz, ince çizgiler. Teknolojiyle arası iyi olmayan ve yaşlı kullanıcı için en okunaklı yön.",
+    color:"Arduvaz (kurşun mavisi) #2F5470 · zemin açık gri #F3F5F7; koyuda #9EC1DD", font:"Atkinson Hyperlegible Next — az gören okurlar için tasarlandı; I/l/1 ve 0/O karışmaz, Türkçe harfler tam", // kontrol: izin — prose
+    shape:"8 px köşe, gölge yok, 1 px çizgi; kullanıcı rahat, panel orta", icons:"Material Symbols Outlined",
+    bold:"Set × tekrar sayıları çok büyük ve kalın: matta, iki metreden okunur", risk:"Fazla sade kalırsa \"devlet formu\" gibi kuru görünebilir; sıcaklığı yazı ve boşluk taşımalı" },
+  { id:"B", name:"B · Ceviz", why:"Sıcak ve yumuşak: ceviz kahvesi, kâğıt tonu zemin, yuvarlak hatlar. Spor uygulaması değil, evdeki sakin bir fizyoterapist hissi.",
+    color:"Ceviz kahvesi #7A4A2A · zemin sıcak kırık beyaz #F6F3EF; koyuda #E3B48F", font:"Lexend — okuma kolaylığı için geniş harf aralıklı; Türkçe harfler tam", // kontrol: izin — prose
+    shape:"16 px kart köşesi, hap düğmeler, yumuşak gölge, çizgisiz", icons:"Material Symbols Rounded",
+    bold:"Haftanın günleri yuvarlak takvim yaprakları: bugün dolu kahve, yapılan gün yeşil", risk:"Kahve, amber uyarı ve kırmızı risk rengine yakın: durumlar yalnız simge ve yazıyla ayrışır; bazılarına eski/yorgun gelebilir" },
+  { id:"C", name:"C · Erik", why:"Ciddi ve keskin: koyu erik rengi, sivri köşeler, sık bilgi. Sağlıkta kimsenin kullanmadığı bir renk; uzman paneli için en verimli yön.",
+    color:"Koyu erik #6E2A5E · zemin #F7F5F7; koyuda #E3A9D3", font:"Source Sans 3 — sakin, dar, tabloda çok veri sığar; Türkçe harfler tam", // kontrol: izin — prose
+    shape:"3 px köşe, 1 px çizgi, gölge yok; kartlarda 6 px durum şeridi", icons:"Material Symbols Sharp",
+    bold:"Her kartın solunda durum şeridi (yapıldı yeşil, sıradaki erik, kilitli amber)", risk:"Erik mora yakın: yanlış tonda \"AI moru\"na kayar; bazı kullanıcıya kadınsı/kozmetik gelebilir" },
+];
+
+const ic = (n, label) => label ? `<span class="mi" role="img" aria-label="${label}">${n}</span>` : `<span class="mi" aria-hidden="true">${n}</span>`;
+
+function faceToday() {
+  return `<div class="app">
+  <header class="topbar"><span class="wordmark">FizyoPlan</span>
+    <nav class="topnav" aria-label="Ana menü"><a href="#" aria-current="page">${ic("today")}Bugün</a><a href="#">${ic("calendar_month")}Planım</a>
+      <a href="#">${ic("show_chart")}İlerleme</a><a href="#">${ic("person")}Profil</a></nav>
+    <span class="avatar" aria-label="Profil: Ayşe Yılmaz">AY</span>
+    <button class="btn ghost menubtn" type="button" aria-expanded="false" aria-controls="m-user">${ic("menu")}Menü</button></header>
+  <nav class="menupanel" id="m-user" aria-label="Ana menü" hidden><a href="#" aria-current="page">${ic("today")}Bugün</a><a href="#">${ic("calendar_month")}Planım</a>
+    <a href="#">${ic("show_chart")}İlerleme</a><a href="#">${ic("person")}Profil</a></nav>
+  <div class="notice">${ic("info")}<span>FizyoPlan tanı koymaz, muayenenin yerini almaz.</span></div>
+  <main class="today">
+    <div class="today-head"><h1>Bugün, 7 Nisan Çarşamba</h1><span class="badge b-active">${ic("play_circle")}Aktif plan</span>
+      <p>3. hafta, 3. gün · 4 egzersizden 1'i yapıldı</p></div>
+    <section class="ex-list" aria-label="Bugünün egzersizleri">
+      <article class="card ex done"><span class="ico">${ic("check_circle")}</span>
+        <div><h3>Kedi-deve esnetmesi</h3><div class="meta">Bel · Kolay</div><div class="reps num">2 × 10 tekrar</div></div>
+        <div class="act"><span class="badge b-ok">${ic("check")}Yapıldı</span><span class="meta">Ağrı 2 · Zorluk 3</span></div></article>
+      <article class="card ex next"><span class="ico">${ic("directions_run")}</span>
+        <div><h3>Köprü kurma</h3><div class="meta">Bel · Orta</div><div class="reps num">3 × 12 tekrar</div></div>
+        <div class="act"><button class="btn" type="button">${ic("play_arrow")}Başla</button><span class="meta">Video 0:45</span></div></article>
+      <article class="card ex"><span class="ico">${ic("timer")}</span>
+        <div><h3>Çene içe çekme</h3><div class="meta">Boyun · Kolay</div><div class="reps num">2 × 30 sn</div></div>
+        <div class="act"><button class="btn sec" type="button">${ic("play_arrow")}Başla</button></div></article>
+      <article class="card ex locked"><span class="ico">${ic("lock")}</span>
+        <div><h3>Duvarda omuz kaydırma</h3><div class="meta">Omuz · Kolay</div><div class="reps num">2 × 8 tekrar</div></div>
+        <div class="act"><span class="lockmsg">${ic("pause_circle")}Bu egzersiz uzman incelemesinde, şimdilik yapmayın.</span></div></article>
+    </section>
+    <aside class="card week" aria-label="Bu hafta">
+      <h2>Bu hafta</h2>
+      <div class="progress" role="img" aria-label="Haftanın yüzde 64'ü yapıldı"><i></i></div>
+      <div class="num" style="color:var(--textSecondary)">9 / 14 egzersiz · %64</div>
+      <div class="days">
+        <div class="day ok"><b class="num">5</b><span>Pzt ${ic("check","yapıldı")}</span></div><div class="day ok"><b class="num">6</b><span>Sal ${ic("check","yapıldı")}</span></div><div class="day now"><b class="num">7</b>Çar</div>
+        <div class="day"><b class="num">8</b>Per</div><div class="day rest"><b class="num">9</b>Cum</div><div class="day"><b class="num">10</b>Cmt</div><div class="day rest"><b class="num">11</b>Paz</div></div>
+      <div class="legend"><span>${ic("check")} yapıldı</span><span>${ic("radio_button_checked")} bugün</span><span>${ic("bedtime")} dinlenme (kesik çizgi)</span></div>
+      <button class="btn ghost" type="button">Planımın tamamı ${ic("chevron_right")}</button>
+    </aside>
+  </main>
+</div>`;
+}
+
+function faceFeedback() {
+  const scale = (sel, name) => `<div class="scale" role="radiogroup" aria-label="${name}">${[...Array(11).keys()].map(i =>
+    `<button type="button" role="radio" aria-checked="${i === sel}">${i}</button>`).join("")}</div>`;
+  return `<div class="fb">
+  <section class="card dialog" role="dialog" aria-label="Köprü kurma nasıldı?">
+    <h2>Köprü kurma nasıldı?</h2>
+    <div class="field"><span class="lab">Ağrı</span>${scale(7, "Ağrı")}<div class="scale-ends"><span>0 hiç yok</span><span>10 dayanılmaz</span></div></div>
+    <div class="alert warn">${ic("warning")}<span><b>7 ve üstü planınızı durdurur.</b> Kaydederseniz plan askıya alınır ve anketi güncelleyip yeniden değerlendirme istemeniz gerekir.</span></div>
+    <div class="field"><span class="lab">Zorluk</span>${scale(4, "Zorluk")}<div class="scale-ends"><span>0 çok kolay</span><span>10 yapamadım</span></div></div>
+    <div class="field"><label>Not (isteğe bağlı)</label><div class="textarea">Sağ kalçamda çekme oldu.</div></div>
+    <div class="actions"><button class="btn ghost" type="button">Vazgeç</button><button class="btn" type="button">Kaydet</button></div>
+  </section>
+  <section class="card states">
+    <h2>Plan durumları</h2>
+    <div class="badges">
+      <span class="badge b-wait">${ic("hourglass_top")}Onay bekliyor</span><span class="badge b-active">${ic("play_circle")}Aktif</span>
+      <span class="badge b-bad">${ic("pause_circle")}Askıda</span><span class="badge b-wait">${ic("autorenew")}Yeniden değerlendiriliyor</span>
+      <span class="badge b-ok">${ic("task_alt")}Tamamlandı</span><span class="badge b-off">${ic("block")}Sonlandırıldı</span></div>
+    <h2>Risk uyarısı</h2>
+    <div class="alert bad">${ic("report")}<span><b>Size plan oluşturamıyoruz.</b> Bir uzmana başvurun; şikâyetleriniz ağırsa acil sağlık hizmetine başvurun.</span></div>
+    <h2>İçerik</h2>
+    <div class="badges"><span class="badge b-ok">${ic("verified")}Onaylı</span><span class="badge b-wait">${ic("pending")}Uzman onayı bekliyor</span>
+      <span class="badge b-wait">${ic("lock")}Kilitli</span></div>
+  </section>
+</div>`;
+}
+
+const EXS = [
+  ["Kedi-deve esnetmesi", "Bel", "Kolay", true, 3, "2 Mart 2027"],
+  ["Köprü kurma", "Bel", "Orta", true, 2, "26 Şubat 2027"],
+  ["Çene içe çekme", "Boyun", "Kolay", true, 1, "19 Şubat 2027"],
+  ["Duvarda omuz kaydırma", "Omuz", "Kolay", false, 4, "4 Mart 2027"],
+  ["Kapı aralığında göğüs esnetme", "Omuz", "Orta", false, 1, "4 Mart 2027"],
+  ["Duvara yaslanarak çömelme", "Diz", "Orta", true, 2, "1 Mart 2027"],
+];
+const appr = ok => ok ? `<span class="badge b-ok">${ic("verified")}Onaylı</span>` : `<span class="badge b-wait">${ic("pending")}Onay bekliyor</span>`;
+function facePanel() {
+  return `<div class="panel">
+  <nav class="side" aria-label="Panel menüsü"><span class="wordmark">FizyoPlan</span>
+    <a href="#">${ic("assignment")}Planlar</a><a href="#" aria-current="page">${ic("directions_run")}Egzersizler</a>
+    <a href="#">${ic("rule")}Klinik kurallar</a><div class="role">Uzman · Dr. Fzt. Elif Kara</div></nav>
+  <div>
+    <div class="ptop"><span class="wordmark">FizyoPlan</span><button class="btn ghost menubtn" type="button" aria-expanded="false" aria-controls="m-panel" style="margin-left:auto">${ic("menu")}Menü</button></div>
+    <nav class="menupanel" id="m-panel" aria-label="Panel menüsü" hidden><a href="#">${ic("assignment")}Planlar</a><a href="#" aria-current="page">${ic("directions_run")}Egzersizler</a>
+      <a href="#">${ic("rule")}Klinik kurallar</a></nav>
+    <main class="pmain">
+      <div class="phead"><h1>Egzersizler</h1><button class="btn" type="button">${ic("add")}Yeni egzersiz</button></div>
+      <div class="filters">
+        <div class="input">${ic("search")}<span>Egzersiz ara</span></div>
+        <div class="input select"><span>Bölge: Tümü</span>${ic("expand_more")}</div>
+        <div class="chips" role="group" aria-label="Onay durumu"><button class="chip" type="button" aria-pressed="false">Tümü</button>
+          <button class="chip" type="button" aria-pressed="true">Onay bekleyen · 2</button><button class="chip" type="button" aria-pressed="false">Onaylı</button></div>
+      </div>
+      <table class="tbl"><thead><tr><th>Ad</th><th>Bölge</th><th>Zorluk</th><th>Onay</th><th>Sürüm</th><th>Güncellendi</th></tr></thead>
+        <tbody>${EXS.map(e => `<tr><td><a href="#">${e[0]}</a></td><td>${e[1]}</td><td>${e[2]}</td><td>${appr(e[3])}</td><td class="num">v${e[4]}</td><td class="num">${e[5]}</td></tr>`).join("")}</tbody></table>
+      <div class="rows-cards">${EXS.map(e => `<div class="card rc"><a href="#">${e[0]}</a><span class="meta">${e[1]} · ${e[2]} · v${e[4]}</span><span>${appr(e[3])}</span></div>`).join("")}</div>
+      <div class="pager"><span class="sp num">1–6 / 128 egzersiz</span>
+        <button class="pg" type="button" aria-label="Önceki sayfa">${ic("chevron_left")}</button><button class="pg num" type="button" aria-current="page">1</button>
+        <button class="pg num" type="button">2</button><button class="pg num" type="button">3</button><span>…</span><button class="pg num" type="button">22</button>
+        <button class="pg" type="button" aria-label="Sonraki sayfa">${ic("chevron_right")}</button></div>
+    </main>
+  </div>
+</div>`;
+}
+
+document.getElementById("dirs").innerHTML = DIRS.map(d => `
+<section class="dir dir-${d.id}" id="dir-${d.id}">
+  <h2>${d.name}</h2><p class="why">${d.why}</p>
+  <dl><dt>Renk</dt><dd>${d.color}</dd><dt>Yazı</dt><dd>${d.font}</dd><dt>Şekil</dt><dd>${d.shape}</dd>
+      <dt>Simgeler</dt><dd>${d.icons}</dd><dt>Akılda kalan</dt><dd>${d.bold}</dd><dt>Risk</dt><dd>${d.risk}</dd></dl>
+  <div class="faces">
+    <div class="face"><span>${d.id}1 · Bugün (kullanıcı)</span><div class="frame">${faceToday().replaceAll('m-user', 'm-user-' + d.id)}</div></div>
+    <div class="face"><span>${d.id}2 · "Nasıldı?" penceresi ve durum renkleri</span><div class="frame">${faceFeedback()}</div></div>
+    <div class="face"><span>${d.id}3 · Egzersizler (uzman paneli)</span><div class="frame">${facePanel().replaceAll('m-panel', 'm-panel-' + d.id)}</div></div>
+  </div>
+</section>`).join("");
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".menubtn"); if (!b) return;
+  const open = b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", open);
+  document.getElementById(b.getAttribute("aria-controls")).hidden = !open;
+});
+function press(group, btn) {
+  btn.closest(".grp").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === btn));
+}
+document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
+  document.body.setAttribute("data-theme", b.dataset.themeBtn); press("theme", b);
+}));
+document.querySelectorAll("[data-w]").forEach(b => b.addEventListener("click", () => {
+  document.documentElement.style.setProperty("--w", b.dataset.w + "px"); press("width", b);
+}));
+document.querySelectorAll("[data-scale]").forEach(b => b.addEventListener("click", () => {
+  document.documentElement.style.setProperty("--scale", b.dataset.scale); press("scale", b);
+}));
+document.getElementById("grayBtn").addEventListener("click", e => {
+  const on = document.documentElement.classList.toggle("gray");
+  e.currentTarget.setAttribute("aria-pressed", on);
+});
+</script>
+</body>
+</html>

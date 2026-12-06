@@ -34,7 +34,7 @@ referral, the AI never sees identity data, and nothing reaches the user without 
 | First release | Everything in GŞÖA İG-01 … İG-19 plus the growths below. It is the prototype that the SUS test runs on (June 2027). |
 | Growth beyond the documents | Expert sees plan progress (anonymised) · admin creates expert accounts, sees the user list and sign-in logs · password reset + welcome email · in-app SUS survey + statistics screen · public landing page · dark theme · a plan completes at its end date. Fehmi accepted all of them. |
 | Platform | Responsive web app, 375 px phone width up to desktop; current Chrome, Firefox, Safari, Edge (İG-18, İG-19). UI language Turkish only. |
-| Themes | Light, dark and high contrast, plus an adjustable font size (WCAG targets, İG-16, GŞÖA § 5.1). |
+| Themes | Light, dark and high contrast, plus an adjustable font size (WCAG targets, İG-16, GŞÖA § 5.1). Font size has three steps: "Normal" 100 %, "Büyük" (large) 115 %, "Çok büyük" (very large) 130 %; every page works at 130 % (2026-12-06). |
 | Account | Required, email + password. Self sign-up creates only the `user` role. No email verification. |
 | Money / ads / tracking | Free, no ads, no third-party analytics. |
 | Body regions | Lower back, neck, shoulder, knee only (2209-A). If specialist support is late, the scope narrows to lower back + neck (2209-A risk table). |
@@ -307,7 +307,8 @@ never reach users (K-7, K-16).
 
 ## 9. Screen list
 
-User menu (top bar on desktop, bottom bar on phones): **Bugün** (Today) · **Planım** (My plan) · **İlerleme**
+User menu (a top bar at every width; on narrow screens its items fold into a menu button that opens a panel
+below the bar — a website, not a mobile app; 2026-12-06): **Bugün** (Today) · **Planım** (My plan) · **İlerleme**
 (Progress) · **Profil** (Profile). Expert and admin use a separate panel with a side menu.
 Target: from Today to the day's exercise detail in at most 3 interactions (GŞÖA § 6.7).
 
@@ -339,7 +340,7 @@ Target: from Today to the day's exercise detail in at most 3 interactions (GŞÖ
 | EX-2 | Done + feedback (dialog) | Pain 0–10 and difficulty 0–10 (required), note; warning if this suspends the plan |
 | PR-1 | Progress | Done / not done per week, D for the current plan, pain and difficulty over time |
 | ST-1 | Profile | Name, email, birth date (edit name), current survey summary + "Anketi güncelle", sign out |
-| ST-2 | Settings | Theme (light / dark / high contrast / system), font size |
+| ST-2 | Settings | Theme (light / dark / high contrast / system), font size (Normal / Büyük / Çok büyük, § 2) |
 | ST-3 | My data and account deletion | View all own data (İG-09), "Hesabımı sil" with password confirmation (K-22) |
 | SU-1 | SUS survey | 10 items, 1–5 scale, "Sonra" (later) (K-21) |
 
@@ -382,7 +383,7 @@ Target: from Today to the day's exercise detail in at most 3 interactions (GŞÖ
 | Exercise reminders (email or browser) | Not in the documents; keeps D clean for the study | Next release |
 | Email verification at sign-up | Slows SUS participants; not required | Next release |
 | AI-based adjustment during reassessment | ÖT: the AI is not called again; only rule-based reduce/remove | Never in this design |
-| Native mobile app | The product is a responsive web app | Later |
+| Native mobile app | The product is a responsive web app | A later release; Fehmi may build it (2026-12-06) |
 | Languages other than Turkish | Target users are in Turkey | Later |
 | Payments, ads | Free by design | Never |
 
