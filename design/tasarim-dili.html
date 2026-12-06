@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tasarım dili — FizyoPlan</title>
 <!-- Visual mirror of design/tasarim-dili.md (the .md wins on a conflict). Rules (kontrol.py checks them):
-     - Light colour tokens only in :root, dark in [data-theme="dark"], high contrast in [data-theme="hc"]
-       (kontrol.py reads light and dark; hc lines carry "kontrol: izin" and are checked by hc_check.py, İP-01).
+     - Light colour tokens only in :root, dark in [data-theme="dark"], high contrast in [data-theme="hc"]; the lines
+       between the /* tokens:… */ markers are written by tokens.py from the .md (kontrol.py checks all three themes).
      - Everything else uses var(--…). Variables of this document page start with --page-.
      - Sizes in rem so the text-size switch (100 / 115 / 130 %) scales everything, as in the app (§ 3.2).
      - Components show their states side by side with static classes (.is-hover, .is-focus, .is-disabled, .is-loading).
@@ -18,13 +18,15 @@
 <style>
 /* 2. Colours — generated from the same data as tasarim-dili.md § 2 */
 :root {
+  /* tokens:light */
   --primary:#2F5470; --primaryHover:#24445C; --onPrimary:#FFFFFF; --primaryContainer:#DCE6EF;
   --onPrimaryContainer:#1A3448; --background:#F3F5F7; --surface:#FFFFFF; --surfaceVariant:#E6EAEE;
   --border:#C3CCD5; --outline:#6B7A88; --textPrimary:#1B232B; --textSecondary:#495765; --textDisabled:#8C97A2;
   --icon:#495765; --inverseSurface:#27313A; --onInverseSurface:#F1F4F6; --inversePrimary:#9EC1DD;
-  --focus:#2F5470; --success:#2B6A38; --successContainer:#DDEFE0; --warning:#7F4F00; --warningContainer:#FBE9C4;
-  --danger:#B02A20; --dangerContainer:#FADBD7; --onDanger:#FFFFFF; --neutral:#4D555C;
-  --neutralContainer:#E6E8EA; --scrim:rgba(11,16,21,.45);
+  --focus:#2F5470; --scrim:rgba(11,16,21,.45); --success:#2B6A38; --successContainer:#DDEFE0; --warning:#7F4F00;
+  --warningContainer:#FBE9C4; --danger:#B02A20; --dangerContainer:#FADBD7; --onDanger:#FFFFFF;
+  --neutral:#4D555C; --neutralContainer:#E6E8EA;
+  /* /tokens:light */
   /* 3–5 */
   --font:"Atkinson Hyperlegible Next", system-ui, sans-serif; --textScale:100%;
   --space4:.25rem; --space8:.5rem; --space12:.75rem; --space16:1rem; --space20:1.25rem; --space24:1.5rem; --space32:2rem; --space48:3rem;
@@ -35,23 +37,27 @@
   --page-max:1240px; --page-fw:100%;
 }
 [data-theme="dark"] {
+  /* tokens:dark */
   --primary:#9EC1DD; --primaryHover:#B7D3E9; --onPrimary:#10283A; --primaryContainer:#22394D;
   --onPrimaryContainer:#CFE1F0; --background:#12171C; --surface:#1A2128; --surfaceVariant:#242D36;
   --border:#3A4652; --outline:#7F8D9A; --textPrimary:#E6EBEF; --textSecondary:#A9B5C0; --textDisabled:#5E6A75;
   --icon:#A9B5C0; --inverseSurface:#E6EBEF; --onInverseSurface:#1B232B; --inversePrimary:#2F5470;
-  --focus:#9EC1DD; --success:#8BD198; --successContainer:#1D3A23; --warning:#EFBF62; --warningContainer:#3E2E0A;
-  --danger:#FF9D94; --dangerContainer:#4A1813; --onDanger:#4A0E09; --neutral:#C2C8CE;
-  --neutralContainer:#2C3238; --scrim:rgba(0,0,0,.6);
+  --focus:#9EC1DD; --scrim:rgba(0,0,0,.60); --success:#8BD198; --successContainer:#1D3A23; --warning:#EFBF62;
+  --warningContainer:#3E2E0A; --danger:#FF9D94; --dangerContainer:#4A1813; --onDanger:#4A0E09;
+  --neutral:#C2C8CE; --neutralContainer:#2C3238;
+  /* /tokens:dark */
   --shadowOverlay:0 8px 24px rgba(0,0,0,.5);
 }
 [data-theme="hc"] {
-  --primary:#1E3A52; --primaryHover:#0F2638; --onPrimary:#FFFFFF; --primaryContainer:#D6E2EC; /* kontrol: izin — high-contrast theme; checked by hc_check.py */
-  --onPrimaryContainer:#0B1C2A; --background:#FFFFFF; --surface:#FFFFFF; --surfaceVariant:#EDEFF1; /* kontrol: izin — high-contrast theme; checked by hc_check.py */
-  --border:#1B232B; --outline:#000000; --textPrimary:#000000; --textSecondary:#1F2A33; --textDisabled:#5E6A75; /* kontrol: izin — high-contrast theme; checked by hc_check.py */
-  --icon:#1F2A33; --inverseSurface:#000000; --onInverseSurface:#FFFFFF; --inversePrimary:#A9C8E2; /* kontrol: izin — high-contrast theme; checked by hc_check.py */
-  --focus:#000000; --success:#174A21; --successContainer:#FFFFFF; --warning:#4F3100; --warningContainer:#FFFFFF; /* kontrol: izin — high-contrast theme; checked by hc_check.py */
-  --danger:#7E1610; --dangerContainer:#FFFFFF; --onDanger:#FFFFFF; --neutral:#2A2F33; /* kontrol: izin — high-contrast theme; checked by hc_check.py */
-  --neutralContainer:#FFFFFF; --scrim:rgba(0,0,0,.6); /* kontrol: izin — high-contrast theme; checked by hc_check.py */
+  /* tokens:hc */
+  --primary:#1E3A52; --primaryHover:#0F2638; --onPrimary:#FFFFFF; --primaryContainer:#D6E2EC;
+  --onPrimaryContainer:#0B1C2A; --background:#FFFFFF; --surface:#FFFFFF; --surfaceVariant:#EDEFF1;
+  --border:#1B232B; --outline:#000000; --textPrimary:#000000; --textSecondary:#1F2A33; --textDisabled:#5E6A75;
+  --icon:#1F2A33; --inverseSurface:#000000; --onInverseSurface:#FFFFFF; --inversePrimary:#A9C8E2;
+  --focus:#000000; --scrim:rgba(0,0,0,.60); --success:#174A21; --successContainer:#FFFFFF; --warning:#4F3100;
+  --warningContainer:#FFFFFF; --danger:#7E1610; --dangerContainer:#FFFFFF; --onDanger:#FFFFFF;
+  --neutral:#2A2F33; --neutralContainer:#FFFFFF;
+  /* /tokens:hc */
   --shadowOverlay:none; --borderWidth:2px; --outlineWidth:2px;
 }
 [data-text="115"] { --textScale:115%; }
@@ -193,6 +199,7 @@ a.link { color:var(--primary); text-decoration:underline; text-underline-offset:
 .stepper .bars i.now { background:var(--surface); box-shadow:inset 0 0 0 2px var(--primary); }
 .stepper .names { display:grid; grid-template-columns:repeat(6, 1fr); gap:.25rem; font-size:.8125rem; color:var(--textSecondary); }
 .stepper .names .now { color:var(--textPrimary); font-weight:700; }
+@container (max-width: 43.99em) { .stepper .names { display:none; } }
 
 /* ---------- 7.11 Body region picker ---------- */
 .bodypick { display:flex; flex-wrap:wrap; gap:1.5rem; align-items:center; }
@@ -227,8 +234,8 @@ legend { font:600 1rem/1.5rem var(--font); padding:0; margin-bottom:.25rem; }
 .progress > i { display:block; height:100%; width:64%; background:var(--primary); }
 [data-theme="hc"] .progress { box-shadow:inset 0 0 0 1px var(--textPrimary); }
 .week { width:min(100%, 22rem); display:grid; gap:.75rem; }
-.days { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:.25rem; }
-.day { display:grid; justify-items:center; gap:.15rem; font-size:.8125rem; color:var(--textSecondary); text-align:center; line-height:1.2; }
+.days { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:.25rem; align-items:start; }
+.day { display:grid; justify-items:center; align-content:start; gap:.15rem; font-size:.8125rem; color:var(--textSecondary); text-align:center; line-height:1.2; }
 .day b { width:100%; max-width:2.75rem; aspect-ratio:1; border-radius:var(--radiusSmall); display:grid; place-items:center; font-size:1.0625rem; font-weight:700;
   box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); color:var(--textPrimary); background:var(--surface); font-variant-numeric:tabular-nums; }
 .day.ok b { background:var(--successContainer); color:var(--textPrimary); box-shadow:none; }
@@ -309,6 +316,42 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .pager .wide { display:none; } .pager .narrow { display:flex; gap:.5rem; align-items:center; }
 @container (min-width: 44em) { table.tbl { display:table; } .cardlist { display:none; } .pager .wide { display:flex; gap:.5rem; align-items:center; } .pager .narrow { display:none; } }
 @container (min-width: 56em) { .panel { grid-template-columns:15rem minmax(0, 1fr); } .side { display:grid; } .panel .ptop, .panel .menupanel { display:none !important; } .pmain { padding:1.75rem 2rem; } }
+
+/* ---------- 7.8 Date field · 7.3 Back link · 7.15 Long dialog ---------- */
+.dateparts { display:flex; flex-wrap:wrap; gap:.5rem; width:min(100%, 22rem); }
+.dateparts .field { width:auto; min-width:0; }
+.dateparts .dd { flex:1 1 4.5rem; } .dateparts .dm { flex:1.6 1 7rem; } .dateparts .dy { flex:1.3 1 6rem; }
+.input.sel { justify-content:space-between; cursor:pointer; }
+.backlink { align-self:start; justify-self:start; margin-left:-.75rem; }
+.dialog .longtext { max-height:60vh; overflow-y:auto; max-width:42.5rem; padding-right:.5rem; }
+.dialog .longtext p { margin:0 0 .75rem; }
+
+/* ---------- 7.25 Plan day card · 7.26 Answer summary ---------- */
+.daycards { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; grid-template-columns:minmax(0, 1fr); }
+@container (min-width: 44em) { .daycards { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 56em) { .daycards { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+.daycard { padding:1rem; display:grid; gap:.25rem; align-content:start; }
+.daycard .dh { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .75rem; }
+.daycard h3 { margin:0 auto 0 0; font:700 1.125rem/1.625rem var(--font); }
+.daycard .cnt { color:var(--textSecondary); }
+.daycard .exrow { display:flex; gap:.25rem .75rem; align-items:center; min-height:3rem; border-top:1px solid var(--border); padding:.25rem 0; }
+.daycard .exrow span:first-child { font-size:1.125rem; line-height:1.75rem; }
+.daycard .exrow .reg { color:var(--textSecondary); }
+.daycard .exrow b { margin-left:auto; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.daycard.rest { background:var(--surfaceVariant); border:var(--outlineWidth) dashed var(--outline); }
+.answers { margin:0; padding:.25rem 1.25rem; }
+.answers > div { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:0 1rem; padding:.75rem 0; border-top:1px solid var(--border); min-height:3rem; }
+.answers > div:first-child { border-top:0; }
+.answers dt { font-weight:600; color:var(--textSecondary); grid-column:1; }
+.answers dd { margin:0; font-size:1.125rem; line-height:1.75rem; grid-column:1; }
+.answers .btn { grid-column:2; grid-row:1 / span 2; align-self:center; }
+
+/* ---------- 7.21 Wait block ---------- */
+.wait { display:grid; justify-items:center; text-align:center; gap:.75rem; width:min(100%, 30rem); margin:0 auto; padding:2rem 1rem; }
+.spinner.lg { width:3rem; height:3rem; border-width:4px; color:var(--primary); }
+.wait h2, .wait h4 { margin:0; font:700 1.375rem/1.875rem var(--font); }
+.wait p { margin:0; font-size:1.125rem; line-height:1.75rem; }
+.wait p.more { color:var(--textSecondary); font-size:1rem; line-height:1.5rem; }
 
 /* ---------- 7.21 Empty / loading / error ---------- */
 .empty { display:grid; justify-items:center; text-align:center; gap:.5rem; padding:2rem 1rem; width:min(100%, 26rem); }
@@ -568,11 +611,53 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
       <div class="row" style="gap:.5rem"><button class="btn primary" type="button"><span class="mi" aria-hidden="true">play_arrow</span>Başlat</button><button class="btn text" type="button">Sıfırla</button></div></div>
   </div>
 
+  <h3>7.8 Tarih alanı · 7.3 Geri bağlantısı · 7.21 Bekleme bloğu</h3>
+  <div class="row">
+    <fieldset class="field" style="width:auto"><legend>Doğum tarihi</legend>
+      <div class="dateparts">
+        <div class="field dd"><label for="dg">Gün</label><div class="input sel num" id="dg">14<span class="mi" aria-hidden="true">expand_more</span></div></div>
+        <div class="field dm"><label for="da">Ay</label><div class="input sel" id="da">Mayıs<span class="mi" aria-hidden="true">expand_more</span></div></div>
+        <div class="field dy"><label for="dy">Yıl</label><div class="input sel is-invalid" id="dy"><span class="ph">Seçin</span><span class="mi" aria-hidden="true">expand_more</span></div></div></div>
+      <span class="err"><span class="mi" aria-hidden="true">error</span>Doğum tarihinin gününü, ayını ve yılını seçin.</span></fieldset>
+    <div style="display:grid; gap:.5rem"><a class="btn text backlink" href="#kabuk"><span class="mi" aria-hidden="true">chevron_left</span>Bugün</a>
+      <span class="note">Geri bağlantısı, başlığın üstünde</span></div>
+    <div class="card wait" role="status" aria-live="polite"><span class="spinner lg" aria-hidden="true"></span><h4>Planınız hazırlanıyor</h4>
+      <p>Anketiniz kontrol ediliyor ve size uygun egzersizler seçiliyor.</p><p class="more">Bu 30 saniyeye kadar sürebilir. Sayfayı kapatmayın.</p></div>
+  </div>
+
+  <h3>7.15 Uzun metinli pencere · 7.25 Plan gün kartı · 7.26 Özet listesi</h3>
+  <div class="dlg-stage" style="margin-bottom:1rem">
+    <section class="dialog" role="dialog" aria-label="Aydınlatma metni"><h4>Aydınlatma metni</h4>
+      <div class="longtext" tabindex="0" style="max-height:9rem"><p>Bu metin taslaktır; son hâli yayından önce danışmanla birlikte yazılacaktır.</p>
+        <p>FizyoPlan, sağlık anketinizdeki bilgileri yalnız size egzersiz planı hazırlamak için işler. Bilgileriniz yalnız bizim sunucumuzda saklanır.</p>
+        <p>Plan hazırlanırken yapay zekâ hizmetine adınız, e-postanız ve doğum tarihiniz gönderilmez.</p></div>
+      <div class="actions"><button class="btn outline" type="button">Kapat</button></div></section>
+  </div>
+  <div class="frame user" style="--page-fw:100%">
+    <div class="pagebody">
+      <ol class="daycards">
+        <li class="card daycard"><div class="dh"><h3>Pazartesi · 22 Mart</h3><span class="cnt">4 egzersiz</span></div>
+          <div class="exrow"><span>Kedi-deve esnetmesi</span><span class="reg">Bel</span><b>2 × 10</b></div>
+          <div class="exrow"><span>Köprü kurma</span><span class="reg">Bel</span><b>2 × 10</b></div>
+          <div class="exrow"><span>Çene içe çekme</span><span class="reg">Boyun</span><b>2 × 20 sn</b></div>
+          <div class="exrow"><span>Boyun yana esnetme</span><span class="reg">Boyun</span><b>2 × 15 sn</b></div></li>
+        <li class="card daycard rest"><div class="dh"><h3>Cuma · 26 Mart</h3><span class="badge t-neutral"><span class="mi" aria-hidden="true">bedtime</span>Dinlenme</span></div></li>
+        <li class="card" style="padding:0"><dl class="answers">
+          <div><dt>Boy ve kilo</dt><dd class="num">165 cm · 72 kg</dd><a class="btn text" href="#kabuk" aria-label="Boy ve kiloyu düzenle"><span class="mi" aria-hidden="true">edit</span>Düzenle</a></div>
+          <div><dt>Ağrı bölgeleri</dt><dd>Bel, boyun</dd><a class="btn text" href="#kabuk" aria-label="Ağrı bölgelerini düzenle"><span class="mi" aria-hidden="true">edit</span>Düzenle</a></div></dl></li>
+      </ol>
+    </div>
+  </div>
+
   <h3 id="kabuk">7.1 Üst çubuk ve telefon menüsü · 7.2 "Tanı koymaz" şeridi · 7.3 Sayfa başlığı</h3>
   <div class="widthbar"><span>Çerçeve genişliği:</span><span class="seg" role="group" aria-label="Çerçeve genişliği">
     <button type="button" data-fw="375px" aria-pressed="true">375</button><button type="button" data-fw="768px" aria-pressed="false">768</button>
     <button type="button" data-fw="1280px" aria-pressed="false">1280</button></span><span>Dar çerçevede "Menü"ye basın.</span></div>
   <div class="frames">
+    <div class="frame">
+      <header class="topbar"><a class="wordmark" href="#kabuk">FizyoPlan</a><a class="btn outline" href="#kabuk" style="margin-left:auto">Kayıt ol</a></header>
+      <div class="notice"><span class="mi" aria-hidden="true">info</span><span>FizyoPlan tanı koymaz, muayenenin yerini almaz.</span></div>
+    </div>
     <div class="frame user">
       <header class="topbar"><a class="wordmark" href="#kabuk">FizyoPlan</a>
         <nav class="topnav" aria-label="Ana menü"><a class="navlink" href="#kabuk" aria-current="page"><span class="mi" aria-hidden="true">today</span>Bugün</a>
@@ -700,7 +785,8 @@ document.getElementById("spaces").innerHTML = SP.map(([n, v]) =>
 const ICONS = ["today", "calendar_month", "show_chart", "person", "menu", "close", "assignment", "directions_run", "rule", "dashboard", "group", "history",
   "monitoring", "play_arrow", "pause", "timer", "check", "search", "expand_more", "chevron_left", "chevron_right", "add", "edit", "visibility",
   "visibility_off", "info", "warning", "error", "report", "hourglass_top", "play_circle", "pause_circle", "autorenew", "task_alt", "block",
-  "remove", "lock", "bedtime", "verified", "pending", "thumb_up", "thumb_down", "person_off", "logout"];
+  "remove", "lock", "bedtime", "verified", "pending", "thumb_up", "thumb_down", "person_off", "logout", "check_circle", "radio_button_checked",
+  "wifi_off", "refresh", "event_note", "edit_note", "search_off", "lock_person", "videocam_off"];
 document.getElementById("icons").innerHTML = ICONS.map(n => `<div><span class="mi" aria-hidden="true">${n}</span>${n}</div>`).join("");
 
 // 0-10 scales.
