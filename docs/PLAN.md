@@ -193,6 +193,11 @@ provider).
 | İP-38 | Polish before release: Chrome, Firefox and Edge here, Safari on a teammate's device or reported "not tested" (no Mac); light, dark and high-contrast themes and font sizes on every page; keyboard only; 375 px; WCAG contrast check (İG-16); loading, empty and error states on every page; K-28 notice on every user page | İP-36a, İP-37 | — | ⬜ | |
 | İP-39 | MVP seam review + end-to-end trial on the test server (user: sign-up → survey → plan → days → suspension → reassessment → completion → SUS → account deletion; expert: exercise → approval → plan review; admin: expert account → logs → statistics) | İP-38 | — | ⬜ | |
 
+Notes for İP-37 (from İP-01):
+- The logo and the app name are decided with the team; until then the design language uses a placeholder wordmark
+  ("FizyoPlan" as text). The logo goes into LA-1, the app shells and the favicon in this package.
+- The name is final before the domain is chosen in İP-40.
+
 ## Release
 
 **Before İP-40:** decide KAPSAM § 11 "Live hosting, domain, HTTPS and email service for the SUS test" and record it in
