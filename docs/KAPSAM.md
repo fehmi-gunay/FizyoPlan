@@ -212,7 +212,9 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
 
 - **K-16** 🧪 Only `expert` and `admin` add or edit exercises and clinical rules. Every edit raises the version by one.
   A new or edited exercise starts unapproved [default]; only an `expert` can approve it (their own included). Approver
-  and time are stored. Plans keep the exercise version they were built with.
+  and time are stored. Plans keep the exercise version they were built with. Editing an approved exercise saves a new
+  version awaiting approval: until an expert approves it the exercise enters no new plan, while existing plans keep
+  their version and are not locked; only "Onayı kaldır" (remove approval) locks (K-17) (2026-12-06).
 - **K-17** 🧪 If an exercise loses approval, it never enters a new plan and is **locked** in existing plans: shown with
   "Bu egzersiz uzman incelemesinde, şimdilik yapmayın." ("This exercise is under specialist review; do not do it for
   now."), cannot be marked, and does not count in D (K-20) or completion (K-15). Approval again unlocks it.
@@ -273,6 +275,7 @@ No reminders, no plan or health content in any email, no browser notifications.
 | Feedback note | `note` | Optional, at most 500 characters |
 | Plan sets / reps / duration | `sets`, `reps`, `durationSeconds` | Positive whole numbers within K-8 limits |
 | Exercise name, description | `name`, `description` | Required; name ≤ 100, description ≤ 2000 characters [default] |
+| Exercise video URL | `videoUrl` | Required, an `https://` address; an exercise without a video cannot be saved, so it never reaches a user (2026-12-06). If plan B (images + text, § 2) is taken, this rule is changed first. |
 | Expert review note | `note` | Optional, at most 500 characters |
 
 ## 7. Content and seed data
@@ -346,14 +349,18 @@ Target: from Today to the day's exercise detail in at most 3 interactions (GŞÖ
 
 ### 9.3 Expert panel (experts and admins unless noted)
 
+After sign-in an expert lands on XP-1 and an admin on AD-1 (2026-12-06). A panel form warns before leaving with
+unsaved changes (2026-12-06).
+
 | # | Screen | Content |
 |---|--------|---------|
 | XP-1 | Plans | Anonymised plans with status, review state, filters (region, status, reviewed) |
 | XP-2 | Plan review | Survey values used, plan, progress and feedback; "Uygun" / "Uygun değil" + note (expert only) |
-| XP-3 | Exercises | List with region, difficulty, approval state, version; filter "onay bekleyen" (awaiting approval) |
-| XP-4 | Exercise form | All exercise fields, video URL + preview, limits, contraindications; "Onayla" / "Onayı kaldır" (expert only) |
+| XP-3 | Exercises | List with region, difficulty, approval state, version; filter "onay bekleyen" (awaiting approval); a name opens XP-7 |
+| XP-4 | Exercise form | All exercise fields, required video URL + preview (§ 6), limits, contraindications; saving an approved exercise starts a new version awaiting approval (K-16) |
 | XP-5 | Clinical rules | Rules by type with version and draft/approved state |
 | XP-6 | Clinical rule form | Type, description, condition, constraint |
+| XP-7 | Exercise detail | Read-only: video, steps, limits, contraindications, approval state, version, approver and date; "Düzenle" (edit) → XP-4; "Onayla" / "Onayı kaldır" (expert only) (2026-12-06) |
 
 ### 9.4 Admin panel (admin only)
 

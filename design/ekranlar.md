@@ -1,7 +1,8 @@
 # FizyoPlan — Sayfalar
 
 > İP-02 çıktısı: çekirdek sayfalar (AU-1, AU-2, TD-1, SV-1, PL-1, PL-2, PL-3, PL-4, EX-1, EX-2), kullanıcı kabuğu ve
-> genel durumlar (GE-1, GE-2). Görsel örnek: `design/ekranlar.html` (tıklanabilir, genişlik 375 / 768 / 1280; `.md` ile
+> genel durumlar (GE-1, GE-2). İP-03 ekledi: panel kabuğu ve panel kalıpları (liste XP-3, ayrıntı XP-7, form XP-4;
+> bu belge § 13-16). Görsel örnek: `design/ekranlar.html` (tıklanabilir, genişlik 375 / 768 / 1280; `.md` ile
 > çelişirse `.md` kazanır).
 > Bu belgede "§ 7.x" tasarım dilinin (`design/tasarim-dili.md`) bölüm numarasıdır; bu belgenin kendi bölümü "bu belge § x"
 > diye yazılır. Bütün renk, yazı, ölçü ve bileşenler tasarım dilinden gelir. Bu belgede olmayan bir sayfa ya da durum
@@ -45,6 +46,44 @@ Hesaplar: hafta yüzdesi = yapılan / haftada planlanan, tam sayıya yuvarlanır
 
 **Değişik cevaplar** (yalnız belirtilen çerçevelerde): PL-2a'da belirtiler adımında "Geceleri geçmeyen ağrı" seçili ve
 ameliyata "Evet" denmiş. SV-1b'de boy 95 yazılmış, kilo boş. AU-1b'de doğum tarihi 30 Aralık 2009 (17 yaş), e-posta kayıtlı, şifre "ayse12".
+
+**İP-03 ekleri (panel).** Aynı an: 7 Nisan 2027 Çarşamba. Uzman **Dr. Fzt. Elif Kara**, yönetici **Kerem Aydın**.
+Kütüphanede **128 egzersiz** (Bel 41, Boyun 33, Omuz 30, Diz 24): 125'i onaylı, 3'ü onay bekliyor. Sayfa başına 20
+satır → 7 sayfa. Listenin ilk sayfası (ada göre A → Z):
+
+| # | Ad | Bölge | Zorluk | Onay | Sürüm | Güncellendi |
+|---|----|-------|--------|------|-------|-------------|
+| 1 | Ayak bileği pompalama | Diz | Kolay | Onaylı | 1 | 12 Şubat 2027 |
+| 2 | Bel esnetme, diz göğse | Bel | Kolay | Onaylı | 2 | 15 Şubat 2027 |
+| 3 | Boyun döndürme | Boyun | Kolay | Onaylı | 1 | 19 Şubat 2027 |
+| 4 | Boyun izometrik güçlendirme | Boyun | Orta | **Onay bekliyor** (yeni) | 1 | 5 Nisan 2027 |
+| 5 | Boyun yana esnetme | Boyun | Kolay | Onaylı | 1 | 19 Şubat 2027 |
+| 6 | Çene içe çekme | Boyun | Kolay | Onaylı | 1 | 19 Şubat 2027 |
+| 7 | Diz bükme, yüzüstü | Diz | Kolay | Onaylı | 2 | 22 Şubat 2027 |
+| 8 | Duvara yaslanarak çömelme | Diz | Orta | Onaylı | 2 | 1 Mart 2027 |
+| 9 | Duvarda omuz kaydırma | Omuz | Kolay | **Onay bekliyor** (onaylı 3. sürüm düzenlendi) | 4 | 6 Nisan 2027 |
+| 10 | Düz bacak kaldırma | Diz | Kolay | Onaylı | 1 | 22 Şubat 2027 |
+| 11 | Göğüs açma, oturarak | Omuz | Kolay | Onaylı | 1 | 25 Şubat 2027 |
+| 12 | Havluyla omuz esnetme | Omuz | Orta | Onaylı | 2 | 3 Mart 2027 |
+| 13 | Kalça köprüsü, tek bacak | Bel | Zor | Onaylı | 1 | 8 Mart 2027 |
+| 14 | Kapı aralığında göğüs esnetme | Omuz | Orta | **Onay bekliyor** (yeni) | 1 | 6 Nisan 2027 |
+| 15 | Kedi-deve esnetmesi | Bel | Kolay | Onaylı | 3 | 2 Mart 2027 |
+| 16 | Kol çevirme, küçük daireler | Omuz | Kolay | Onaylı | 1 | 25 Şubat 2027 |
+| 17 | Köprü kurma | Bel | Orta | Onaylı | 2 | 26 Şubat 2027 |
+| 18 | Kuş-köpek | Bel | Orta | Onaylı | 2 | 10 Mart 2027 |
+| 19 | Kürek kemiği sıkıştırma | Omuz | Kolay | Onaylı | 1 | 25 Şubat 2027 |
+| 20 | Leğen kemiği eğme | Bel | Kolay | Onaylı | 1 | 15 Şubat 2027 |
+
+- **Köprü kurma** (ayrıntı ve form örneği): sürüm 2, Elif Kara 26 Şubat 2027'de onayladı; 14 aktif planda. Açıklama
+  "Kalça ve bel kaslarını güçlendirir; bel ağrısında sık kullanılır." Adımlar EX-1'deki beş adım (bu belge § 10.1).
+  Video adresi `https://video.ornek.com/kopru-kurma.mp4` (0:45). Ölçü tekrar; set 2-3, tekrar 8-15 (Ayşe'nin planındaki
+  2 × 10 ve 3 × 12 bu sınırların içinde). Uygun olmadığı rahatsızlık: Bel fıtığı.
+- **Duvarda omuz kaydırma** (onay bekleyen sürüm örneği): sürüm 4 onay bekliyor; 3. sürümü Elif Kara 2 Mart 2027'de
+  onaylamıştı ve 5 aktif plan o sürümle sürüyor. Omuz · Kolay; ölçü tekrar, set 2-3, tekrar 10-15; uygun olmadığı
+  rahatsızlık yok. Açıklama "Omuz hareket açıklığını ve dik duruşu destekler." Adımlar: 1 "Sırtınızı ve kollarınızı
+  duvara yaslayarak ayakta durun; dirsekleriniz 90 derece bükülü olsun." 2 "Kollarınızı duvara değdirerek yavaşça yukarı
+  kaydırın." 3 "Ağrısız gidebildiğiniz yere kadar çıkın, 2 saniye bekleyin." 4 "Kollarınızı yavaşça başlangıç konumuna
+  indirin." Video 0:35. Tarih ve içerik örnektir; uzman yazar.
 
 ### 1.2 Kabuk: üst çubuk ve "tanı koymaz" şeridi (§ 7.1, § 7.2)
 
@@ -170,8 +209,8 @@ ikinci basış engelli.
 
 - Boş alanla basınca alan hatası: "E-posta adresinizi yazın." / "Şifrenizi yazın." (§ 7.8 özetiyle).
 - Yanlış bilgide hangi alanın yanlış olduğu söylenmez (uyarı kutusu, alanlar kırmızı olmaz).
-- **Giriş sonrası:** kullanıcı → TD-1 (ya da oturumu düşen sayfa) · uzman ve yönetici → panel (İP-14) · uzmanın ilk
-  girişi → AU-5 Yeni şifre (İP-31).
+- **Giriş sonrası:** kullanıcı → TD-1 (ya da oturumu düşen sayfa) · uzman → XP-1 Planlar (İP-14) · yönetici → AD-1
+  Genel bakış (İP-32) (KAPSAM § 9.3, İP-03) · uzmanın ilk girişi → AU-5 Yeni şifre (İP-31).
 
 | Durum | Uyarı | Başlık | Metin |
 |-------|-------|--------|-------|
@@ -561,7 +600,7 @@ söylemek. Kurallar: K-12 (ağrı ve zorluk zorunlu, not ≤ 500), K-13 (eşik �
 | Durum | Simge | Başlık | Metin | Eylem |
 |-------|-------|--------|-------|-------|
 | Bulunamadı (404) | `search_off` | "Bu sayfayı bulamadık." | "Adres yanlış yazılmış ya da sayfa kaldırılmış olabilir." | "Bugün'e dön" (giriş yapılmamışsa "Giriş sayfasına dön") |
-| İzin yok (403, `ERR_FORBIDDEN`) | `lock_person` | "Bu sayfayı görme izniniz yok." | "Bu sayfa hesabınızın erişebileceği sayfalardan biri değil." | "Bugün'e dön" (uzman ve yönetici için "Panele dön", İP-14) |
+| İzin yok (403, `ERR_FORBIDDEN`) | `lock_person` | "Bu sayfayı görme izniniz yok." | "Bu sayfa hesabınızın erişebileceği sayfalardan biri değil." | "Bugün'e dön" (uzman ve yönetici için panel kabuğunda "Panele dön" → rolün açılış sayfası, bu belge § 13) |
 
 ### 12.2 Çerçeveler
 
@@ -575,7 +614,217 @@ söylemek. Kurallar: K-12 (ağrı ve zorluk zorunlu, not ≤ 500), K-13 (eşik �
 
 **GE-2b · İzin yok** — Kullanıcı kabuğu, 403 blok (kullanıcı panel adresini açmış).
 
-## 13. Geçişler
+## 13. Panel kabuğu (uzman, yönetici)
+
+**Görev:** Uzman ve yöneticinin uzun oturumda listeler, kayıtlar ve onaylar arasında dolaşması (an: masaüstü, uzun
+oturum). Kurallar: K-2 (rol kontrolü), K-19 (panelde kullanıcı adı, e-posta, doğum tarihi yok), KAPSAM § 9.3-9.4.
+
+- **Kenar menü (§ 7.17), 56 em ve üstü:** yazı-logo "FizyoPlan" · menü · en altta "Uzman · Dr. Fzt. Elif Kara" (ya da
+  "Yönetici · Kerem Aydın") ve "Çıkış yap" (`logout`).
+  - Uzman: **Planlar** `assignment` · **Egzersizler** `directions_run` · **Klinik kurallar** `rule` (başlıksız).
+  - Yönetici: "Yönetim" başlığı altında **Genel bakış** `dashboard` · **Kullanıcılar** `group` · **Giriş kayıtları**
+    `history` · **İstatistik** `monitoring`; "İçerik" başlığı altında uzmanın üç öğesi.
+- **56 em altında:** üstte 64 çubuk, solda "FizyoPlan", sağda "Menü"; panel aynı öğeleri alt alta, en altta ayırıcı,
+  ad ve rol, "Çıkış yap".
+- Seçili öğe sayfanın bölümüdür: Egzersizler, egzersiz ayrıntısı ve formunda "Egzersizler".
+- **Açılış:** uzman Planlar (XP-1, İP-14), yönetici Genel bakış (AD-1, İP-32); bunlar menünün ilk öğesidir.
+- K-28 şeridi panelde yok. Yazı-logo rolün açılış sayfasına gider.
+- **Her sayfada (bu belge § 1.4 gibi):** yükleniyor iskeleti, bağlantı / sunucu hatası kutusu (GE-1b, GE-1c) içeriğin
+  yerinde, kabuk durur; oturum dolunca AU-2d; yetkisiz sayfada (uzman bir yönetici sayfasını açarsa) GE-2b bloğu panel
+  kabuğunda, düğmesi "Panele dön". Panel sayfaları da 375'te yatay kaymaz (tablo kart listesine döner).
+- **Dokununca:** "Çıkış yap" → oturum kapanır, AU-2a (bildirim "Çıkış yaptınız."). Henüz tasarlanmamış öğeler:
+  Planlar, Klinik kurallar (İP-14); yönetim sayfaları (İP-32).
+- Metin kuralı (panel): tarih yılla birlikte "26 Şubat 2027"; sürüm "Sürüm 2" (tabloda "Sürüm" sütununda yalnız sayı).
+
+## 14. XP-3 · Egzersizler (liste kalıbı)
+
+**Görev:** Kütüphanedeki egzersizleri bulmak, onay bekleyenleri ayırmak ve bir egzersizi açmak (an: uzman paneli,
+masaüstü). Kurallar: K-16 (onay yalnız uzmanda), KAPSAM § 7 ("uzman onayı bekliyor"). Bu sayfa **liste kalıbıdır**:
+Planlar, Klinik kurallar, Kullanıcılar ve Giriş kayıtları aynı düzenle çizilir (İP-14, İP-32).
+
+### 14.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | bu belge § 13 | Egzersizler seçili |
+| 2 | Başlık | § 7.3, `h1` | "Egzersizler"; açıklama "128 egzersiz · 3'ü onay bekliyor"; sağda (telefonda altında) ana düğme "Yeni egzersiz" (`add`) |
+| 3 | Filtre çubuğu | § 7.19 | arama "Egzersiz ara" (ada göre) · açılır liste "Bölge: Tümü" (Tümü, Bel, Boyun, Omuz, Diz) · "Zorluk: Tümü" (Tümü, Kolay, Orta, Zor) · çipler "Tümü" / "Onay bekleyen · 3" / "Onaylı" (etiket "Onay durumu") · "Filtreleri temizle" (yalnız filtre varken) |
+| 4 | Tablo | § 7.18 | sütunlar Ad · Bölge · Zorluk · Onay · Sürüm (sağa yaslı) · Güncellendi; varsayılan ada göre A → Z; Ad ve Güncellendi sıralanabilir |
+| 5 | Sayfalama | § 7.20 | "1–20 / 128 egzersiz" · 1 2 3 … 7 |
+
+- 44 em altında tablo kart listesine döner: ad bağlantısı, "Bel · Orta · Sürüm 2", altında onay rozeti.
+- Onay rozeti: "Onaylı" (`verified`) ya da "Uzman onayı bekliyor" (`pending`), § 2.3.
+- Arama yazarken kısa bir duraksamadan sonra (0,3 sn) tablo güncellenir; arama düğmesi yok. Filtre değişince sayfa
+  1'e döner ve adres çubuğuna yazılır (§ 7.19).
+- Yönetici aynı sayfayı görür (onay filtresi dahil); farkı yalnız ayrıntı sayfasında (bu belge § 15).
+- **Dokununca:** ad → o egzersizin ayrıntısı (XP-7) · "Yeni egzersiz" → XP-4b · çip, liste, arama → tablo süzülür ·
+  sütun başlığı → sıralama değişir (yeniden basınca ters) · sayfa numarası → o sayfa.
+- **Erişilebilirlik:** tablo `<caption>` gizli "Egzersizler, ada göre sıralı"; sıralı sütunda `aria-sort`; çipler
+  `aria-pressed`; süzülünce sonuç sayısı `aria-live="polite"` ile okunur ("3 egzersiz").
+
+### 14.2 Çerçeveler
+
+**XP-3a · Liste** (uzman) — Düzen § 14.1, filtre yok ("Tümü" seçili); tablo § 1.1'deki 20 satır; ikinci satır
+üzerine gelinmiş görünümde.
+
+**XP-3b · Onay bekleyenler** — "Onay bekleyen · 3" çipi seçili; tablo üç satır: Boyun izometrik güçlendirme, Duvarda
+omuz kaydırma, Kapı aralığında göğüs esnetme; sayfalama "1–3 / 3 egzersiz", sayfa numarası yok; "Filtreleri temizle"
+görünür.
+
+**XP-3c · Sonuç yok** — Arama "kalça", Bölge "Boyun". Tablonun yerinde boş blok (§ 7.21) `search_off`: "Bu filtrelere
+uyan egzersiz yok." · "Aramayı ya da filtreleri değiştirip tekrar deneyin." · "Filtreleri temizle" (çerçeveli).
+Sayfalama yok.
+
+**XP-3d · Kütüphane boş** (ilk kurulum) — Açıklama satırı yok, filtre çubuğu ve başlıktaki "Yeni egzersiz" yok. Boş
+blok `directions_run`: "Henüz egzersiz yok." · "İlk egzersizi ekleyin; uzman onayladıktan sonra planlara girer." ·
+"Yeni egzersiz" (ana) → XP-4b.
+
+**XP-3e · Yükleniyor** — Başlık ve filtre çubuğu hazır; tablo yerinde başlık satırı ve 6 satır iskelet (telefonda 4
+kart iskeleti).
+
+**XP-3f · Bağlantı hatası** — Başlık ve filtre çubuğu durur; tablo yerinde GE-1b kutusu ("Bağlantı kurulamadı." …
+"Tekrar dene").
+
+## 15. XP-7 · Egzersiz ayrıntısı (ayrıntı kalıbı)
+
+**Görev:** Uzmanın bir egzersizi olduğu gibi (kullanıcının göreceği hâliyle) okuyup onaylaması ya da onayını
+kaldırması; düzenlemeye geçmek (an: uzman paneli). Kurallar: K-16 (onay yalnız uzman, onaylayan ve tarih saklanır,
+düzenlenen onaylı egzersiz yeni sürüm olarak onay bekler), K-17 (onay kalkınca aktif planlarda kilit). Bu sayfa
+**ayrıntı kalıbıdır**: Plan inceleme (XP-2) ve yönetim ayrıntıları aynı düzenle çizilir (İP-14, İP-32).
+Sayfa KAPSAM § 9.3'e İP-03'te eklendi (Fehmi, 6 Ara 2026).
+
+### 15.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | bu belge § 13 | Egzersizler seçili |
+| 2 | Geri bağlantısı | § 7.3 | "Egzersizler" → XP-3 (filtreler adresten geri gelir) |
+| 3 | Ayrıntı başlığı | § 7.27 | ad (`h1`) + onay rozeti; açıklama "Bel · Orta · Sürüm 2"; eylemler (aşağıda) |
+| 4 | Durum kutusu (varsa) | § 7.7 | onay bekleyen sürümde `warning` kutusu |
+| 5 | Sol sütun | — | açıklama (`bodyLarge`, satır en çok 680) · video (§ 7.22, oynatma denetimiyle) · "Nasıl yapılır?" (`h2`) + numaralı adımlar |
+| 6 | Sağ sütun: "Bilgiler" kartı | § 7.26 salt okunur | Bölge · Zorluk · Ölçü (Tekrar / Süre) · Set sayısı "2 – 3" · Tekrar "8 – 15" (ya da Süre "20 – 40 sn") · Uygun olmadığı rahatsızlıklar |
+| 7 | Sağ sütun: "Onay ve sürüm" kartı | § 7.26 salt okunur | Onay durumu · Onaylayan · Onay tarihi · Sürüm · Aktif planlarda ("14 plan") |
+
+- 56 em altında tek sütun: başlık, durum kutusu, sol sütunun içeriği, sonra iki kart.
+- **Eylemler (rol ve duruma göre):**
+
+| Rol | Onaylı | Onay bekliyor |
+|-----|--------|---------------|
+| Uzman | "Düzenle" (çerçeveli, `edit`) · "Onayı kaldır" (çerçeveli) | "Onayla" (ana, `verified`) · "Düzenle" (çerçeveli) |
+| Yönetici | "Düzenle" | "Düzenle"; durum kutusunda ek cümle "Onaylamayı yalnız uzman yapabilir." |
+
+- **Dokununca:** "Düzenle" → XP-4a · "Onayla" → onaylanır, XP-7d · "Onayı kaldır" → XP-7c · video "Durdur" / "Oynat".
+- **Onayı kaldırınca** (XP-7c'de "Onayı kaldır"): bildirim "Onay kaldırıldı."; rozet "Uzman onayı bekliyor"; `warning`
+  kutusu **"Bu egzersizin onayı kaldırıldı."** "Yeni planlara girmez; 14 aktif planda kilitli. Yeniden onayladığınızda
+  kilit kalkar." Eylemler onay bekleyen sütunundaki gibi (ayrı çerçeve yok).
+- **Olmayan kayıt** (silinmiş adres): GE-2a bloğu panel kabuğunda, düğme "Egzersizlere dön".
+- **Erişilebilirlik:** sayfa açılınca odak `h1`'de; "Onayla" ya da "Onayı kaldır"dan sonra basılan düğme kaybolduğu
+  için odak `h1`'e gider; bildirim `role="status"` ile okunur.
+
+### 15.2 Çerçeveler
+
+**XP-7a · Onaylı egzersiz** (uzman, Köprü kurma) — Rozet "Onaylı"; açıklama "Bel · Orta · Sürüm 2"; eylemler "Düzenle",
+"Onayı kaldır". Bilgiler: Bölge Bel · Zorluk Orta · Ölçü Tekrar · Set sayısı 2 – 3 · Tekrar 8 – 15 · Uygun olmadığı
+rahatsızlıklar Bel fıtığı. Onay ve sürüm: Onaylı · Dr. Fzt. Elif Kara · 26 Şubat 2027 · Sürüm 2 · 14 plan.
+
+**XP-7b · Onay bekleyen sürüm** (uzman, Duvarda omuz kaydırma) — Rozet "Uzman onayı bekliyor"; açıklama "Omuz · Kolay
+· Sürüm 4"; `warning` kutusu (`pending`): **"Bu sürüm uzman onayı bekliyor."** "Onaylanana kadar bu egzersiz yeni
+planlara girmez. 5 aktif plan onaylı 3. sürümle sürüyor." Eylemler "Onayla" (ana), "Düzenle". Onay ve sürüm: Onay
+bekliyor · Son onaylı sürüm "3 · Dr. Fzt. Elif Kara · 2 Mart 2027" · Sürüm 4 · Aktif planlarda "5 plan (3. sürüm)".
+Uygun olmadığı rahatsızlıklar "Yok".
+
+**XP-7c · "Onayı kaldır" penceresi** — § 7.15 pencere, XP-7a'nın üstünde. Başlık "Onayı kaldırmak istiyor musunuz?"
+Metin: "Köprü kurma yeni planlara girmez ve 14 aktif planda kilitlenir: kullanıcılar "Bu egzersiz uzman incelemesinde,
+şimdilik yapmayın." uyarısını görür ve egzersizi işaretleyemez. Yeniden onayladığınızda kilit kalkar." Eylemler
+"Vazgeç" (metin, önce odaklanır) · "Onayı kaldır" (ana).
+
+**XP-7d · Onaylandıktan sonra** (XP-7b'de "Onayla") — Bildirim "Egzersiz onaylandı."; rozet "Onaylı"; durum kutusu
+yok; eylemler "Düzenle", "Onayı kaldır". Onay ve sürüm: Onaylı · Dr. Fzt. Elif Kara · 7 Nisan 2027 · Sürüm 4 · Aktif
+planlarda "5 plan (3. sürüm)" (planlar kendi sürümünü korur, K-16).
+
+**XP-7e · Yönetici görünümü** (Kerem Aydın, Duvarda omuz kaydırma) — Yönetici menüsü (Egzersizler seçili). XP-7b ile
+aynı; kutunun metni sonunda "Onaylamayı yalnız uzman yapabilir."; tek eylem "Düzenle" (çerçeveli).
+
+**XP-7f · Yükleniyor** — Geri bağlantısı hazır; başlık iki çizgi, video (16:9), dört satır ve iki kart şeklinde
+iskelet.
+
+## 16. XP-4 · Egzersiz formu (form kalıbı)
+
+**Görev:** Yeni egzersiz eklemek ya da var olanı düzenlemek; kaydetmenin onayı ve planları nasıl etkilediğini önceden
+söylemek (an: uzman paneli, uzun form). Kurallar: K-16 (her kayıt sürümü 1 artırır; yeni ya da düzenlenen egzersiz onay
+bekler; mevcut planlar kendi sürümünü korur), KAPSAM § 6 (ad ≤ 100, açıklama ≤ 2000), K-8 (doz sınırları klinik
+filtrenin sınırlarıdır). Bu sayfa **form kalıbıdır**: Klinik kural formu (XP-6) ve uzman hesabı (AD-3) aynı düzenle
+çizilir (İP-14, İP-32).
+
+### 16.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | bu belge § 13 | Egzersizler seçili |
+| 2 | Geri bağlantısı | § 7.3 | düzenlemede "Köprü kurma" → XP-7a; eklemede "Egzersizler" → XP-3a |
+| 3 | Başlık | § 7.3 | "Egzersizi düzenle" + açıklama "Köprü kurma · Sürüm 2" / "Yeni egzersiz" |
+| 4 | Durum kutusu | § 7.7 | düzenlemede `warning`, eklemede bilgi (aşağıda) |
+| 5 | Hata özeti (hatada) | § 7.8 | "N alanı düzeltin:" + bağlantılar |
+| 6 | Bölüm "Temel bilgiler" | § 7.28 | Ad (metin) · Bölge (açılır liste: Seçin, Bel, Boyun, Omuz, Diz) · Zorluk (segment Kolay / Orta / Zor) · Açıklama (çok satırlı, sayaç "0 / 2000") |
+| 7 | Bölüm "Nasıl yapılır?" | § 7.28 | Adımlar (çok satırlı, en az 6 satır yüksekliği); yardım "Her adımı ayrı satıra yazın; kullanıcı numaralı liste olarak görür." |
+| 8 | Bölüm "Video" | § 7.28 + § 7.22 | Video adresi (zorunlu, `type=url`; KAPSAM § 6, Fehmi, 6 Ara 2026); yardım "Videonun https:// ile başlayan adresi. Videosuz egzersiz kaydedilemez."; altında "Önizleme" (`labelLarge`) ve video çerçevesi; adres boşsa önizleme yerinde `videocam_off` "Video eklenmedi." |
+| 9 | Bölüm "Doz sınırları" | § 7.28 | yardım "Plan bu sınırların dışına çıkamaz."; Ölçü (segment Tekrar / Süre) · Set sayısı (§ 7.8 sayı aralığı) · Tekrar (sayı aralığı) ya da Süre (sayı aralığı, birim "sn") |
+| 10 | Bölüm "Uygun olmadığı rahatsızlıklar" | § 7.28 + § 7.9 | yardım "Bu rahatsızlıklardan birini seçen kullanıcının planına girmez."; onay kutuları uzman listesinden (taslak: Bel fıtığı, Boyun fıtığı, Kemik erimesi (osteoporoz), Romatoid artrit) + ayırıcı + "Hiçbiri" |
+| 11 | Eylemler | § 7.28 | "Vazgeç" (metin) · "Kaydet" (ana) |
+
+- **Durum kutusu metinleri:**
+  - Düzenleme, onaylı egzersiz (`warning`, `info`): **"Kaydedince 3. sürüm oluşur ve uzman onayı bekler."** "Onaylanana
+    kadar bu egzersiz yeni planlara girmez; 14 aktif plan şimdiki 2. sürümle devam eder." (KAPSAM K-16, Fehmi, 6 Ara
+    2026)
+  - Düzenleme, zaten onay bekleyen egzersiz (`warning`, `info`): **"Kaydedince 5. sürüm oluşur."** "Egzersiz onay
+    beklemeye devam eder."
+  - Yeni egzersiz (bilgi, `info`): **"Kaydedince egzersiz uzman onayı bekler."** "Onaylanana kadar hiçbir plana girmez."
+- Ölçü "Süre" seçilince "Tekrar" aralığı gizlenir, "Süre" aralığı görünür (yazılan değerler durur).
+- "Hiçbiri" seçilince diğer kutular kalkar; başka kutu seçilince "Hiçbiri" kalkar (SV-1 ile aynı).
+- **Dokununca:** "Kaydet" → doğrular; hata yoksa XP-4e, sonra ayrıntı sayfası: onaylı egzersiz düzenlendiyse onay
+  bekleyen sürüm (XP-7b kalıbı) ve bildirim "Kaydedildi. Yeni sürüm uzman onayı bekliyor."; yeni egzersizde aynı kalıp
+  ve bildirim "Egzersiz eklendi. Uzman onayı bekliyor." · "Vazgeç", geri bağlantısı, menü → form değiştiyse XP-4d,
+  değişmediyse doğrudan geri.
+- **Hata metinleri** (alanın altında ve özette aynı):
+
+| Alan | Durum | Metin |
+|------|-------|-------|
+| Ad | boş / 100'den uzun | "Egzersizin adını yazın." / "Ad en çok 100 karakter olabilir." |
+| Bölge | seçilmedi | "Bir bölge seçin." |
+| Zorluk | seçilmedi | "Zorluğu seçin." |
+| Açıklama | boş / 2000'den uzun | "Kısa bir açıklama yazın." / "Açıklama en çok 2000 karakter olabilir." |
+| Adımlar | boş | "En az bir adım yazın." |
+| Video adresi | boş / https değil | "Video adresini yazın." / "Video adresi https:// ile başlamalı." |
+| Set, tekrar, süre aralığı | boş | "En az ve en çok değeri yazın." |
+| Set, tekrar, süre aralığı | tam sayı değil ya da 0 | "0'dan büyük bir tam sayı yazın." |
+| Set, tekrar, süre aralığı | en az > en çok | "En az değer en çok değerden büyük olamaz." |
+| Uygun olmadığı rahatsızlıklar | hiçbiri seçilmedi | "Birini seçin; yoksa "Hiçbiri"ni seçin." |
+| — | bağlantı / sunucu | özetin yerinde GE-1b / GE-1c metni; yazılanlar durur |
+
+- **Erişilebilirlik:** her bölüm `<section aria-labelledby>` başlığıyla; Zorluk, Ölçü ve sayı aralıkları `<fieldset>`;
+  önizleme videosu `aria-label` "Önizleme: Köprü kurma videosu".
+
+### 16.2 Çerçeveler
+
+**XP-4a · Onaylı egzersizi düzenle** (Köprü kurma) — Geri "Köprü kurma"; başlık "Egzersizi düzenle", açıklama "Köprü
+kurma · Sürüm 2"; düzenleme `warning` kutusu; alanlar § 1.1'deki değerlerle dolu (Açıklama "65 / 2000"); Ölçü
+"Tekrar"; Set 2 – 3, Tekrar 8 – 15; "Bel fıtığı" seçili. Önizlemede video.
+
+**XP-4b · Yeni egzersiz** — Geri "Egzersizler"; başlık "Yeni egzersiz"; bilgi kutusu; alanlar boş, Bölge "Seçin",
+Zorluk seçimsiz, Ölçü "Tekrar", önizleme "Video eklenmedi.", hiçbir kutu seçili değil.
+
+**XP-4c · Hata özeti** (yeni egzersiz, "Kaydet"e basılmış; odak özette) — Özet "3 alanı düzeltin:" · "Ad" · "Video
+adresi" · "Set sayısı". Ad boş → "Egzersizin adını yazın."; Bölge Omuz, Zorluk Kolay, açıklama ve adımlar dolu; Video
+adresi `video.ornek.com/omuz.mp4` → "Video adresi https:// ile başlamalı."; Set 3 – 2 → "En az değer en çok değerden
+büyük olamaz." (iki kutu da kırmızı); Tekrar 10 – 15; "Hiçbiri" seçili.
+
+**XP-4d · Kaydetmeden çık penceresi** — XP-4a'da adımlar değiştirilmiş, geri bağlantısına basılmış. § 7.28 penceresi:
+"Değişiklikler kaydedilmedi" · "Çıkarsanız bu sayfada yazdıklarınız silinir." · "Sayfada kal" (çerçeveli, önce
+odaklanır) · "Kaydetmeden çık" (tehlikeli) → XP-7a.
+
+**XP-4e · Kaydediliyor** — XP-4a; "Kaydet" yerinde gösterge + "Kaydediliyor…", ikinci basış engelli, "Vazgeç" pasif.
+
+## 17. Geçişler
 
 | Nereden | Ne | Nereye |
 |---------|----|--------|
@@ -583,6 +832,7 @@ söylemek. Kurallar: K-12 (ağrı ve zorluk zorunlu, not ≤ 500), K-13 (eşik �
 | AU-1 | "Aydınlatma metnini okuyun" | AU-1c |
 | AU-1 ↔ AU-2 | "Giriş yap" / "Kayıt ol" | AU-2a / AU-1a |
 | AU-2 | "Giriş yap" (doğru, kullanıcı) | TD-1 (ya da oturumu düşen sayfa) |
+| AU-2 | "Giriş yap" (doğru, uzman / yönetici) | XP-1 Planlar (İP-14) / AD-1 Genel bakış (İP-32) |
 | TD-1b | "Anketi doldur" | SV-1a |
 | SV-1 | "İleri" … "Kaydet" | SV-1a → … → SV-1g → TD-1c |
 | TD-1c, TD-1i | "Plan oluştur" / "Yeni plan oluştur" | PL-1a |
@@ -596,15 +846,29 @@ söylemek. Kurallar: K-12 (ağrı ve zorluk zorunlu, not ≤ 500), K-13 (eşik �
 | EX-2 | "Kaydet" | TD-1f (eşik altı) · TD-1e (eşik aşıldı) |
 | EX-1 | "Bugün" geri bağlantısı | TD-1 |
 | Herhangi bir sayfa | oturum doldu | AU-2d |
-| Henüz tasarlanmamış hedefler | Dokun | Planım, "Planımın tamamı", PL-6 "Ne yapmalıyım?", İlerleme (İP-22) · Profil, profil dairesi, "Şifremi unuttum", yeni şifre (İP-31) · tanıtım sayfası (İP-37) · panel (İP-14) |
+| Panel | "Çıkış yap" | AU-2a |
+| XP-3 | egzersiz adı | XP-7a (Köprü kurma) · XP-7b (Duvarda omuz kaydırma) |
+| XP-3a | "Onay bekleyen" çipi | XP-3b |
+| XP-3, XP-3d | "Yeni egzersiz" | XP-4b |
+| XP-7a | "Düzenle" / "Onayı kaldır" | XP-4a / XP-7c → XP-7a (onay kaldırılmış hâli, § 15.1) |
+| XP-7b | "Onayla" | XP-7d |
+| XP-7 | "Egzersizler" geri bağlantısı | XP-3a |
+| XP-4 | "Kaydet" (doğru) | XP-4e → XP-7 onay bekleyen sürüm (XP-7b kalıbı) |
+| XP-4 (değişiklik var) | "Vazgeç", geri bağlantısı, menü | XP-4d → "Kaydetmeden çık" → XP-7a / XP-3a |
+| Henüz tasarlanmamış hedefler | Dokun | Planım, "Planımın tamamı", PL-6 "Ne yapmalıyım?", İlerleme (İP-22) · Profil, profil dairesi, "Şifremi unuttum", yeni şifre (İP-31) · tanıtım sayfası (İP-37) · panelde Planlar, Klinik kurallar (İP-14) · yönetim sayfaları (İP-32) |
 
-## 14. Sonraya kalanlar
+## 18. Sonraya kalanlar
 
 - Kilitli egzersiz (K-17) TD-1 ve EX-1'de, PL-5 Planım, PL-6 askı ve yeniden değerlendirme, "Yeniden değerlendiriliyor"
   durumu, PR-1 İlerleme → İP-22.
 - ST-1 Profil (Çıkış yap burada), ST-2 Ayarlar (tema, yazı boyutu), AU-3/4/5 şifre sayfaları, TD-1i'ye SUS teklifi → İP-31.
 - LA-1 Tanıtım (giriş yapılmamış üst çubuğun yazı-logosu buraya gider), aydınlatma metninin son hâli (AU-1c) → İP-37.
-- Panel kabuğu ve uzman/yönetici girişinden sonraki sayfa → İP-03 / İP-14.
+- Panel sayfaları bu kalıplarla: XP-1 Planlar, XP-2 Plan inceleme, XP-5 / XP-6 Klinik kurallar; egzersiz sayfalarının
+  son hâli bu örnekten başlar → İP-14. Yönetim sayfaları AD-1 … AD-5 → İP-32.
+- Aynı egzersizi iki kişi aynı anda düzenlerse (sürüm çakışması) ne olacağı → İP-15a (sunucu sürümü karşılaştırır;
+  metin İP-14'te).
+- B planına geçilirse (KAPSAM § 2: video yerine resim + metin) video alanı, egzersiz formu ve EX-1 yeniden tasarlanır;
+  önce KAPSAM § 6'daki "video zorunlu" kuralı değişir → İP-20.
 - "Yakın zamanda ameliyat" sorusunun süresi (ör. son 6 ay) uzmanla belirlenir; belirlenince soru metnine ve KAPSAM
   § 6'ya yazılır → İP-19.
 - Kronik rahatsızlık ve belirti listeleri taslaktır (KAPSAM § 7); son hâlleri → İP-19.
