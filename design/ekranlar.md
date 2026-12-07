@@ -357,7 +357,7 @@ Kurallar: K-3 (alanlar, alan alan hata, yaş doğum tarihinden), KAPSAM § 6, K-
 
 | Adım | Başlık (`h2`) | Alanlar | Hata metni |
 |------|---------------|---------|------------|
-| 1 Vücut | "Vücut bilgileriniz" | Yaş (pasif, "52", yardım "Doğum tarihinizden hesaplanır.") · Boy (birim "cm") · Kilo (birim "kg"); rakam klavyesi | "Boyunuzu yazın." / "Boy 100 ile 250 cm arasında olmalı." · "Kilonuzu yazın." / "Kilo 30 ile 300 kg arasında olmalı." |
+| 1 Vücut | "Vücut bilgileriniz" | Yaş (pasif, "52", yardım "Doğum tarihinizden hesaplanır.") · Boy (birim "cm") · Kilo (birim "kg", bir ondalık olabilir: "72,5"); rakam klavyesi (kiloda ondalık klavye) | "Boyunuzu yazın." / "Boy 100 ile 250 cm arasında olmalı." / "Boyunuzu tam sayı olarak yazın." · "Kilonuzu yazın." / "Kilo 30 ile 300 kg arasında olmalı." / "Kiloyu en çok bir ondalıkla yazın." |
 | 2 Aktivite | "Gün içinde ne kadar hareketlisiniz?" | 3 seçim kartı (§ 7.9): "Az hareketli" – "Günün çoğu oturarak geçiyor." · "Orta" – "Haftada 1-3 gün yürüyüş ya da spor." · "Çok hareketli" – "Haftada 4 gün ve üstü spor." | "Birini seçin." |
 | 3 Ağrı bölgesi | "Ağrınız nerede?" | § 7.11 silüet + liste Boyun · Omuz · Bel · Diz; yardım "Birden fazla seçebilirsiniz." | "En az bir bölge seçin." |
 | 4 Kronik | "Kronik bir rahatsızlığınız var mı?" | yardım "Doktorunuzun koyduğu bir tanı varsa seçin."; onay kutuları (uzman listesinden; taslak: "Bel fıtığı", "Boyun fıtığı", "Kemik erimesi (osteoporoz)", "Romatoid artrit") + ayırıcı + "Hiçbiri" | "Birini seçin; yoksa "Hiçbiri"ni seçin." |
@@ -366,6 +366,8 @@ Kurallar: K-3 (alanlar, alan alan hata, yaş doğum tarihinden), KAPSAM § 6, K-
 
 - "Hiçbiri" seçilince listedeki diğer kutular kalkar; başka bir kutu seçilince "Hiçbiri" kalkar.
 - Liste yüklenemezse (uzman listeleri sunucudan gelir) adımın yerinde GE-1b/c kutusu.
+- Güncellemede son anketteki bir madde uzman listesinden kalkmışsa o cevap düşer; soruda başka cevap kalmadıysa özet
+  satırında "Cevaplanmadı" yazar ve "Kaydet" o adımı açar (Fehmi, 2026-12-07).
 - **Erişilebilirlik:** her adım bir `<fieldset>`; adım değişince odak `h2`'ye gider ve "Adım 3 / 6" okunur.
 
 ### 5.2 Çerçeveler
