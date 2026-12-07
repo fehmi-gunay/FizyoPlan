@@ -7,7 +7,14 @@
 //                    constraint: { setsMin?, setsMax?, repsMin?, repsMax?, durationMin?, durationMax? }
 //
 // A rule that does not match its shape is "malformed": callers treat it as unreadable and fail on the safe side.
-import type { ClinicalRule } from './types.js';
+import {
+  ACTIVITY_LEVELS,
+  PAIN_REGIONS,
+  type ActivityLevel,
+  type ClinicalRule,
+  type ExerciseLimits,
+  type PainRegion,
+} from './types.js';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -18,4 +25,60 @@ export function parseRedFlagRule(rule: ClinicalRule): string | null {
   if (!isRecord(rule.condition)) return null;
   const symptom = rule.condition['symptom'];
   return typeof symptom === 'string' && symptom.length > 0 ? symptom : null;
+}
+
+export interface IntensityLimitRule {
+  /** Every key that is present must match; an empty condition applies to everyone. */
+  condition: { region?: PainRegion; condition?: string; activityLevel?: ActivityLevel };
+  /** Only the limits the rule sets; they can only tighten the exercise limits. */
+  constraint: Partial<ExerciseLimits>;
+}
+
+const LIMIT_KEYS = ['setsMin', 'setsMax', 'repsMin', 'repsMax', 'durationMin', 'durationMax'] as const;
+const CONDITION_KEYS = ['region', 'condition', 'activityLevel'];
+
+/** The parsed `intensity_limit` rule, or null when the rule is malformed. */
+export function parseIntensityLimitRule(rule: ClinicalRule): IntensityLimitRule | null {
+  if (!isRecord(rule.condition) || !isRecord(rule.constraint)) return null;
+  const { condition, constraint } = rule;
+  if (Object.keys(condition).some((key) => !CONDITION_KEYS.includes(key))) return null;
+  if (Object.keys(constraint).some((key) => !(LIMIT_KEYS as readonly string[]).includes(key))) return null;
+
+  const parsedCondition: IntensityLimitRule['condition'] = {};
+  const region = condition['region'];
+  if (region !== undefined) {
+    if (!(PAIN_REGIONS as readonly unknown[]).includes(region)) return null;
+    parsedCondition.region = region as PainRegion;
+  }
+  const chronic = condition['condition'];
+  if (chronic !== undefined) {
+    if (typeof chronic !== 'string' || chronic.length === 0) return null;
+    parsedCondition.condition = chronic;
+  }
+  const activityLevel = condition['activityLevel'];
+  if (activityLevel !== undefined) {
+    if (!(ACTIVITY_LEVELS as readonly unknown[]).includes(activityLevel)) return null;
+    parsedCondition.activityLevel = activityLevel as ActivityLevel;
+  }
+
+  const parsedConstraint: Partial<ExerciseLimits> = {};
+  for (const key of LIMIT_KEYS) {
+    const value = constraint[key];
+    if (value === undefined) continue;
+    if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+    parsedConstraint[key] = value;
+  }
+  return { condition: parsedCondition, constraint: parsedConstraint };
+}
+
+/** All `intensity_limit` rules parsed, or null when any of them is malformed. */
+export function parseIntensityLimitRules(rules: readonly ClinicalRule[]): IntensityLimitRule[] | null {
+  const parsed: IntensityLimitRule[] = [];
+  for (const rule of rules) {
+    if (rule.type !== 'intensity_limit') continue;
+    const one = parseIntensityLimitRule(rule);
+    if (one === null) return null;
+    parsed.push(one);
+  }
+  return parsed;
 }
