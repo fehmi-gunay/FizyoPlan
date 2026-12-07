@@ -6,7 +6,14 @@
 //   intensity_limit  condition: { region?, condition?, activityLevel? }
 //                    constraint: { setsMin?, setsMax?, repsMin?, repsMax?, durationMin?, durationMax? }
 //
+// Matching rule for every list key (red flags, chronic conditions, contraindications, regions, activity levels): both
+// sides are compared after Unicode NFC, trimming and lower-casing (normalize.ts). "Groin_Numbness " equals
+// "groin_numbness".
+// Thresholds: θa and θz are whole numbers 0-10; anything else makes the rule malformed. If several threshold rules
+// share the highest version, the stricter (smaller) value of each θ is used.
+//
 // A rule that does not match its shape is "malformed": callers treat it as unreadable and fail on the safe side.
+import { normalizeKey } from './normalize.js';
 import {
   ACTIVITY_LEVELS,
   PAIN_REGIONS,
@@ -47,18 +54,20 @@ export function parseIntensityLimitRule(rule: ClinicalRule): IntensityLimitRule 
   const parsedCondition: IntensityLimitRule['condition'] = {};
   const region = condition['region'];
   if (region !== undefined) {
-    if (!(PAIN_REGIONS as readonly unknown[]).includes(region)) return null;
-    parsedCondition.region = region as PainRegion;
+    if (typeof region !== 'string' || !(PAIN_REGIONS as readonly string[]).includes(normalizeKey(region))) return null;
+    parsedCondition.region = normalizeKey(region) as PainRegion;
   }
   const chronic = condition['condition'];
   if (chronic !== undefined) {
-    if (typeof chronic !== 'string' || chronic.length === 0) return null;
+    if (typeof chronic !== 'string' || normalizeKey(chronic).length === 0) return null;
     parsedCondition.condition = chronic;
   }
   const activityLevel = condition['activityLevel'];
   if (activityLevel !== undefined) {
-    if (!(ACTIVITY_LEVELS as readonly unknown[]).includes(activityLevel)) return null;
-    parsedCondition.activityLevel = activityLevel as ActivityLevel;
+    if (typeof activityLevel !== 'string' || !(ACTIVITY_LEVELS as readonly string[]).includes(normalizeKey(activityLevel))) {
+      return null;
+    }
+    parsedCondition.activityLevel = normalizeKey(activityLevel) as ActivityLevel;
   }
 
   const parsedConstraint: Partial<ExerciseLimits> = {};
@@ -90,17 +99,29 @@ export interface Thresholds {
   difficultyThreshold: number;
 }
 
+function isScoreThreshold(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 10;
+}
+
 /**
- * θa and θz from the `threshold` rule with the highest version, or null when there is none or it is malformed.
- * DECISION: if the newest rule is malformed we do not fall back to an older version (it may be the unsafe one).
+ * θa and θz from the `threshold` rule(s) with the highest version, or null when there is none or one of them is
+ * malformed (θ not a whole number 0-10).
+ * DECISION: if the newest rule is malformed we do not fall back to an older version (it may be the unsafe one); if
+ * several rules share the highest version, the stricter (smaller) value of each θ wins.
  */
 export function readThresholds(rules: readonly ClinicalRule[] | null | undefined): Thresholds | null {
-  const newest = (rules ?? [])
-    .filter((rule) => rule.type === 'threshold')
-    .reduce<ClinicalRule | null>((best, rule) => (best === null || rule.version > best.version ? rule : best), null);
-  if (newest === null || !isRecord(newest.constraint)) return null;
-  const { painThreshold, difficultyThreshold } = newest.constraint;
-  if (typeof painThreshold !== 'number' || !Number.isFinite(painThreshold)) return null;
-  if (typeof difficultyThreshold !== 'number' || !Number.isFinite(difficultyThreshold)) return null;
+  const thresholdRules = (rules ?? []).filter((rule) => rule.type === 'threshold');
+  if (thresholdRules.length === 0) return null;
+  const highest = Math.max(...thresholdRules.map((rule) => rule.version));
+  let painThreshold = Infinity;
+  let difficultyThreshold = Infinity;
+  for (const rule of thresholdRules) {
+    if (rule.version !== highest) continue;
+    if (!isRecord(rule.constraint)) return null;
+    const { painThreshold: a, difficultyThreshold: z } = rule.constraint;
+    if (!isScoreThreshold(a) || !isScoreThreshold(z)) return null;
+    painThreshold = Math.min(painThreshold, a);
+    difficultyThreshold = Math.min(difficultyThreshold, z);
+  }
   return { painThreshold, difficultyThreshold };
 }

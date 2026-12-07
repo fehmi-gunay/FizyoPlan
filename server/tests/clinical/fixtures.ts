@@ -64,6 +64,7 @@ export function makePlanExercise(overrides: Partial<PlanExercise> = {}): PlanExe
   return {
     id: 1,
     exerciseId: 1,
+    exerciseVersion: 1,
     week: 1,
     day: 1,
     sets: 2,

@@ -1,12 +1,13 @@
 // KAPSAM § 4.4 K-8: "the limits come from the exercise and any stricter intensity_limit rule". Shared by K-8 and K-14.
+import { includesKey, sameKey } from './normalize.js';
 import type { IntensityLimitRule } from './rule-data.js';
 import type { Exercise, ExerciseLimits, SurveyValues } from './types.js';
 
 function ruleApplies(rule: IntensityLimitRule, exercise: Exercise, survey: SurveyValues): boolean {
   const { region, condition, activityLevel } = rule.condition;
-  if (region !== undefined && region !== exercise.region) return false;
-  if (condition !== undefined && !survey.chronicConditions.includes(condition)) return false;
-  if (activityLevel !== undefined && activityLevel !== survey.activityLevel) return false;
+  if (region !== undefined && !sameKey(region, exercise.region)) return false;
+  if (condition !== undefined && !includesKey(survey.chronicConditions, condition)) return false;
+  if (activityLevel !== undefined && !sameKey(activityLevel, survey.activityLevel)) return false;
   return true;
 }
 

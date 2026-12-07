@@ -43,10 +43,16 @@ export function filterSuggestions(input: FilterInput): FilterResult {
     return { kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'exercises_unreadable' };
   }
 
-  const byId = new Map(exercises.map((exercise) => [exercise.id, exercise]));
+  const byId = new Map<number, Exercise[]>();
+  for (const exercise of exercises) byId.set(exercise.id, [...(byId.get(exercise.id) ?? []), exercise]);
+  const taken = new Set<string>();
   const accepted: Suggestion[] = [];
   for (const suggestion of suggestions) {
-    const exercise = byId.get(suggestion.exerciseId);
+    const matches = byId.get(suggestion.exerciseId) ?? [];
+    // The library holds the current version of each exercise (a new unapproved version has approved = false); the
+    // same id twice is ambiguous data, so the check fails instead of guessing which version applies.
+    if (matches.length > 1) return { kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'exercises_unreadable' };
+    const exercise = matches[0];
     if (exercise === undefined || !isCandidate(exercise, survey)) continue;
     // DECISION: a slot outside week 1-4 / day 1-7 is dropped here too (K-6 checks the schema, K-8 does not say), so
     // nothing outside the 28-day plan can be saved.
@@ -62,6 +68,11 @@ export function filterSuggestions(input: FilterInput): FilterResult {
     }
     const limits = effectiveLimits(exercise, survey, intensityRules);
     if (!withinLimits(suggestion.sets, suggestion.reps, suggestion.durationSeconds, limits)) continue;
+    // DECISION: the same (exercise, week, day) suggested more than once keeps only the first; the rest are dropped.
+    // Otherwise three copies would give three times the maximum sets on one day. K-8 does not say; this is the safe side.
+    const slot = `${suggestion.exerciseId}:${suggestion.week}:${suggestion.day}`;
+    if (taken.has(slot)) continue;
+    taken.add(slot);
     accepted.push(suggestion);
   }
 

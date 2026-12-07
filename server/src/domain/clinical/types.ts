@@ -39,6 +39,8 @@ export interface ExerciseLimits {
   durationMax: number;
 }
 
+// Every edit raises `version` (K-16). A new, unapproved version arrives with approved = false, so it never enters a
+// new plan (K-7, K-8); plans keep the version they were built with (`PlanExercise.exerciseVersion`).
 export interface Exercise extends ExerciseLimits {
   id: number;
   approved: boolean;
@@ -73,6 +75,8 @@ export interface Suggestion {
 export interface PlanExercise {
   id: number;
   exerciseId: number;
+  /** The exercise version the plan was built with (K-16). */
+  exerciseVersion: number;
   week: number;
   day: number;
   sets: number;

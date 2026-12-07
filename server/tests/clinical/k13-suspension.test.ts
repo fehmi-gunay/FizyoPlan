@@ -90,4 +90,34 @@ describe('K-13 suspension (Denklem 2)', () => {
       code: 'ERR_RULE_NOT_FOUND',
     });
   });
+  it.each([
+    ['θa above 10', 70, 9],
+    ['θz above 10', 7, 90],
+    ['negative θa', -1, 9],
+    ['fractional θz', 7, 8.5],
+    ['NaN θa', Number.NaN, 9],
+  ])('K-13 a threshold that is not a whole number 0-10 makes the rule malformed (%s)', (_name, a, z) => {
+    expect(evaluate(10, 10, { rules: [thresholdRule(a, z)] })).toEqual({
+      kind: 'unassessable',
+      reason: 'rule_not_found',
+      code: 'ERR_RULE_NOT_FOUND',
+    });
+  });
+
+  it('K-13 accepts thresholds at 0 and 10', () => {
+    expect(evaluate(0, 0, { rules: [thresholdRule(0, 0)] }).kind).toBe('suspend');
+    expect(evaluate(9, 9, { rules: [thresholdRule(10, 10)] }).kind).toBe('continue');
+  });
+
+  it('K-13 two threshold rules with the same highest version: the stricter (smaller) value of each θ wins', () => {
+    const rulesSame = [thresholdRule(7, 6, 2, 1), thresholdRule(5, 9, 2, 2)];
+    expect(evaluate(5, 0, { rules: rulesSame }).kind).toBe('suspend'); // θa = 5
+    expect(evaluate(0, 6, { rules: rulesSame }).kind).toBe('suspend'); // θz = 6
+    expect(evaluate(4, 5, { rules: rulesSame }).kind).toBe('continue');
+  });
+
+  it('K-13 is unassessable when one of the rules with the highest version is malformed', () => {
+    const broken: ClinicalRule = { id: 3, type: 'threshold', version: 2, condition: {}, constraint: {} };
+    expect(evaluate(10, 10, { rules: [thresholdRule(7, 9, 2, 1), broken] }).kind).toBe('unassessable');
+  });
 });

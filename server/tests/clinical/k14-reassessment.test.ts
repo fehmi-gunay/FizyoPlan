@@ -16,7 +16,7 @@ const exercises = [makeExercise({ id: 1 }), makeExercise({ id: 2 })];
 
 function run(overrides: Partial<ReassessmentInput> = {}) {
   return reassess({
-    planStatus: 'suspended',
+    planStatus: 'under_review',
     survey: makeSurvey(),
     rules,
     exercises,
@@ -28,8 +28,8 @@ function run(overrides: Partial<ReassessmentInput> = {}) {
 
 describe('K-14 reassessment adjustment', () => {
   describe('state and risk', () => {
-    it('K-14 works only from suspended: any other state is ERR_INVALID_STATE', () => {
-      const others: PlanStatus[] = ['pending_approval', 'active', 'under_review', 'completed', 'terminated'];
+    it('K-14 runs only on an under_review plan (suspended -> under_review is set by the caller): any other state is ERR_INVALID_STATE', () => {
+      const others: PlanStatus[] = ['pending_approval', 'active', 'suspended', 'completed', 'terminated'];
       for (const planStatus of others) {
         expect(run({ planStatus })).toEqual({ kind: 'invalid_state', code: 'ERR_INVALID_STATE' });
       }
@@ -237,6 +237,38 @@ describe('K-14 reassessment adjustment', () => {
         code: 'ERR_DB_CONNECTION',
         reason: 'exercises_unreadable',
       });
+    });
+
+    it('K-14 looks the exercise up by id and the version the plan was built with', () => {
+      const v1 = makeExercise({ id: 1, version: 1, setsMin: 1, repsMin: 5, durationMin: 30 });
+      const v2 = makeExercise({ id: 1, version: 2, setsMin: 2, repsMin: 6, durationMin: 40 });
+      const planExercises = [
+        makePlanExercise({ id: 10, exerciseId: 1, exerciseVersion: 1, day: 2, sets: 3, reps: 12, durationSeconds: 100 }),
+      ];
+      const result = run({
+        exercises: [v1, v2],
+        planExercises,
+        latestFeedback: [{ planExerciseId: 10, pain: 9, difficulty: 0 }],
+      });
+      expect(result).toMatchObject({ kind: 'active', updated: [{ id: 10, sets: 1, reps: 5, durationSeconds: 30 }] });
+    });
+
+    it('K-14 fails when the version the plan was built with is missing from the library', () => {
+      const result = run({
+        exercises: [makeExercise({ id: 1, version: 2 })],
+        planExercises: [makePlanExercise({ id: 10, exerciseId: 1, exerciseVersion: 1, day: 2, sets: 3 })],
+        latestFeedback: [{ planExerciseId: 10, pain: 9, difficulty: 0 }],
+      });
+      expect(result).toEqual({ kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'exercises_unreadable' });
+    });
+
+    it('K-14 fails when (exercise id, version) appears twice in the library', () => {
+      const result = run({
+        exercises: [makeExercise({ id: 1, version: 1 }), makeExercise({ id: 1, version: 1 })],
+        planExercises: [makePlanExercise({ id: 10, exerciseId: 1, exerciseVersion: 1, day: 2, sets: 3 })],
+        latestFeedback: [{ planExerciseId: 10, pain: 9, difficulty: 0 }],
+      });
+      expect(result).toEqual({ kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'exercises_unreadable' });
     });
 
     it('K-14 fails with ERR_DB_CONNECTION when an intensity_limit rule is malformed', () => {

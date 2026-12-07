@@ -1,5 +1,7 @@
-// KAPSAM § 4.5 K-14: reassessment adjustment. Only from `suspended`. The plan is `under_review` while this runs
-// (the caller sets it); K-4 runs on the new survey; the AI is not called again.
+// KAPSAM § 4.5 K-14: reassessment adjustment. Contract: the plan must be `under_review` when this runs (KAPSAM:
+// suspended -> under_review, then K-4 runs on the new survey). The CALLER does suspended -> under_review, this
+// function and the saving of its result in ONE transaction; on a `failed` (or `invalid_state`) result the transaction
+// is rolled back so the plan stays `suspended`. The AI is not called again.
 //   eligible   -> for each plan exercise whose feedback crossed a threshold, the remaining days get the minimum
 //                 sets/reps/duration the rules allow; already at the minimum -> removed from the remaining days.
 //                 Plan becomes `active`; if no exercise remains it becomes `terminated`.
@@ -14,7 +16,7 @@ export interface ReassessmentInput {
   /** The survey the user updated before pressing "Yeniden değerlendir". */
   survey: SurveyValues | null;
   rules: readonly ClinicalRule[] | null;
-  /** The exercise library; null when it could not be read. */
+  /** The exercise library with every version the plan uses; null when it could not be read. */
   exercises: readonly Exercise[] | null;
   planExercises: readonly PlanExercise[];
   /**
@@ -40,8 +42,8 @@ export type ReassessmentResult =
   | { kind: 'failed'; code: 'ERR_DB_CONNECTION'; reason: 'rules_unreadable' | 'exercises_unreadable' };
 
 export function reassess(input: ReassessmentInput): ReassessmentResult {
-  // § 4.2: reassessment starts only from `suspended`.
-  if (input.planStatus !== 'suspended') return { kind: 'invalid_state', code: 'ERR_INVALID_STATE' };
+  // § 4.2: K-14 runs on the `under_review` state that `suspended` moved to.
+  if (input.planStatus !== 'under_review') return { kind: 'invalid_state', code: 'ERR_INVALID_STATE' };
 
   const risk = assessRisk(input.survey, input.rules);
   if (risk.kind === 'risky') return { kind: 'terminated', reason: 'risky', risk };
@@ -61,7 +63,12 @@ export function reassess(input: ReassessmentInput): ReassessmentResult {
   if (input.exercises === null) {
     return { kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'exercises_unreadable' };
   }
-  const library = new Map(input.exercises.map((exercise) => [exercise.id, exercise]));
+  // K-16: plans keep the exercise version they were built with, so the library is searched by (id, version).
+  const library = new Map<string, Exercise[]>();
+  for (const exercise of input.exercises) {
+    const key = `${exercise.id}:${exercise.version}`;
+    library.set(key, [...(library.get(key) ?? []), exercise]);
+  }
 
   // Exercises whose feedback crossed Denklem 2 (pain ≥ θa or difficulty ≥ θz).
   const byPlanExercise = new Map(input.planExercises.map((planExercise) => [planExercise.id, planExercise]));
@@ -82,8 +89,10 @@ export function reassess(input: ReassessmentInput): ReassessmentResult {
     // Locked exercises (K-17) are not touched.
     if (!crossedExerciseIds.has(planExercise.exerciseId) || planExercise.done || planExercise.locked) continue;
 
-    const exercise = library.get(planExercise.exerciseId);
-    if (exercise === undefined) {
+    const matches = library.get(`${planExercise.exerciseId}:${planExercise.exerciseVersion}`) ?? [];
+    const exercise = matches[0];
+    // Missing or ambiguous (id, version) = unreadable data.
+    if (exercise === undefined || matches.length !== 1) {
       return { kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'exercises_unreadable' };
     }
     const limits = effectiveLimits(exercise, survey, intensityRules);

@@ -20,6 +20,34 @@ describe('K-4 risk assessment', () => {
     expect(assessRisk(makeSurvey({ redFlags: ['groin_numbness'] }), custom).kind).toBe('eligible');
   });
 
+  it.each([
+    ['upper case', 'GROIN_NUMBNESS'],
+    ['mixed case', 'Groin_Numbness'],
+    ['trailing space', 'groin_numbness '],
+    ['leading space', '  groin_numbness'],
+  ])('K-4 matches a red flag ignoring case and surrounding spaces (%s)', (_name, symptom) => {
+    expect(assessRisk(makeSurvey({ redFlags: [symptom] }), rules)).toEqual({
+      kind: 'risky',
+      reasons: [{ type: 'red_flag', symptom: 'groin_numbness' }],
+    });
+  });
+
+  it('K-4 matches when the rule itself has different case or spaces', () => {
+    const odd = [redFlagRule(' Night_Pain ')];
+    expect(assessRisk(makeSurvey({ redFlags: ['night_pain'] }), odd).kind).toBe('risky');
+  });
+
+  it('K-4 matches composed and decomposed Unicode forms of the same symptom (NFC)', () => {
+    const rule = [redFlagRule('ş')]; // ş as one character
+    const decomposed = 'ş'; // s + combining cedilla, the same letter written as two code points
+    expect(assessRisk(makeSurvey({ redFlags: [decomposed] }), rule).kind).toBe('risky');
+  });
+
+  it('K-4 reports a symptom once even when the survey lists it twice in different spellings', () => {
+    const result = assessRisk(makeSurvey({ redFlags: ['groin_numbness', 'Groin_Numbness '] }), rules);
+    expect(result).toEqual({ kind: 'risky', reasons: [{ type: 'red_flag', symptom: 'groin_numbness' }] });
+  });
+
   it('K-4 is risky when recent surgery = yes', () => {
     expect(assessRisk(makeSurvey({ recentSurgery: true }), rules)).toEqual({
       kind: 'risky',

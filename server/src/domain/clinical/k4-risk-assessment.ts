@@ -1,4 +1,5 @@
 // KAPSAM § 4.4 K-4: risk assessment (RiskDegerlendirme). Runs before any AI call and gives one result.
+import { normalizeKey } from './normalize.js';
 import { parseRedFlagRule } from './rule-data.js';
 import {
   ACTIVITY_LEVELS,
@@ -53,16 +54,21 @@ export function assessRisk(
   // rule (K-4 does not say). Treating them as "no red flags" would let every user through, so they block the plan.
   const redFlagRules = (rules ?? []).filter((rule) => rule.type === 'red_flag');
   if (redFlagRules.length === 0) return RULE_NOT_FOUND;
-  const redFlagSymptoms: string[] = [];
+  const redFlagSymptoms = new Map<string, string>(); // normalised key -> symptom as the rule spells it
   for (const rule of redFlagRules) {
     const symptom = parseRedFlagRule(rule);
     if (symptom === null) return RULE_NOT_FOUND;
-    redFlagSymptoms.push(symptom);
+    redFlagSymptoms.set(normalizeKey(symptom), symptom.trim());
   }
 
   const reasons: RiskReason[] = [];
-  for (const symptom of survey.redFlags) {
-    if (redFlagSymptoms.includes(symptom)) reasons.push({ type: 'red_flag', symptom });
+  const reported = new Set<string>();
+  for (const selected of survey.redFlags) {
+    const key = normalizeKey(selected);
+    const symptom = redFlagSymptoms.get(key);
+    if (symptom === undefined || reported.has(key)) continue;
+    reported.add(key);
+    reasons.push({ type: 'red_flag', symptom });
   }
   if (survey.recentSurgery) reasons.push({ type: 'recent_surgery' });
   if (survey.traumaHistory) reasons.push({ type: 'trauma_history' });

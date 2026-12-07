@@ -31,6 +31,16 @@ describe('K-7 candidate list', () => {
     expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: ['osteoporosis'] }))).toEqual([]);
   });
 
+  it.each([
+    ['upper case contraindication', 'Osteoporosis', 'osteoporosis'],
+    ['upper case condition', 'osteoporosis', 'OSTEOPOROSIS'],
+    ['trailing space', 'osteoporosis ', 'osteoporosis'],
+    ['leading space in the condition', 'osteoporosis', ' osteoporosis'],
+  ])('K-7 matches contraindications ignoring case and spaces (%s)', (_name, contraindication, condition) => {
+    const exercise = makeExercise({ contraindications: [contraindication] });
+    expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: [condition] }))).toEqual([]);
+  });
+
   it('K-7 keeps an exercise whose contraindications do not overlap the chronic conditions', () => {
     const exercise = makeExercise({ contraindications: ['osteoporosis'] });
     expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: ['rheumatoid_arthritis'] }))).toEqual([

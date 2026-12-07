@@ -242,4 +242,50 @@ describe('K-8 clinical filter (Denklem 1)', () => {
       expect(suggestions).toEqual(copy);
     });
   });
+  describe('findings of the review', () => {
+    it('K-8 keeps only the first suggestion per exercise, week and day and counts the rest as dropped', () => {
+      const first = makeSuggestion({ week: 1, day: 1, sets: 3 });
+      const again = makeSuggestion({ week: 1, day: 1, sets: 3 });
+      const third = makeSuggestion({ week: 1, day: 1, sets: 1 });
+      const otherDay = makeSuggestion({ week: 1, day: 2 });
+      expect(run([first, again, third, otherDay])).toMatchObject({
+        kind: 'ok',
+        accepted: [first, otherDay],
+        droppedCount: 2,
+      });
+    });
+
+    it('K-8 allows the same exercise on another week, and another exercise on the same day', () => {
+      const a = makeSuggestion({ week: 1, day: 1 });
+      const b = makeSuggestion({ week: 2, day: 1 });
+      const c = makeSuggestion({ exerciseId: 2, week: 1, day: 1 });
+      const result = run([a, b, c], { exercises: [exercise, makeExercise({ id: 2 })] });
+      expect(result).toMatchObject({ accepted: [a, b, c], droppedCount: 0 });
+    });
+
+    it('K-8 a dropped (invalid) suggestion does not use up its slot', () => {
+      const bad = makeSuggestion({ sets: 99 });
+      const good = makeSuggestion({ sets: 2 });
+      expect(run([bad, good])).toMatchObject({ accepted: [good], droppedCount: 1 });
+    });
+
+    it('K-8 matches intensity_limit conditions ignoring case and spaces', () => {
+      const rule = intensityRule({ region: 'Lower_Back', condition: ' Osteoporosis', activityLevel: 'MEDIUM' }, { setsMax: 1 });
+      const result = run([makeSuggestion({ sets: 2 })], {
+        rules: [...rules, rule],
+        survey: makeSurvey({ chronicConditions: ['osteoporosis '] }),
+      });
+      expect(result).toEqual({ kind: 'failed', code: 'ERR_PLAN_NOT_CREATED', reason: 'none_remaining' });
+    });
+
+    it('K-8 fails with ERR_DB_CONNECTION when the same exercise id appears twice in the library', () => {
+      const result = run([makeSuggestion()], { exercises: [exercise, makeExercise({ id: 1, version: 2 })] });
+      expect(result).toEqual({ kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'exercises_unreadable' });
+    });
+
+    it('K-8 an unapproved new version (approved = false) never enters the plan', () => {
+      const result = run([makeSuggestion()], { exercises: [makeExercise({ id: 1, version: 2, approved: false })] });
+      expect(result).toEqual({ kind: 'failed', code: 'ERR_PLAN_NOT_CREATED', reason: 'none_remaining' });
+    });
+  });
 });
