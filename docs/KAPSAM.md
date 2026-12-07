@@ -139,6 +139,10 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   plans, feedback, progress and SUS answer (`ERR_FORBIDDEN`). Expert routes need `expert` or `admin` as stated per
   screen; admin routes need `admin`. `role`, `status`, `userId`, `approved` and version fields are never taken from
   a request body. A deactivated account cannot sign in.
+  No valid session (missing, expired or invalid token, or a token older than the account's session version) →
+  `ERR_UNAUTHENTICATED`. Wrong email or password → `ERR_INVALID_CREDENTIALS`, the same answer for an unknown email
+  and a wrong password. A deactivated account → `ERR_ACCOUNT_DEACTIVATED`, only after the password is correct. A
+  session lasts 7 days (Fehmi, 2026-12-07); sign-out ends it. Sign-up signs the new user in.
 - **K-23** 🧪 Password reset: the user enters an email; the answer is the same whether the account exists or not. A
   6-digit code is emailed, stored only as a hash, valid 15 minutes, single use, at most 5 wrong attempts [default].
   After a reset, older sessions are invalid and the user is signed in.
@@ -147,7 +151,8 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   expert is never deleted (their approvals and reviews keep their name).
 - **K-25** Sign-in log: successful and failed sign-ins, sign-outs, password resets and expert-account changes are
   logged with time, user, result and IP address. No health data. Kept 1 year [default]. Only admins see it.
-- **K-27** Sign-in, password reset and plan requests are rate-limited [default].
+- **K-27** Sign-in, password reset and plan requests are rate-limited [default]. Sign-in: at most 10 attempts per
+  IP address in 15 minutes [default], then `ERR_RATE_LIMITED`.
 
 ### 4.4 Survey and plan generation rules
 
