@@ -45,6 +45,8 @@ describe('requireAuth', () => {
       'fp_session=not-a-token',
       tokenFor(userId, 0, {}, 'another-secret-that-is-long-enough-1234567890'),
       tokenFor(userId, 0, { expiresIn: -10 }),
+      // the right secret but another algorithm: only HS256 is accepted
+      tokenFor(userId, 0, { algorithm: 'HS512' }),
       `fp_session=${jwt.sign({ sub: String(userId), sv: 0 }, '', { algorithm: 'none' })}`,
     ];
 

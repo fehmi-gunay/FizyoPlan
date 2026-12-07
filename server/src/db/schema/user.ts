@@ -17,7 +17,9 @@ export const user = mysqlTable('User', {
   sessionVersion: int('session_version').notNull().default(0),
   // K-24: an expert created by an admin must set a new password at first sign-in (built in İP-34a)
   mustChangePassword: boolean('must_change_password').notNull().default(false),
-  kvkkConsentAt: datetime('kvkk_consent_at', { fsp: 3 }).notNull(),
+  // Set at sign-up (K-1). Null for staff accounts made by the seed command or by an admin (K-24): they consent to
+  // nothing at creation.
+  kvkkConsentAt: datetime('kvkk_consent_at', { fsp: 3 }),
   createdAt: datetime('created_at', { fsp: 3 }).notNull(),
   updatedAt: datetime('updated_at', { fsp: 3 }).notNull(),
 });

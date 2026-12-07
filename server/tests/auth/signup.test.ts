@@ -50,7 +50,7 @@ describe('POST /api/auth/signup', () => {
 
     expect(row!.passwordHash).toMatch(/^\$2[aby]\$/);
     expect(row!.passwordHash).not.toContain(validSignup.password);
-    expect(row!.kvkkConsentAt.toISOString()).toBe('2027-03-15T10:00:00.000Z');
+    expect(row!.kvkkConsentAt!.toISOString()).toBe('2027-03-15T10:00:00.000Z');
     expect(row!.sessionVersion).toBe(0);
   });
 
@@ -88,6 +88,19 @@ describe('POST /api/auth/signup', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ event: 'sign_in', result: 'success' });
     expect(rows[0]!.ip.length).toBeGreaterThan(0);
+  });
+
+  it('allows 10 attempts per IP and answers the 11th with 429 ERR_RATE_LIMITED as JSON (K-27)', async () => {
+    const { agent } = buildAuthApp();
+    for (let i = 0; i < 10; i += 1) {
+      expect((await agent.post('/api/auth/signup').send({})).status).toBe(400);
+    }
+
+    const res = await agent.post('/api/auth/signup').send({});
+
+    expect(res.status).toBe(429);
+    expect(res.headers['content-type']).toMatch(/application\/json/);
+    expect(res.body).toEqual({ code: 'ERR_RATE_LIMITED' });
   });
 
   describe('age (18 or older, Istanbul day)', () => {

@@ -28,6 +28,13 @@ describe('sign-up credential rule', () => {
     expect(res.status).toBe(201);
   });
 
+  it('answers too_big for a value over 72 bytes (bcrypt would cut it): 40 Turkish letters and a digit', async () => {
+    const res = await signupWithCredential(`${'ş'.repeat(40)}1`);
+
+    expect(res.status).toBe(400);
+    expect(bodyOf(res).fields).toEqual({ password: 'too_big' });
+  });
+
   it('never echoes the value in the answer', async () => {
     const weak = 'tooweak';
 

@@ -19,10 +19,23 @@ const PLACEHOLDERS: Record<'admin' | 'expert', { role: UserRole; firstName: stri
 };
 const PLACEHOLDER_BIRTH_DATE = '1980-01-01';
 
+/** The seed writes accounts, so it runs only when asked for explicitly (KAPSAM § 3), whatever NODE_ENV says. */
+export function assertSeedConfirmed(settings: Record<string, string | undefined>): void {
+  if (settings.SEED_CONFIRM !== 'yes') {
+    throw new Error('The seed did not run: set SEED_CONFIRM=yes to confirm it');
+  }
+}
+
+/** The example settings file ships values like `change-me-…`; a real account never gets one. */
+function isExampleValue(credential: string): boolean {
+  return credential.toLowerCase().includes('change-me');
+}
+
 /**
  * Creates the admin and the expert account when their email is not there yet. An existing account is left exactly as
  * it is: the credential is never overwritten and nothing is deleted. The credentials follow the sign-up rule
- * (K-1); a bad one stops the run before anything is written, and the error names the account, never the value.
+ * (K-1) and are not example values; a bad one stops the run before anything is written, and the error names the
+ * account, never the value. New accounts must change the value at first sign-in and have no KVKK consent time.
  */
 export async function seedAccounts(
   db: MySql2Database<Record<string, unknown>>,
@@ -30,6 +43,9 @@ export async function seedAccounts(
   now: Date,
 ): Promise<Record<'admin' | 'expert', SeedOutcome>> {
   for (const kind of ['admin', 'expert'] as const) {
+    if (isExampleValue(accounts[kind].credential)) {
+      throw new Error(`The seed ${kind} credential is an example value: set your own`);
+    }
     if (!newSecret.safeParse(accounts[kind].credential).success) {
       throw new Error(`The seed ${kind} credential does not follow the sign-up rule`);
     }
@@ -48,7 +64,8 @@ export async function seedAccounts(
       birthDate: PLACEHOLDER_BIRTH_DATE,
       email,
       passwordHash: await hashSecret(accounts[kind].credential),
-      kvkkConsentAt: now,
+      mustChangePassword: true,
+      kvkkConsentAt: null,
       createdAt: now,
       updatedAt: now,
     });

@@ -67,6 +67,15 @@ describe('POST /api/auth/signin', () => {
     expect(right.headers['set-cookie']).toBeUndefined();
   });
 
+  it('answers a value longer than the sign-in maximum as ERR_INVALID_CREDENTIALS, not as a field error', async () => {
+    const { agent } = await appWithUser();
+
+    const res = await agent.post('/api/auth/signin').send({ email: correct.email, password: 'a'.repeat(300) });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ code: 'ERR_INVALID_CREDENTIALS' });
+  });
+
   it('reports missing fields as ERR_INVALID_INPUT with fields', async () => {
     const { agent } = buildAuthApp();
 
@@ -104,9 +113,9 @@ describe('POST /api/auth/signin', () => {
       await agent.post('/api/auth/signin').send({ email: 'nobody@example.com', password: correct.password });
 
       const rows = await db.select().from(loginLog).orderBy(loginLog.id);
-      expect(rows.map((r) => [r.userId, r.event, r.result])).toEqual([
-        [userId, 'sign_in', 'failure'],
-        [null, 'sign_in', 'failure'],
+      expect(rows.map((r) => [r.userId, r.subject, r.event, r.result])).toEqual([
+        [userId, 'user', 'sign_in', 'failure'],
+        [null, 'unknown_email', 'sign_in', 'failure'],
       ]);
     });
 
@@ -118,6 +127,17 @@ describe('POST /api/auth/signin', () => {
 
       const rows = await db.select().from(loginLog);
       expect(rows.map((r) => [r.userId, r.result])).toEqual([[userId, 'failure']]);
+    });
+
+    it('keeps the row when its user is deleted: the user id becomes null (K-22)', async () => {
+      const { agent, userId } = await appWithUser();
+      await agent.post('/api/auth/signin').send(correct);
+
+      await db.delete(user).where(eq(user.id, userId));
+
+      const rows = await db.select().from(loginLog);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ userId: null, subject: 'user', event: 'sign_in', result: 'success' });
     });
 
     it('never stores the typed value, a token or the email in the log', async () => {

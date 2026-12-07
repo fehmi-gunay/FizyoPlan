@@ -1,15 +1,13 @@
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { db, pool } from './client.js';
-import { seedAccounts } from './seed-accounts.js';
+import { assertSeedConfirmed, seedAccounts } from './seed-accounts.js';
 
-// `npm run db:seed`: creates the admin and the expert account of the development database from the SEED_* settings.
-// Never in production, never overwrites, never deletes (KAPSAM § 3).
+// `npm run db:seed`: creates the admin and the expert account of the database the settings point at, from the SEED_*
+// settings, only with SEED_CONFIRM=yes. Never overwrites, never deletes (KAPSAM § 3).
 
 async function main(): Promise<void> {
-  if (env.NODE_ENV !== 'development') {
-    throw new Error(`The seed runs against the development database only (NODE_ENV is ${env.NODE_ENV})`);
-  }
+  assertSeedConfirmed(process.env);
 
   const parsed = z
     .object({

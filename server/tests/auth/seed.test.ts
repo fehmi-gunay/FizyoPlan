@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { verifySecret } from '../../src/auth/credentials.js';
-import { seedAccounts, type SeedAccount } from '../../src/db/seed-accounts.js';
+import { assertSeedConfirmed, seedAccounts, type SeedAccount } from '../../src/db/seed-accounts.js';
 import { user } from '../../src/db/schema/user.js';
 import { makeTestCredential, resetAuthTables } from '../helpers/auth-app.js';
 import { closeTestDb, db } from '../helpers/test-db.js';
@@ -33,6 +33,11 @@ describe('seedAccounts', () => {
       ['expert@example.com', 'expert', 'active'],
     ]);
     expect(await verifySecret(given.admin.credential, rows[0]!.passwordHash)).toBe(true);
+    // Staff accounts must change the value at first sign-in and have no KVKK consent time (KAPSAM § 3, K-24)
+    expect(rows.map((r) => [r.mustChangePassword, r.kvkkConsentAt])).toEqual([
+      [true, null],
+      [true, null],
+    ]);
     expect(rows[0]!.passwordHash).not.toContain(given.admin.credential);
   });
 
@@ -55,5 +60,27 @@ describe('seedAccounts', () => {
     await expect(seedAccounts(db, { ...given, expert: { ...given.expert, credential: 'short' } }, NOW)).rejects.toThrow();
 
     expect(await db.select().from(user)).toHaveLength(0);
+  });
+
+  it.each(['change-me-admin1', 'x-Change-Me-y1', 'change-me-expert1'])('refuses the example value %s without writing anything', async (example) => {
+    const given = accounts();
+
+    await expect(seedAccounts(db, { ...given, admin: { ...given.admin, credential: example } }, NOW)).rejects.toThrow(
+      /example/,
+    );
+
+    expect(await db.select().from(user)).toHaveLength(0);
+  });
+});
+
+describe('assertSeedConfirmed', () => {
+  it('refuses without the confirmation flag, whatever NODE_ENV is', () => {
+    expect(() => assertSeedConfirmed({})).toThrow(/SEED_CONFIRM/);
+    expect(() => assertSeedConfirmed({ NODE_ENV: 'development' })).toThrow(/SEED_CONFIRM/);
+    expect(() => assertSeedConfirmed({ SEED_CONFIRM: 'true' })).toThrow(/SEED_CONFIRM/);
+  });
+
+  it('passes with SEED_CONFIRM=yes', () => {
+    expect(() => assertSeedConfirmed({ SEED_CONFIRM: 'yes' })).not.toThrow();
   });
 });

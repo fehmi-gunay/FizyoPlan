@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "936601d4-a027-4ad1-9b2d-157726e88024",
+  "id": "dc6dc6df-6fce-474c-bade-6de6a99e6278",
   "prevId": "b5029545-c17f-459b-8318-2b6e71fcd5b0",
   "tables": {
     "ErrorLog": {
@@ -66,6 +66,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "subject": {
+          "name": "subject",
+          "type": "enum('user','unknown_email','deleted_user')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
         "event": {
           "name": "event",
           "type": "enum('sign_in','sign_out','password_reset','expert_account_change')",
@@ -107,7 +114,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -203,7 +210,7 @@
           "name": "kvkk_consent_at",
           "type": "datetime(3)",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "created_at": {

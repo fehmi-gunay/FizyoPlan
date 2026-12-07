@@ -20,7 +20,10 @@ export const newSecret = z
   .min(8)
   .refine((value) => /\p{L}/u.test(value))
   .refine((value) => /\d/.test(value))
-  .refine((value) => !isTooLongForBcrypt(value));
+  .superRefine((value, ctx) => {
+    // Over 72 bytes bcrypt would cut the value: reported as too_big, like a length limit
+    if (isTooLongForBcrypt(value)) ctx.addIssue({ code: 'too_big', origin: 'string', maximum: 72, inclusive: true, input: value });
+  });
 
 const birthDate = z.string().refine(isCalendarDay);
 
@@ -34,10 +37,11 @@ export const signupBody = z.object({
   kvkkConsent: z.boolean().refine((value) => value),
 });
 
-// Sign-in does not apply the new-credential rule: an old or odd value just fails the check.
+// Sign-in does not apply the new-credential rule and never reveals one beyond "required" and the email format: any
+// other value, a too long one included, just fails the check (the router answers ERR_INVALID_CREDENTIALS).
 export const signinBody = z.object({
   email,
-  password: z.string().min(1).max(200),
+  password: z.string().min(1),
 });
 
 export type SignupBody = z.infer<typeof signupBody>;
