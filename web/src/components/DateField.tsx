@@ -91,7 +91,7 @@ export function DateField({ legend, value, onChange, onBlur, years, error, inval
                 ))}
               </select>
               <span className={styles.chevron} aria-hidden="true">
-                <Icon name="expand_more" />
+                <Icon name="expand_more" size={1.25} />
               </span>
             </div>
           </div>

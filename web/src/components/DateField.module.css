@@ -30,20 +30,22 @@
   min-width: 0;
 }
 
-/* Day : month : year share the row 1 : 1.6 : 1.3; at 130 % the year drops to the next row */
+/* Day : month : year share the row 1 : 1.6 : 1.3; at 130 % the year drops to the next row.
+   The minimums add up to the design's 72 + 112 + 96 = 280 px, but are moved to where the text needs them: "Seçin"
+   and the chevron do not fit in 72, "Ağustos" fits in 104, "2009" in 88. */
 .day {
-  flex: 1 1 4.5rem;
-  min-width: 4.5rem;
+  flex: 1 1 5.5rem;
+  min-width: 5.5rem;
 }
 
 .month {
-  flex: 1.6 1 7rem;
-  min-width: 7rem;
+  flex: 1.6 1 6.5rem;
+  min-width: 6.5rem;
 }
 
 .year {
-  flex: 1.3 1 6rem;
-  min-width: 6rem;
+  flex: 1.3 1 5.5rem;
+  min-width: 5.5rem;
 }
 
 .label {
@@ -62,7 +64,7 @@
   appearance: none;
   width: 100%;
   min-height: var(--controlHeight);
-  padding: 0 2.25rem 0 var(--space12);
+  padding: 0 1.75rem 0 var(--space12);
   background: var(--surface);
   color: var(--textPrimary);
   border: var(--outlineWidth) solid var(--outline);
