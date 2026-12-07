@@ -12,8 +12,6 @@ export interface RateLimiterOptions {
  * A rate limiter for one route or group of routes: more than `limit` requests per `windowMs` from one client get
  * 429 `{ "code": "ERR_RATE_LIMITED" }` through the error handler. Counts live in memory (one server, no Redis;
  * CLAUDE.md "Stack"), and each call has its own counter. KAPSAM § 4.3 K-27.
- *
- * Not applied anywhere yet: sign-in and the others get it in their own packages (İP-07a …).
  */
 export function createRateLimiter({ windowMs, limit }: RateLimiterOptions) {
   return rateLimit({
