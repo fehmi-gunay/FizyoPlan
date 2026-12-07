@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { buildCandidateList } from '../../src/domain/clinical/k7-candidate-list.js';
+import { makeExercise, makeSurvey } from './fixtures.js';
+
+describe('K-7 candidate list', () => {
+  it('K-7 includes an approved exercise whose region is one of the pain regions', () => {
+    const exercise = makeExercise({ id: 1, region: 'lower_back' });
+    expect(buildCandidateList([exercise], makeSurvey({ painRegions: ['lower_back'] }))).toEqual([exercise]);
+  });
+
+  it('K-7 excludes an exercise that is not approved', () => {
+    const exercise = makeExercise({ approved: false });
+    expect(buildCandidateList([exercise], makeSurvey())).toEqual([]);
+  });
+
+  it('K-7 excludes an exercise whose region is not a pain region', () => {
+    const exercise = makeExercise({ region: 'knee' });
+    expect(buildCandidateList([exercise], makeSurvey({ painRegions: ['lower_back', 'neck'] }))).toEqual([]);
+  });
+
+  it('K-7 keeps exercises of every selected pain region', () => {
+    const back = makeExercise({ id: 1, region: 'lower_back' });
+    const neck = makeExercise({ id: 2, region: 'neck' });
+    const knee = makeExercise({ id: 3, region: 'knee' });
+    const survey = makeSurvey({ painRegions: ['lower_back', 'neck'] });
+    expect(buildCandidateList([back, neck, knee], survey).map((e) => e.id)).toEqual([1, 2]);
+  });
+
+  it('K-7 excludes an exercise whose contraindications overlap the chronic conditions', () => {
+    const exercise = makeExercise({ contraindications: ['osteoporosis', 'disc_herniation'] });
+    expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: ['osteoporosis'] }))).toEqual([]);
+  });
+
+  it('K-7 keeps an exercise whose contraindications do not overlap the chronic conditions', () => {
+    const exercise = makeExercise({ contraindications: ['osteoporosis'] });
+    expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: ['rheumatoid_arthritis'] }))).toEqual([
+      exercise,
+    ]);
+  });
+
+  it('K-7 keeps an exercise with contraindications when the user has no chronic condition', () => {
+    const exercise = makeExercise({ contraindications: ['osteoporosis'] });
+    expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: [] }))).toEqual([exercise]);
+  });
+
+  it('K-7 excludes a locked exercise (approval removed, K-17) from a new plan', () => {
+    // K-17: an exercise that lost approval never enters a new plan; the data package maps it to approved = false.
+    const locked = makeExercise({ id: 5, approved: false });
+    const fine = makeExercise({ id: 6 });
+    expect(buildCandidateList([locked, fine], makeSurvey()).map((e) => e.id)).toEqual([6]);
+  });
+
+  it('K-7 gives an empty list when the library is empty', () => {
+    expect(buildCandidateList([], makeSurvey())).toEqual([]);
+  });
+
+  it('K-7 does not change the input list', () => {
+    const exercises = [makeExercise({ id: 1 }), makeExercise({ id: 2, approved: false })];
+    const copy = structuredClone(exercises);
+    buildCandidateList(exercises, makeSurvey());
+    expect(exercises).toEqual(copy);
+  });
+});
