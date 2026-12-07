@@ -1,5 +1,6 @@
 import express from 'express';
 import { describe, expect, it } from 'vitest';
+import { mountRouter } from '../../src/middleware/mount-router.js';
 import { AppError } from '../../src/errors/app-error.js';
 import { ERROR_CODES } from '../../src/errors/codes.js';
 import { buildTestApp } from '../helpers/test-app.js';
@@ -204,5 +205,59 @@ describe('error handler', () => {
     const res = await agent.get('/api/sub/ping');
 
     expect(res.body).toEqual({ pong: true });
+  });
+  it('logs the full route pattern for a router mounted with mountRouter', async () => {
+    const router = express.Router();
+    router.get('/:planId', () => {
+      throw new Error('boom');
+    });
+    const inner = express.Router();
+    inner.get('/deep', () => {
+      throw new Error('boom');
+    });
+    router.use('/:planId/inner', inner);
+    const { agent, errorLogEntries, logLines } = buildTestApp({
+      routes: (app) => mountRouter(app, '/api/users/:userId/plans', router),
+    });
+
+    await agent.get('/api/users/5/plans/9');
+
+    expect(errorLogEntries).toEqual([{ operation: 'GET /api/users/:userId/plans/:planId', code: 'ERR_INTERNAL' }]);
+    expect(logLines.join('\n')).toContain('/api/users/:userId/plans/:planId');
+    expect(logLines.join('\n')).not.toContain('"route":"/:planId"');
+  });
+
+  it('answers a client error from a body parser as 4xx and does not write ErrorLog', async () => {
+    const { agent, errorLogEntries } = buildTestApp({
+      routes: (app) => {
+        app.post('/api/probe', (_req, res) => res.json({ ok: true }));
+      },
+    });
+
+    const charset = await agent
+      .post('/api/probe')
+      .set('Content-Type', 'application/json; charset=latin1')
+      .send('{}');
+    const encoding = await agent.post('/api/probe').set('Content-Encoding', 'x-foo').send({});
+
+    expect(charset.status).toBe(415);
+    expect(charset.body).toEqual({ code: 'ERR_INVALID_INPUT' });
+    expect(encoding.status).toBe(415);
+    expect(encoding.body).toEqual({ code: 'ERR_INVALID_INPUT' });
+    expect(errorLogEntries).toEqual([]);
+  });
+
+  it('answers a bad percent-encoded path parameter as 400 and does not write ErrorLog', async () => {
+    const { agent, errorLogEntries } = buildTestApp({
+      routes: (app) => {
+        app.get('/api/item/:id', (_req, res) => res.json({ ok: true }));
+      },
+    });
+
+    const res = await agent.get('/api/item/%E0%A4%A');
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ code: 'ERR_INVALID_INPUT' });
+    expect(errorLogEntries).toEqual([]);
   });
 });

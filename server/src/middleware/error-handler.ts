@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ErrorRequestHandler, Request, RequestHandler } from 'express';
+import type { ErrorRequestHandler, Request, RequestHandler, Response } from 'express';
 import { AppError, type FieldErrors } from '../errors/app-error.js';
 import type { ErrorCode } from '../errors/codes.js';
 import type { RecordError } from '../errors/error-log.js';
@@ -28,19 +28,27 @@ export const notFoundHandler: RequestHandler = (req, _res, next) => {
   next();
 };
 
-/** body-parser errors carry a `type`; malformed JSON and a too large body are the client's fault. */
+/**
+ * An error with a 4xx status (body-parser: bad JSON, too large, unsupported charset or encoding; the router: a bad
+ * %-encoded parameter) is the client's fault: it keeps its status and is answered as ERR_INVALID_INPUT, so it is
+ * never written to ErrorLog. Everything else unknown is a 500.
+ */
 function toAppError(err: unknown): AppError {
   if (err instanceof AppError) return err;
-  const type = (err as { type?: unknown } | null)?.type;
-  if (type === 'entity.parse.failed') return new AppError('ERR_INVALID_INPUT');
-  if (type === 'entity.too.large') return new AppError('ERR_INVALID_INPUT', { status: 413 });
+  const { status, statusCode } = (err ?? {}) as { status?: unknown; statusCode?: unknown };
+  const clientStatus = [status, statusCode].find((s) => typeof s === 'number' && s >= 400 && s <= 499);
+  if (typeof clientStatus === 'number') return new AppError('ERR_INVALID_INPUT', { status: clientStatus });
   return new AppError('ERR_INTERNAL');
 }
 
-/** `<METHOD> <route pattern>`; the pattern (`/api/plans/:id`), never the URL with its values. */
-function describeOperation(req: Request): { method: string; route: string } {
+/**
+ * `<METHOD> <route pattern>`; the pattern (`/api/plans/:id`), never the URL with its values. The mount path comes
+ * from `mountRouter` because Express resets `req.baseUrl` before an error handler runs.
+ */
+function describeOperation(req: Request, res: Response): { method: string; route: string } {
   const pattern = typeof req.route === 'object' && req.route !== null ? (req.route as { path?: unknown }).path : undefined;
-  const route = typeof pattern === 'string' ? `${req.baseUrl}${pattern}` : 'unmatched';
+  const mountPath = (res.locals.mountPath as string | undefined) ?? '';
+  const route = typeof pattern === 'string' ? `${mountPath}${pattern}` : 'unmatched';
   return { method: req.method, route };
 }
 
@@ -75,7 +83,7 @@ export function createErrorHandler({ logger, recordError }: ErrorHandlerDeps): E
       return;
     }
 
-    const { method, route } = describeOperation(req);
+    const { method, route } = describeOperation(req, res);
     const operation = `${method} ${route}`;
     logger.log('error', {
       operation,

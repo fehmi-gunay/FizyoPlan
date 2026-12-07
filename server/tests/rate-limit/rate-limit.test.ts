@@ -70,4 +70,11 @@ describe('createRateLimiter', () => {
     expect(logLines).toEqual([]);
     expect(errorLogEntries).toEqual([]);
   });
+  it('counts each client behind the proxy separately (X-Forwarded-For, one trusted hop)', async () => {
+    const { agent } = buildApp(1);
+    await agent.post('/api/limited').set('X-Forwarded-For', '203.0.113.1');
+
+    expect((await agent.post('/api/limited').set('X-Forwarded-For', '203.0.113.1')).status).toBe(429);
+    expect((await agent.post('/api/limited').set('X-Forwarded-For', '203.0.113.2')).status).toBe(200);
+  });
 });

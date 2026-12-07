@@ -20,6 +20,9 @@ export function createApp(deps: AppDeps) {
   const logger = deps.logger ?? createLogger();
   const recordError = deps.recordError ?? (() => Promise.resolve());
 
+  // One reverse proxy (nginx in Docker, the Vite proxy locally) sits in front: the client IP comes from the last
+  // X-Forwarded-For entry. Needed so the rate limit (KAPSAM § 4.3 K-27) counts per client, not per proxy.
+  app.set('trust proxy', 1);
   app.use(helmet());
   app.use(requestContext);
   app.use(express.json({ limit: '100kb' }));
