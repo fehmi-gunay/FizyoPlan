@@ -155,7 +155,9 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
 - **K-25** Sign-in log: successful and failed sign-ins, sign-outs, password resets and expert-account changes are
   logged with time, user, result and IP address. No health data. Kept 1 year [default]. Only admins see it.
 - **K-27** Sign-in, password reset and plan requests are rate-limited [default]. Sign-in: at most 10 attempts per
-  IP address in 15 minutes [default], then `ERR_RATE_LIMITED`. Sign-up: the same limit (Fehmi, 2026-12-07).
+  IP address in 15 minutes [default], then `ERR_RATE_LIMITED`; successful sign-ins are not counted, so a group on
+  one shared network (SUS test) is not stopped. Sign-up: at most 30 per IP address in 15 minutes (Fehmi,
+  2026-12-07).
 
 ### 4.4 Survey and plan generation rules
 
