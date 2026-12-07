@@ -18,7 +18,7 @@ import { TextField } from '../../components/TextField.tsx';
 import { TextLink, TextLinkButton } from '../../components/TextLink.tsx';
 import { toast } from '../../components/toastQueue.ts';
 import { paths } from '../../routes.ts';
-import { lastEmailMemory, sessionQueryKey, type Session } from '../../session/session.ts';
+import { startSession } from '../../session/sessionCache.ts';
 import { tr } from '../../strings/tr.ts';
 import {
   signUpFieldMessage,
@@ -69,16 +69,12 @@ export function SignUpPage() {
   const { control, handleSubmit, setError, setFocus, formState } = form;
   const errors = formState.errors;
 
-  // A page of signed-out visitors holds no data of a previous session
-  useEffect(() => {
-    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== sessionQueryKey[0] });
-  }, [queryClient]);
-
   useEffect(() => {
     if (formError) formErrorRef.current?.focus();
   }, [formError]);
 
-  const mutation = useMutation({ mutationFn: signUp });
+  // gcTime 0: the typed secret does not stay in the mutation cache
+  const mutation = useMutation({ mutationFn: signUp, gcTime: 0 });
 
   async function onValid(values: SignUpOutput) {
     setFormError(null);
@@ -93,10 +89,9 @@ export function SignUpPage() {
         password: values.password,
         kvkkConsent: true,
       });
-      lastEmailMemory.set(values.email);
       // Sign-up signs the user in; the guest guard then opens Today (ekranlar.md § 2.1)
       toast(t.created);
-      queryClient.setQueryData<Session>(sessionQueryKey, { user });
+      startSession(queryClient, user);
     } catch (error) {
       showServerError(error);
     }
@@ -148,7 +143,13 @@ export function SignUpPage() {
       focus: () => setFocus(name),
     }));
 
-  const formErrorMessage = formError ? messageForError(formError) : null;
+  // K-27: sign-up is limited like sign-in; the same warning as AU-2c (ekranlar.md § 3.1)
+  const rateLimited = isApiError(formError) && formError.code === 'ERR_RATE_LIMITED';
+  const formErrorMessage = rateLimited
+    ? tr.auth.signIn.alerts.rateLimited
+    : formError
+      ? messageForError(formError)
+      : null;
 
   return (
     <div className={styles.page}>
@@ -171,8 +172,8 @@ export function SignUpPage() {
 
           {formErrorMessage ? (
             <Alert
-              tone="danger"
-              icon={iconForError(formError)}
+              tone={rateLimited ? 'warning' : 'danger'}
+              icon={rateLimited ? 'warning' : iconForError(formError)}
               title={formErrorMessage.title}
               announce
               focusRef={formErrorRef}

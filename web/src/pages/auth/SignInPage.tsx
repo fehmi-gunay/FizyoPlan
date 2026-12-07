@@ -16,7 +16,8 @@ import { TextField } from '../../components/TextField.tsx';
 import { TextLink } from '../../components/TextLink.tsx';
 import { paths } from '../../routes.ts';
 import { readSignInState } from '../../session/destination.ts';
-import { lastEmailMemory, sessionQueryKey, type Session } from '../../session/session.ts';
+import { startSession } from '../../session/sessionCache.ts';
+import { useSession } from '../../session/useSession.ts';
 import { tr } from '../../strings/tr.ts';
 import {
   signInFieldMessage,
@@ -54,7 +55,8 @@ export function SignInPage() {
   const titleId = useId();
   // AU-2d: the router state says the session ran out; the email is prefilled and the focus goes to the password
   const expired = readSignInState(location.state).expired === true;
-  const rememberedEmail = expired ? lastEmailMemory.get() : '';
+  const endedEmail = useSession().data?.endedEmail ?? '';
+  const rememberedEmail = expired ? endedEmail : '';
 
   const [notice, setNotice] = useState<Notice | null>(null);
   const [alertKey, setAlertKey] = useState(0);
@@ -69,11 +71,6 @@ export function SignInPage() {
   const { control, handleSubmit, setError, setFocus, formState } = form;
   const errors = formState.errors;
 
-  // A page of signed-out visitors holds no data of a previous session
-  useEffect(() => {
-    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== sessionQueryKey[0] });
-  }, [queryClient]);
-
   useEffect(() => {
     if (expired) setFocus(rememberedEmail ? 'password' : 'email');
   }, [expired, rememberedEmail, setFocus]);
@@ -82,15 +79,15 @@ export function SignInPage() {
     if (alertKey > 0) alertRef.current?.focus();
   }, [alertKey]);
 
-  const mutation = useMutation({ mutationFn: signIn });
+  // gcTime 0: the typed secret does not stay in the mutation cache
+  const mutation = useMutation({ mutationFn: signIn, gcTime: 0 });
 
   async function onValid(values: SignInOutput) {
     setNotice(null);
     try {
       const user = await mutation.mutateAsync(values);
-      lastEmailMemory.set(values.email);
       // The guest guard sends the user to the remembered page or their home (ekranlar.md § 3.1)
-      queryClient.setQueryData<Session>(sessionQueryKey, { user });
+      startSession(queryClient, user);
     } catch (error) {
       if (isApiError(error) && error.code === 'ERR_INVALID_INPUT') {
         let placed = 0;

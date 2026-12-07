@@ -12,13 +12,6 @@ export type SessionEnd = 'expired' | 'signout';
 export interface Session {
   user: SessionUser | null;
   endedBy?: SessionEnd;
+  // The email of the user whose session expired: AU-2d prefills it
+  endedEmail?: string;
 }
-
-// The e-mail typed at the last sign-in or sign-up, kept in memory only, to prefill AU-2d. A reload forgets it.
-let lastEmail = '';
-export const lastEmailMemory = {
-  get: () => lastEmail,
-  set: (value: string) => {
-    lastEmail = value;
-  },
-};

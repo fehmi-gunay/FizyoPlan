@@ -152,6 +152,10 @@ export const tr = {
       birthDateIncomplete: 'Doğum tarihinin gününü, ayını ve yılını seçin.',
       birthDateNoSuchDay: 'Bu ayda bu gün yok.',
       emailRequired: 'E-posta adresinizi yazın.',
+      // DECISION: the three texts below come from server rules the design does not know; to be approved
+      birthDateCheck: 'Doğum tarihini kontrol edin.',
+      emailTooLong: 'E-posta en çok 254 karakter olabilir.',
+      passwordTooLong: 'Şifre çok uzun; daha kısa bir şifre seçin.',
       emailInvalid: 'E-posta adresini ad@ornek.com biçiminde yazın.',
       passwordRule: 'Şifre en az 8 karakter olmalı, harf ve rakam içermeli.',
       consentRequired: 'Hesap açmak için açık rıza kutusunu işaretleyin.',
