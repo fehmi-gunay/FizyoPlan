@@ -88,13 +88,24 @@ stay as they are (the `main` protection requires them).
 | İP-06 | Web shared foundation: tokens from İP-01 as CSS custom properties (three themes, system theme, font size), base components on `react-aria-components`, user app shell (top bar with the phone menu panel, K-28 notice) and panel shell, router, API client + TanStack Query with **GE-1** states, `web/src/strings/` with `ERR_` code messages, **GE-2 Not found / no permission** | İP-02, İP-03, İP-04 | İP-05, İP-07a, İP-08 | ⬜ | |
 | İP-07a | Sign-in server: `User`, sign-up (K-1, KVKK consent + time) 🧪, sign-in / sign-out with the JWT cookie, role middleware and field allowlist (K-2) 🧪, deactivated accounts cannot sign in, `LoginLog` writes (K-25), sign-in rate limit (K-27), a session version on `User` so a reset or a deactivation ends older sessions (K-2, K-23); seed command for the admin and one expert account (expert accounts by screen come in İP-34a) | İP-05 | İP-06, İP-07b, İP-08 | ⬜ | |
 | İP-07b | **AU-1 Sign up** (KVKK disclosure as a draft text in a dialog + explicit consent checkbox; final texts in İP-37), **AU-2 Sign in**, session in the web app, sign-out, route guards per role | İP-06 | İP-07a, İP-09 | ⬜ | |
-| İP-08 | Clinical core as pure functions, test-first 🧪: risk assessment (K-4), candidate list (K-7), clinical filter Denklem 1 (K-8), plan dates in `Europe/Istanbul` (K-10), suspension Denklem 2 (K-13), reassessment adjustment (K-14), completion check (K-15) | İP-04 | İP-01, İP-02, İP-03, İP-05, İP-06, İP-07a | ⬜ | |
+| İP-08 | Clinical core as pure functions, test-first 🧪: risk assessment (K-4), candidate list (K-7), clinical filter Denklem 1 (K-8), plan dates in `Europe/Istanbul` (K-10), suspension Denklem 2 (K-13), reassessment adjustment (K-14), completion check (K-15) | İP-04 | İP-01, İP-02, İP-03, İP-05, İP-06, İP-07a | ✅ | fehmi/clinical-core |
 
 ## Prototype 1 — A user fills in the survey and approves a 4-week plan (fake AI)
 
 Moved before the real AI (Fehmi, 2026-12-06): the plan request runs with an `AiProvider` interface and a fake provider
 that picks deterministically from the candidate list, so the whole flow works before the provider is chosen
 (Prototype 4).
+
+**Notes from İP-08 (clinical core, `server/src/domain/clinical/`):**
+- İP-09: map the rows to the clinical input types (`types.ts`); `ClinicalRule` condition / constraint JSON follows the
+  shapes in `rule-data.ts` (the seed too); rule versions are integers ≥ 1; `PlanExercise` carries `exerciseVersion`.
+- İP-10a: a survey answer "none" (red flags, chronic conditions) is an empty array, never a `'none'` item.
+- İP-11a: the library passed to K-8 holds only the current version of each exercise; store `ruleVersion` from
+  `filterSuggestions`.
+- İP-23a: a K-13 result `suspend` with reason `threshold_unreadable` still saves the feedback and suspends; keep the
+  feedback that suspended the plan, İP-24a passes it to K-14.
+- İP-24a: suspended → under_review → K-14 result in one transaction; on `failed` roll back (the plan stays
+  suspended). Pass K-14 every (exercise id, version) the plan uses.
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
