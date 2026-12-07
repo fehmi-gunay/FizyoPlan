@@ -1,0 +1,108 @@
+/* Dialog: tasarim-dili.md § 7.15 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space16);
+  background: var(--scrim);
+}
+
+.modal {
+  width: 100%;
+  max-width: var(--dialogWidth);
+  max-height: 100%;
+  display: flex;
+  background: var(--surface);
+  color: var(--textPrimary);
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusLarge);
+  box-shadow: var(--shadowOverlay);
+}
+
+.wide {
+  max-width: 40rem;
+}
+
+.modal[data-entering] {
+  animation: dialog-in var(--motionStandard);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+  width: 100%;
+  min-height: 0;
+  padding: var(--space24);
+  outline: none;
+}
+
+.title {
+  font-size: var(--titleLarge-size);
+  line-height: var(--titleLarge-line);
+  font-weight: var(--titleLarge-weight);
+}
+
+.content {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  min-height: 0;
+}
+
+.scrollable {
+  max-width: 680px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space8);
+  flex-wrap: wrap;
+}
+
+/* Phone (viewport width): the dialog rises from the bottom, full width, top corners rounded */
+@media (max-width: 600px) {
+  .overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal {
+    max-width: none;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .modal[data-entering] {
+    animation: dialog-up var(--motionStandard);
+  }
+
+  .scrollable {
+    max-height: 70vh;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions > * {
+    width: 100%;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-up {
+  from {
+    transform: translateY(100%);
+  }
+}

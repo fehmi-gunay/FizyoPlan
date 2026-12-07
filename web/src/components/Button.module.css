@@ -1,0 +1,110 @@
+/* Buttons: tasarim-dili.md § 7.5 and § 7.0 */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--controlHeight);
+  padding: 0 var(--space20);
+  border: var(--outlineWidth) solid transparent;
+  border-radius: var(--radiusSmall);
+  font-family: inherit;
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--motionFast),
+    color var(--motionFast);
+}
+
+.small {
+  min-height: var(--controlHeightSmall);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.primary {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+.primary[data-hovered],
+.primary[data-pressed] {
+  background: var(--primaryHover);
+}
+
+.outline {
+  background: transparent;
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.text {
+  background: transparent;
+  color: var(--primary);
+}
+
+.outline[data-hovered],
+.outline[data-pressed],
+.text[data-hovered],
+.text[data-pressed] {
+  background: var(--surfaceVariant);
+}
+
+.danger {
+  background: var(--danger);
+  color: var(--onDanger);
+}
+
+.danger[data-hovered],
+.danger[data-pressed] {
+  filter: brightness(0.92);
+}
+
+.button[data-disabled] {
+  background: var(--surfaceVariant);
+  color: var(--textDisabled);
+  border-color: transparent;
+  cursor: default;
+}
+
+.button[data-pending] {
+  cursor: progress;
+}
+
+/* Spinner in place of the text while the work runs: 20 px (tasarim-dili.md § 7.0) */
+.spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radiusFull);
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* A still ring instead of a turning one */
+  .spinner {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .button {
+    border-color: ButtonText;
+  }
+
+  .button[data-disabled] {
+    border-color: GrayText;
+  }
+}

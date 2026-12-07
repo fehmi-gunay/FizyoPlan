@@ -1,0 +1,14 @@
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space8);
+  padding: 0.625rem var(--space16);
+  background: var(--surfaceVariant);
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.notice svg {
+  color: var(--icon);
+}

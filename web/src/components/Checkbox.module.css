@@ -1,0 +1,86 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space12);
+  min-height: var(--targetSize);
+  padding: var(--space12) 0;
+  cursor: pointer;
+}
+
+.box {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--surface);
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: 4px;
+}
+
+.tick {
+  width: 1rem;
+  height: 1rem;
+  stroke: var(--onPrimary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.checkbox[data-selected] .box {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.checkbox[data-selected] .tick {
+  opacity: 1;
+}
+
+.checkbox[data-invalid] .box {
+  border: 2px solid var(--danger);
+}
+
+/* The ring goes around the box, not around the whole row */
+.checkbox[data-focus-visible] {
+  outline: none;
+}
+
+.checkbox[data-focus-visible] .box {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.checkbox[data-disabled] {
+  cursor: default;
+  color: var(--textDisabled);
+}
+
+.text {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  color: var(--danger);
+}
+
+@media (forced-colors: active) {
+  .checkbox[data-selected] .box {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .tick {
+    stroke: HighlightText;
+  }
+}

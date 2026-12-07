@@ -1,0 +1,119 @@
+// API client: same-origin fetch on /api, JSON, cookies for the session (CLAUDE.md "Decisions").
+// Error contract (fixed with the server package İP-05): an error answer is
+//   { "code": "ERR_…", "fields"?: { "<dot.path>": "required" | "invalid" | "too_small" | "too_big" } }
+// with an HTTP status. A network failure or a non-JSON answer is a connection error.
+
+export type FieldReason = 'required' | 'invalid' | 'too_small' | 'too_big';
+export type FieldErrors = Record<string, FieldReason>;
+
+// Not a server code: the client uses it when the server could not be reached or did not answer in the contract.
+export const CONNECTION_ERROR_CODE = 'ERR_CONNECTION';
+
+const FIELD_REASONS: readonly string[] = ['required', 'invalid', 'too_small', 'too_big'];
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly fields: FieldErrors;
+
+  constructor(status: number, code: string, fields: FieldErrors = {}) {
+    super(code);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.fields = fields;
+  }
+
+  // Status 0 = no answer from the server (network failure, or an answer that is not the JSON contract)
+  get isConnectionError(): boolean {
+    return this.code === CONNECTION_ERROR_CODE;
+  }
+
+  get isClientError(): boolean {
+    return this.status >= 400 && this.status < 500;
+  }
+}
+
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof ApiError;
+}
+
+function connectionError(): ApiError {
+  return new ApiError(0, CONNECTION_ERROR_CODE);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function parseFields(value: unknown): FieldErrors {
+  if (!isRecord(value)) return {};
+  const fields: FieldErrors = {};
+  for (const [path, reason] of Object.entries(value)) {
+    if (typeof reason === 'string' && FIELD_REASONS.includes(reason)) {
+      fields[path] = reason as FieldReason;
+    }
+  }
+  return fields;
+}
+
+// Pure: turns the parsed body of an error answer into an ApiError. Anything outside the contract is a connection error.
+export function parseErrorBody(status: number, body: unknown): ApiError {
+  if (isRecord(body) && typeof body.code === 'string' && body.code.startsWith('ERR_')) {
+    return new ApiError(status, body.code, parseFields(body.fields));
+  }
+  return connectionError();
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  const text = await response.text();
+  if (text === '') return undefined;
+  return JSON.parse(text) as unknown;
+}
+
+export interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  signal?: AbortSignal;
+}
+
+// `path` starts with "/" and has no "/api" prefix: apiRequest('/health') calls /api/health.
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { method = 'GET', body, signal } = options;
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method,
+      headers,
+      credentials: 'same-origin',
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
+    });
+  } catch (error) {
+    // An aborted request is not an error to show: let it through unchanged
+    if (signal?.aborted) throw error;
+    throw connectionError();
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = await readJson(response);
+  } catch {
+    // A proxy error page (HTML) or a cut answer
+    throw connectionError();
+  }
+
+  if (!response.ok) throw parseErrorBody(response.status, parsed);
+  return parsed as T;
+}
+
+export const api = {
+  get: <T>(path: string, signal?: AbortSignal) => apiRequest<T>(path, { signal }),
+  post: <T>(path: string, body?: unknown) => apiRequest<T>(path, { method: 'POST', body }),
+  put: <T>(path: string, body?: unknown) => apiRequest<T>(path, { method: 'PUT', body }),
+  patch: <T>(path: string, body?: unknown) => apiRequest<T>(path, { method: 'PATCH', body }),
+  delete: <T>(path: string) => apiRequest<T>(path, { method: 'DELETE' }),
+};

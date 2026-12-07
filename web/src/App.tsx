@@ -1,26 +1,17 @@
-import { useEffect, useState } from 'react';
-import { tr } from './strings/tr.ts';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { RouterProvider } from 'react-router';
+import { createQueryClient } from './api/queryClient.ts';
+import { router } from './router.tsx';
+import { ThemeProvider } from './theme/ThemeProvider.tsx';
 
-type HealthState = 'checking' | 'ok' | 'error';
+const queryClient = createQueryClient();
 
-// Skeleton page (İP-04): proves the web → /api → database path. The app shell replaces it in İP-06.
 export default function App() {
-  const [health, setHealth] = useState<HealthState>('checking');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/health', { signal: controller.signal })
-      .then((res) => setHealth(res.ok ? 'ok' : 'error'))
-      .catch(() => {
-        if (!controller.signal.aborted) setHealth('error');
-      });
-    return () => controller.abort();
-  }, []);
-
   return (
-    <main>
-      <h1>{tr.appName}</h1>
-      <p role="status">{tr.health[health]}</p>
-    </main>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

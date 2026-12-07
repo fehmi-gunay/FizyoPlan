@@ -1,0 +1,125 @@
+/* Panel shell: tasarim-dili.md § 7.17. Side menu from 56 em; below it a bar with the phone menu panel. */
+.shell {
+  container-type: inline-size;
+  min-height: 100vh;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.side {
+  display: none;
+  align-content: start;
+  gap: var(--space4);
+  padding: var(--space16) 0.75rem;
+  background: var(--surface);
+  border-right: var(--borderWidth) solid var(--border);
+}
+
+.sideNav {
+  display: grid;
+  gap: var(--space4);
+}
+
+.logo {
+  white-space: nowrap;
+  display: block;
+  padding: 0.4rem var(--space8) var(--space16);
+  font-size: var(--titleLarge-size);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.column {
+  min-width: 0;
+}
+
+.barArea {
+  position: relative;
+  z-index: 25;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space16);
+  min-height: var(--topBarHeight);
+  padding: 0 var(--space16);
+  background: var(--surface);
+  border-bottom: var(--borderWidth) solid var(--border);
+}
+
+.bar .logo {
+  padding: 0;
+}
+
+.group {
+  display: grid;
+  gap: var(--space4);
+}
+
+.groupTitle {
+  padding: 0.75rem 0.75rem var(--space4);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  font-weight: 600;
+  color: var(--textSecondary);
+}
+
+.who {
+  margin-top: var(--space16);
+  padding: var(--space8) 0 0;
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.whoName {
+  padding: var(--space8) 0.875rem;
+  font-size: var(--labelMedium-size);
+  line-height: var(--labelMedium-line);
+  color: var(--textSecondary);
+  font-weight: 400;
+}
+
+.main {
+  padding: var(--space20) var(--space16);
+  min-width: 0;
+}
+
+.skip {
+  position: absolute;
+  left: var(--space8);
+  top: -4rem;
+  z-index: 50;
+  padding: var(--space12) var(--space16);
+  background: var(--surface);
+  border-radius: var(--radiusSmall);
+}
+
+.skip:focus {
+  top: var(--space8);
+}
+
+@container (min-width: 56em) {
+  .layout {
+    grid-template-columns: var(--sideNavWidth) minmax(0, 1fr);
+  }
+
+  .side {
+    display: grid;
+  }
+
+  .narrowOnly {
+    display: none !important;
+  }
+
+  .main {
+    padding: 1.75rem var(--space32);
+  }
+}
