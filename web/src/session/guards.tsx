@@ -9,14 +9,25 @@ import { PanelShell } from '../shell/PanelShell.tsx';
 import { UserShell } from '../shell/UserShell.tsx';
 import { destinationAfterSignIn, homeFor, type SignInState } from './destination.ts';
 import styles from './guards.module.css';
+import { tr } from '../strings/tr.ts';
 import { useSession } from './useSession.ts';
 
-// While the session is not known there is no shell yet (it depends on the role): a bare loading page
+// While the session is not known (loading or failed) the role is unknown too, so the page is drawn in the signed-out
+// user shell: top bar and K-28 strip stay (ekranlar.md § 1.4, § 12.2). Panel addresses have no strip: a bar with
+// the logo only.
 function Bare({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const inPanel = pathname === paths.panel.root || pathname.startsWith(`${paths.panel.root}/`);
+  if (!inPanel) return <UserShell signedIn={false}>{children}</UserShell>;
   return (
-    <main id="main-content" tabIndex={-1} className={styles.bare}>
-      {children}
-    </main>
+    <>
+      <header className={styles.panelBar}>
+        <span className={styles.panelLogo}>{tr.appName}</span>
+      </header>
+      <main id="main-content" tabIndex={-1} className={styles.bare}>
+        {children}
+      </main>
+    </>
   );
 }
 

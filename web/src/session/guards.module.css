@@ -1,4 +1,21 @@
-/* Bare loading / error page while the session is not known yet (no shell to draw) */
+/* Panel address while the session is not known yet: a bar with the logo only, then the page */
+.panelBar {
+  display: flex;
+  align-items: center;
+  min-height: var(--topBarHeight);
+  padding: 0 var(--space16);
+  background: var(--surface);
+  border-bottom: var(--borderWidth) solid var(--border);
+}
+
+.panelLogo {
+  font-size: var(--titleLarge-size);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--primary);
+}
+
 .bare {
   width: 100%;
   max-width: 70rem;
