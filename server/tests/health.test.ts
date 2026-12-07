@@ -15,13 +15,13 @@ describe('GET /api/health', () => {
     expect(res.body).toEqual({ status: 'ok' });
   });
 
-  it('answers 503 with an error code when the database is down', async () => {
+  it('answers 503 with the error contract when the database is down', async () => {
     const failingPing = () => Promise.reject(new Error('connection refused'));
 
     const res = await request(createApp({ pingDb: failingPing })).get('/api/health');
 
     expect(res.status).toBe(503);
-    expect(res.body).toEqual({ status: 'error', code: 'ERR_DB_UNAVAILABLE' });
+    expect(res.body).toEqual({ code: 'ERR_DB_UNAVAILABLE' });
   });
 
   it('sends the helmet security headers', async () => {

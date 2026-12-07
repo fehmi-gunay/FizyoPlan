@@ -74,7 +74,8 @@
 - Web (`web/`): `npm run dev` (http://localhost:5173, `/api` → 4000)
 - Checks (same as CI): server `npm run typecheck` · `npm run lint` · `npm run build` · `npm test` (MySQL running,
   uses `<DB_NAME>_test`) · web `npm run lint` · `npm run build` (includes the type check)
-- One test (in `server/`): `npx vitest run tests/<file> -t "<test name>"`
+- One test (in `server/`): `npx vitest run tests/<file> -t "<test name>"` · every server test needs MySQL and the
+  root `.env`: `npm test` migrates `<DB_NAME>_test` itself before the suite (`tests/helpers/global-setup.ts`)
 - Browser check without a dev server: `docker compose up -d --build`, then http://localhost:8080 at 375 px and
   desktop width
 
@@ -89,6 +90,11 @@
 - Health data never reaches logs, error messages or the error log (K-26). `role`, `status`, `userId`, `approved`
   and version fields are never read from a request body (K-2). Dates are stored in UTC; day boundaries use
   `Europe/Istanbul` (K-10).
+- Error answer: `{ "code": "ERR_…", "fields"?: { "<dot.path>": "required" | "invalid" | "too_small" | "too_big" } }`
+  with the HTTP status from `server/src/errors/codes.ts`; never a message or stack. Only 5xx errors go to the logger
+  and `ErrorLog` (operation = method + route pattern, code, time). The logger writes only allowlisted fields.
+- Routers are mounted with `mountRouter()` (`server/src/middleware/mount-router.ts`), never `app.use(path, router)`,
+  so `ErrorLog` gets the full route pattern. `trust proxy` is 1 (nginx); the API port is never published.
 - Ports: MySQL `127.0.0.1:3308`, API 4000, web 5173, Docker app 8080, Mailpit SMTP 1025 and web 8025. Change a port only in your own `.env`.
 - The October 2026 prototype is the tag `prototype-2026-10`: reference only, nothing is copied without review.
 - No live server yet: merging into `main` deploys nothing. Deploying, the domain and the live database are Fehmi's.
