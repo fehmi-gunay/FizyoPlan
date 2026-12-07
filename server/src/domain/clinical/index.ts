@@ -9,6 +9,7 @@ export {
   addDays,
   istanbulDate,
   istanbulDayStart,
+  isValidDate,
   planDates,
   type PlanDates,
 } from './k10-plan-dates.js';

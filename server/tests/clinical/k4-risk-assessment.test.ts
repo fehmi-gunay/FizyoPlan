@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { assessRisk } from '../../src/domain/clinical/k4-risk-assessment.js';
 import { makeSurvey, redFlagRule, thresholdRule } from './fixtures.js';
 
@@ -148,9 +148,17 @@ describe('K-4 risk assessment', () => {
     });
   });
 
-  it('K-4 does not call anything outside its inputs: the same input gives the same result', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('K-4 does not read the clock: the result is the same at two different system times', () => {
     const survey = makeSurvey({ redFlags: ['groin_numbness'] });
-    expect(assessRisk(survey, rules)).toEqual(assessRisk(survey, rules));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2027-01-01T00:00:00Z'));
+    const first = assessRisk(survey, rules);
+    vi.setSystemTime(new Date('2031-06-15T12:00:00Z'));
+    expect(assessRisk(survey, rules)).toEqual(first);
   });
 
   it('K-4 matches a red flag with Turkish İ, I and i spelled differently', () => {
@@ -164,5 +172,63 @@ describe('K-4 risk assessment', () => {
     const rule = [redFlagRule('İDRAR_KAÇIRMA')];
     expect(assessRisk(makeSurvey({ redFlags: ['idrar_kaçırma'] }), rule).kind).toBe('risky');
     expect(assessRisk(makeSurvey({ redFlags: ['idrar_kaçirma'] }), rule).kind).toBe('risky');
+  });
+
+  // Fehmi, 2026-12-07 (b): surgery or trauma refer even when the red-flag rules cannot be read.
+  it.each([
+    ['no rules', null],
+    ['empty rules', []],
+    ['only a threshold rule', [thresholdRule()]],
+    ['a malformed red_flag rule', [{ id: 9, type: 'red_flag' as const, version: 1, condition: {}, constraint: {} }]],
+  ])('K-4 recent surgery is risky even when the red-flag rules cannot be read (%s)', (_name, unreadable) => {
+    expect(assessRisk(makeSurvey({ recentSurgery: true }), unreadable)).toEqual({
+      kind: 'risky',
+      reasons: [{ type: 'recent_surgery' }],
+    });
+  });
+
+  it('K-4 trauma history is risky even when the red-flag rules cannot be read', () => {
+    expect(assessRisk(makeSurvey({ traumaHistory: true }), null)).toEqual({
+      kind: 'risky',
+      reasons: [{ type: 'trauma_history' }],
+    });
+  });
+
+  it('K-4 surgery and trauma are both reported when the rules cannot be read', () => {
+    expect(assessRisk(makeSurvey({ recentSurgery: true, traumaHistory: true }), [])).toEqual({
+      kind: 'risky',
+      reasons: [{ type: 'recent_surgery' }, { type: 'trauma_history' }],
+    });
+  });
+
+  it('K-4 stays unassessable when the rules cannot be read and there is no surgery or trauma (a red flag needs the rules)', () => {
+    expect(assessRisk(makeSurvey({ redFlags: ['groin_numbness'] }), null)).toEqual({
+      kind: 'unassessable',
+      reason: 'rule_not_found',
+      code: 'ERR_RULE_NOT_FOUND',
+    });
+  });
+
+  it('K-4 an invalid survey is unassessable even when surgery = yes and the rules cannot be read', () => {
+    expect(assessRisk(makeSurvey({ recentSurgery: true, age: 12 }), null)).toEqual({
+      kind: 'unassessable',
+      reason: 'survey_invalid',
+    });
+  });
+
+  // Fehmi, 2026-12-07 (d): lists that are not arrays of strings make the survey invalid instead of throwing.
+  it.each([
+    ['redFlags undefined', { redFlags: undefined }],
+    ['redFlags null', { redFlags: null }],
+    ['redFlags a string', { redFlags: 'groin_numbness' }],
+    ['redFlags with a number', { redFlags: [1] }],
+    ['redFlags with null', { redFlags: [null] }],
+    ['chronicConditions undefined', { chronicConditions: undefined }],
+    ['chronicConditions with an object', { chronicConditions: [{}] }],
+    ['painRegions undefined', { painRegions: undefined }],
+    ['painRegions with a number', { painRegions: [3] }],
+  ])('K-4 does not throw on a malformed list and gives survey_invalid (%s)', (_name, broken) => {
+    const survey = { ...makeSurvey(), ...broken } as never;
+    expect(assessRisk(survey, rules)).toEqual({ kind: 'unassessable', reason: 'survey_invalid' });
   });
 });

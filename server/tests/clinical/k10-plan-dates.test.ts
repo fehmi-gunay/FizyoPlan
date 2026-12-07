@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { istanbulDate, istanbulDayStart, planDates } from '../../src/domain/clinical/k10-plan-dates.js';
 
 describe('K-10 plan dates (Europe/Istanbul)', () => {
@@ -54,8 +54,16 @@ describe('K-10 plan dates (Europe/Istanbul)', () => {
     expect(istanbulDayStart('2027-03-10').toISOString()).toBe('2027-03-09T21:00:00.000Z');
   });
 
-  it('K-10 does not read the clock: the same approval time gives the same dates', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('K-10 does not read the clock: the dates are the same at two different system times', () => {
     const at = new Date('2027-03-10T09:00:00Z');
-    expect(planDates(at)).toEqual(planDates(at));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2020-01-01T00:00:00Z'));
+    const first = planDates(at);
+    vi.setSystemTime(new Date('2035-12-31T23:59:59Z'));
+    expect(planDates(at)).toEqual(first);
   });
 });

@@ -80,8 +80,11 @@ describe('K-8 clinical filter (Denklem 1)', () => {
       makeSuggestion({ reps: 10.5 }),
       makeSuggestion({ durationSeconds: 60.5 }),
       makeSuggestion({ sets: Number.NaN }),
+      makeSuggestion({ sets: -1 }),
+      makeSuggestion({ reps: -5 }),
+      makeSuggestion({ durationSeconds: -30 }),
     ];
-    expect(run([...bad, other])).toMatchObject({ kind: 'ok', accepted: [other], droppedCount: 4 });
+    expect(run([...bad, other])).toMatchObject({ kind: 'ok', accepted: [other], droppedCount: 7 });
   });
 
   it('K-8 drops a suggestion outside week 1-4 or day 1-7 (K-6 slot range)', () => {
@@ -320,6 +323,21 @@ describe('K-8 clinical filter (Denklem 1)', () => {
         survey: makeSurvey({ chronicConditions: ['kalça çıkığı'] }),
       });
       expect(result).toEqual({ kind: 'failed', code: 'ERR_PLAN_NOT_CREATED', reason: 'none_remaining' });
+    });
+  });
+
+  describe('malformed survey lists', () => {
+    it.each([
+      ['chronicConditions undefined', { chronicConditions: undefined }],
+      ['painRegions undefined', { painRegions: undefined }],
+      ['chronicConditions with a number', { chronicConditions: [5] }],
+    ])('K-8 fails with ERR_INVALID_INPUT and does not throw (%s)', (_name, broken) => {
+      const survey = { ...makeSurvey(), ...broken } as never;
+      expect(run([makeSuggestion()], { survey })).toEqual({
+        kind: 'failed',
+        code: 'ERR_INVALID_INPUT',
+        reason: 'survey_invalid',
+      });
     });
   });
 });

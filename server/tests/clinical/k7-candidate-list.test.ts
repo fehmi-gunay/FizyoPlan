@@ -95,4 +95,20 @@ describe('K-7 candidate list', () => {
       expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: [condition] }))).toEqual([]);
     }
   });
+
+  it.each([
+    ['chronicConditions undefined', { chronicConditions: undefined }],
+    ['chronicConditions with a number', { chronicConditions: [5] }],
+    ['painRegions undefined', { painRegions: undefined }],
+    ['painRegions with null', { painRegions: [null] }],
+  ])('K-7 gives no candidates (and does not throw) when the survey lists are malformed (%s)', (_name, broken) => {
+    const survey = { ...makeSurvey(), ...broken } as never;
+    expect(buildCandidateList([makeExercise()], survey)).toEqual([]);
+  });
+
+  it('K-7 excludes an exercise whose contraindications are not a list of strings', () => {
+    const bad = makeExercise({ contraindications: undefined as never });
+    const bad2 = makeExercise({ id: 2, contraindications: [1] as never });
+    expect(buildCandidateList([bad, bad2], makeSurvey())).toEqual([]);
+  });
 });

@@ -17,6 +17,11 @@ export function normalizeKey(value: string): string {
     .replaceAll('\u0131', 'i');
 }
 
+/** True for an array whose items are all strings (a survey list or an exercise's contraindications). */
+export function isStringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
 export function sameKey(a: string, b: string): boolean {
   return normalizeKey(a) === normalizeKey(b);
 }

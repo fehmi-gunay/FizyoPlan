@@ -44,7 +44,7 @@ export type ReassessmentResult =
   | { kind: 'terminated'; reason: 'no_exercise_left' }
   | { kind: 'invalid_state'; code: 'ERR_INVALID_STATE' }
   | { kind: 'failed'; code: 'ERR_INVALID_INPUT'; reason: 'suspending_feedback_missing' }
-  | { kind: 'failed'; code: 'ERR_RULE_NOT_FOUND'; reason: 'threshold_rule_not_found' }
+  | { kind: 'failed'; code: 'ERR_RULE_NOT_FOUND'; reason: 'threshold_rule_not_found' | 'risk_rules_not_found' }
   | { kind: 'failed'; code: 'ERR_DB_CONNECTION'; reason: 'rules_unreadable' | 'exercises_unreadable' };
 
 export function reassess(input: ReassessmentInput): ReassessmentResult {
@@ -53,6 +53,11 @@ export function reassess(input: ReassessmentInput): ReassessmentResult {
 
   const risk = assessRisk(input.survey, input.rules);
   if (risk.kind === 'risky') return { kind: 'terminated', reason: 'risky', risk };
+  // DECISION (Fehmi, 2026-12-07): if the K-4 rules cannot be read the reassessment fails and the plan stays
+  // `suspended` (the caller rolls back); it is NOT terminated. A missing or invalid survey is still unassessable.
+  if (risk.kind === 'unassessable' && risk.reason === 'rule_not_found') {
+    return { kind: 'failed', code: 'ERR_RULE_NOT_FOUND', reason: 'risk_rules_not_found' };
+  }
   if (risk.kind === 'unassessable') return { kind: 'terminated', reason: 'unassessable', risk };
   // Eligible implies the survey and the rules exist.
   const survey = input.survey as SurveyValues;

@@ -64,11 +64,35 @@ describe('K-14 reassessment adjustment', () => {
       });
     });
 
-    it('K-14 terminates when the risk rules cannot be read', () => {
+    // Fehmi, 2026-12-07 (a): unreadable K-4 rules fail the reassessment (plan stays suspended), they do not terminate.
+    it('K-14 fails with ERR_RULE_NOT_FOUND when the risk rules cannot be read (plan stays suspended)', () => {
       expect(run({ rules: [thresholdRule()] })).toEqual({
+        kind: 'failed',
+        code: 'ERR_RULE_NOT_FOUND',
+        reason: 'risk_rules_not_found',
+      });
+    });
+
+    it('K-14 fails (not terminated) when a selected red flag is in no red_flag rule', () => {
+      expect(run({ survey: makeSurvey({ redFlags: ['unlisted_symptom'] }) })).toEqual({
+        kind: 'failed',
+        code: 'ERR_RULE_NOT_FOUND',
+        reason: 'risk_rules_not_found',
+      });
+    });
+
+    it('K-14 terminates as risky on recent surgery even when the risk rules cannot be read', () => {
+      expect(run({ rules: [thresholdRule()], survey: makeSurvey({ recentSurgery: true }) })).toMatchObject({
+        kind: 'terminated',
+        reason: 'risky',
+      });
+    });
+
+    it('K-14 terminates when the survey is missing', () => {
+      expect(run({ survey: null })).toEqual({
         kind: 'terminated',
         reason: 'unassessable',
-        risk: { kind: 'unassessable', reason: 'rule_not_found', code: 'ERR_RULE_NOT_FOUND' },
+        risk: { kind: 'unassessable', reason: 'survey_missing' },
       });
     });
   });
@@ -182,7 +206,14 @@ describe('K-14 reassessment adjustment', () => {
         planExercises: items,
         latestFeedback: [{ planExerciseId: 11, pain: 10, difficulty: 10 }],
       });
-      expect(result.kind).toBe('active');
+      expect(result).toEqual({
+        kind: 'active',
+        updated: [
+          { ...items[1], sets: 1, reps: 5, durationSeconds: 30 },
+          { ...items[2], sets: 1, reps: 5, durationSeconds: 30 },
+        ],
+        removedIds: [],
+      });
       if (result.kind === 'active') expect(result.updated.map((u) => u.id)).not.toContain(10);
     });
 

@@ -75,4 +75,43 @@ describe('K-15 completion check', () => {
       });
     }
   });
+
+  // Fehmi, 2026-12-07 (c): an invalid end date or time never completes a plan.
+  it.each([
+    ['empty string', ''],
+    ['free text', 'tomorrow'],
+    ['wrong format', '06-04-2027'],
+    ['no leading zeros', '2027-4-6'],
+    ['not a calendar day', '2027-02-30'],
+    ['month 13', '2027-13-01'],
+    ['with a time part', '2027-04-06T00:00:00Z'],
+  ])('K-15 rejects an invalid end date with ERR_INVALID_INPUT (%s)', (_name, bad) => {
+    const result = checkCompletion({
+      status: 'active',
+      planExercises: [makePlanExercise({ done: false })],
+      endDate: bad,
+      now: new Date('2030-01-01T00:00:00Z'),
+    });
+    expect(result).toEqual({ kind: 'invalid_input', code: 'ERR_INVALID_INPUT' });
+  });
+
+  it('K-15 rejects an invalid "now" with ERR_INVALID_INPUT', () => {
+    const result = checkCompletion({
+      status: 'active',
+      planExercises: [makePlanExercise({ done: false })],
+      endDate,
+      now: new Date(Number.NaN),
+    });
+    expect(result).toEqual({ kind: 'invalid_input', code: 'ERR_INVALID_INPUT' });
+  });
+
+  it('K-15 accepts a real leap day as the end date', () => {
+    const result = checkCompletion({
+      status: 'active',
+      planExercises: [makePlanExercise({ done: false })],
+      endDate: '2028-02-29',
+      now: new Date('2028-02-28T09:00:00Z'),
+    });
+    expect(result).toEqual({ kind: 'not_completed' });
+  });
 });

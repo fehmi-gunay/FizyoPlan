@@ -3,6 +3,7 @@
 // and s, r, d lie inside the limits of the exercise narrowed by any stricter intensity_limit rule.
 import { effectiveLimits, isPositiveWholeNumber, withinLimits } from './limits.js';
 import { isCandidate } from './k7-candidate-list.js';
+import { isStringList } from './normalize.js';
 import { hasValidVersions, parseIntensityLimitRules } from './rule-data.js';
 import type { ClinicalRule, Exercise, Suggestion, SurveyValues } from './types.js';
 
@@ -25,10 +26,16 @@ export type FilterResult =
       ruleVersion: number;
     }
   | { kind: 'failed'; code: 'ERR_PLAN_NOT_CREATED'; reason: 'none_remaining' }
+  | { kind: 'failed'; code: 'ERR_INVALID_INPUT'; reason: 'survey_invalid' }
   | { kind: 'failed'; code: 'ERR_DB_CONNECTION'; reason: 'rules_unreadable' | 'exercises_unreadable' };
 
 export function filterSuggestions(input: FilterInput): FilterResult {
   const { suggestions, exercises, survey, rules } = input;
+
+  // Survey lists that are not lists of strings are bad input: fail instead of throwing.
+  if (!isStringList(survey.painRegions) || !isStringList(survey.chronicConditions)) {
+    return { kind: 'failed', code: 'ERR_INVALID_INPUT', reason: 'survey_invalid' };
+  }
 
   // DECISION: an empty rule list counts as "cannot be read" (K-8 only says "cannot be read"). Without any rule the
   // rule version of the plan would be undefined, and an empty table is more likely a broken seed than a choice.

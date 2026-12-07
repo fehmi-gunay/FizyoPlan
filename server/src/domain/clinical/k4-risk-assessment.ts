@@ -1,5 +1,5 @@
 // KAPSAM § 4.4 K-4: risk assessment (RiskDegerlendirme). Runs before any AI call and gives one result.
-import { normalizeKey } from './normalize.js';
+import { isStringList, normalizeKey } from './normalize.js';
 import { parseRedFlagRule } from './rule-data.js';
 import {
   ACTIVITY_LEVELS,
@@ -30,8 +30,11 @@ function isSurveyValid(survey: SurveyValues): boolean {
     inRange(survey.heightCm, 100, 250) &&
     inRange(survey.weightKg, 30, 300) &&
     (ACTIVITY_LEVELS as readonly string[]).includes(survey.activityLevel) &&
+    isStringList(survey.painRegions) &&
     survey.painRegions.length >= 1 &&
     survey.painRegions.every((region) => (PAIN_REGIONS as readonly string[]).includes(region)) &&
+    isStringList(survey.redFlags) &&
+    isStringList(survey.chronicConditions) &&
     typeof survey.recentSurgery === 'boolean' &&
     typeof survey.traumaHistory === 'boolean'
   );
@@ -50,14 +53,22 @@ export function assessRisk(
   if (!survey) return { kind: 'unassessable', reason: 'survey_missing' };
   if (!isSurveyValid(survey)) return { kind: 'unassessable', reason: 'survey_invalid' };
 
-  // DECISION (Fehmi, 2026-12-07): "the risk rules cannot be read" is taken to include an empty red_flag list and a malformed red_flag
-  // rule (K-4 does not say). Treating them as "no red flags" would let every user through, so they block the plan.
+  // DECISION (Fehmi, 2026-12-07): "the risk rules cannot be read" is taken to include an empty red_flag list and a
+  // malformed red_flag rule (K-4 does not say). Treating them as "no red flags" would let every user through.
+  // Recent surgery or trauma still refer (`risky`) when the rules cannot be read: they need no rule. A red flag needs
+  // the rules, so without them and without surgery/trauma the result is unassessable.
+  const surgeryOrTrauma: RiskReason[] = [];
+  if (survey.recentSurgery) surgeryOrTrauma.push({ type: 'recent_surgery' });
+  if (survey.traumaHistory) surgeryOrTrauma.push({ type: 'trauma_history' });
+  const rulesUnreadable = (): RiskResult =>
+    surgeryOrTrauma.length > 0 ? { kind: 'risky', reasons: surgeryOrTrauma } : RULE_NOT_FOUND;
+
   const redFlagRules = (rules ?? []).filter((rule) => rule.type === 'red_flag');
-  if (redFlagRules.length === 0) return RULE_NOT_FOUND;
+  if (redFlagRules.length === 0) return rulesUnreadable();
   const redFlagSymptoms = new Map<string, string>(); // normalised key -> symptom as the rule spells it
   for (const rule of redFlagRules) {
     const symptom = parseRedFlagRule(rule);
-    if (symptom === null) return RULE_NOT_FOUND;
+    if (symptom === null) return rulesUnreadable();
     redFlagSymptoms.set(normalizeKey(symptom), symptom.trim());
   }
 
@@ -72,8 +83,7 @@ export function assessRisk(
     reported.add(key);
     reasons.push({ type: 'red_flag', symptom });
   }
-  if (survey.recentSurgery) reasons.push({ type: 'recent_surgery' });
-  if (survey.traumaHistory) reasons.push({ type: 'trauma_history' });
+  reasons.push(...surgeryOrTrauma);
 
   if (reasons.length > 0) return { kind: 'risky', reasons };
   // DECISION (Fehmi, 2026-12-07): a selected red flag that no red_flag rule names is a data problem for the expert,
