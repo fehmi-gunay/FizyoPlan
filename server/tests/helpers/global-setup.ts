@@ -3,6 +3,8 @@
 export default async function setup() {
   // This process does not get `test.env` from vitest.config.ts; the env module must see the test mode first
   process.env.NODE_ENV = 'test';
+  // Only so the env module validates; this process never signs a token
+  process.env.JWT_SECRET ??= 'x'.repeat(32);
   const { env } = await import('../../src/config/env.js');
   const { pool } = await import('../../src/db/client.js');
   const { runMigrations } = await import('../../src/db/run-migrations.js');

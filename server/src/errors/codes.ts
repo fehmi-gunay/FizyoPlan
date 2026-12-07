@@ -6,7 +6,10 @@ export const ERROR_CODES = [
   // KAPSAM § 4.3 K-1 sign-up
   'ERR_AGE_RESTRICTED',
   'ERR_EMAIL_EXISTS',
-  // KAPSAM § 4.3 K-2 access
+  // KAPSAM § 4.3 K-2 access and sign-in
+  'ERR_UNAUTHENTICATED',
+  'ERR_INVALID_CREDENTIALS',
+  'ERR_ACCOUNT_DEACTIVATED',
   'ERR_FORBIDDEN',
   // KAPSAM § 4.4 K-3 survey fields (and every other validated input)
   'ERR_INVALID_INPUT',
@@ -34,6 +37,9 @@ export type ErrorCode = (typeof ERROR_CODES)[number];
 export const DEFAULT_STATUS: Record<ErrorCode, number> = {
   ERR_AGE_RESTRICTED: 400,
   ERR_EMAIL_EXISTS: 409,
+  ERR_UNAUTHENTICATED: 401,
+  ERR_INVALID_CREDENTIALS: 401,
+  ERR_ACCOUNT_DEACTIVATED: 403,
   ERR_FORBIDDEN: 403,
   ERR_INVALID_INPUT: 400,
   ERR_RULE_NOT_FOUND: 500,
