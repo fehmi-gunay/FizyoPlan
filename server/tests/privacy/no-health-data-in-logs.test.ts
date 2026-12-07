@@ -76,8 +76,7 @@ function searchableLogs(lines: string[]): string {
       if (requestId !== undefined) expect(requestId).toMatch(UUID);
       return JSON.stringify(rest);
     })
-    .join('
-');
+    .join('\n');
 }
 async function searchableRows(): Promise<string> {
   return (await readErrorLogRows())
@@ -86,8 +85,7 @@ async function searchableRows(): Promise<string> {
       expect(createdAt).toBeInstanceOf(Date);
       return JSON.stringify(rest);
     })
-    .join('
-');
+    .join('\n');
 }
 
 describe('no health data in logs, error messages or the error log (KAPSAM § 4.7 K-26)', () => {
