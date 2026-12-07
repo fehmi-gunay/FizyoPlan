@@ -1,0 +1,10 @@
+.link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.link[data-hovered] {
+  color: var(--primaryHover);
+}

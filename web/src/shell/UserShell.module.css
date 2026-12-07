@@ -1,0 +1,111 @@
+/* User shell: tasarim-dili.md § 7.1, § 4.1, § 4.4. Breakpoints are container queries in em, so the font-size
+   setting moves them (tasarim-dili.md § 8.2). */
+.shell {
+  container-type: inline-size;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell > * {
+  flex: none;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space16);
+  min-height: var(--topBarHeight);
+  padding: 0 var(--space16);
+  background: var(--surface);
+  border-bottom: var(--borderWidth) solid var(--border);
+}
+
+.logo {
+  white-space: nowrap;
+  font-size: var(--titleLarge-size);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.wideNav {
+  display: none;
+  gap: var(--space4);
+  margin-left: var(--space16);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-left: auto;
+  border-radius: var(--radiusFull);
+  background: var(--surfaceVariant);
+  color: var(--textPrimary);
+  font-size: var(--labelLarge-size);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.signedOutAction {
+  margin-left: auto;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: var(--space20) var(--space16) var(--space24);
+}
+
+.skip {
+  position: absolute;
+  left: var(--space8);
+  top: -4rem;
+  z-index: 50;
+  padding: var(--space12) var(--space16);
+  background: var(--surface);
+  border-radius: var(--radiusSmall);
+}
+
+.skip:focus {
+  top: var(--space8);
+}
+
+/* Phone at the 130 % step: logo, profile circle and "Menü" do not fit on one line, so the circle leaves the bar;
+   "Profil" in the menu panel leads to the profile (tasarim-dili.md § 7.1) */
+@container (max-width: 43.99em) {
+  :global(:root[data-text='130']) .avatar {
+    display: none;
+  }
+
+  :global(:root[data-text='130']) .bar > .narrowOnly {
+    margin-left: auto;
+  }
+}
+
+@container (min-width: 44em) {
+  .wideNav {
+    display: flex;
+  }
+
+  .narrowOnly {
+    display: none !important;
+  }
+
+  .main {
+    padding-inline: var(--space24);
+  }
+}
+
+@container (min-width: 56em) {
+  .main {
+    padding: var(--space32);
+  }
+}

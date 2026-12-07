@@ -1,0 +1,49 @@
+/* Phone menu button and drop-down panel: tasarim-dili.md § 7.1 */
+.button {
+  display: inline-flex;
+  flex: none;
+  white-space: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--controlHeight);
+  padding: 0 var(--space20);
+  background: transparent;
+  border: var(--outlineWidth) solid transparent;
+  border-radius: var(--radiusSmall);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+  cursor: pointer;
+}
+
+.button[data-hovered],
+.button[data-pressed] {
+  background: var(--surfaceVariant);
+}
+
+/* In the page flow, right under the bar: it pushes the page down */
+.panel {
+  display: grid;
+  gap: var(--space4);
+  padding: var(--space8) var(--space16) var(--space16);
+  background: var(--surface);
+  border-bottom: var(--borderWidth) solid var(--border);
+  box-shadow: var(--shadowOverlay);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel:not([hidden]) {
+  animation: panel-down var(--motionStandard);
+}
+
+@keyframes panel-down {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}

@@ -1,0 +1,75 @@
+/* Toast: tasarim-dili.md § 7.16. Bottom right on desktop, full width at the bottom on a phone. */
+.region {
+  position: fixed;
+  right: var(--space24);
+  bottom: var(--space24);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space8);
+  width: calc(100% - var(--space48));
+  max-width: 30rem;
+  outline: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space16);
+  padding: var(--space12) var(--space16);
+  background: var(--inverseSurface);
+  color: var(--onInverseSurface);
+  border-radius: var(--radiusSmall);
+  box-shadow: var(--shadowOverlay);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+/* Light: shadow only; dark and high contrast are separated by a border (§ 4.3) */
+:global(:root[data-theme='dark']) .toast,
+:global(:root[data-theme='hc']) .toast {
+  border: var(--borderWidth) solid var(--border);
+}
+
+.toast[data-animation='entering'] {
+  animation: toast-in var(--motionStandard);
+}
+
+.toast[data-animation='exiting'] {
+  opacity: 0;
+  transition: opacity var(--motionStandard);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.action {
+  min-height: var(--targetSize);
+  padding: 0 var(--space12);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radiusSmall);
+  color: var(--inversePrimary);
+  font-family: inherit;
+  font-size: var(--labelLarge-size);
+  font-weight: var(--labelLarge-weight);
+  cursor: pointer;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Phone: below bpTablet (44 em) */
+@media (max-width: 44em) {
+  .region {
+    right: var(--space16);
+    bottom: var(--space16);
+    max-width: none;
+    width: calc(100% - var(--space32));
+  }
+}

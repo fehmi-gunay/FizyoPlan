@@ -1,0 +1,206 @@
+/* Design tokens: design/tasarim-dili.md § 2-5 is the single source of values (İP-01).
+   Themes are set by data-theme on <html> (light | dark | hc); the font-size step by data-text (100 | 115 | 130).
+   Sizes are rem, so the font-size setting scales everything (tasarim-dili.md § 3.2). */
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --primary: #2f5470;
+  --primaryHover: #24445c;
+  --onPrimary: #ffffff;
+  --primaryContainer: #dce6ef;
+  --onPrimaryContainer: #1a3448;
+
+  --background: #f3f5f7;
+  --surface: #ffffff;
+  --surfaceVariant: #e6eaee;
+  --border: #c3ccd5;
+  --outline: #6b7a88;
+  --textPrimary: #1b232b;
+  --textSecondary: #495765;
+  --textDisabled: #8c97a2;
+  --icon: #495765;
+  --inverseSurface: #27313a;
+  --onInverseSurface: #f1f4f6;
+  --inversePrimary: #9ec1dd;
+  --focus: #2f5470;
+  --scrim: rgb(11 16 21 / 0.45);
+
+  --success: #2b6a38;
+  --successContainer: #ddefe0;
+  --warning: #7f4f00;
+  --warningContainer: #fbe9c4;
+  --danger: #b02a20;
+  --dangerContainer: #fadbd7;
+  --onDanger: #ffffff;
+  --neutral: #4d555c;
+  --neutralContainer: #e6e8ea;
+
+  --shadowOverlay: 0 8px 24px rgb(11 16 21 / 0.18);
+  --borderWidth: 1px;
+  --outlineWidth: 1.5px;
+  --statusBorderWidth: 0px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --primary: #9ec1dd;
+  --primaryHover: #b7d3e9;
+  --onPrimary: #10283a;
+  --primaryContainer: #22394d;
+  --onPrimaryContainer: #cfe1f0;
+
+  --background: #12171c;
+  --surface: #1a2128;
+  --surfaceVariant: #242d36;
+  --border: #3a4652;
+  --outline: #7f8d9a;
+  --textPrimary: #e6ebef;
+  --textSecondary: #a9b5c0;
+  --textDisabled: #5e6a75;
+  --icon: #a9b5c0;
+  --inverseSurface: #e6ebef;
+  --onInverseSurface: #1b232b;
+  --inversePrimary: #2f5470;
+  --focus: #9ec1dd;
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --success: #8bd198;
+  --successContainer: #1d3a23;
+  --warning: #efbf62;
+  --warningContainer: #3e2e0a;
+  --danger: #ff9d94;
+  --dangerContainer: #4a1813;
+  --onDanger: #4a0e09;
+  --neutral: #c2c8ce;
+  --neutralContainer: #2c3238;
+
+  /* Shadows are invisible on dark: overlays are separated by a border instead (§ 4.3) */
+  --shadowOverlay: none;
+}
+
+:root[data-theme='hc'] {
+  color-scheme: light;
+
+  --primary: #1e3a52;
+  --primaryHover: #0f2638;
+  --onPrimary: #ffffff;
+  --primaryContainer: #d6e2ec;
+  --onPrimaryContainer: #0b1c2a;
+
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surfaceVariant: #edeff1;
+  --border: #1b232b;
+  --outline: #000000;
+  --textPrimary: #000000;
+  --textSecondary: #1f2a33;
+  --textDisabled: #5e6a75;
+  --icon: #1f2a33;
+  --inverseSurface: #000000;
+  --onInverseSurface: #ffffff;
+  --inversePrimary: #a9c8e2;
+  --focus: #000000;
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --success: #174a21;
+  --successContainer: #ffffff;
+  --warning: #4f3100;
+  --warningContainer: #ffffff;
+  --danger: #7e1610;
+  --dangerContainer: #ffffff;
+  --onDanger: #ffffff;
+  --neutral: #2a2f33;
+  --neutralContainer: #ffffff;
+
+  --shadowOverlay: none;
+  --borderWidth: 2px;
+  --outlineWidth: 2px;
+  /* Badges and alert boxes get a 2 px status-colour border in high contrast (§ 2.3) */
+  --statusBorderWidth: 2px;
+}
+
+:root {
+  --textScale: 100%;
+
+  --font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+
+  /* Type scale (§ 3.3): size / line height / weight */
+  --display-size: 2.5rem;
+  --display-line: 3rem;
+  --display-weight: 800;
+  --headline-size: 1.75rem;
+  --headline-line: 2.25rem;
+  --headline-weight: 700;
+  --titleLarge-size: 1.375rem;
+  --titleLarge-line: 1.875rem;
+  --titleLarge-weight: 700;
+  --titleMedium-size: 1.125rem;
+  --titleMedium-line: 1.625rem;
+  --titleMedium-weight: 700;
+  --number-size: 1.75rem;
+  --number-line: 2.125rem;
+  --number-weight: 800;
+  --bodyLarge-size: 1.125rem;
+  --bodyLarge-line: 1.75rem;
+  --bodyLarge-weight: 400;
+  --bodyMedium-size: 1rem;
+  --bodyMedium-line: 1.5rem;
+  --bodyMedium-weight: 400;
+  --labelLarge-size: 1rem;
+  --labelLarge-line: 1.5rem;
+  --labelLarge-weight: 600;
+  --labelMedium-size: 0.875rem;
+  --labelMedium-line: 1.25rem;
+  --labelMedium-weight: 600;
+  --caption-size: 0.8125rem;
+  --caption-line: 1.125rem;
+  --caption-weight: 400;
+
+  /* Spacing (§ 4.1) */
+  --space4: 0.25rem;
+  --space8: 0.5rem;
+  --space12: 0.75rem;
+  --space16: 1rem;
+  --space20: 1.25rem;
+  --space24: 1.5rem;
+  --space32: 2rem;
+  --space48: 3rem;
+
+  /* Radius (§ 4.2) */
+  --radiusSmall: 6px;
+  --radiusMedium: 8px;
+  --radiusLarge: 12px;
+  --radiusFull: 999px;
+
+  /* Sizes (§ 4.4) */
+  --targetSize: 3rem;
+  --controlHeight: 3rem;
+  --controlHeightSmall: 2.5rem;
+  --iconSize: 1.5rem;
+  --iconSizeInButton: 1.25rem;
+  --topBarHeight: 4rem;
+  --sideNavWidth: 15rem;
+  --dialogWidth: 35rem;
+
+  /* Motion (§ 5) */
+  --motionFast: 150ms ease-out;
+  --motionStandard: 200ms ease-out;
+}
+
+:root[data-text='115'] {
+  --textScale: 115%;
+}
+
+:root[data-text='130'] {
+  --textScale: 130%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motionFast: 0ms linear;
+    --motionStandard: 0ms linear;
+  }
+}

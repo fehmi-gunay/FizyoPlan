@@ -1,0 +1,20 @@
+/* Skeleton: tasarim-dili.md § 7.21. Blocks are surfaceVariant and do not move. */
+.block {
+  max-width: 100%;
+  background: var(--surfaceVariant);
+  border-radius: var(--radiusSmall);
+}
+
+.card {
+  border-radius: var(--radiusMedium);
+}
+
+.loading {
+  display: block;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
