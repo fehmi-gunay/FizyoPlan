@@ -1,0 +1,81 @@
+/* Text box: tasarim-dili.md § 7.8 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--textSecondary);
+}
+
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--controlHeight);
+  padding: 0 var(--space12);
+  background: var(--surface);
+  color: var(--textPrimary);
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+  font-family: inherit;
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.withUnit {
+  /* Room for the unit on the right ("cm", "kg", "sn"): text never runs under it */
+  padding-right: 3.5rem;
+}
+
+.input::placeholder {
+  color: var(--textSecondary);
+}
+
+.unit {
+  position: absolute;
+  right: var(--space12);
+  color: var(--textSecondary);
+  pointer-events: none;
+}
+
+.input[data-invalid] {
+  border: 2px solid var(--danger);
+}
+
+.input[data-disabled] {
+  background: var(--surfaceVariant);
+  color: var(--textDisabled);
+  border-color: var(--border);
+}
+
+.description {
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  color: var(--danger);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.error:empty {
+  display: none;
+}

@@ -1,0 +1,10 @@
+.card {
+  background: var(--surface);
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusMedium);
+  padding: var(--space20);
+}
+
+.dense {
+  padding: var(--space16);
+}

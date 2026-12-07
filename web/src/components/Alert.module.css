@@ -1,0 +1,56 @@
+/* Alert box: tasarim-dili.md § 7.7 */
+.alert {
+  --tone: var(--primary);
+  display: flex;
+  gap: var(--space12);
+  padding: var(--space12) var(--space16);
+  border: var(--statusBorderWidth) solid var(--tone);
+  border-radius: var(--radiusMedium);
+  background: var(--primaryContainer);
+  color: var(--textPrimary);
+}
+
+.info {
+  --tone: var(--primary);
+  background: var(--primaryContainer);
+}
+
+.warning {
+  --tone: var(--warning);
+  background: var(--warningContainer);
+}
+
+.danger {
+  --tone: var(--danger);
+  background: var(--dangerContainer);
+}
+
+.success {
+  --tone: var(--success);
+  background: var(--successContainer);
+}
+
+.icon {
+  color: var(--tone);
+  display: flex;
+}
+
+.body {
+  min-width: 0;
+  flex: 1;
+}
+
+.title {
+  font-size: var(--bodyLarge-size);
+  line-height: var(--bodyLarge-line);
+  font-weight: 700;
+}
+
+.text {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.action {
+  margin-top: var(--space8);
+}
