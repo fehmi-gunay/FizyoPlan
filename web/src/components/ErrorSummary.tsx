@@ -21,9 +21,16 @@ interface ErrorSummaryProps {
 // "2 alanı düzeltin:" with a link to each field, at the top of the form. role="alert", focus goes to the box.
 export function ErrorSummary({ items, focusKey }: ErrorSummaryProps) {
   const boxRef = useRef<HTMLDivElement>(null);
+  const focusedKey = useRef(0);
+  const hasItems = items.length > 0;
+  // The box exists only while there are errors, and the errors of a submit can reach the page a render after its
+  // focusKey: focus once per key, as soon as both are there (also scrolls the box into view)
   useEffect(() => {
-    if (focusKey > 0) boxRef.current?.focus();
-  }, [focusKey]);
+    if (focusKey > 0 && hasItems && focusedKey.current !== focusKey) {
+      focusedKey.current = focusKey;
+      boxRef.current?.focus();
+    }
+  }, [focusKey, hasItems]);
 
   if (items.length === 0) return null;
   return (
