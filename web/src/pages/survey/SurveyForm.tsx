@@ -58,9 +58,17 @@ const fieldLabels: Record<SurveyFieldName, string> = {
   traumaHistory: t.steps.symptoms.traumaShort,
 };
 
-// DECISION: what the summary shows for an answer that is missing (update mode, an expert-list item was removed) —
-// chose a plain "not answered" text over an empty cell because a blank answer reads as "none"; KAPSAM silent
-const NOT_ANSWERED = 'Cevaplanmadı';
+// An answer that is missing (update mode: an expert-list item was removed) says so instead of an empty cell
+// (Fehmi 2026-12-07): a blank answer would read as "none"
+const NOT_ANSWERED = t.notAnswered;
+
+// "72.5" / "72,5" → "72,5"; "0170" → "170"; text that is not a number → null
+function numberText(text: string | undefined): string | null {
+  const trimmed = (text ?? '').trim();
+  if (trimmed === '') return null;
+  const value = Number(trimmed.replace(',', '.'));
+  return Number.isFinite(value) ? String(value).replace('.', ',') : null;
+}
 
 function listAnswer(value: CheckboxListValue, options: SurveyOptions['chronicConditions']): string {
   if (value.none) return t.none;
@@ -111,7 +119,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
   const [announcement, setAnnouncement] = useState('');
   // A step change caused by errors leaves focus to the error summary
   const keepFocusOnSummary = useRef(false);
-  const firstRender = useRef(true);
+  const previousStep = useRef(step);
 
   const form = useForm<SurveyDraft, unknown, SurveyOutput>({
     resolver: zodResolver(surveySchema) as unknown as Resolver<SurveyDraft, unknown, SurveyOutput>,
@@ -126,10 +134,9 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
   const mutation = useMutation({ mutationFn: saveSurvey });
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    // Only a real step change moves focus (not the first render, not StrictMode's second run)
+    if (previousStep.current === step) return;
+    previousStep.current = step;
     setAnnouncement(t.stepAnnounce(step, TOTAL));
     if (keepFocusOnSummary.current) {
       keepFocusOnSummary.current = false;
@@ -163,10 +170,20 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
   }
 
   // Client check failed on the last step: open the first step that has an error
+  // A field that shows an error is checked again as soon as it changes, so the error goes when it is fixed
+  // (tasarim-dili.md § 7.8). The steps are checked with trigger(), so react-hook-form does not do it itself.
+  function changed<T>(name: SurveyFieldName, onChange: (value: T) => void) {
+    return (value: T) => {
+      onChange(value);
+      if (errors[name]) void trigger(name);
+    };
+  }
+
   function onInvalid(failed: FieldErrors<SurveyDraft>) {
     const steps = (Object.keys(failed) as SurveyFieldName[]).map(stepOfField).filter((value) => value > 0);
     if (steps.length === 0) return;
-    setReturnToSummary(false);
+    // The user comes from the summary: the step's main button says "Özete dön"
+    setReturnToSummary(true);
     goTo(Math.min(...steps), { forErrors: true });
     setFocusKey((key) => key + 1);
   }
@@ -193,7 +210,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
         placed.push(field);
       }
       if (placed.length > 0) {
-        setReturnToSummary(false);
+        setReturnToSummary(true);
         goTo(Math.min(...placed.map(stepOfField)), { forErrors: true });
         setFocusKey((key) => key + 1);
         return;
@@ -238,7 +255,10 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
     {
       id: 'body',
       question: t.steps.summary.bodyQuestion,
-      answer: t.steps.summary.heightWeight(String(values.heightCm ?? ''), String(values.weightKg ?? '')),
+      answer:
+        numberText(values.heightCm) !== null && numberText(values.weightKg) !== null
+          ? t.steps.summary.heightWeight(numberText(values.heightCm) ?? '', numberText(values.weightKg) ?? '')
+          : NOT_ANSWERED,
       editLabel: t.steps.summary.editBody,
       onEdit: () => edit(1),
     },
@@ -352,7 +372,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
                   label={t.steps.body.height}
                   name={field.name}
                   value={field.value}
-                  onChange={field.onChange}
+                  onChange={changed(field.name, field.onChange)}
                   onBlur={field.onBlur}
                   inputRef={field.ref}
                   inputMode="numeric"
@@ -370,7 +390,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
                   label={t.steps.body.weight}
                   name={field.name}
                   value={field.value}
-                  onChange={field.onChange}
+                  onChange={changed(field.name, field.onChange)}
                   onBlur={field.onBlur}
                   inputRef={field.ref}
                   inputMode="numeric"
@@ -397,7 +417,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
                   text: t.steps.activity.options[level].text,
                 }))}
                 value={field.value}
-                onChange={field.onChange}
+                onChange={changed(field.name, field.onChange)}
                 error={fieldState.error?.message}
               />
             )}
@@ -419,7 +439,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
                   label: t.steps.region.names[region],
                 }))}
                 value={field.value}
-                onChange={field.onChange}
+                onChange={changed(field.name, field.onChange)}
                 error={fieldState.error?.message}
               />
             )}
@@ -438,7 +458,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
                 options={options.chronicConditions}
                 noneLabel={t.none}
                 value={field.value}
-                onChange={field.onChange}
+                onChange={changed(field.name, field.onChange)}
                 error={fieldState.error?.message}
               />
             )}
@@ -457,7 +477,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
                   options={options.redFlags}
                   noneLabel={t.none}
                   value={field.value}
-                  onChange={field.onChange}
+                  onChange={changed(field.name, field.onChange)}
                   error={fieldState.error?.message}
                 />
               )}
@@ -471,7 +491,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
                   label={t.steps.symptoms.surgery}
                   options={yesNoOptions}
                   value={field.value}
-                  onChange={field.onChange}
+                  onChange={changed(field.name, field.onChange)}
                   error={fieldState.error?.message}
                 />
               )}
@@ -485,7 +505,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
                   label={t.steps.symptoms.trauma}
                   options={yesNoOptions}
                   value={field.value}
-                  onChange={field.onChange}
+                  onChange={changed(field.name, field.onChange)}
                   error={fieldState.error?.message}
                 />
               )}
@@ -495,7 +515,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
 
         {lastStep ? (
           <>
-            <AnswerSummary rows={summaryRows} editText={t.actions.edit} />
+            <AnswerSummary rows={summaryRows} editText={t.actions.edit} isDisabled={mutation.isPending} />
             <p className={styles.note}>{t.steps.summary.note}</p>
           </>
         ) : null}

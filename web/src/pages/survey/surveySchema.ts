@@ -5,24 +5,44 @@ import { tr } from '../../strings/tr.ts';
 
 const e = tr.survey.errors;
 
-// KAPSAM § 6: height 100–250, weight 30–300. DECISION: whole numbers only ("165,5" is refused with the range
-// text) — the server contract says `number` and KAPSAM § 6 gives no decimals; the strict side is easiest to relax.
+// KAPSAM § 6: height 100–250 whole cm, weight 30–300 kg with at most one decimal (Fehmi 2026-12-07). The weight
+// may be typed with a comma or a dot.
 const WHOLE_NUMBER = /^\d+$/;
+const DECIMAL_NUMBER = /^\d+[.,]\d+$/;
 
-function whole(text: string): number | null {
-  const trimmed = text.trim();
-  return WHOLE_NUMBER.test(trimmed) ? Number(trimmed) : null;
-}
-
-function measure(required: string, range: string, min: number, max: number) {
+function height() {
   return z
     .string()
     .trim()
-    .min(1, required)
-    .refine((text) => {
-      const value = whole(text);
-      return value !== null && value >= min && value <= max;
-    }, range);
+    .min(1, e.heightRequired)
+    .superRefine((text, ctx) => {
+      if (DECIMAL_NUMBER.test(text)) {
+        ctx.addIssue({ code: 'custom', message: e.heightWhole });
+        return;
+      }
+      const value = WHOLE_NUMBER.test(text) ? Number(text) : NaN;
+      if (!(value >= 100 && value <= 250)) ctx.addIssue({ code: 'custom', message: e.heightRange });
+    });
+}
+
+function weight() {
+  return z
+    .string()
+    .trim()
+    .min(1, e.weightRequired)
+    .superRefine((text, ctx) => {
+      if (!WHOLE_NUMBER.test(text) && !DECIMAL_NUMBER.test(text)) {
+        ctx.addIssue({ code: 'custom', message: e.weightRange });
+        return;
+      }
+      const decimals = text.split(/[.,]/)[1] ?? '';
+      if (decimals.length > 1) {
+        ctx.addIssue({ code: 'custom', message: e.weightDecimals });
+        return;
+      }
+      const value = Number(text.replace(',', '.'));
+      if (!(value >= 30 && value <= 300)) ctx.addIssue({ code: 'custom', message: e.weightRange });
+    });
 }
 
 const choiceList = z
@@ -33,8 +53,8 @@ const yesNo = z.enum(['yes', 'no'], e.yesNoRequired);
 
 // The answers as the page holds them until "Kaydet" (ekranlar.md § 5.1). "" = not answered yet.
 export const surveySchema = z.object({
-  heightCm: measure(e.heightRequired, e.heightRange, 100, 250),
-  weightKg: measure(e.weightRequired, e.weightRange, 30, 300),
+  heightCm: height(),
+  weightKg: weight(),
   activityLevel: z.enum(ACTIVITY_LEVELS, e.activityRequired),
   painRegions: z.array(z.enum(PAIN_REGIONS)).min(1, e.regionRequired),
   chronicConditions: choiceList,
@@ -109,7 +129,7 @@ export function draftFromCurrent(
 export function toSurveyInput(values: z.output<typeof surveySchema>): SurveyInput {
   return {
     heightCm: Number(values.heightCm.trim()),
-    weightKg: Number(values.weightKg.trim()),
+    weightKg: Number(values.weightKg.trim().replace(',', '.')),
     activityLevel: values.activityLevel,
     painRegions: PAIN_REGIONS.filter((region) => values.painRegions.includes(region)),
     chronicConditions: values.chronicConditions.none ? [] : values.chronicConditions.items,

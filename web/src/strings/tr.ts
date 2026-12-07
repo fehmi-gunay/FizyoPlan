@@ -208,7 +208,6 @@ export const tr = {
     stepLabel: (step: number, total: number, name: string) => `Adım ${step} / ${total} · ${name}`,
     // Read out when the step changes (focus moves to the step heading)
     stepAnnounce: (step: number, total: number) => `Adım ${step} / ${total}`,
-    stepsLabel: 'Anket adımları',
     stepNames: ['Vücut', 'Aktivite', 'Ağrı bölgesi', 'Kronik', 'Belirtiler', 'Özet'],
     actions: {
       cancel: 'Vazgeç',
@@ -279,13 +278,16 @@ export const tr = {
       },
     },
     none: 'Hiçbiri',
+    notAnswered: 'Cevaplanmadı',
     yes: 'Evet',
     no: 'Hayır',
     errors: {
       heightRequired: 'Boyunuzu yazın.',
       heightRange: 'Boy 100 ile 250 cm arasında olmalı.',
+      heightWhole: 'Boyunuzu tam sayı olarak yazın.',
       weightRequired: 'Kilonuzu yazın.',
       weightRange: 'Kilo 30 ile 300 kg arasında olmalı.',
+      weightDecimals: 'Kiloyu en çok bir ondalıkla yazın.',
       activityRequired: 'Birini seçin.',
       regionRequired: 'En az bir bölge seçin.',
       listRequired: 'Birini seçin; yoksa "Hiçbiri"ni seçin.',

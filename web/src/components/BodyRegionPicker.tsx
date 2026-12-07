@@ -1,5 +1,5 @@
 import { CheckboxGroup, FieldError, Text } from 'react-aria-components';
-import type { Ref } from 'react';
+import { useId, type Ref } from 'react';
 import { Checkbox } from './Checkbox.tsx';
 import { Icon } from './Icon.tsx';
 import { useGroupFocus, type GroupHandle } from './useGroupFocus.ts';
@@ -57,6 +57,7 @@ const SHAPES: Record<string, Shape> = {
 // The list is the real control; the silhouette is a second way to tick it (aria-hidden) (tasarim-dili.md § 7.11).
 export function BodyRegionPicker({ legend, description, options, value, onChange, error, ref }: BodyRegionPickerProps) {
   const root = useGroupFocus(ref);
+  const legendId = useId();
 
   function toggle(region: string) {
     onChange(value.includes(region) ? value.filter((item) => item !== region) : [...value, region]);
@@ -104,9 +105,9 @@ export function BodyRegionPicker({ legend, description, options, value, onChange
           );
         })}
       </svg>
-      <CheckboxGroup value={value} onChange={onChange} isInvalid={Boolean(error)} validationBehavior="aria" className={styles.list}>
+      <CheckboxGroup aria-labelledby={legendId} value={value} onChange={onChange} isInvalid={Boolean(error)} validationBehavior="aria" className={styles.list}>
         <fieldset className={styles.fieldset}>
-          <legend className={styles.legend}>{legend}</legend>
+          <legend id={legendId} className={styles.legend}>{legend}</legend>
           {description ? (
             <Text slot="description" className={styles.description}>
               {description}

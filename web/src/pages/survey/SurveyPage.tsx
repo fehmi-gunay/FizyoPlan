@@ -8,19 +8,25 @@ import styles from './SurveyPage.module.css';
 
 const t = tr.survey;
 
+// The form starts from this data and holds the user's answers: a refetch (focus, reconnect) must never replace it
+const KEEP_ANSWERS = { staleTime: Infinity, refetchOnReconnect: false } as const;
+
 // SV-1 "Sağlık anketi" (ekranlar.md § 5). KAPSAM § 4.3 K-3: the whole survey goes to the server only on the last step.
 // The expert lists and the current survey (with the age) are loaded first; the form starts from them.
 export function SurveyPage() {
   const options = useQuery({
     queryKey: surveyQueryKeys.options,
     queryFn: ({ signal }) => fetchSurveyOptions(signal),
+    ...KEEP_ANSWERS,
   });
   const current = useQuery({
     queryKey: surveyQueryKeys.current,
     queryFn: ({ signal }) => fetchCurrentSurvey(signal),
+    ...KEEP_ANSWERS,
   });
 
-  const failed = options.isError ? options : current.isError ? current : null;
+  // The error box only while there is nothing to show: a failed background refetch keeps the form and its answers
+  const failed = !options.data && options.isError ? options : !current.data && current.isError ? current : null;
 
   return (
     <div className={styles.page}>
@@ -33,8 +39,8 @@ export function SurveyPage() {
         <ErrorState
           error={failed.error}
           onRetry={() => {
-            if (options.isError) void options.refetch();
-            if (current.isError) void current.refetch();
+            if (!options.data) void options.refetch();
+            if (!current.data) void current.refetch();
           }}
         />
       ) : options.data && current.data ? (

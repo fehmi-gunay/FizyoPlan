@@ -14,23 +14,25 @@ export interface AnswerRow {
 interface AnswerSummaryProps {
   rows: readonly AnswerRow[];
   editText: string;
+  // No edit while the survey is being saved
+  isDisabled?: boolean;
 }
 
 // Summary list: the answers given, one row each with an edit button (tasarim-dili.md § 7.26). "Düzenle" changes
 // the step on this page and does not leave it, so it is a button.
-export function AnswerSummary({ rows, editText }: AnswerSummaryProps) {
+export function AnswerSummary({ rows, editText, isDisabled }: AnswerSummaryProps) {
   return (
     <Card>
       <dl className={styles.list}>
         {rows.map((row) => (
           <div key={row.id} className={styles.row}>
             <dt className={styles.question}>{row.question}</dt>
-            <dd className={styles.answer}>{row.answer}</dd>
-            <div className={styles.edit}>
-              <Button variant="text" icon="edit" aria-label={row.editLabel} onPress={row.onEdit}>
+            <dd className={styles.answer}>
+              <span className={styles.value}>{row.answer}</span>
+              <Button variant="text" icon="edit" aria-label={row.editLabel} onPress={row.onEdit} isDisabled={isDisabled}>
                 {editText}
               </Button>
-            </div>
+            </dd>
           </div>
         ))}
       </dl>

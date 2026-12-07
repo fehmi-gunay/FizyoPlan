@@ -63,12 +63,6 @@
   outline-offset: 2px;
 }
 
-.help {
-  font-size: var(--caption-size);
-  line-height: var(--caption-line);
-  color: var(--textSecondary);
-}
-
 .note {
   font-size: var(--bodyMedium-size);
   line-height: var(--bodyMedium-line);
@@ -100,14 +94,4 @@
   .actions > :only-child {
     margin-left: auto;
   }
-}
-
-/* Visually hidden live text: the step change is read out */
-.announce {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
