@@ -90,9 +90,9 @@ describe('POST /api/auth/signup', () => {
     expect(rows[0]!.ip.length).toBeGreaterThan(0);
   });
 
-  it('allows 10 attempts per IP and answers the 11th with 429 ERR_RATE_LIMITED as JSON (K-27)', async () => {
+  it('allows 30 attempts per IP and answers the 31st with 429 ERR_RATE_LIMITED as JSON (K-27)', async () => {
     const { agent } = buildAuthApp();
-    for (let i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 30; i += 1) {
       expect((await agent.post('/api/auth/signup').send({})).status).toBe(400);
     }
 

@@ -17,9 +17,11 @@ export interface AuthRouterDeps {
   now: () => Date;
 }
 
-// KAPSAM § 4.3 K-27: sign-in allows 10 attempts per IP address in 15 minutes
+// KAPSAM § 4.3 K-27: sign-in allows 10 failed attempts per IP address in 15 minutes (successful ones are not
+// counted); sign-up allows 30 attempts
 const SIGNIN_LIMIT = 10;
-const SIGNIN_WINDOW_MS = 15 * 60 * 1000;
+const SIGNUP_LIMIT = 30;
+const WINDOW_MS = 15 * 60 * 1000;
 
 // Longer than any value sign-up accepts, so it can never match: sign-in answers it like a wrong value
 const SIGNIN_MAX_LENGTH = 200;
@@ -55,10 +57,10 @@ async function writeLoginLog(
 export function createAuthRouter({ now }: AuthRouterDeps): Router {
   const router = Router();
 
-  // KAPSAM § 4.3 K-27: sign-up has the same limit as sign-in, each with its own counter
+  // KAPSAM § 4.3 K-27: sign-up has its own counter and limit
   router.post(
     '/signup',
-    createRateLimiter({ windowMs: SIGNIN_WINDOW_MS, limit: SIGNIN_LIMIT }),
+    createRateLimiter({ windowMs: WINDOW_MS, limit: SIGNUP_LIMIT }),
     validate({ body: signupBody }),
     async (req, res) => {
       // Only the validated fields exist on the body; role, status and the rest were dropped (K-2)
@@ -110,7 +112,7 @@ export function createAuthRouter({ now }: AuthRouterDeps): Router {
 
   router.post(
     '/signin',
-    createRateLimiter({ windowMs: SIGNIN_WINDOW_MS, limit: SIGNIN_LIMIT }),
+    createRateLimiter({ windowMs: WINDOW_MS, limit: SIGNIN_LIMIT, skipSuccessfulRequests: true }),
     validate({ body: signinBody }),
     async (req, res) => {
       const body = req.body as SigninBody;

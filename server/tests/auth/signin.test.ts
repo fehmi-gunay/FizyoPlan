@@ -169,6 +169,14 @@ describe('POST /api/auth/signin', () => {
       expect(res.body).toEqual({ code: 'ERR_RATE_LIMITED' });
     });
 
+    it('counts only failed attempts: 11 successful sign-ins from one IP all pass', async () => {
+      const { agent } = await appWithUser();
+
+      for (let i = 0; i < 11; i += 1) {
+        expect((await agent.post('/api/auth/signin').send(correct)).status).toBe(200);
+      }
+    });
+
     it('counts per client IP', async () => {
       const { agent } = buildAuthApp();
       for (let i = 0; i < 10; i += 1) {
