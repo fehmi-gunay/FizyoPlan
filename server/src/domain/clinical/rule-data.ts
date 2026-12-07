@@ -82,3 +82,25 @@ export function parseIntensityLimitRules(rules: readonly ClinicalRule[]): Intens
   }
   return parsed;
 }
+
+export interface Thresholds {
+  /** θa: pain at or above this suspends the plan (K-13). */
+  painThreshold: number;
+  /** θz: difficulty at or above this suspends the plan (K-13). */
+  difficultyThreshold: number;
+}
+
+/**
+ * θa and θz from the `threshold` rule with the highest version, or null when there is none or it is malformed.
+ * DECISION: if the newest rule is malformed we do not fall back to an older version (it may be the unsafe one).
+ */
+export function readThresholds(rules: readonly ClinicalRule[] | null | undefined): Thresholds | null {
+  const newest = (rules ?? [])
+    .filter((rule) => rule.type === 'threshold')
+    .reduce<ClinicalRule | null>((best, rule) => (best === null || rule.version > best.version ? rule : best), null);
+  if (newest === null || !isRecord(newest.constraint)) return null;
+  const { painThreshold, difficultyThreshold } = newest.constraint;
+  if (typeof painThreshold !== 'number' || !Number.isFinite(painThreshold)) return null;
+  if (typeof difficultyThreshold !== 'number' || !Number.isFinite(difficultyThreshold)) return null;
+  return { painThreshold, difficultyThreshold };
+}

@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import { evaluateSuspension } from '../../src/domain/clinical/k13-suspension.js';
+import type { ClinicalRule, PlanStatus } from '../../src/domain/clinical/types.js';
+import { redFlagRule, thresholdRule } from './fixtures.js';
+
+// Draft values of KAPSAM § 7 (θa = 7, θz = 9) as fixture data; the function reads them from the rules.
+const rules = [redFlagRule('groin_numbness'), thresholdRule(7, 9)];
+
+function evaluate(pain: number, difficulty: number, overrides: { rules?: ClinicalRule[] | null; planStatus?: PlanStatus } = {}) {
+  return evaluateSuspension({
+    planStatus: overrides.planStatus ?? 'active',
+    pain,
+    difficulty,
+    rules: overrides.rules === undefined ? rules : overrides.rules,
+  });
+}
+
+describe('K-13 suspension (Denklem 2)', () => {
+  it('K-13 suspends when pain ≥ θa (pain equal to θa)', () => {
+    expect(evaluate(7, 0)).toEqual({ kind: 'suspend', triggers: ['pain'] });
+  });
+
+  it('K-13 suspends when pain is above θa', () => {
+    expect(evaluate(10, 0)).toEqual({ kind: 'suspend', triggers: ['pain'] });
+  });
+
+  it('K-13 does not suspend when pain is just below θa and difficulty is below θz', () => {
+    expect(evaluate(6, 8)).toEqual({ kind: 'continue' });
+  });
+
+  it('K-13 suspends when difficulty ≥ θz (difficulty equal to θz)', () => {
+    expect(evaluate(0, 9)).toEqual({ kind: 'suspend', triggers: ['difficulty'] });
+  });
+
+  it('K-13 does not suspend when difficulty is just below θz', () => {
+    expect(evaluate(0, 8)).toEqual({ kind: 'continue' });
+  });
+
+  it('K-13 names both triggers when pain and difficulty cross', () => {
+    expect(evaluate(8, 10)).toEqual({ kind: 'suspend', triggers: ['pain', 'difficulty'] });
+  });
+
+  it('K-13 does not suspend at the lowest feedback (0 and 0)', () => {
+    expect(evaluate(0, 0)).toEqual({ kind: 'continue' });
+  });
+
+  it('K-13 reads θa and θz from the threshold rule, not from code', () => {
+    const strict = [redFlagRule('x'), thresholdRule(3, 4)];
+    expect(evaluate(3, 0, { rules: strict }).kind).toBe('suspend');
+    expect(evaluate(2, 3, { rules: strict }).kind).toBe('continue');
+    expect(evaluate(2, 4, { rules: strict }).kind).toBe('suspend');
+  });
+
+  it('K-13 uses the threshold rule with the highest version', () => {
+    const versions = [thresholdRule(7, 9, 1, 1), thresholdRule(5, 9, 2, 2)];
+    expect(evaluate(5, 0, { rules: versions }).kind).toBe('suspend');
+  });
+
+  it('K-13 suspends only an active plan: any other state is ERR_INVALID_STATE', () => {
+    const others: PlanStatus[] = ['pending_approval', 'suspended', 'under_review', 'completed', 'terminated'];
+    for (const planStatus of others) {
+      expect(evaluate(10, 10, { planStatus })).toEqual({ kind: 'invalid_state', code: 'ERR_INVALID_STATE' });
+    }
+  });
+
+  it.each([
+    ['pain below 0', -1, 5],
+    ['pain above 10', 11, 5],
+    ['difficulty below 0', 5, -1],
+    ['difficulty above 10', 5, 11],
+    ['fractional pain', 5.5, 5],
+    ['fractional difficulty', 5, 5.5],
+    ['pain NaN', Number.NaN, 5],
+  ])('K-13 rejects feedback that is not a whole number 0-10 (%s)', (_name, pain, difficulty) => {
+    expect(evaluate(pain, difficulty)).toEqual({ kind: 'invalid_input', code: 'ERR_INVALID_INPUT' });
+  });
+
+  it('K-13 is unassessable with ERR_RULE_NOT_FOUND when there is no threshold rule', () => {
+    const expected = { kind: 'unassessable', reason: 'rule_not_found', code: 'ERR_RULE_NOT_FOUND' };
+    expect(evaluate(10, 10, { rules: null })).toEqual(expected);
+    expect(evaluate(10, 10, { rules: [] })).toEqual(expected);
+    expect(evaluate(10, 10, { rules: [redFlagRule('x')] })).toEqual(expected);
+  });
+
+  it('K-13 is unassessable when the newest threshold rule is malformed (it does not fall back to an older one)', () => {
+    const broken: ClinicalRule = { id: 3, type: 'threshold', version: 2, condition: {}, constraint: { painThreshold: 'high' } };
+    expect(evaluate(10, 10, { rules: [thresholdRule(7, 9, 1, 1), broken] })).toEqual({
+      kind: 'unassessable',
+      reason: 'rule_not_found',
+      code: 'ERR_RULE_NOT_FOUND',
+    });
+  });
+});
