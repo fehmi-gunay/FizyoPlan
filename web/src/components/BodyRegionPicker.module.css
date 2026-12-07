@@ -1,0 +1,101 @@
+/* Body region picker: tasarim-dili.md § 7.11. Phone: the list goes under the silhouette. */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space24);
+  align-items: center;
+}
+
+.silhouette {
+  width: 12rem;
+  height: auto;
+  flex: none;
+}
+
+.shape {
+  fill: var(--surfaceVariant);
+  stroke: var(--outline);
+  stroke-width: 1.5;
+}
+
+.region {
+  fill: var(--surface);
+  stroke: var(--outline);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.on {
+  fill: var(--primary);
+  stroke: var(--primary);
+  stroke-dasharray: none;
+}
+
+.hit {
+  cursor: pointer;
+}
+
+.label {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--textPrimary);
+  stroke: var(--background);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+
+.labelInside {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--onPrimary);
+}
+
+.list {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.legend {
+  padding: 0;
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.description {
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  color: var(--danger);
+}
+
+.error:empty {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .on {
+    fill: Highlight;
+    stroke: Highlight;
+  }
+
+  .labelInside {
+    fill: HighlightText;
+  }
+}

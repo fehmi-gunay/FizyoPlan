@@ -51,7 +51,8 @@ export type IconName =
   | 'visibility_off'
   | 'check'
   | 'expand_more'
-  | 'chevron_left';
+  | 'chevron_left'
+  | 'edit';
 
 interface IconProps {
   name: IconName;
