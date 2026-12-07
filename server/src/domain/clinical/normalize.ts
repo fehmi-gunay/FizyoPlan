@@ -1,8 +1,10 @@
 // One way to compare list keys (red flags, chronic conditions, contraindications, regions, activity levels):
 // Unicode NFC, trimmed, lower-cased, with the combining dot above (U+0307) removed. See rule-data.ts for the rule.
-// Turkish: 'İ'.toLowerCase() is 'i' + U+0307, so without removing the dot "İLERİ" would not equal "ileri". Dotless
-// 'ı' stays a different letter from 'i' (its upper case 'I' lower-cases to 'i', as in the default locale).
-const COMBINING_DOT_ABOVE = /̇/g;
+// Turkish: 'İ'.toLowerCase() is 'i' + U+0307, so without removing the dot "İLERİ" would not equal "ileri"; and
+// 'I'.toLowerCase() is 'i', not 'ı', so "ÇIKIĞI" would not equal "çıkığı". Dotless 'ı' is therefore folded to 'i':
+// "ışık", "işik" and "IŞIK" are one key. Folding always goes towards matching, the safe side for contraindications
+// and red flags.
+const COMBINING_DOT_ABOVE = /\u0307/g;
 
 export function normalizeKey(value: string): string {
   return value
@@ -11,7 +13,8 @@ export function normalizeKey(value: string): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(COMBINING_DOT_ABOVE, '')
-    .normalize('NFC');
+    .normalize('NFC')
+    .replaceAll('\u0131', 'i');
 }
 
 export function sameKey(a: string, b: string): boolean {

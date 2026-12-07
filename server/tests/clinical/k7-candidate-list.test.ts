@@ -82,8 +82,17 @@ describe('K-7 candidate list', () => {
     expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: [condition] }))).toEqual([]);
   });
 
-  it('K-7 keeps dotless ı and dotted i as different letters', () => {
-    const exercise = makeExercise({ contraindications: ['kırık'] });
-    expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: ['kirik'] }))).toEqual([exercise]);
+  // Lead, 2026-12-07: dotless ı and i are one key (always towards matching, the safe side).
+  it('K-7 treats dotless ı and dotted i as the same letter (KALÇA ÇIKIĞI vs kalça çıkığı)', () => {
+    const exercise = makeExercise({ contraindications: ['KALÇA ÇIKIĞI'] });
+    expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: ['kalça çıkığı'] }))).toEqual([]);
+    expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: ['kalça çikiği'] }))).toEqual([]);
+  });
+
+  it('K-7 ışık, işik and IŞIK are one key', () => {
+    const exercise = makeExercise({ contraindications: ['IŞIK'] });
+    for (const condition of ['ışık', 'işik']) {
+      expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: [condition] }))).toEqual([]);
+    }
   });
 });

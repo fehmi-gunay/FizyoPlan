@@ -159,4 +159,10 @@ describe('K-4 risk assessment', () => {
     const dotted = [redFlagRule('İLERLEYEN GÜÇSÜZLÜK')];
     expect(assessRisk(makeSurvey({ redFlags: ['ilerleyen güçsüzlük'] }), dotted).kind).toBe('risky');
   });
+
+  it('K-4 matches İDRAR_KAÇIRMA with idrar_kaçırma (dotless ı folds to i)', () => {
+    const rule = [redFlagRule('İDRAR_KAÇIRMA')];
+    expect(assessRisk(makeSurvey({ redFlags: ['idrar_kaçırma'] }), rule).kind).toBe('risky');
+    expect(assessRisk(makeSurvey({ redFlags: ['idrar_kaçirma'] }), rule).kind).toBe('risky');
+  });
 });

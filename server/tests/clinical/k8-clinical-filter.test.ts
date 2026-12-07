@@ -311,4 +311,15 @@ describe('K-8 clinical filter (Denklem 1)', () => {
       expect(result).toEqual({ kind: 'failed', code: 'ERR_PLAN_NOT_CREATED', reason: 'none_remaining' });
     });
   });
+
+  describe('dotless ı', () => {
+    it('K-8 matches an intensity_limit condition KALÇA ÇIKIĞI with kalça çıkığı', () => {
+      const rule = intensityRule({ condition: 'KALÇA ÇIKIĞI' }, { setsMax: 1 });
+      const result = run([makeSuggestion({ sets: 2 })], {
+        rules: [...rules, rule],
+        survey: makeSurvey({ chronicConditions: ['kalça çıkığı'] }),
+      });
+      expect(result).toEqual({ kind: 'failed', code: 'ERR_PLAN_NOT_CREATED', reason: 'none_remaining' });
+    });
+  });
 });
