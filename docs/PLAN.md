@@ -81,10 +81,14 @@ private test server → before-release packages → release.
 `prototype-2026-10`); the PR template is updated; the CI job names "Server (typecheck + tests)" and "Web (build + lint)"
 stay as they are (the `main` protection requires them).
 
+**Notes for İP-07a (from İP-05):** KAPSAM has no `ERR_` code for "no valid session"; add one (e.g.
+`ERR_UNAUTHENTICATED`) to KAPSAM first, then to `server/src/errors/codes.ts` and the web strings. Rate limits use
+`createRateLimiter()`; routers are mounted with `mountRouter()`.
+
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
 | İP-04 | Skeleton: `server/` (Express + TS + Drizzle, helmet, `GET /api/health`) and `web/` (Vite + React + TS, a page that calls the health endpoint); Docker Compose (MySQL, Mailpit, server, nginx web proxying `/api`); test database `fizyoplan_test`; CI; verify every command in `CLAUDE.md` | — | İP-01, İP-02, İP-03 | ✅ | fehmi/skeleton |
-| İP-05 | Server foundation: `ERR_` codes and error handler, zod validation middleware, `ErrorLog` and a logger that never writes health data (K-26) 🧪, rate-limit helper (K-27), supertest + test-database helpers | İP-04 | İP-02, İP-03, İP-06, İP-08 | ⬜ | |
+| İP-05 | Server foundation: `ERR_` codes and error handler, zod validation middleware, `ErrorLog` and a logger that never writes health data (K-26) 🧪, rate-limit helper (K-27), supertest + test-database helpers | İP-04 | İP-02, İP-03, İP-06, İP-08 | ✅ | fehmi/server-foundation |
 | İP-06 | Web shared foundation: tokens from İP-01 as CSS custom properties (three themes, system theme, font size), base components on `react-aria-components`, user app shell (top bar with the phone menu panel, K-28 notice) and panel shell, router, API client + TanStack Query with **GE-1** states, `web/src/strings/` with `ERR_` code messages, **GE-2 Not found / no permission** | İP-02, İP-03, İP-04 | İP-05, İP-07a, İP-08 | ⬜ | |
 | İP-07a | Sign-in server: `User`, sign-up (K-1, KVKK consent + time) 🧪, sign-in / sign-out with the JWT cookie, role middleware and field allowlist (K-2) 🧪, deactivated accounts cannot sign in, `LoginLog` writes (K-25), sign-in rate limit (K-27), a session version on `User` so a reset or a deactivation ends older sessions (K-2, K-23); seed command for the admin and one expert account (expert accounts by screen come in İP-34a) | İP-05 | İP-06, İP-07b, İP-08 | ⬜ | |
 | İP-07b | **AU-1 Sign up** (KVKK disclosure as a draft text in a dialog + explicit consent checkbox; final texts in İP-37), **AU-2 Sign in**, session in the web app, sign-out, route guards per role | İP-06 | İP-07a, İP-09 | ⬜ | |
