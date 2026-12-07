@@ -1,0 +1,7 @@
+/* Bare loading / error page while the session is not known yet (no shell to draw) */
+.bare {
+  width: 100%;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: var(--space20) var(--space16) var(--space24);
+}

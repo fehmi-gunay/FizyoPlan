@@ -1,5 +1,5 @@
 import { FieldError, Input, Label, Text, TextField as AriaTextField, type TextFieldProps as AriaTextFieldProps } from 'react-aria-components';
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { tr } from '../strings/tr.ts';
 import { Icon } from './Icon.tsx';
 import styles from './TextField.module.css';
@@ -17,9 +17,11 @@ interface TextFieldProps extends Omit<AriaTextFieldProps, 'className' | 'style' 
   unit?: string;
   placeholder?: string;
   inputRef?: Ref<HTMLInputElement>;
+  // A control inside the box on the right, e.g. the "Göster" button of a password field
+  trailing?: ReactNode;
 }
 
-export function TextField({ label, description, error, optional, unit, placeholder, inputRef, ...rest }: TextFieldProps) {
+export function TextField({ label, description, error, optional, unit, placeholder, inputRef, trailing, ...rest }: TextFieldProps) {
   return (
     <AriaTextField {...rest} isInvalid={Boolean(error)} validationBehavior="aria" className={styles.field}>
       <Label className={styles.label}>
@@ -29,9 +31,10 @@ export function TextField({ label, description, error, optional, unit, placehold
       <div className={styles.inputWrap}>
         <Input
           ref={inputRef}
-          className={unit ? `${styles.input} ${styles.withUnit}` : styles.input}
+          className={unit ? `${styles.input} ${styles.withUnit}` : trailing ? `${styles.input} ${styles.withTrailing}` : styles.input}
           placeholder={placeholder}
         />
+        {trailing ? <div className={styles.trailing}>{trailing}</div> : null}
         {unit ? (
           <span className={styles.unit} aria-hidden="true">
             {unit}

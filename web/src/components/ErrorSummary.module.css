@@ -1,0 +1,10 @@
+/* Error summary links: tasarim-dili.md § 7.8 (same look as a text link, § 7.5) */
+.list {
+  margin: 0;
+  padding-left: var(--space20);
+}
+
+.link {
+  color: var(--primary);
+  text-decoration: underline;
+}

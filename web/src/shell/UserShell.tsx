@@ -1,10 +1,10 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { Link } from 'react-aria-components';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { ButtonLink } from '../components/Button.tsx';
 import { initialsOf } from '../lib/initials.ts';
 import { paths } from '../routes.ts';
-import { placeholderSession } from '../session/placeholderSession.ts';
+import { useSession } from '../session/useSession.ts';
 import { tr } from '../strings/tr.ts';
 import { DiagnosisNotice } from './DiagnosisNotice.tsx';
 import { MenuButton, MenuPanel } from './MenuControls.tsx';
@@ -17,10 +17,12 @@ interface MenuItem {
   icon: 'today' | 'calendar_month' | 'show_chart' | 'person';
   label: string;
   end?: boolean;
+  // Pages opened from this item keep it selected (EX-1 opens from Bugün, ekranlar.md § 1.2)
+  alsoCurrentUnder?: readonly string[];
 }
 
 const items: readonly MenuItem[] = [
-  { to: paths.today, icon: 'today', label: tr.userShell.items.today, end: true },
+  { to: paths.today, icon: 'today', label: tr.userShell.items.today, end: true, alsoCurrentUnder: [paths.exercise] },
   { to: paths.plan, icon: 'calendar_month', label: tr.userShell.items.plan },
   { to: paths.progress, icon: 'show_chart', label: tr.userShell.items.progress },
   { to: paths.profile, icon: 'person', label: tr.userShell.items.profile },
@@ -28,8 +30,15 @@ const items: readonly MenuItem[] = [
 
 // Shell of every user page: top bar, phone menu panel, K-28 strip, then the page (tasarim-dili.md § 7.1, § 7.2).
 // Signed-out visitors get the short bar (logo and one link) instead of the menu; the strip stays on both.
-export function UserShell() {
-  const { signedIn, userName } = placeholderSession;
+// `signedIn` is decided by the route (sign-in and sign-up pages are always the signed-out bar); `children` replaces
+// the routed page, e.g. for the GE-2 block a guard draws.
+export function UserShell({ signedIn, children }: { signedIn: boolean; children?: ReactNode }) {
+  const session = useSession();
+  const { pathname } = useLocation();
+  const user = session.data?.user;
+  const userName = user ? `${user.firstName} ${user.lastName}` : '';
+  // The signed-out bar offers the other auth page (ekranlar.md § 2.1, § 3.1); elsewhere "Giriş yap"
+  const onSignIn = pathname === paths.signIn;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const menu = useMenuState({ buttonRef, areaRef });
@@ -71,8 +80,8 @@ export function UserShell() {
             </>
           ) : (
             <div className={styles.signedOutAction}>
-              <ButtonLink variant="outline" href={paths.signIn}>
-                {tr.userShell.signIn}
+              <ButtonLink variant="outline" href={onSignIn ? paths.signUp : paths.signIn}>
+                {onSignIn ? tr.userShell.signUp : tr.userShell.signIn}
               </ButtonLink>
             </div>
           )}
@@ -92,7 +101,7 @@ export function UserShell() {
       </div>
       <DiagnosisNotice />
       <main id="main-content" tabIndex={-1} className={styles.main}>
-        <Outlet />
+        {children ?? <Outlet />}
       </main>
     </div>
   );

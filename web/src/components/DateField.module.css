@@ -1,0 +1,96 @@
+/* Date field with three lists: tasarim-dili.md § 7.8 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space8);
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Day : month : year share the row 1 : 1.6 : 1.3; at 130 % the year drops to the next row */
+.day {
+  flex: 1 1 4.5rem;
+  min-width: 4.5rem;
+}
+
+.month {
+  flex: 1.6 1 7rem;
+  min-width: 7rem;
+}
+
+.year {
+  flex: 1.3 1 6rem;
+  min-width: 6rem;
+}
+
+.label {
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+.selectWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.select {
+  appearance: none;
+  width: 100%;
+  min-height: var(--controlHeight);
+  padding: 0 2.25rem 0 var(--space12);
+  background: var(--surface);
+  color: var(--textPrimary);
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+  font-family: inherit;
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  cursor: pointer;
+}
+
+.select[data-invalid] {
+  border: 2px solid var(--danger);
+}
+
+.chevron {
+  position: absolute;
+  right: var(--space8);
+  display: flex;
+  pointer-events: none;
+  color: var(--textSecondary);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
