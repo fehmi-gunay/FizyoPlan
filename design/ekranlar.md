@@ -156,9 +156,13 @@ masaüstünde). Kurallar: K-1 (alanlar, 18 yaş, tek e-posta, şifre), KAPSAM §
 | Doğum tarihi | olmayan gün (31 Şubat) | "Bu ayda bu gün yok." |
 | Doğum tarihi | 18 yaş altı (`ERR_AGE_RESTRICTED`; yıl listesi 18 yaşa izin verse de gün ve ay henüz dolmamış olabilir) | "FizyoPlan'ı 18 yaşından büyükler kullanabilir." |
 | E-posta | boş / geçersiz | "E-posta adresinizi yazın." / "E-posta adresini ad@ornek.com biçiminde yazın." |
+| Doğum tarihi | 100 yaştan büyük ya da ileri tarih (sunucu) | "Doğum tarihini kontrol edin." |
 | E-posta | kayıtlı (`ERR_EMAIL_EXISTS`) | "Bu e-postayla bir hesap var. Giriş yapın ya da başka bir e-posta yazın." |
+| E-posta | 254 karakterden uzun | "E-posta en çok 254 karakter olabilir." |
 | Şifre | kurala uymuyor | "Şifre en az 8 karakter olmalı, harf ve rakam içermeli." |
-| Açık rıza | işaretsiz | "Hesap açmak için açık rıza kutusunu işaretleyin." |
+| Şifre | 72 bayttan uzun (bcrypt sınırı; Türkçe harf 2 bayt) | "Şifre çok uzun; daha kısa bir şifre seçin." |
+| Açık rıza | işaretsiz | "Hesap açmak için açık rıza kutusunu işaretleyin." Özetteki bağlantı adı: "Açık rıza" |
+| — | çok deneme (`ERR_RATE_LIMITED`, K-27) | özetin yerinde `warning` uyarısı: "Çok fazla deneme yaptınız." · "Güvenliğiniz için işlemi kısa bir süre durdurduk. Birkaç dakika sonra tekrar deneyin." |
 | — | bağlantı / sunucu | özetin yerinde GE-1b / GE-1c metni; yazılanlar durur |
 
 - **Erişilebilirlik:** form `aria-labelledby` başlığa bağlı; doğum tarihi `<fieldset>`; rıza kutusunun metni etiketidir.
