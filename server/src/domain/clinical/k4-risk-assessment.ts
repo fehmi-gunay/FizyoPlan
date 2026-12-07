@@ -50,7 +50,7 @@ export function assessRisk(
   if (!survey) return { kind: 'unassessable', reason: 'survey_missing' };
   if (!isSurveyValid(survey)) return { kind: 'unassessable', reason: 'survey_invalid' };
 
-  // DECISION: "the risk rules cannot be read" is taken to include an empty red_flag list and a malformed red_flag
+  // DECISION (Fehmi, 2026-12-07): "the risk rules cannot be read" is taken to include an empty red_flag list and a malformed red_flag
   // rule (K-4 does not say). Treating them as "no red flags" would let every user through, so they block the plan.
   const redFlagRules = (rules ?? []).filter((rule) => rule.type === 'red_flag');
   if (redFlagRules.length === 0) return RULE_NOT_FOUND;
@@ -63,9 +63,11 @@ export function assessRisk(
 
   const reasons: RiskReason[] = [];
   const reported = new Set<string>();
+  let hasUnlistedFlag = false;
   for (const selected of survey.redFlags) {
     const key = normalizeKey(selected);
     const symptom = redFlagSymptoms.get(key);
+    if (symptom === undefined) hasUnlistedFlag = true;
     if (symptom === undefined || reported.has(key)) continue;
     reported.add(key);
     reasons.push({ type: 'red_flag', symptom });
@@ -73,5 +75,9 @@ export function assessRisk(
   if (survey.recentSurgery) reasons.push({ type: 'recent_surgery' });
   if (survey.traumaHistory) reasons.push({ type: 'trauma_history' });
 
-  return reasons.length > 0 ? { kind: 'risky', reasons } : { kind: 'eligible' };
+  if (reasons.length > 0) return { kind: 'risky', reasons };
+  // DECISION (Fehmi, 2026-12-07): a selected red flag that no red_flag rule names is a data problem for the expert,
+  // so the result is unassessable (no plan), not eligible. A real risk reason above still wins (the referral).
+  if (hasUnlistedFlag) return RULE_NOT_FOUND;
+  return { kind: 'eligible' };
 }

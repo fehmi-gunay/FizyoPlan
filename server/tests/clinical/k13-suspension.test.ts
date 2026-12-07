@@ -75,33 +75,39 @@ describe('K-13 suspension (Denklem 2)', () => {
     expect(evaluate(pain, difficulty)).toEqual({ kind: 'invalid_input', code: 'ERR_INVALID_INPUT' });
   });
 
-  it('K-13 is unassessable with ERR_RULE_NOT_FOUND when there is no threshold rule', () => {
-    const expected = { kind: 'unassessable', reason: 'rule_not_found', code: 'ERR_RULE_NOT_FOUND' };
-    expect(evaluate(10, 10, { rules: null })).toEqual(expected);
-    expect(evaluate(10, 10, { rules: [] })).toEqual(expected);
-    expect(evaluate(10, 10, { rules: [redFlagRule('x')] })).toEqual(expected);
+  // Fehmi, 2026-12-07: a missing or malformed threshold rule suspends the plan and the feedback is saved.
+  const unreadable = { kind: 'suspend', triggers: [], reason: 'threshold_unreadable' };
+
+  it('K-13 suspends with reason threshold_unreadable when there is no threshold rule', () => {
+    expect(evaluate(0, 0, { rules: null })).toEqual(unreadable);
+    expect(evaluate(0, 0, { rules: [] })).toEqual(unreadable);
+    expect(evaluate(0, 0, { rules: [redFlagRule('x')] })).toEqual(unreadable);
   });
 
-  it('K-13 is unassessable when the newest threshold rule is malformed (it does not fall back to an older one)', () => {
+  it('K-13 suspends with reason threshold_unreadable when the newest threshold rule is malformed (no fallback to an older one)', () => {
     const broken: ClinicalRule = { id: 3, type: 'threshold', version: 2, condition: {}, constraint: { painThreshold: 'high' } };
-    expect(evaluate(10, 10, { rules: [thresholdRule(7, 9, 1, 1), broken] })).toEqual({
-      kind: 'unassessable',
-      reason: 'rule_not_found',
-      code: 'ERR_RULE_NOT_FOUND',
+    expect(evaluate(0, 0, { rules: [thresholdRule(7, 9, 1, 1), broken] })).toEqual(unreadable);
+  });
+
+  it('K-13 still rejects feedback outside 0-10 before looking at the threshold rule', () => {
+    expect(evaluate(11, 0, { rules: null })).toEqual({ kind: 'invalid_input', code: 'ERR_INVALID_INPUT' });
+  });
+
+  it('K-13 still requires an active plan when the threshold rule is unreadable', () => {
+    expect(evaluate(0, 0, { rules: null, planStatus: 'suspended' })).toEqual({
+      kind: 'invalid_state',
+      code: 'ERR_INVALID_STATE',
     });
   });
+
   it.each([
     ['θa above 10', 70, 9],
     ['θz above 10', 7, 90],
     ['negative θa', -1, 9],
     ['fractional θz', 7, 8.5],
     ['NaN θa', Number.NaN, 9],
-  ])('K-13 a threshold that is not a whole number 0-10 makes the rule malformed (%s)', (_name, a, z) => {
-    expect(evaluate(10, 10, { rules: [thresholdRule(a, z)] })).toEqual({
-      kind: 'unassessable',
-      reason: 'rule_not_found',
-      code: 'ERR_RULE_NOT_FOUND',
-    });
+  ])('K-13 a threshold that is not a whole number 0-10 makes the rule malformed and suspends (%s)', (_name, a, z) => {
+    expect(evaluate(0, 0, { rules: [thresholdRule(a, z)] })).toEqual(unreadable);
   });
 
   it('K-13 accepts thresholds at 0 and 10', () => {
@@ -116,8 +122,8 @@ describe('K-13 suspension (Denklem 2)', () => {
     expect(evaluate(4, 5, { rules: rulesSame }).kind).toBe('continue');
   });
 
-  it('K-13 is unassessable when one of the rules with the highest version is malformed', () => {
+  it('K-13 suspends (unreadable) when one of the rules with the highest version is malformed', () => {
     const broken: ClinicalRule = { id: 3, type: 'threshold', version: 2, condition: {}, constraint: {} };
-    expect(evaluate(10, 10, { rules: [thresholdRule(7, 9, 2, 1), broken] }).kind).toBe('unassessable');
+    expect(evaluate(0, 0, { rules: [thresholdRule(7, 9, 2, 1), broken] })).toEqual(unreadable);
   });
 });

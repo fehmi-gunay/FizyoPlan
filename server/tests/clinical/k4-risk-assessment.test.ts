@@ -17,7 +17,7 @@ describe('K-4 risk assessment', () => {
   it('K-4 matches the red-flag symptoms that come in as data, not a fixed list', () => {
     const custom = [redFlagRule('night_pain')];
     expect(assessRisk(makeSurvey({ redFlags: ['night_pain'] }), custom).kind).toBe('risky');
-    expect(assessRisk(makeSurvey({ redFlags: ['groin_numbness'] }), custom).kind).toBe('eligible');
+    expect(assessRisk(makeSurvey({ redFlags: ['groin_numbness'] }), custom).kind).toBe('unassessable'); // not in this data
   });
 
   it.each([
@@ -78,8 +78,26 @@ describe('K-4 risk assessment', () => {
     });
   });
 
-  it('K-4 is eligible when a selected symptom matches no rule (no red flag is not a safety proof, K-7/K-8 still apply)', () => {
-    expect(assessRisk(makeSurvey({ redFlags: ['unlisted_symptom'] }), rules)).toEqual({ kind: 'eligible' });
+  // Fehmi, 2026-12-07: a selected red flag that no red_flag rule names is a data problem for the expert, not "no risk".
+  it('K-4 is unassessable with ERR_RULE_NOT_FOUND when a selected red flag is in no red_flag rule', () => {
+    expect(assessRisk(makeSurvey({ redFlags: ['unlisted_symptom'] }), rules)).toEqual({
+      kind: 'unassessable',
+      reason: 'rule_not_found',
+      code: 'ERR_RULE_NOT_FOUND',
+    });
+  });
+
+  it('K-4 compares the unlisted red flag after normalising (a listed symptom in other case is not unlisted)', () => {
+    expect(assessRisk(makeSurvey({ redFlags: ['GROIN_NUMBNESS '] }), rules).kind).toBe('risky');
+  });
+
+  it('K-4 stays risky when one selected red flag matches and another is unlisted (the referral is the safer answer)', () => {
+    const result = assessRisk(makeSurvey({ redFlags: ['unlisted_symptom', 'groin_numbness'] }), rules);
+    expect(result).toEqual({ kind: 'risky', reasons: [{ type: 'red_flag', symptom: 'groin_numbness' }] });
+  });
+
+  it('K-4 stays risky with recent surgery even when a selected red flag is unlisted', () => {
+    expect(assessRisk(makeSurvey({ redFlags: ['unlisted_symptom'], recentSurgery: true }), rules).kind).toBe('risky');
   });
 
   it('K-4 is unassessable when the survey is missing', () => {

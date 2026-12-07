@@ -14,15 +14,23 @@ import {
 const rules = [redFlagRule('groin_numbness'), thresholdRule(7, 9)];
 const exercises = [makeExercise({ id: 1 }), makeExercise({ id: 2 })];
 
+// Unless a test passes `suspendingFeedback`, the first feedback of `latestFeedback` that reaches the fixture
+// thresholds (θa 7, θz 9) is the one that suspended the plan.
 function run(overrides: Partial<ReassessmentInput> = {}) {
+  const latestFeedback = overrides.latestFeedback ?? [];
+  const suspendingFeedback =
+    overrides.suspendingFeedback !== undefined
+      ? overrides.suspendingFeedback
+      : (latestFeedback.find((f) => f.pain >= 7 || f.difficulty >= 9) ?? null);
   return reassess({
     planStatus: 'under_review',
     survey: makeSurvey(),
     rules,
     exercises,
     planExercises: [makePlanExercise({ id: 10, exerciseId: 1, day: 3, done: false })],
-    latestFeedback: [],
     ...overrides,
+    latestFeedback,
+    suspendingFeedback,
   });
 }
 
@@ -100,12 +108,73 @@ describe('K-14 reassessment adjustment', () => {
       });
     });
 
-    it('K-14 leaves exercises alone when their feedback stayed below both thresholds', () => {
+    it('K-14 leaves other exercises alone when their feedback stayed below both thresholds', () => {
       const result = run({
         planExercises: items,
+        suspendingFeedback: { planExerciseId: 20, pain: 9, difficulty: 0 },
         latestFeedback: [{ planExerciseId: 10, pain: 6, difficulty: 8 }],
       });
-      expect(result).toEqual({ kind: 'active', updated: [], removedIds: [] });
+      expect(result).toEqual({
+        kind: 'active',
+        updated: [{ ...items[3], sets: 1, reps: 5, durationSeconds: 30 }],
+        removedIds: [],
+      });
+    });
+
+    // Fehmi, 2026-12-07 (F): the suspending feedback always counts as crossed, whatever today's threshold is.
+    it('K-14 treats the suspending feedback as crossed even when the threshold was raised since', () => {
+      const result = run({
+        rules: [redFlagRule('groin_numbness'), thresholdRule(10, 10)],
+        planExercises: items,
+        suspendingFeedback: { planExerciseId: 10, pain: 7, difficulty: 0 },
+      });
+      expect(result).toMatchObject({ kind: 'active', updated: [{ id: 11 }, { id: 12 }], removedIds: [] });
+    });
+
+    it('K-14 fails with ERR_INVALID_INPUT when no suspending feedback is passed (plan stays suspended)', () => {
+      expect(run({ planExercises: items, suspendingFeedback: null })).toEqual({
+        kind: 'failed',
+        code: 'ERR_INVALID_INPUT',
+        reason: 'suspending_feedback_missing',
+      });
+    });
+
+    it('K-14 fails with ERR_INVALID_INPUT when the suspending feedback belongs to no plan exercise of this plan', () => {
+      expect(run({ planExercises: items, suspendingFeedback: { planExerciseId: 999, pain: 9, difficulty: 9 } })).toEqual({
+        kind: 'failed',
+        code: 'ERR_INVALID_INPUT',
+        reason: 'suspending_feedback_missing',
+      });
+    });
+
+    it('K-14 a risky survey still terminates even without a suspending feedback (K-4 comes first)', () => {
+      const result = run({ survey: makeSurvey({ recentSurgery: true }), suspendingFeedback: null });
+      expect(result).toMatchObject({ kind: 'terminated', reason: 'risky' });
+    });
+
+    // Fehmi, 2026-12-07 (D)
+    it('K-14 removes the exercise instead of raising a value when a rule minimum is above the current value', () => {
+      const strict = intensityRule({ region: 'lower_back' }, { repsMin: 8 });
+      const low = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 2, reps: 5, durationSeconds: 60 });
+      const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
+      const result = run({
+        rules: [...rules, strict],
+        planExercises: [low, other],
+        suspendingFeedback: { planExerciseId: 30, pain: 9, difficulty: 0 },
+      });
+      expect(result).toEqual({ kind: 'active', updated: [], removedIds: [30] });
+    });
+
+    it('K-14 reduces (does not remove) when every current value is above the rule minimum', () => {
+      const strict = intensityRule({ region: 'lower_back' }, { repsMin: 8 });
+      const ok = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 2, reps: 9, durationSeconds: 60 });
+      const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
+      const result = run({
+        rules: [...rules, strict],
+        planExercises: [ok, other],
+        suspendingFeedback: { planExerciseId: 30, pain: 9, difficulty: 0 },
+      });
+      expect(result).toMatchObject({ kind: 'active', updated: [{ id: 30, sets: 1, reps: 8, durationSeconds: 30 }] });
     });
 
     it('K-14 does not change days already done', () => {
@@ -169,7 +238,8 @@ describe('K-14 reassessment adjustment', () => {
       expect(result).toMatchObject({ kind: 'active', removedIds: [30] });
     });
 
-    it('K-14 does not touch a locked exercise (K-17)', () => {
+    // Fehmi, 2026-12-07 (E): a locked exercise that crossed the threshold is adjusted too, so it comes back safe.
+    it('K-14 also reduces a locked exercise (K-17) that crossed the threshold', () => {
       const locked = makePlanExercise({ id: 30, exerciseId: 1, day: 4, locked: true, sets: 3 });
       const crossed = makePlanExercise({ id: 31, exerciseId: 2, day: 4, sets: 3 });
       const result = run({
@@ -179,15 +249,40 @@ describe('K-14 reassessment adjustment', () => {
           { planExerciseId: 31, pain: 9, difficulty: 0 },
         ],
       });
+      expect(result).toMatchObject({ kind: 'active', updated: [{ id: 30, sets: 1 }, { id: 31, sets: 1 }], removedIds: [] });
+    });
+
+    it('K-14 removes a locked exercise that crossed the threshold and is already at the minimum', () => {
+      const locked = makePlanExercise({ id: 30, exerciseId: 1, day: 4, locked: true, sets: 1, reps: 5, durationSeconds: 30 });
+      const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
+      const result = run({
+        planExercises: [locked, other],
+        suspendingFeedback: { planExerciseId: 30, pain: 9, difficulty: 0 },
+      });
+      expect(result).toEqual({ kind: 'active', updated: [], removedIds: [30] });
+    });
+
+    it('K-14 leaves a locked exercise alone when it did not cross the threshold', () => {
+      const locked = makePlanExercise({ id: 30, exerciseId: 1, day: 4, locked: true, sets: 3 });
+      const crossed = makePlanExercise({ id: 31, exerciseId: 2, day: 4, sets: 3 });
+      const result = run({
+        planExercises: [locked, crossed],
+        suspendingFeedback: { planExerciseId: 31, pain: 9, difficulty: 0 },
+      });
       expect(result).toMatchObject({ kind: 'active', updated: [{ id: 31 }], removedIds: [] });
     });
 
-    it('K-14 ignores feedback for a plan exercise that is not in the plan', () => {
+    it('K-14 ignores other feedback for a plan exercise that is not in the plan', () => {
       const result = run({
         planExercises: items,
+        suspendingFeedback: { planExerciseId: 20, pain: 9, difficulty: 0 },
         latestFeedback: [{ planExerciseId: 999, pain: 10, difficulty: 10 }],
       });
-      expect(result).toEqual({ kind: 'active', updated: [], removedIds: [] });
+      expect(result).toEqual({
+        kind: 'active',
+        updated: [{ ...items[3], sets: 1, reps: 5, durationSeconds: 30 }],
+        removedIds: [],
+      });
     });
 
     it('K-14 terminates when no exercise remains after the adjustment', () => {
@@ -199,8 +294,22 @@ describe('K-14 reassessment adjustment', () => {
       expect(result).toEqual({ kind: 'terminated', reason: 'no_exercise_left' });
     });
 
-    it('K-14 terminates when every plan exercise is already done (nothing left to continue with)', () => {
-      const result = run({ planExercises: [makePlanExercise({ id: 30, done: true })] });
+    // Fehmi, 2026-12-07 (C): nothing left only because everything is done -> active, K-15 then completes the plan.
+    it('K-14 stays active when every remaining exercise is already done (K-15 completes the plan)', () => {
+      const result = run({
+        planExercises: [makePlanExercise({ id: 30, done: true })],
+        suspendingFeedback: { planExerciseId: 30, pain: 9, difficulty: 0 },
+      });
+      expect(result).toEqual({ kind: 'active', updated: [], removedIds: [] });
+    });
+
+    it('K-14 terminates when the only not-done exercises were removed, even if others are done', () => {
+      const done = makePlanExercise({ id: 29, exerciseId: 2, done: true });
+      const atMinimum = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 1, reps: 5, durationSeconds: 30 });
+      const result = run({
+        planExercises: [done, atMinimum],
+        suspendingFeedback: { planExerciseId: 30, pain: 9, difficulty: 0 },
+      });
       expect(result).toEqual({ kind: 'terminated', reason: 'no_exercise_left' });
     });
 
@@ -215,12 +324,18 @@ describe('K-14 reassessment adjustment', () => {
     const crossing = [{ planExerciseId: 10, pain: 9, difficulty: 0 }];
     const planExercises = [makePlanExercise({ id: 10, exerciseId: 1, day: 2, sets: 3 })];
 
-    it('K-14 fails with ERR_RULE_NOT_FOUND when there is no readable threshold rule (plan stays suspended)', () => {
-      expect(run({ rules: [redFlagRule('groin_numbness')], planExercises, latestFeedback: crossing })).toEqual({
-        kind: 'failed',
-        code: 'ERR_RULE_NOT_FOUND',
-        reason: 'threshold_rule_not_found',
+    it('K-14 without a readable threshold rule still works: the suspending feedback and, on the safe side, all latest feedback count as crossed', () => {
+      const two = [
+        makePlanExercise({ id: 10, exerciseId: 1, day: 2, sets: 3 }),
+        makePlanExercise({ id: 20, exerciseId: 2, day: 2, sets: 3 }),
+      ];
+      const result = run({
+        rules: [redFlagRule('groin_numbness')],
+        planExercises: two,
+        suspendingFeedback: { planExerciseId: 10, pain: 3, difficulty: 3 },
+        latestFeedback: [{ planExerciseId: 20, pain: 1, difficulty: 1 }],
       });
+      expect(result).toMatchObject({ kind: 'active', updated: [{ id: 10, sets: 1 }, { id: 20, sets: 1 }] });
     });
 
     it('K-14 fails with ERR_DB_CONNECTION when the exercises cannot be read', () => {
