@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { assessRisk } from '../../src/domain/clinical/k4-risk-assessment.js';
+import { makeSurvey, redFlagRule, thresholdRule } from './fixtures.js';
+
+const rules = [redFlagRule('groin_numbness', 1, 1), redFlagRule('bladder_control_loss', 1, 2), thresholdRule()];
+
+describe('K-4 risk assessment', () => {
+  it('K-4 is eligible without red flags, surgery or trauma', () => {
+    expect(assessRisk(makeSurvey(), rules)).toEqual({ kind: 'eligible' });
+  });
+
+  it('K-4 is risky when a selected red flag matches a red_flag rule', () => {
+    const result = assessRisk(makeSurvey({ redFlags: ['groin_numbness'] }), rules);
+    expect(result).toEqual({ kind: 'risky', reasons: [{ type: 'red_flag', symptom: 'groin_numbness' }] });
+  });
+
+  it('K-4 matches the red-flag symptoms that come in as data, not a fixed list', () => {
+    const custom = [redFlagRule('night_pain')];
+    expect(assessRisk(makeSurvey({ redFlags: ['night_pain'] }), custom).kind).toBe('risky');
+    expect(assessRisk(makeSurvey({ redFlags: ['groin_numbness'] }), custom).kind).toBe('eligible');
+  });
+
+  it('K-4 is risky when recent surgery = yes', () => {
+    expect(assessRisk(makeSurvey({ recentSurgery: true }), rules)).toEqual({
+      kind: 'risky',
+      reasons: [{ type: 'recent_surgery' }],
+    });
+  });
+
+  it('K-4 is risky when trauma history = yes', () => {
+    expect(assessRisk(makeSurvey({ traumaHistory: true }), rules)).toEqual({
+      kind: 'risky',
+      reasons: [{ type: 'trauma_history' }],
+    });
+  });
+
+  it('K-4 lists every reason when several apply', () => {
+    const result = assessRisk(
+      makeSurvey({ redFlags: ['groin_numbness', 'bladder_control_loss'], recentSurgery: true, traumaHistory: true }),
+      rules,
+    );
+    expect(result).toEqual({
+      kind: 'risky',
+      reasons: [
+        { type: 'red_flag', symptom: 'groin_numbness' },
+        { type: 'red_flag', symptom: 'bladder_control_loss' },
+        { type: 'recent_surgery' },
+        { type: 'trauma_history' },
+      ],
+    });
+  });
+
+  it('K-4 is eligible when a selected symptom matches no rule (no red flag is not a safety proof, K-7/K-8 still apply)', () => {
+    expect(assessRisk(makeSurvey({ redFlags: ['unlisted_symptom'] }), rules)).toEqual({ kind: 'eligible' });
+  });
+
+  it('K-4 is unassessable when the survey is missing', () => {
+    expect(assessRisk(null, rules)).toEqual({ kind: 'unassessable', reason: 'survey_missing' });
+    expect(assessRisk(undefined, rules)).toEqual({ kind: 'unassessable', reason: 'survey_missing' });
+  });
+
+  it.each([
+    ['age 17', { age: 17 }],
+    ['age 101', { age: 101 }],
+    ['height 99', { heightCm: 99 }],
+    ['height 251', { heightCm: 251 }],
+    ['weight 29', { weightKg: 29 }],
+    ['weight 301', { weightKg: 301 }],
+    ['non-numeric height', { heightCm: Number.NaN }],
+    ['no pain region', { painRegions: [] }],
+    ['unknown pain region', { painRegions: ['hip' as never] }],
+    ['unknown activity level', { activityLevel: 'extreme' as never }],
+  ])('K-4 is unassessable when the survey is invalid (%s)', (_name, overrides) => {
+    expect(assessRisk(makeSurvey(overrides), rules)).toEqual({ kind: 'unassessable', reason: 'survey_invalid' });
+  });
+
+  it('K-4 accepts the limits of § 6 (age 18 and 100, height 100 and 250, weight 30 and 300)', () => {
+    expect(assessRisk(makeSurvey({ age: 18, heightCm: 100, weightKg: 30 }), rules).kind).toBe('eligible');
+    expect(assessRisk(makeSurvey({ age: 100, heightCm: 250, weightKg: 300 }), rules).kind).toBe('eligible');
+  });
+
+  it('K-4 is unassessable with ERR_RULE_NOT_FOUND when the rules cannot be read', () => {
+    const expected = { kind: 'unassessable', reason: 'rule_not_found', code: 'ERR_RULE_NOT_FOUND' };
+    expect(assessRisk(makeSurvey(), null)).toEqual(expected);
+    expect(assessRisk(makeSurvey(), [])).toEqual(expected);
+  });
+
+  it('K-4 is unassessable when there is no red_flag rule at all (a threshold rule alone is not a risk list)', () => {
+    expect(assessRisk(makeSurvey(), [thresholdRule()])).toEqual({
+      kind: 'unassessable',
+      reason: 'rule_not_found',
+      code: 'ERR_RULE_NOT_FOUND',
+    });
+  });
+
+  it('K-4 is unassessable when a red_flag rule is malformed', () => {
+    const broken = { id: 9, type: 'red_flag' as const, version: 1, condition: { nope: 1 }, constraint: {} };
+    expect(assessRisk(makeSurvey(), [redFlagRule('groin_numbness'), broken])).toEqual({
+      kind: 'unassessable',
+      reason: 'rule_not_found',
+      code: 'ERR_RULE_NOT_FOUND',
+    });
+  });
+
+  it('K-4 does not call anything outside its inputs: the same input gives the same result', () => {
+    const survey = makeSurvey({ redFlags: ['groin_numbness'] });
+    expect(assessRisk(survey, rules)).toEqual(assessRisk(survey, rules));
+  });
+});
