@@ -85,10 +85,16 @@ stay as they are (the `main` protection requires them).
 |----|--------------|------|---------|--------|--------|
 | İP-04 | Skeleton: `server/` (Express + TS + Drizzle, helmet, `GET /api/health`) and `web/` (Vite + React + TS, a page that calls the health endpoint); Docker Compose (MySQL, Mailpit, server, nginx web proxying `/api`); test database `fizyoplan_test`; CI; verify every command in `CLAUDE.md` | — | İP-01, İP-02, İP-03 | ✅ | fehmi/skeleton |
 | İP-05 | Server foundation: `ERR_` codes and error handler, zod validation middleware, `ErrorLog` and a logger that never writes health data (K-26) 🧪, rate-limit helper (K-27), supertest + test-database helpers | İP-04 | İP-02, İP-03, İP-06, İP-08 | ⬜ | |
-| İP-06 | Web shared foundation: tokens from İP-01 as CSS custom properties (three themes, system theme, font size), base components on `react-aria-components`, user app shell (top bar with the phone menu panel, K-28 notice) and panel shell, router, API client + TanStack Query with **GE-1** states, `web/src/strings/` with `ERR_` code messages, **GE-2 Not found / no permission** | İP-02, İP-03, İP-04 | İP-05, İP-07a, İP-08 | ⬜ | |
+| İP-06 | Web shared foundation: tokens from İP-01 as CSS custom properties (three themes, system theme, font size), base components on `react-aria-components`, user app shell (top bar with the phone menu panel, K-28 notice) and panel shell, router, API client + TanStack Query with **GE-1** states, `web/src/strings/` with `ERR_` code messages, **GE-2 Not found / no permission** | İP-02, İP-03, İP-04 | İP-05, İP-07a, İP-08 | ✅ | fehmi/web-foundation |
 | İP-07a | Sign-in server: `User`, sign-up (K-1, KVKK consent + time) 🧪, sign-in / sign-out with the JWT cookie, role middleware and field allowlist (K-2) 🧪, deactivated accounts cannot sign in, `LoginLog` writes (K-25), sign-in rate limit (K-27), a session version on `User` so a reset or a deactivation ends older sessions (K-2, K-23); seed command for the admin and one expert account (expert accounts by screen come in İP-34a) | İP-05 | İP-06, İP-07b, İP-08 | ⬜ | |
 | İP-07b | **AU-1 Sign up** (KVKK disclosure as a draft text in a dialog + explicit consent checkbox; final texts in İP-37), **AU-2 Sign in**, session in the web app, sign-out, route guards per role | İP-06 | İP-07a, İP-09 | ⬜ | |
 | İP-08 | Clinical core as pure functions, test-first 🧪: risk assessment (K-4), candidate list (K-7), clinical filter Denklem 1 (K-8), plan dates in `Europe/Istanbul` (K-10), suspension Denklem 2 (K-13), reassessment adjustment (K-14), completion check (K-15) | İP-04 | İP-01, İP-02, İP-03, İP-05, İP-06, İP-07a | ⬜ | |
+
+**Notes for İP-07b (from İP-06):** replace the temporary `web/src/session/placeholderSession.ts` and the temporary
+`HomePage` health check; wire the panel "Çıkış yap" (it goes to `/giris` now), route guards with the ready
+`NoPermissionPage`, the signed-out top bar (`UserShell signedIn={false}`) and the `NavItem` selected state on nested
+pages (EX-1 keeps "Bugün" selected). Not built yet, for the first package that needs them: ErrorSummary,
+PasswordField, BackLink, PageHeader, table, filter, pagination, step form, body-region picker.
 
 ## Prototype 1 — A user fills in the survey and approves a 4-week plan (fake AI)
 
@@ -228,3 +234,8 @@ Goes here, not into code. Items from KAPSAM § 10 are not repeated; this list ho
 - A mobile app version of FizyoPlan in a later release; Fehmi may build it (KAPSAM § 10, 2026-12-06).
 
 ### Technical debt
+
+- The design language has no hover colour for the danger button; the web uses `filter: brightness(0.92)` until a
+  token is added (İP-06, 2026-12-07).
+- `design/tasarim-dili.html` does not show the 2026-12-07 changes of § 7.1 yet (menu panel without scrim, profile
+  circle hidden at 130 % on phones, skip link); the `.md` wins until the sample is updated (İP-06).

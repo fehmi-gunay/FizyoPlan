@@ -81,9 +81,9 @@ Arduvaz (kurşun mavisi). Rakiplerin lacivertinden ve önceki uygulamaların kob
 | `onInverseSurface` | `#F1F4F6` | `#1B232B` | `#FFFFFF` | Bildirim yazısı |
 | `inversePrimary` | `#9EC1DD` | `#2F5470` | `#A9C8E2` | Bildirimdeki eylem ("Geri al") |
 | `focus` | `#2F5470` | `#9EC1DD` | `#000000` | Klavye odak halkası (3 px, 2 px boşlukla) |
-| `scrim` | `#0B1015` %45 | `#000000` %60 | `#000000` %60 | Pencere ve menü paneli arkası |
+| `scrim` | `#0B1015` %45 | `#000000` %60 | `#000000` %60 | Pencere arkası |
 
-`scrim` pencere ve telefon menü paneli arkasındaki karartmadır; kontrast şartı yoktur.
+`scrim` pencere arkasındaki karartmadır; kontrast şartı yoktur. Telefon menü paneli karartmaz, içeriği iter (§ 7.1).
 
 ### 2.3 Durumlar
 
@@ -323,12 +323,17 @@ kodda `web/src/strings/` içinde durur. Her bileşen `react-aria-components` üz
 - **Tablet ve üstü (≥ `bpTablet`):** menü öğeleri yan yana: simge + metin, `labelLarge`, iç boşluk 10 × 14,
   `radiusSmall`; seçili öğe § 7.0 "seçili".
 - **Telefon (< `bpTablet`):** öğeler gizlenir; sağda "Menü" düğmesi (`menu` simgesi + "Menü" yazısı, 48 yükseklik).
-  Basınca çubuğun hemen altında panel açılır (`surface`, alt kenar `border`, `shadowOverlay`, `motionStandard` ile
-  aşağı kayar): dört öğe alt alta, her biri 48 yükseklik, `bodyLarge`. Panel açıkken düğme "Kapat" (`close`) olur,
-  `aria-expanded="true"`; Esc ve panel dışına tıklama kapatır, odak düğmeye döner. Bir öğe seçilince panel kapanır.
+  Basınca çubuğun hemen altında panel açılır (`surface`, alt kenar `border`, `motionStandard` ile aşağı kayar) ve
+  sayfa içeriğini aşağı iter; arkada karartma (`scrim`) yoktur, sayfa görünür kalır (Fehmi, 2026-12-07): dört öğe
+  alt alta, her biri 48 yükseklik, `bodyLarge`. Panel açıkken düğme "Kapat" (`close`) olur, `aria-expanded="true"`;
+  Esc ve panel dışına tıklama kapatır, odak düğmeye döner. Bir öğe seçilince ya da sayfa değişince panel kapanır.
+- Telefonda %130'da (yazı-logo, profil dairesi ve "Menü" tek satıra sığmaz): profil dairesi çubuktan kalkar; profile
+  paneldeki "Profil" öğesiyle gidilir. Çubuk tek satır kalır (Fehmi, 2026-12-07).
 - Çubuk sayfayla birlikte kaymaz (yapışkan değil); telefonda yer kaplamasın diye.
 - Erişilebilirlik: `<nav aria-label="Ana menü">`; seçili öğede `aria-current="page"`; profil dairesi "Profil:
-  Ayşe Yılmaz" diye okunur.
+  Ayşe Yılmaz" diye okunur. Sayfanın ilk odaklanılabilir öğesi "İçeriğe geç" bağlantısıdır: yalnız klavye odağında
+  görünür (sol üstte, `surface` zemin, odak halkası), ana içeriğe (`<main tabindex="-1">`) götürür; panel kabuğunda
+  da aynıdır (Fehmi, 2026-12-07).
 - %130'da: tablette dört öğe sığmazsa düzen "Menü" düğmesine iner (kırılma noktası `em` olduğu için kendiliğinden).
 - **Giriş yapılmamış sayfalarda (AU-1, AU-2, GE-2) üst çubuk:** aynı yükseklik ve zemin; solda yazı-logo, sağda tek
   bağlantı düğmesi (çerçeveli: kayıtta "Giriş yap", girişte "Kayıt ol"). Menü, "Menü" düğmesi ve profil dairesi yok.

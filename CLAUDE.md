@@ -117,3 +117,5 @@ A test expectation is never changed just to make it pass; a changed clinical rul
 - Database queries fail with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` → MySQL 8.4 `caching_sha2_password` without TLS
   and mysql2 ≥ 3.26 refuses to fetch the server key → `allowPublicKeyRetrieval: true` in `server/src/db/client.ts`
   (MySQL is reachable only on 127.0.0.1 and the Compose network).
+- `eslint` (react-refresh) fails on a file that exports a component and a constant/function → Fast Refresh needs
+  component-only files → move the constant to its own module (e.g. `web/src/routes.ts`).
