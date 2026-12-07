@@ -17,6 +17,8 @@ const envSchema = z.object({
   DB_NAME: z.string().min(1).default('fizyoplan'),
   DB_USER: z.string().min(1),
   DB_PASSWORD: z.string().min(1),
+  // Signs the session token (KAPSAM § 4.3 K-2); a short secret is rejected
+  JWT_SECRET: z.string().min(32),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -70,7 +70,9 @@
   http://localhost:8080 · caught emails (Mailpit): http://localhost:8025 · stop: `docker compose down`
 - Server (`server/`): `npm run dev` (http://localhost:4000/api/health) · `npm run db:generate` (migration from
   the schema into `server/drizzle/`) · `npm run db:migrate` (development database; Docker runs it before the
-  server starts) · `npm run build` (production build into `dist/`)
+  server starts) · `npm run build` (production build into `dist/`) · `npm run db:seed` (admin + expert from the
+  `SEED_*` settings; runs only with `SEED_CONFIRM=yes` given for that run, refuses "change-me" passwords, never
+  changes an existing account; the new accounts must change their password at first sign-in)
 - Web (`web/`): `npm run dev` (http://localhost:5173, `/api` → 4000)
 - Checks (same as CI): server `npm run typecheck` · `npm run lint` · `npm run build` · `npm test` (MySQL running,
   uses `<DB_NAME>_test`) · web `npm run lint` · `npm run build` (includes the type check)
@@ -117,6 +119,9 @@ no permanent page tests:
 A test expectation is never changed just to make it pass; a changed clinical rule needs Fehmi.
 
 ## Gotchas
+- `npm test` fails with "Table … already exists" after a migration on an unmerged branch was regenerated → the test
+  database applied the old file → drop that migration's tables and its `__drizzle_migrations` row in
+  `fizyoplan_test` only, then `npm test` migrates again (an applied migration on `main` is never regenerated).
 - `git mv` of a folder fails with "Permission denied" on Windows → VS Code holds the folders open → close VS Code
   and run it from a separate terminal.
 - npm installs TypeScript 7, then `eslint` fails → typescript-eslint supports TypeScript < 6.1 → keep

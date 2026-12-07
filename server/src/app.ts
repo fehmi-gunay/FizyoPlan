@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { RecordError } from './errors/error-log.js';
@@ -26,6 +27,7 @@ export function createApp(deps: AppDeps) {
   app.use(helmet());
   app.use(requestContext);
   app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
 
   app.get('/api/health', async (_req, res) => {
     try {
