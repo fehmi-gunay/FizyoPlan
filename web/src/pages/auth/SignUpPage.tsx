@@ -143,10 +143,10 @@ export function SignUpPage() {
       focus: () => setFocus(name),
     }));
 
-  // K-27: sign-up is limited like sign-in; the same warning as AU-2c (ekranlar.md § 3.1)
+  // K-27: sign-up is limited like sign-in; the warning of AU-2c with its own text
   const rateLimited = isApiError(formError) && formError.code === 'ERR_RATE_LIMITED';
   const formErrorMessage = rateLimited
-    ? tr.auth.signIn.alerts.rateLimited
+    ? t.rateLimited
     : formError
       ? messageForError(formError)
       : null;

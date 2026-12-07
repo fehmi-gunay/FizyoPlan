@@ -185,7 +185,7 @@ export function SignInPage() {
             )}
           />
           <div>
-            {/* DECISION: AU-3 (İP-31/33b) has no route yet; the link goes to its future address and shows GE-2 */}
+            {/* AU-3 (İP-31/33b) has no route yet: the link goes to its future address and shows GE-2 until then */}
             <TextLink href={paths.resetRequest}>{t.forgotPassword}</TextLink>
           </div>
 

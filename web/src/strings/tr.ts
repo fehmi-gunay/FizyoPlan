@@ -141,7 +141,6 @@ export const tr = {
       birthDate: 'Doğum tarihi',
       email: 'E-posta',
       password: 'Şifre',
-      // DECISION: the design's summary names no link for the consent box; the short name is ours
       consent: 'Açık rıza',
     },
     errors: {
@@ -152,7 +151,7 @@ export const tr = {
       birthDateIncomplete: 'Doğum tarihinin gününü, ayını ve yılını seçin.',
       birthDateNoSuchDay: 'Bu ayda bu gün yok.',
       emailRequired: 'E-posta adresinizi yazın.',
-      // DECISION: the three texts below come from server rules the design does not know; to be approved
+      // Texts for server rules the design did not know (approved by Fehmi)
       birthDateCheck: 'Doğum tarihini kontrol edin.',
       emailTooLong: 'E-posta en çok 254 karakter olabilir.',
       passwordTooLong: 'Şifre çok uzun; daha kısa bir şifre seçin.',
@@ -172,6 +171,11 @@ export const tr = {
       hasAccount: 'Hesabınız var mı? ',
       signInLink: 'Giriş yapın',
       created: 'Hesabınız oluşturuldu.',
+      // K-27: sign-up is rate-limited like sign-in; AU-2 keeps its own text
+      rateLimited: {
+        title: 'Çok fazla deneme yaptınız.',
+        text: 'Güvenliğiniz için işlemi kısa bir süre durdurduk. Birkaç dakika sonra tekrar deneyin.',
+      } satisfies Message,
     },
     // AU-1c: draft text, the final text comes in İP-37 (ekranlar.md § 2.2)
     disclosure: {
