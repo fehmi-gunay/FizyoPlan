@@ -4,6 +4,10 @@ import type { EXERCISE_DIFFICULTIES, EXERCISE_REGIONS } from './schema/exercise.
 // Draft clinical content for the specialist (KAPSAM § 7, K-18). Everything here is a draft the specialist reviews:
 // lists and rules are seeded as `draft` ("uzman onayı bekliyor" in the panel), the sample exercises are test content
 // that never moves to the live database (İP-41). The Turkish labels are specialist content, not UI copy.
+// Nothing here is clinical knowledge: the final lists, rules, limits and contraindications are the specialist's
+// (İP-19). In particular the Köprü kurma contraindication below is a made-up sample that exercises the K-7 path
+// (the candidate list drops an exercise on a condition overlap). Boyun fıtığı stays in the list because the design
+// (design/ekranlar.md § 5.1) shows it.
 
 export interface ListItemSeed {
   kind: ClinicalListKind;
@@ -32,6 +36,12 @@ export const RED_FLAGS: readonly ListItemSeed[] = [
 export function redFlagRuleDescription(label: string): string {
   return `${label} varsa kullanıcı riskli sayılır (taslak).`;
 }
+
+// Rule identifiers (`ClinicalRule.ruleKey`): one per red flag, one for the thresholds.
+export function redFlagRuleId(symptom: string): string {
+  return `red_flag.${symptom}`;
+}
+export const THRESHOLD_RULE_ID = 'threshold.default';
 
 // K-13, KAPSAM § 7: θa = 7, θz = 9 (draft). No `intensity_limit` rule at the start.
 export const THRESHOLD_RULE = {

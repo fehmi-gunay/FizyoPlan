@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "af48cbb0-c8bd-4cdf-9278-30c6bd682b62",
+  "id": "99bd1713-ac23-44bb-9d28-15117ff7c719",
   "prevId": "dc6dc6df-6fce-474c-bade-6de6a99e6278",
   "tables": {
     "ClinicalListItem": {
@@ -90,6 +90,13 @@
           "notNull": true,
           "autoincrement": true
         },
+        "rule_key": {
+          "name": "rule_key",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
         "type": {
           "name": "type",
           "type": "enum('red_flag','threshold','intensity_limit')",
@@ -142,7 +149,16 @@
           "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "clinical_rule_rule_version_uq": {
+          "name": "clinical_rule_rule_version_uq",
+          "columns": [
+            "rule_key",
+            "version"
+          ],
+          "isUnique": true
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "ClinicalRule_id": {
@@ -153,7 +169,12 @@
         }
       },
       "uniqueConstraints": {},
-      "checkConstraint": {}
+      "checkConstraint": {
+        "clinical_rule_version_min": {
+          "name": "clinical_rule_version_min",
+          "value": "`ClinicalRule`.`version` >= 1"
+        }
+      }
     },
     "ErrorLog": {
       "name": "ErrorLog",
@@ -209,6 +230,22 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": true
+        },
+        "is_test_content": {
+          "name": "is_test_content",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "approval_removed": {
+          "name": "approval_removed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
         },
         "created_at": {
           "name": "created_at",
@@ -368,14 +405,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "is_test_content": {
-          "name": "is_test_content",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
         "created_by": {
           "name": "created_by",
           "type": "bigint",
@@ -432,7 +461,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         },
         "ExerciseVersion_created_by_User_id_fk": {
@@ -458,7 +487,12 @@
         }
       },
       "uniqueConstraints": {},
-      "checkConstraint": {}
+      "checkConstraint": {
+        "exercise_version_version_min": {
+          "name": "exercise_version_version_min",
+          "value": "`ExerciseVersion`.`version` >= 1"
+        }
+      }
     },
     "LoginLog": {
       "name": "LoginLog",

@@ -1,9 +1,11 @@
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   readClinicalRules,
   readCurrentLibrary,
   readExerciseVersions,
   readListItems,
+  readLockedExerciseIds,
 } from '../../src/clinical-data/index.js';
 import { clinicalListItem } from '../../src/db/schema/clinical-list-item.js';
 import { clinicalRule } from '../../src/db/schema/clinical-rule.js';
@@ -84,6 +86,46 @@ describe('readCurrentLibrary', () => {
   });
 });
 
+describe('K-17 approval removed (identity level)', () => {
+  it('an exercise with approval removed is not approved in the library even if its current version is approved', async () => {
+    const id = await addExercise([{ approved: true }]);
+    await db.update(exercise).set({ approvalRemoved: true }).where(eq(exercise.id, id));
+
+    const library = await readCurrentLibrary(db);
+
+    expect(library[0]).toMatchObject({ id, version: 1, approved: false });
+  });
+
+  it('a plan on an older version is locked when approval is removed, whatever the versions say', async () => {
+    const id = await addExercise([{ approved: true }, { approved: true }]);
+    await db.update(exercise).set({ approvalRemoved: true }).where(eq(exercise.id, id));
+
+    const [v1] = await readExerciseVersions(db, [{ exerciseId: id, version: 1 }]);
+
+    expect(v1).toMatchObject({ approved: false, locked: true });
+    expect(await readLockedExerciseIds(db, [id])).toEqual(new Set([id]));
+  });
+
+  it('approving again (flag cleared) unlocks the plan version without touching versions', async () => {
+    const id = await addExercise([{ approved: true }, { approved: true }]);
+    await db.update(exercise).set({ approvalRemoved: true }).where(eq(exercise.id, id));
+    await db.update(exercise).set({ approvalRemoved: false }).where(eq(exercise.id, id));
+
+    const [v1] = await readExerciseVersions(db, [{ exerciseId: id, version: 1 }]);
+
+    expect(v1).toMatchObject({ approved: true, locked: false });
+    expect(await readLockedExerciseIds(db, [id])).toEqual(new Set());
+  });
+
+  it('K-16: an older version stays unlocked while the newer version awaits approval', async () => {
+    const id = await addExercise([{ approved: true }, { approved: false }]);
+
+    const [v1] = await readExerciseVersions(db, [{ exerciseId: id, version: 1 }]);
+
+    expect(v1).toMatchObject({ approved: true, locked: false });
+  });
+});
+
 describe('readExerciseVersions', () => {
   it('returns exactly the requested (exercise, version) pairs with their own data', async () => {
     const a = await addExercise([
@@ -113,8 +155,9 @@ describe('readExerciseVersions', () => {
 describe('readClinicalRules', () => {
   it('returns draft and approved rules in the clinical core shape', async () => {
     await db.insert(clinicalRule).values([
-      { type: 'red_flag', description: 'a', condition: { symptom: 'x' }, constraint: {}, status: 'draft', createdAt: NOW },
+      { ruleKey: 'red_flag.x', type: 'red_flag', description: 'a', condition: { symptom: 'x' }, constraint: {}, status: 'draft', createdAt: NOW },
       {
+        ruleKey: 'threshold.default',
         type: 'threshold',
         description: 'b',
         condition: {},
@@ -131,6 +174,40 @@ describe('readClinicalRules', () => {
       ['threshold', 1],
     ]);
     expect(rules[0]!.condition).toEqual({ symptom: 'x' });
+  });
+});
+
+describe('readClinicalRules versions', () => {
+  it('returns only the highest version of each rule key; an older version is not returned', async () => {
+    await db.insert(clinicalRule).values([
+      {
+        ruleKey: 'threshold.default',
+        type: 'threshold',
+        description: 'old',
+        condition: {},
+        constraint: { painThreshold: 9, difficultyThreshold: 9 },
+        version: 1,
+        createdAt: NOW,
+      },
+      {
+        ruleKey: 'threshold.default',
+        type: 'threshold',
+        description: 'new',
+        condition: {},
+        constraint: { painThreshold: 6, difficultyThreshold: 8 },
+        version: 2,
+        createdAt: NOW,
+      },
+      { ruleKey: 'red_flag.x', type: 'red_flag', description: 'r', condition: { symptom: 'x' }, constraint: {}, createdAt: NOW },
+    ]);
+
+    const rules = await readClinicalRules(db);
+
+    expect(rules.map((r) => [r.type, r.version])).toEqual([
+      ['threshold', 2],
+      ['red_flag', 1],
+    ]);
+    expect(rules[0]!.constraint).toEqual({ painThreshold: 6, difficultyThreshold: 8 });
   });
 });
 

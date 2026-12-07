@@ -5,6 +5,7 @@ export {
   readClinicalRules,
   readCurrentLibrary,
   readExerciseVersions,
+  readLockedExerciseIds,
   readListItems,
   type Db,
   type ExerciseVersionDetail,

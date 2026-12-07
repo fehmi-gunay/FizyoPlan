@@ -61,7 +61,7 @@ describe('assertSeedConfirmed (shared with the content seed)', () => {
 
 describe('seedContent', () => {
   it('K-18: marks every list item and every rule draft', async () => {
-    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW });
+    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW, includeTestExercises: true });
 
     const { items, rules } = await snapshot();
     expect(items.length).toBe(CHRONIC_CONDITIONS.length + RED_FLAGS.length);
@@ -71,7 +71,7 @@ describe('seedContent', () => {
   });
 
   it('seeds the lists in the design order, the thresholds 7 and 9 and no intensity_limit rule', async () => {
-    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW });
+    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW, includeTestExercises: true });
 
     const { items, rules } = await snapshot();
     expect(items.filter((i) => i.kind === 'chronic_condition').map((i) => i.label)).toEqual([
@@ -94,14 +94,15 @@ describe('seedContent', () => {
   });
 
   it('marks every exercise as test content, version 1, approved by the seeded expert with an approval time', async () => {
-    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW });
+    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW, includeTestExercises: true });
 
     const { versions, exercises } = await snapshot();
     const [expert] = await db.select({ id: user.id }).from(user).where(eq(user.email, EXPERT_EMAIL));
     expect(versions.length).toBeGreaterThanOrEqual(20);
     expect(exercises.length).toBe(versions.length);
+    // The mark is on the identity row, so a later edited version is covered too (İP-41)
+    expect(exercises.every((e) => e.isTestContent && !e.approvalRemoved)).toBe(true);
     for (const v of versions) {
-      expect(v.isTestContent).toBe(true);
       expect(v.version).toBe(1);
       expect(v.approved).toBe(true);
       expect(v.approvedBy).toBe(expert!.id);
@@ -111,7 +112,7 @@ describe('seedContent', () => {
   });
 
   it('keeps every exercise inside the KAPSAM § 6 limits', async () => {
-    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW });
+    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW, includeTestExercises: true });
 
     const { versions } = await snapshot();
     for (const v of versions) {
@@ -128,7 +129,7 @@ describe('seedContent', () => {
   });
 
   it('every contraindication and red-flag key used exists in the lists, and each red flag has a rule', async () => {
-    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW });
+    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW, includeTestExercises: true });
 
     const { items, rules, versions } = await snapshot();
     const chronic = new Set(items.filter((i) => i.kind === 'chronic_condition').map((i) => i.itemKey));
@@ -147,35 +148,85 @@ describe('seedContent', () => {
   });
 
   it('a second run writes nothing', async () => {
-    const first = await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW });
+    const first = await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW, includeTestExercises: true });
     const before = await snapshot();
 
-    const second = await seedContent(db, { expertEmail: EXPERT_EMAIL, now: new Date('2027-04-01T00:00:00Z') });
+    const second = await seedContent(db, { expertEmail: EXPERT_EMAIL, now: new Date('2027-04-01T00:00:00Z'), includeTestExercises: true });
 
     expect(first.exercises).toBeGreaterThan(0);
-    expect(second).toEqual({ listItems: 0, rules: 0, exercises: 0 });
+    expect(second.exercisesSkipped).toBe(false);
+    expect(second).toMatchObject({ listItems: 0, rules: 0, exercises: 0 });
     expect(await snapshot()).toEqual(before);
   });
 
   it('never changes what is already there (an edited label stays)', async () => {
-    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW });
+    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW, includeTestExercises: true });
     await db.update(clinicalListItem).set({ label: 'Uzman düzeltti' }).where(eq(clinicalListItem.itemKey, 'osteoporosis'));
 
-    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW });
+    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW, includeTestExercises: true });
 
     const [row] = await db.select().from(clinicalListItem).where(eq(clinicalListItem.itemKey, 'osteoporosis'));
     expect(row!.label).toBe('Uzman düzeltti');
   });
 
   it('fails clearly and writes nothing when the expert account is missing', async () => {
-    await expect(seedContent(db, { expertEmail: 'nobody@example.com', now: NOW })).rejects.toThrow(/expert/i);
+    await expect(seedContent(db, { expertEmail: 'nobody@example.com', now: NOW, includeTestExercises: true })).rejects.toThrow(/expert/i);
+
+    const { items, rules, exercises, versions } = await snapshot();
+    expect([items.length, rules.length, exercises.length, versions.length]).toEqual([0, 0, 0, 0]);
+  });
+
+  it('without the test-exercise flag it seeds lists and rules and skips every exercise', async () => {
+    const result = await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW, includeTestExercises: false });
+
+    const { items, rules, exercises, versions } = await snapshot();
+    expect(result).toMatchObject({ exercises: 0, exercisesSkipped: true });
+    expect(items.length).toBeGreaterThan(0);
+    expect(rules.length).toBeGreaterThan(0);
+    expect([exercises.length, versions.length]).toEqual([0, 0]);
+  });
+
+  it('rule identifiers are stable: one red_flag.<symptom> per flag and threshold.default', async () => {
+    await seedContent(db, { expertEmail: EXPERT_EMAIL, now: NOW, includeTestExercises: false });
+
+    const { rules } = await snapshot();
+    expect(rules.map((r) => r.ruleKey).sort()).toEqual(
+      [...RED_FLAGS.map((f) => `red_flag.${f.key}`), 'threshold.default'].sort(),
+    );
+  });
+
+  it('a failure half-way leaves nothing written (rollback)', async () => {
+    // A database whose transaction fails when the first exercise is inserted: lists and rules were already written
+    const failing = new Proxy(db, {
+      get(target, prop, receiver) {
+        if (prop !== 'transaction') return Reflect.get(target, prop, receiver) as unknown;
+        return (run: (tx: typeof db) => Promise<unknown>) =>
+          target.transaction((tx) =>
+            run(
+              new Proxy(tx, {
+                get(txTarget, txProp, txReceiver) {
+                  if (txProp !== 'insert') return Reflect.get(txTarget, txProp, txReceiver) as unknown;
+                  return (table: unknown) => {
+                    if (table === exercise) throw new Error('forced failure');
+                    return txTarget.insert(table as typeof clinicalRule);
+                  };
+                },
+              }) as unknown as typeof db,
+            ),
+          );
+      },
+    });
+
+    await expect(
+      seedContent(failing, { expertEmail: EXPERT_EMAIL, now: NOW, includeTestExercises: true }),
+    ).rejects.toThrow('forced failure');
 
     const { items, rules, exercises, versions } = await snapshot();
     expect([items.length, rules.length, exercises.length, versions.length]).toEqual([0, 0, 0, 0]);
   });
 
   it('does not accept an account that is not an expert', async () => {
-    await expect(seedContent(db, { expertEmail: 'admin@example.com', now: NOW })).rejects.toThrow(/expert/i);
+    await expect(seedContent(db, { expertEmail: 'admin@example.com', now: NOW, includeTestExercises: true })).rejects.toThrow(/expert/i);
     expect((await snapshot()).versions).toHaveLength(0);
   });
 });

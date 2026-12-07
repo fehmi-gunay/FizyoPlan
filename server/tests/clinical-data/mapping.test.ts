@@ -24,7 +24,6 @@ const versionRow = {
   approved: true,
   approvedBy: 1,
   approvedAt: new Date('2027-01-01T00:00:00Z'),
-  isTestContent: true,
   createdBy: 1,
   createdAt: new Date('2027-01-01T00:00:00Z'),
 };
@@ -55,6 +54,7 @@ describe('toClinicalRule', () => {
   it('maps type, version, condition and constraint; a threshold rule is readable by the clinical core', () => {
     const rule = toClinicalRule({
       id: 4,
+      ruleKey: 'threshold.default',
       type: 'threshold',
       description: 'Eşik',
       condition: {},
