@@ -11,18 +11,12 @@
   flex: none;
 }
 
-.barArea {
-  position: relative;
-  z-index: 25;
-}
-
 .bar {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space8) var(--space16);
+  gap: var(--space16);
   min-height: var(--topBarHeight);
-  padding: var(--space8) var(--space16);
+  padding: 0 var(--space16);
   background: var(--surface);
   border-bottom: var(--borderWidth) solid var(--border);
 }
@@ -82,6 +76,18 @@
 
 .skip:focus {
   top: var(--space8);
+}
+
+/* Phone at the 130 % step: logo, profile circle and "Menü" do not fit on one line, so the circle leaves the bar;
+   "Profil" in the menu panel leads to the profile (tasarim-dili.md § 7.1) */
+@container (max-width: 43.99em) {
+  :global(:root[data-text='130']) .avatar {
+    display: none;
+  }
+
+  :global(:root[data-text='130']) .bar > .narrowOnly {
+    margin-left: auto;
+  }
 }
 
 @container (min-width: 44em) {

@@ -11,14 +11,11 @@ export const tr = {
 
   // Temporary home page health check (skeleton İP-04; replaced by TD-1 in İP-12b)
   health: {
-    checking: 'Sunucu kontrol ediliyor…',
     ok: 'Sunucu ve veritabanı çalışıyor.',
-    error: 'Sunucuya ya da veritabanına ulaşılamıyor.',
   },
 
   common: {
     loading: 'Yükleniyor',
-    close: 'Kapat',
     retry: 'Tekrar dene',
   },
 
@@ -40,7 +37,6 @@ export const tr = {
     // Profile circle link name, e.g. "Profil: Ayşe Yılmaz"
     profileLinkLabel: (fullName: string) => `Profil: ${fullName}`,
     signIn: 'Giriş yap',
-    signUp: 'Kayıt ol',
   },
 
   // Panel shell (tasarim-dili.md § 7.17)
@@ -72,10 +68,6 @@ export const tr = {
       title: 'Bağlantı kurulamadı.',
       text: 'İnternet bağlantınızı kontrol edip tekrar deneyin.',
     } satisfies Message,
-    server: {
-      title: 'Bir sorun oluştu.',
-      text: 'Sorun bizden kaynaklanıyor. Birkaç dakika sonra tekrar deneyin.',
-    } satisfies Message,
   },
 
   // GE-2: not found and no permission (ekranlar.md § 12)
@@ -100,15 +92,10 @@ export const tr = {
   // Notification region (tasarim-dili.md § 7.16); DECISION: screen-reader name of the region
   notifications: 'Bildirimler',
 
-  // Dialog and unsaved changes (tasarim-dili.md § 7.15, § 7.28)
-  dialog: {
-    cancel: 'Vazgeç',
-  },
-
   // Messages for every ERR_ code: the API sends codes, never text (CLAUDE.md "Decisions").
   // Texts from the design are copied; the rest are DECISION and marked.
   errors: {
-    // Used when the code is not in the table below
+    // DECISION: text for a code that is not in the table below (the GE-1c server-error text)
     unknown: {
       title: 'Bir sorun oluştu.',
       text: 'Sorun bizden kaynaklanıyor. Birkaç dakika sonra tekrar deneyin.',
@@ -116,10 +103,12 @@ export const tr = {
     byCode: {
       // K-1 (ekranlar.md § 2.1 error table)
       ERR_AGE_RESTRICTED: {
+        // DECISION: the design gives only the text; the title is ours
         title: 'Yaş sınırı',
         text: "FizyoPlan'ı 18 yaşından büyükler kullanabilir.",
       },
       ERR_EMAIL_EXISTS: {
+        // DECISION: the design gives only the text; the title is ours
         title: 'E-posta kayıtlı',
         text: 'Bu e-postayla bir hesap var. Giriş yapın ya da başka bir e-posta yazın.',
       },

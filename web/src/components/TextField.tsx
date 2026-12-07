@@ -27,7 +27,11 @@ export function TextField({ label, description, error, optional, unit, placehold
         {optional ? <span className={styles.optional}> {tr.form.optional}</span> : null}
       </Label>
       <div className={styles.inputWrap}>
-        <Input ref={inputRef} className={styles.input} placeholder={placeholder} />
+        <Input
+          ref={inputRef}
+          className={unit ? `${styles.input} ${styles.withUnit}` : styles.input}
+          placeholder={placeholder}
+        />
         {unit ? (
           <span className={styles.unit} aria-hidden="true">
             {unit}

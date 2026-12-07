@@ -33,21 +33,21 @@ export function MenuButton({ open, onPress, openText, closeText, buttonRef, pane
 interface MenuPanelProps {
   id: string;
   open: boolean;
-  onClose: () => void;
   navLabel: string;
   children: ReactNode;
   className?: string;
 }
 
-// The panel drops down under the top bar. Behind it a scrim; a click on the scrim closes the panel (§ 7.1).
-export function MenuPanel({ id, open, onClose, navLabel, children, className }: MenuPanelProps) {
-  const wide = className ? ` ${className}` : '';
+// The panel drops down under the top bar and pushes the page down; there is no scrim (§ 7.1).
+export function MenuPanel({ id, open, navLabel, children, className }: MenuPanelProps) {
   return (
-    <>
-      {open ? <div className={`${styles.scrim}${wide}`} onClick={onClose} aria-hidden="true" /> : null}
-      <nav id={id} aria-label={navLabel} hidden={!open} className={`${styles.panel}${wide}`}>
-        {children}
-      </nav>
-    </>
+    <nav
+      id={id}
+      aria-label={navLabel}
+      hidden={!open}
+      className={className ? `${styles.panel} ${className}` : styles.panel}
+    >
+      {children}
+    </nav>
   );
 }

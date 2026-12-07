@@ -17,9 +17,15 @@
   display: flex;
   background: var(--surface);
   color: var(--textPrimary);
-  border: var(--borderWidth) solid var(--border);
+  overflow-y: auto;
   border-radius: var(--radiusLarge);
   box-shadow: var(--shadowOverlay);
+}
+
+/* Light: shadow only. Dark and high contrast have no shadow, so a border separates the dialog (§ 4.3) */
+:global(:root[data-theme='dark']) .modal,
+:global(:root[data-theme='hc']) .modal {
+  border: var(--borderWidth) solid var(--border);
 }
 
 .wide {
@@ -66,7 +72,8 @@
 }
 
 /* Phone (viewport width): the dialog rises from the bottom, full width, top corners rounded */
-@media (max-width: 600px) {
+/* Phone: below bpTablet (44 em) */
+@media (max-width: 44em) {
   .overlay {
     align-items: flex-end;
     padding: 0;

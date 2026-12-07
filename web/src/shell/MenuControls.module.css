@@ -23,13 +23,8 @@
   background: var(--surfaceVariant);
 }
 
-/* Under the bar: the bar's wrapper is the positioning parent */
+/* In the page flow, right under the bar: it pushes the page down */
 .panel {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 30;
   display: grid;
   gap: var(--space4);
   padding: var(--space8) var(--space16) var(--space16);
@@ -44,14 +39,6 @@
 
 .panel:not([hidden]) {
   animation: panel-down var(--motionStandard);
-}
-
-.scrim {
-  position: fixed;
-  inset: 0;
-  /* Behind the bar's own content (the bar wrapper is a stacking context), above the rest of the page */
-  z-index: -1;
-  background: var(--scrim);
 }
 
 @keyframes panel-down {

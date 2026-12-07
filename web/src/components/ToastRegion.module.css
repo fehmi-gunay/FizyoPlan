@@ -19,11 +19,16 @@
   padding: var(--space12) var(--space16);
   background: var(--inverseSurface);
   color: var(--onInverseSurface);
-  border: var(--borderWidth) solid var(--border);
   border-radius: var(--radiusSmall);
   box-shadow: var(--shadowOverlay);
   font-size: var(--bodyMedium-size);
   line-height: var(--bodyMedium-line);
+}
+
+/* Light: shadow only; dark and high contrast are separated by a border (§ 4.3) */
+:global(:root[data-theme='dark']) .toast,
+:global(:root[data-theme='hc']) .toast {
+  border: var(--borderWidth) solid var(--border);
 }
 
 .toast[data-animation='entering'] {
@@ -59,7 +64,8 @@
   }
 }
 
-@media (max-width: 600px) {
+/* Phone: below bpTablet (44 em) */
+@media (max-width: 44em) {
   .region {
     right: var(--space16);
     bottom: var(--space16);

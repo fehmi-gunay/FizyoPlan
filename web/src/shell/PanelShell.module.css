@@ -40,11 +40,6 @@
   min-width: 0;
 }
 
-.barArea {
-  position: relative;
-  z-index: 25;
-}
-
 .bar {
   display: flex;
   align-items: center;

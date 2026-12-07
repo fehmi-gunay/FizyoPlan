@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { Link } from 'react-aria-components';
 import { Outlet } from 'react-router';
 import { ButtonLink } from '../components/Button.tsx';
@@ -30,7 +30,9 @@ const items: readonly MenuItem[] = [
 // Signed-out visitors get the short bar (logo and one link) instead of the menu; the strip stays on both.
 export function UserShell() {
   const { signedIn, userName } = placeholderSession;
-  const menu = useMenuState();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
+  const menu = useMenuState({ buttonRef, areaRef });
   const panelId = useId();
 
   return (
@@ -38,9 +40,9 @@ export function UserShell() {
       <a href="#main-content" className={styles.skip}>
         {tr.userShell.skipToContent}
       </a>
-      <div className={styles.barArea}>
+      <div ref={areaRef}>
         <header className={styles.bar}>
-          <Link href={paths.today} className={styles.logo} onPress={menu.close}>
+          <Link href={paths.today} className={styles.logo}>
             {tr.appName}
           </Link>
           {signedIn ? (
@@ -54,7 +56,6 @@ export function UserShell() {
                 href={paths.profile}
                 aria-label={tr.userShell.profileLinkLabel(userName)}
                 className={styles.avatar}
-                onPress={menu.close}
               >
                 {initialsOf(userName)}
               </Link>
@@ -63,7 +64,7 @@ export function UserShell() {
                 onPress={menu.toggle}
                 openText={tr.userShell.menuOpen}
                 closeText={tr.userShell.menuClose}
-                buttonRef={menu.buttonRef}
+                buttonRef={buttonRef}
                 panelId={panelId}
                 className={styles.narrowOnly}
               />
@@ -80,7 +81,6 @@ export function UserShell() {
           <MenuPanel
             id={panelId}
             open={menu.open}
-            onClose={menu.close}
             navLabel={tr.userShell.mainMenuLabel}
             className={styles.narrowOnly}
           >
@@ -91,7 +91,7 @@ export function UserShell() {
         ) : null}
       </div>
       <DiagnosisNotice />
-      <main id="main-content" className={styles.main}>
+      <main id="main-content" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
     </div>

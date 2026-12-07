@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { Link } from 'react-aria-components';
 import { Outlet, useNavigate } from 'react-router';
 import { placeholderSession } from '../session/placeholderSession.ts';
@@ -80,7 +80,9 @@ function SignOut({ role, name }: { role: PanelRole; name: string }) {
 // No K-28 strip here (tasarim-dili.md § 7.17).
 export function PanelShell() {
   const { panelRole: role, panelUserName: name } = placeholderSession;
-  const menu = useMenuState();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
+  const menu = useMenuState({ buttonRef, areaRef });
   const panelId = useId();
 
   return (
@@ -99,9 +101,9 @@ export function PanelShell() {
           <SignOut role={role} name={name} />
         </aside>
         <div className={styles.column}>
-          <div className={`${styles.barArea} ${styles.narrowOnly}`}>
+          <div ref={areaRef} className={`${styles.narrowOnly}`}>
             <header className={styles.bar}>
-              <Link href={panelHome(role)} className={styles.logo} onPress={menu.close}>
+              <Link href={panelHome(role)} className={styles.logo}>
                 {tr.appName}
               </Link>
               <MenuButton
@@ -109,16 +111,16 @@ export function PanelShell() {
                 onPress={menu.toggle}
                 openText={t.menuOpen}
                 closeText={t.menuClose}
-                buttonRef={menu.buttonRef}
+                buttonRef={buttonRef}
                 panelId={panelId}
               />
             </header>
-            <MenuPanel id={panelId} open={menu.open} onClose={menu.close} navLabel={t.navLabel}>
+            <MenuPanel id={panelId} open={menu.open} navLabel={t.navLabel}>
               <MenuItems role={role} large onNavigate={menu.close} />
               <SignOut role={role} name={name} />
             </MenuPanel>
           </div>
-          <main id="main-content" className={styles.main}>
+          <main id="main-content" tabIndex={-1} className={styles.main}>
             <Outlet />
           </main>
         </div>

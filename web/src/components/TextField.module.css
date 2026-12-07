@@ -35,6 +35,11 @@
   line-height: var(--bodyMedium-line);
 }
 
+.withUnit {
+  /* Room for the unit on the right ("cm", "kg", "sn"): text never runs under it */
+  padding-right: 3.5rem;
+}
+
 .input::placeholder {
   color: var(--textSecondary);
 }

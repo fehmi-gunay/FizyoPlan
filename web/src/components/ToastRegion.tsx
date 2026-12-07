@@ -9,7 +9,7 @@ import { tr } from '../strings/tr.ts';
 import { toastQueue, type ToastContent as ToastData } from './toastQueue.ts';
 import styles from './ToastRegion.module.css';
 
-// Put once in the app root. Pauses on hover and focus (react-aria), role="status" semantics come from the region.
+// Put once in the app root. Pauses on hover and focus (react-aria), the roles (alert / alertdialog) come from react-aria and are kept.
 export function AppToastRegion() {
   return (
     <ToastRegion<ToastData> queue={toastQueue} className={styles.region} aria-label={tr.notifications}>

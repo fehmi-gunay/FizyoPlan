@@ -57,11 +57,13 @@ function parseFields(value: unknown): FieldErrors {
   return fields;
 }
 
-// Pure: turns the parsed body of an error answer into an ApiError. Anything outside the contract is a connection error.
+// Pure: turns the parsed body of an error answer into an ApiError. An answer outside the contract with status 5xx
+// (e.g. the web server's 502 page while the API is down) is a server error; any other is a connection error.
 export function parseErrorBody(status: number, body: unknown): ApiError {
   if (isRecord(body) && typeof body.code === 'string' && body.code.startsWith('ERR_')) {
     return new ApiError(status, body.code, parseFields(body.fields));
   }
+  if (status >= 500) return new ApiError(status, 'ERR_INTERNAL');
   return connectionError();
 }
 
@@ -99,14 +101,18 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   let parsed: unknown;
+  let readable = true;
   try {
     parsed = await readJson(response);
-  } catch {
+  } catch (error) {
+    // An abort while the body is read stays an abort
+    if (signal?.aborted) throw error;
     // A proxy error page (HTML) or a cut answer
-    throw connectionError();
+    readable = false;
   }
 
-  if (!response.ok) throw parseErrorBody(response.status, parsed);
+  if (!response.ok) throw parseErrorBody(response.status, readable ? parsed : undefined);
+  if (!readable) throw connectionError();
   return parsed as T;
 }
 
