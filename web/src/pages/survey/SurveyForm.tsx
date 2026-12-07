@@ -393,7 +393,7 @@ export function SurveyForm({ options, current }: SurveyFormProps) {
                   onChange={changed(field.name, field.onChange)}
                   onBlur={field.onBlur}
                   inputRef={field.ref}
-                  inputMode="numeric"
+                  inputMode="decimal"
                   autoComplete="off"
                   unit={t.steps.body.kg}
                   error={fieldState.error?.message}

@@ -27,12 +27,12 @@ export function AnswerSummary({ rows, editText, isDisabled }: AnswerSummaryProps
         {rows.map((row) => (
           <div key={row.id} className={styles.row}>
             <dt className={styles.question}>{row.question}</dt>
-            <dd className={styles.answer}>
-              <span className={styles.value}>{row.answer}</span>
+            <dd className={styles.answer}>{row.answer}</dd>
+            <div className={styles.edit}>
               <Button variant="text" icon="edit" aria-label={row.editLabel} onPress={row.onEdit} isDisabled={isDisabled}>
                 {editText}
               </Button>
-            </dd>
+            </div>
           </div>
         ))}
       </dl>
