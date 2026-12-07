@@ -63,6 +63,21 @@ async function readErrorLogRows() {
   return db.select().from(errorLog);
 }
 
+// The system keys below hold random or time-based digits (UUID, timestamp, row id) that can contain a number
+// such as 7314 by chance. They are removed before the text is searched; every other key is searched in full.
+const NOISE_KEYS = ['time', 'requestId', 'createdAt', 'id'];
+function searchable(record: unknown): string {
+  const copy = { ...(record as Record<string, unknown>) };
+  for (const key of NOISE_KEYS) delete copy[key];
+  return JSON.stringify(copy);
+}
+function searchableLogs(lines: string[]): string {
+  return lines.map((line) => searchable(JSON.parse(line))).join('\n');
+}
+async function searchableRows(): Promise<string> {
+  return (await readErrorLogRows()).map((row) => searchable(row)).join('\n');
+}
+
 describe('no health data in logs, error messages or the error log (KAPSAM § 4.7 K-26)', () => {
   beforeEach(async () => {
     await clearTables(errorLog);
@@ -85,7 +100,7 @@ describe('no health data in logs, error messages or the error log (KAPSAM § 4.7
     for (const value of ['7314', '6218', 'sizliyor-QX17', 'osteoporoz-QX18', '1987-03-29', '83.4417']) {
       expect(answered).not.toContain(value);
     }
-    const written = [...logLines, JSON.stringify(await readErrorLogRows())].join('\n');
+    const written = [searchableLogs(logLines), await searchableRows()].join('\n');
     for (const leak of LEAKS) expect(written).not.toContain(leak);
   });
 
@@ -105,7 +120,7 @@ describe('no health data in logs, error messages or the error log (KAPSAM § 4.7
     expect(rows[0]).toMatchObject({ operation: 'POST /api/surveys/explode', code: 'ERR_INTERNAL' });
     expect(rows[0]?.createdAt).toBeInstanceOf(Date);
 
-    const written = [...logLines, JSON.stringify(rows)].join('\n');
+    const written = [searchableLogs(logLines), await searchableRows()].join('\n');
     for (const leak of LEAKS) expect(written).not.toContain(leak);
     expect(logLines).toHaveLength(1);
   });
@@ -120,7 +135,7 @@ describe('no health data in logs, error messages or the error log (KAPSAM § 4.7
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ code: 'ERR_INVALID_INPUT' });
-    const written = [res.text, ...logLines, JSON.stringify(await readErrorLogRows())].join('\n');
+    const written = [res.text, searchableLogs(logLines), await searchableRows()].join('\n');
     for (const leak of LEAKS) expect(written).not.toContain(leak);
   });
 });

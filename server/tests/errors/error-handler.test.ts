@@ -114,7 +114,7 @@ describe('error handler', () => {
       },
     });
 
-    await agent.post('/api/surveys/42?token=abc').send({});
+    await agent.post('/api/surveys/QXpath?token=QXquery').send({});
 
     expect(errorLogEntries).toHaveLength(1);
     expect(errorLogEntries[0]).toEqual({ operation: 'POST /api/surveys/:id', code: 'ERR_INTERNAL' });
@@ -130,8 +130,8 @@ describe('error handler', () => {
     expect(line).toHaveProperty('time');
     expect(line).toHaveProperty('requestId');
     // Neither the raw URL (path parameter, query value) nor the error message is written
-    expect(logLines.join('\n')).not.toContain('42');
-    expect(logLines.join('\n')).not.toContain('abc');
+    expect(logLines.join('\n')).not.toContain('QXpath');
+    expect(logLines.join('\n')).not.toContain('QXquery');
     expect(logLines.join('\n')).not.toContain('boom');
   });
 
@@ -211,11 +211,6 @@ describe('error handler', () => {
     router.get('/:planId', () => {
       throw new Error('boom');
     });
-    const inner = express.Router();
-    inner.get('/deep', () => {
-      throw new Error('boom');
-    });
-    router.use('/:planId/inner', inner);
     const { agent, errorLogEntries, logLines } = buildTestApp({
       routes: (app) => mountRouter(app, '/api/users/:userId/plans', router),
     });
@@ -259,5 +254,40 @@ describe('error handler', () => {
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ code: 'ERR_INVALID_INPUT' });
     expect(errorLogEntries).toEqual([]);
+  });
+  it('does not keep a mount path after a router passes the request on', async () => {
+    const admin = express.Router();
+    admin.get('/only', (_req, res) => res.json({ ok: true }));
+    const { agent, errorLogEntries } = buildTestApp({
+      routes: (app) => {
+        mountRouter(app, '/api', admin);
+        app.get('/api/after', () => {
+          throw new Error('boom');
+        });
+      },
+    });
+
+    await agent.get('/api/after');
+
+    expect(errorLogEntries).toEqual([{ operation: 'GET /api/after', code: 'ERR_INTERNAL' }]);
+  });
+
+  it('uses the mount path of the router that handled the request when two routers share a path', async () => {
+    const one = express.Router();
+    one.get('/one', (_req, res) => res.json({ ok: true }));
+    const two = express.Router();
+    two.get('/two', () => {
+      throw new Error('boom');
+    });
+    const { agent, errorLogEntries } = buildTestApp({
+      routes: (app) => {
+        mountRouter(app, '/api/x', one);
+        mountRouter(app, '/api/x', two);
+      },
+    });
+
+    await agent.get('/api/x/two');
+
+    expect(errorLogEntries).toEqual([{ operation: 'GET /api/x/two', code: 'ERR_INTERNAL' }]);
   });
 });
