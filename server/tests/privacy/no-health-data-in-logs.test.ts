@@ -63,19 +63,31 @@ async function readErrorLogRows() {
   return db.select().from(errorLog);
 }
 
-// The system keys below hold random or time-based digits (UUID, timestamp, row id) that can contain a number
-// such as 7314 by chance. They are removed before the text is searched; every other key is searched in full.
-const NOISE_KEYS = ['time', 'requestId', 'createdAt', 'id'];
-function searchable(record: unknown): string {
-  const copy = { ...(record as Record<string, unknown>) };
-  for (const key of NOISE_KEYS) delete copy[key];
-  return JSON.stringify(copy);
-}
+// System keys hold random or time-based digits (UUID, timestamp, row id) that can contain a number such as 7314
+// by chance, so they are left out of the search. Their format is asserted first: a request id taken from a client
+// header, or any other value in these keys, would fail here instead of hiding in the excluded part.
+const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function searchableLogs(lines: string[]): string {
-  return lines.map((line) => searchable(JSON.parse(line))).join('\n');
+  return lines
+    .map((line) => {
+      const { time, requestId, ...rest } = JSON.parse(line) as Record<string, unknown>;
+      expect(time).toMatch(ISO_TIME);
+      if (requestId !== undefined) expect(requestId).toMatch(UUID);
+      return JSON.stringify(rest);
+    })
+    .join('
+');
 }
 async function searchableRows(): Promise<string> {
-  return (await readErrorLogRows()).map((row) => searchable(row)).join('\n');
+  return (await readErrorLogRows())
+    .map(({ id, createdAt, ...rest }) => {
+      expect(Number.isInteger(id)).toBe(true);
+      expect(createdAt).toBeInstanceOf(Date);
+      return JSON.stringify(rest);
+    })
+    .join('
+');
 }
 
 describe('no health data in logs, error messages or the error log (KAPSAM § 4.7 K-26)', () => {

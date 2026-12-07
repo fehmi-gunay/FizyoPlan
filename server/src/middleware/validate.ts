@@ -2,6 +2,9 @@ import type { RequestHandler } from 'express';
 import type { z } from 'zod';
 import { AppError, type FieldErrorKind, type FieldErrors } from '../errors/app-error.js';
 
+/** A longer path can only come from a client-chosen key; it is reported as the source instead. */
+const MAX_FIELD_NAME_LENGTH = 100;
+
 type Source = 'body' | 'query' | 'params';
 
 export type ValidationSchemas = Partial<Record<Source, z.ZodType>>;
@@ -31,7 +34,7 @@ function kindOf(issue: z.core.$ZodIssue, input: unknown): FieldErrorKind {
 }
 
 /**
- * Maps zod issues to `{ "<dot.path>": kind }`. Only the issue's code and path are read: its message and any value
+ * Maps zod issues to `{ "<dot.path>": kind }`. Only the issue's code and path are read (client-chosen key names are replaced by the source): its message and any value
  * are never copied, so the answer cannot echo what the client sent (KAPSAM § 4.7 K-26).
  */
 export function issuesToFieldErrors(issues: readonly z.core.$ZodIssue[], input: unknown, source: Source): FieldErrors {
@@ -41,13 +44,14 @@ export function issuesToFieldErrors(issues: readonly z.core.$ZodIssue[], input: 
   };
 
   for (const issue of issues) {
-    if (issue.code === 'unrecognized_keys') {
-      // Only raised by strict schemas; each unknown key is named by its path
-      for (const key of issue.keys) add([...issue.path, key].map(String).join('.'), 'invalid');
+    // Client-chosen key names (unknown keys, record keys) are never echoed: the source is named instead
+    if (issue.code === 'unrecognized_keys' || issue.code === 'invalid_key') {
+      add(source, 'invalid');
       continue;
     }
     // An error on the whole value (path []) is named after where it came from
-    add(issue.path.length > 0 ? issue.path.map(String).join('.') : source, kindOf(issue, input));
+    const path = issue.path.map(String).join('.');
+    add(path.length > 0 && path.length <= MAX_FIELD_NAME_LENGTH ? path : source, kindOf(issue, input));
   }
   return fields;
 }

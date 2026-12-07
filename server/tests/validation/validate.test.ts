@@ -122,7 +122,7 @@ describe('validate middleware', () => {
     const res = await agent.post('/api/profile');
 
     expect(res.status).toBe(400);
-    expect(res.body).toMatchObject({ code: 'ERR_INVALID_INPUT' });
+    expect(res.body).toEqual({ code: 'ERR_INVALID_INPUT', fields: { body: 'required' } });
   });
 
   it('validates params and query and hands the handler the coerced values', async () => {
@@ -152,5 +152,21 @@ describe('validate middleware', () => {
 
     expect(logLines).toEqual([]);
     expect(errorLogEntries).toEqual([]);
+  });
+  it('names the source, not the client key, for unknown keys and invalid record keys', async () => {
+    const { agent } = buildTestApp({
+      routes: (app) => {
+        app.post('/api/strict', validate({ body: z.strictObject({ a: z.string() }) }), (_req, res) => res.json({}));
+        app.post('/api/record', validate({ body: z.record(z.string().max(5), z.string()) }), (_req, res) => res.json({}));
+      },
+    });
+    const longKey = 'k'.repeat(5000);
+
+    const strict = await agent.post('/api/strict').send({ a: 'x', [longKey]: 1, second: 2 });
+    const record = await agent.post('/api/record').send({ [longKey]: 'v' });
+
+    expect(strict.body).toEqual({ code: 'ERR_INVALID_INPUT', fields: { body: 'invalid' } });
+    expect(record.body).toEqual({ code: 'ERR_INVALID_INPUT', fields: { body: 'invalid' } });
+    expect(JSON.stringify([strict.body, record.body])).not.toContain('kkkk');
   });
 });

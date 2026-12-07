@@ -290,4 +290,31 @@ describe('error handler', () => {
 
     expect(errorLogEntries).toEqual([{ operation: 'GET /api/x/two', code: 'ERR_INTERNAL' }]);
   });
+  it('puts the previous mount path back when a router skips itself with next("router")', async () => {
+    const skipping = express.Router();
+    skipping.use((_req, _res, next) => {
+      next('router');
+    });
+    const { agent, errorLogEntries } = buildTestApp({
+      routes: (app) => {
+        mountRouter(app, '/api', skipping);
+        app.get('/api/after', () => {
+          throw new Error('boom');
+        });
+      },
+    });
+
+    await agent.get('/api/after');
+
+    expect(errorLogEntries).toEqual([{ operation: 'GET /api/after', code: 'ERR_INTERNAL' }]);
+  });
+
+  it('answers an unknown /API path (any letter case, like Express routing) with the contract', async () => {
+    const { agent } = buildTestApp();
+
+    const res = await agent.get('/API/nothing');
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ code: 'ERR_NOT_FOUND' });
+  });
 });

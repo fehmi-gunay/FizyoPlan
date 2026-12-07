@@ -11,7 +11,8 @@ export function mountRouter(parent: Express | Router, path: string, router: Rout
     const previous = res.locals.mountPath as string | undefined;
     res.locals.mountPath = `${previous ?? ''}${path}`;
     router(req, res, (err?: unknown) => {
-      if (err === undefined) res.locals.mountPath = previous;
+      // next('router') and next('route') call back with a string, not an error
+      if (err == null || err === 'router' || err === 'route') res.locals.mountPath = previous;
       next(err);
     });
   };

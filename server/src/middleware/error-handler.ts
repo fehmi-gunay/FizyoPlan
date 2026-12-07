@@ -21,7 +21,8 @@ export const requestContext: RequestHandler = (_req, res, next) => {
 
 /** Unknown `/api` routes answer with the contract; other paths fall through to the web server's own 404. */
 export const notFoundHandler: RequestHandler = (req, _res, next) => {
-  if (req.path === '/api' || req.path.startsWith('/api/')) {
+  // Express routing ignores letter case, so /API/x is an API path too
+  if (/^\/api(?:\/|$)/i.test(req.path)) {
     next(new AppError('ERR_NOT_FOUND'));
     return;
   }
