@@ -8,3 +8,12 @@
 .link[data-hovered] {
   color: var(--primaryHover);
 }
+
+/* A button that opens a window looks like a link (tasarim-dili.md § 7.5, § 7.15) */
+.button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}

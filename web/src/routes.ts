@@ -5,8 +5,12 @@ export const paths = {
   plan: '/plan',
   progress: '/ilerleme',
   profile: '/profil',
+  // EX-1 pages open under this address (İP-13); "Bugün" stays selected on them
+  exercise: '/egzersiz',
   signIn: '/giris',
   signUp: '/kayit',
+  // AU-3 "Şifremi unuttum" (İP-31 / İP-33b) is not routed yet: the link leads to GE-2 until then
+  resetRequest: '/sifremi-unuttum',
   panel: {
     root: '/panel',
     plans: '/panel/planlar',

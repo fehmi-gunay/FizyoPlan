@@ -1,7 +1,8 @@
 import { useId, useRef, type ReactNode } from 'react';
 import { Link } from 'react-aria-components';
-import { Outlet, useNavigate } from 'react-router';
-import { placeholderSession } from '../session/placeholderSession.ts';
+import { Outlet } from 'react-router';
+import { useSession } from '../session/useSession.ts';
+import { useSignOut } from '../session/useSignOut.ts';
 import { panelHome, paths, type PanelRole } from '../routes.ts';
 import { tr } from '../strings/tr.ts';
 import { MenuButton, MenuPanel } from './MenuControls.tsx';
@@ -64,22 +65,24 @@ function MenuItems({ role, large, onNavigate }: MenuItemsProps) {
 }
 
 function SignOut({ role, name }: { role: PanelRole; name: string }) {
-  const navigate = useNavigate();
+  const { signOut, isPending } = useSignOut();
   return (
     <div className={styles.who}>
       <p className={styles.whoName}>
         {t.roles[role]} · {name}
       </p>
-      {/* TEMPORARY: sign-out arrives with the session in İP-07b; until then it goes to the sign-in address */}
-      <SignOutItem label={t.signOut} onPress={() => void navigate(paths.signIn)} />
+      <SignOutItem label={t.signOut} onPress={signOut} isDisabled={isPending} />
     </div>
   );
 }
 
 // Shell of the expert and admin panel: side menu from 56 em, below that a bar with the phone menu panel.
 // No K-28 strip here (tasarim-dili.md § 7.17).
-export function PanelShell() {
-  const { panelRole: role, panelUserName: name } = placeholderSession;
+// `children` replaces the routed page, e.g. for the GE-2 block a guard draws. Only rendered for expert and admin.
+export function PanelShell({ children }: { children?: ReactNode }) {
+  const user = useSession().data?.user;
+  const role: PanelRole = user?.role === 'admin' ? 'admin' : 'expert';
+  const name = user ? `${user.firstName} ${user.lastName}` : '';
   const buttonRef = useRef<HTMLButtonElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const menu = useMenuState({ buttonRef, areaRef });
@@ -121,7 +124,7 @@ export function PanelShell() {
             </MenuPanel>
           </div>
           <main id="main-content" tabIndex={-1} className={styles.main}>
-            <Outlet />
+            {children ?? <Outlet />}
           </main>
         </div>
       </div>

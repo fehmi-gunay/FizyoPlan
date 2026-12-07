@@ -405,9 +405,10 @@ hizmetine başvurun." Kapatılamaz. `role="alert"` yalnız sonradan çıkan uyar
 - Şifre: sağda "Göster" metin düğmesi (`visibility`), basılınca "Gizle".
 - Pasif alan: zemin `surfaceVariant`, yazı `textDisabled`, kenar `border`.
 - **Tarih alanı (doğum tarihi):** `<fieldset>` + `<legend>` ("Doğum tarihi"); içinde üç açılır liste yan yana, her
-  birinin kendi etiketi: "Gün" (1-31, en az 72), "Ay" (Ocak … Aralık, en az 112), "Yıl" (yeniden eskiye, bu yıldan 18 yıl
-  öncesinden 100 yıl öncesine; en az 96), aralarında 8, kalan yeri 1 : 1,6 : 1,3 paylaşırlar; 375'te üçü bir satıra
-  sığar, %130'da yıl alt satıra iner.
+  birinin kendi etiketi: "Gün" (1-31, en az 88), "Ay" (Ocak … Aralık, en az 104), "Yıl" (yeniden eskiye, bu yıldan 18 yıl
+  öncesinden 100 yıl öncesine; en az 88), aralarında 8, kalan yeri 1 : 1,6 : 1,3 paylaşırlar; ok simgesi 20, sağ iç
+  boşluk 28; 375'te üçü bir satıra sığar ("Seçin" ve "Ağustos" kesilmez), %130'da yıl alt satıra iner (İP-07b,
+  Fehmi 2026-12-07: 72 / 112 / 96 ile "Seçin" kesiliyordu).
   İlk seçenek boş ("Seçin"). Tarayıcının kendi listesi kullanılır (`<select>`): telefonda sistemin çark ya da liste
   seçicisi açılır, masaüstünde açılır liste; klavyeyle yazınca ("1974", "May") o seçeneğe atlar. Görünüm metin kutusuyla
   aynı (48, `outline` kenar, sağda `expand_more`). Hata tek metinle bütün alan için ("Doğum tarihinin gününü, ayını ve

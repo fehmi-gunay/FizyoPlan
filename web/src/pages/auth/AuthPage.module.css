@@ -1,0 +1,39 @@
+/* Form card page of AU-1 and AU-2: one card, at most 480 wide (tasarim-dili.md § 7.4, ekranlar.md § 1.4) */
+.page {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+}
+
+.title {
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--headline-weight);
+}
+
+.intro {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  color: var(--textSecondary);
+}
+
+.consentRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+}
+
+.footer {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.disclosure p + p {
+  margin-top: var(--space12);
+}

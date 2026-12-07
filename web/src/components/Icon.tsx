@@ -45,6 +45,7 @@ export type IconName =
   | 'refresh'
   | 'search_off'
   | 'lock_person'
+  | 'person_off'
   | 'event_note'
   | 'visibility'
   | 'visibility_off'

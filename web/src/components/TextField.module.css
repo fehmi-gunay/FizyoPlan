@@ -40,6 +40,17 @@
   padding-right: 3.5rem;
 }
 
+.withTrailing {
+  /* Room for the "Göster" button on the right */
+  padding-right: 7rem;
+}
+
+.trailing {
+  position: absolute;
+  right: var(--space4);
+  display: flex;
+}
+
 .input::placeholder {
   color: var(--textSecondary);
 }
