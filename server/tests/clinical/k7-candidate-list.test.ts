@@ -70,4 +70,20 @@ describe('K-7 candidate list', () => {
     buildCandidateList(exercises, makeSurvey());
     expect(exercises).toEqual(copy);
   });
+
+  it.each([
+    ['İLERİ OSTEOPOROZ', 'ileri osteoporoz'],
+    ['ileri osteoporoz', 'İLERİ OSTEOPOROZ'],
+    ['ILERI OSTEOPOROZ', 'ileri osteoporoz'],
+    ['i̇leri osteoporoz', 'İleri osteoporoz'],
+    ['kırık', 'KırıK'.toLowerCase()],
+  ])('K-7 matches Turkish spellings (İ, I, i, ı) of a contraindication: %s vs %s', (contraindication, condition) => {
+    const exercise = makeExercise({ contraindications: [contraindication] });
+    expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: [condition] }))).toEqual([]);
+  });
+
+  it('K-7 keeps dotless ı and dotted i as different letters', () => {
+    const exercise = makeExercise({ contraindications: ['kırık'] });
+    expect(buildCandidateList([exercise], makeSurvey({ chronicConditions: ['kirik'] }))).toEqual([exercise]);
+  });
 });

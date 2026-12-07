@@ -152,4 +152,11 @@ describe('K-4 risk assessment', () => {
     const survey = makeSurvey({ redFlags: ['groin_numbness'] });
     expect(assessRisk(survey, rules)).toEqual(assessRisk(survey, rules));
   });
+
+  it('K-4 matches a red flag with Turkish İ, I and i spelled differently', () => {
+    const turkish = [redFlagRule('gece ateşi')];
+    expect(assessRisk(makeSurvey({ redFlags: ['GECE ATEŞİ'] }), turkish).kind).toBe('risky');
+    const dotted = [redFlagRule('İLERLEYEN GÜÇSÜZLÜK')];
+    expect(assessRisk(makeSurvey({ redFlags: ['ilerleyen güçsüzlük'] }), dotted).kind).toBe('risky');
+  });
 });

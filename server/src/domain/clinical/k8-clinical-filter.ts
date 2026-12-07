@@ -3,7 +3,7 @@
 // and s, r, d lie inside the limits of the exercise narrowed by any stricter intensity_limit rule.
 import { effectiveLimits, isPositiveWholeNumber, withinLimits } from './limits.js';
 import { isCandidate } from './k7-candidate-list.js';
-import { parseIntensityLimitRules } from './rule-data.js';
+import { hasValidVersions, parseIntensityLimitRules } from './rule-data.js';
 import type { ClinicalRule, Exercise, Suggestion, SurveyValues } from './types.js';
 
 export interface FilterInput {
@@ -35,7 +35,7 @@ export function filterSuggestions(input: FilterInput): FilterResult {
   if (rules === null || rules.length === 0) {
     return { kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'rules_unreadable' };
   }
-  const intensityRules = parseIntensityLimitRules(rules);
+  const intensityRules = hasValidVersions(rules) ? parseIntensityLimitRules(rules) : null;
   if (intensityRules === null) {
     return { kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'rules_unreadable' };
   }

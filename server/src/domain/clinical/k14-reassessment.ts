@@ -8,7 +8,7 @@
 //   risky / unassessable -> `terminated` and the referral warning (K-4).
 import { effectiveLimits } from './limits.js';
 import { assessRisk, type RiskResult } from './k4-risk-assessment.js';
-import { parseIntensityLimitRules, readThresholds } from './rule-data.js';
+import { hasValidVersions, parseIntensityLimitRules, readThresholds } from './rule-data.js';
 import type { ClinicalRule, Exercise, Feedback, PlanExercise, PlanStatus, SurveyValues } from './types.js';
 
 export interface ReassessmentInput {
@@ -44,6 +44,7 @@ export type ReassessmentResult =
   | { kind: 'terminated'; reason: 'no_exercise_left' }
   | { kind: 'invalid_state'; code: 'ERR_INVALID_STATE' }
   | { kind: 'failed'; code: 'ERR_INVALID_INPUT'; reason: 'suspending_feedback_missing' }
+  | { kind: 'failed'; code: 'ERR_RULE_NOT_FOUND'; reason: 'threshold_rule_not_found' }
   | { kind: 'failed'; code: 'ERR_DB_CONNECTION'; reason: 'rules_unreadable' | 'exercises_unreadable' };
 
 export function reassess(input: ReassessmentInput): ReassessmentResult {
@@ -65,9 +66,16 @@ export function reassess(input: ReassessmentInput): ReassessmentResult {
     return { kind: 'failed', code: 'ERR_INVALID_INPUT', reason: 'suspending_feedback_missing' };
   }
 
-  // If the rules or the library cannot be read after K-4 passed, the reassessment fails and the plan stays
+  // DECISION (Fehmi, 2026-12-07): an unreadable threshold rule makes the reassessment fail; the caller rolls back and
+  // the plan stays `suspended` until the expert fixes the data.
+  const thresholds = readThresholds(rules);
+  if (thresholds === null) {
+    return { kind: 'failed', code: 'ERR_RULE_NOT_FOUND', reason: 'threshold_rule_not_found' };
+  }
+
+  // If the other rules or the library cannot be read after K-4 passed, the reassessment fails and the plan stays
   // `suspended` (the caller rolls back); nothing is guessed. K-14 is silent.
-  const intensityRules = parseIntensityLimitRules(rules);
+  const intensityRules = hasValidVersions(rules) ? parseIntensityLimitRules(rules) : null;
   if (intensityRules === null) return { kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'rules_unreadable' };
   if (input.exercises === null) {
     return { kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'exercises_unreadable' };
@@ -80,17 +88,12 @@ export function reassess(input: ReassessmentInput): ReassessmentResult {
   }
 
   // Exercises whose feedback crossed Denklem 2 (pain ≥ θa or difficulty ≥ θz), plus the suspending one.
-  // DECISION: if the threshold rule is unreadable (K-13 then suspends on any feedback), all latest feedback counts as
-  // crossed: the safe side, and the reassessment is not blocked by the same data problem.
-  const thresholds = readThresholds(rules);
   const crossedExerciseIds = new Set<number>([suspendingPlanExercise.exerciseId]);
   for (const feedback of input.latestFeedback) {
     const planExercise = byPlanExercise.get(feedback.planExerciseId);
     if (planExercise === undefined) continue;
     const crossed =
-      thresholds === null ||
-      feedback.pain >= thresholds.painThreshold ||
-      feedback.difficulty >= thresholds.difficultyThreshold;
+      feedback.pain >= thresholds.painThreshold || feedback.difficulty >= thresholds.difficultyThreshold;
     if (crossed) crossedExerciseIds.add(planExercise.exerciseId);
   }
 

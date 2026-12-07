@@ -126,4 +126,20 @@ describe('K-13 suspension (Denklem 2)', () => {
     const broken: ClinicalRule = { id: 3, type: 'threshold', version: 2, condition: {}, constraint: {} };
     expect(evaluate(0, 0, { rules: [thresholdRule(7, 9, 2, 1), broken] })).toEqual(unreadable);
   });
+
+  it.each([
+    ['NaN', Number.NaN],
+    ['0', 0],
+    ['fractional', 1.5],
+    ['Infinity', Number.POSITIVE_INFINITY],
+    ['negative', -1],
+  ])('K-13 a threshold rule with version %s makes the thresholds unreadable: suspends, never continues', (_name, version) => {
+    expect(evaluate(10, 10, { rules: [thresholdRule(7, 9, version, 1)] })).toEqual(unreadable);
+  });
+
+  it('K-13 one threshold rule with a NaN version among valid ones makes the thresholds unreadable', () => {
+    const rulesNaN = [thresholdRule(7, 9, 1, 1), thresholdRule(7, 9, Number.NaN, 2)];
+    expect(evaluate(10, 10, { rules: rulesNaN })).toEqual(unreadable);
+    expect(evaluate(0, 0, { rules: rulesNaN })).toEqual(unreadable);
+  });
 });

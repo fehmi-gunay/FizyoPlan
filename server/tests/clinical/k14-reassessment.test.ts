@@ -324,18 +324,23 @@ describe('K-14 reassessment adjustment', () => {
     const crossing = [{ planExerciseId: 10, pain: 9, difficulty: 0 }];
     const planExercises = [makePlanExercise({ id: 10, exerciseId: 1, day: 2, sets: 3 })];
 
-    it('K-14 without a readable threshold rule still works: the suspending feedback and, on the safe side, all latest feedback count as crossed', () => {
-      const two = [
-        makePlanExercise({ id: 10, exerciseId: 1, day: 2, sets: 3 }),
-        makePlanExercise({ id: 20, exerciseId: 2, day: 2, sets: 3 }),
-      ];
+    // Fehmi, 2026-12-07: unreadable threshold rule -> failed, the plan stays suspended until the expert fixes the data.
+    it('K-14 fails with ERR_RULE_NOT_FOUND when there is no readable threshold rule (plan stays suspended)', () => {
       const result = run({
         rules: [redFlagRule('groin_numbness')],
-        planExercises: two,
-        suspendingFeedback: { planExerciseId: 10, pain: 3, difficulty: 3 },
-        latestFeedback: [{ planExerciseId: 20, pain: 1, difficulty: 1 }],
+        planExercises,
+        suspendingFeedback: crossing[0] ?? null,
       });
-      expect(result).toMatchObject({ kind: 'active', updated: [{ id: 10, sets: 1 }, { id: 20, sets: 1 }] });
+      expect(result).toEqual({ kind: 'failed', code: 'ERR_RULE_NOT_FOUND', reason: 'threshold_rule_not_found' });
+    });
+
+    it('K-14 fails with ERR_RULE_NOT_FOUND when a threshold rule has a NaN version', () => {
+      const result = run({
+        rules: [redFlagRule('groin_numbness'), thresholdRule(7, 9, Number.NaN)],
+        planExercises,
+        suspendingFeedback: crossing[0] ?? null,
+      });
+      expect(result).toEqual({ kind: 'failed', code: 'ERR_RULE_NOT_FOUND', reason: 'threshold_rule_not_found' });
     });
 
     it('K-14 fails with ERR_DB_CONNECTION when the exercises cannot be read', () => {

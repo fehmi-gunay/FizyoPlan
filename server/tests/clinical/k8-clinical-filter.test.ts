@@ -288,4 +288,27 @@ describe('K-8 clinical filter (Denklem 1)', () => {
       expect(result).toEqual({ kind: 'failed', code: 'ERR_PLAN_NOT_CREATED', reason: 'none_remaining' });
     });
   });
+
+  describe('rule versions', () => {
+    it.each([
+      ['NaN', Number.NaN],
+      ['0', 0],
+      ['fractional', 2.5],
+      ['Infinity', Number.POSITIVE_INFINITY],
+    ])('K-8 fails with ERR_DB_CONNECTION when a rule has version %s', (_name, version) => {
+      const result = run([makeSuggestion()], { rules: [...rules, redFlagRule('x', version, 9)] });
+      expect(result).toEqual({ kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'rules_unreadable' });
+    });
+  });
+
+  describe('Turkish letters', () => {
+    it('K-8 matches an intensity_limit condition with İ, I and i spelled differently', () => {
+      const rule = intensityRule({ condition: 'İLERİ OSTEOPOROZ' }, { setsMax: 1 });
+      const result = run([makeSuggestion({ sets: 2 })], {
+        rules: [...rules, rule],
+        survey: makeSurvey({ chronicConditions: ['ileri osteoporoz'] }),
+      });
+      expect(result).toEqual({ kind: 'failed', code: 'ERR_PLAN_NOT_CREATED', reason: 'none_remaining' });
+    });
+  });
 });

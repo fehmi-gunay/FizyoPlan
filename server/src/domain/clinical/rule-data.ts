@@ -12,6 +12,9 @@
 // Thresholds: θa and θz are whole numbers 0-10; anything else makes the rule malformed. If several threshold rules
 // share the highest version, the stricter (smaller) value of each θ is used.
 //
+// Versions: a rule `version` must be a finite whole number >= 1, otherwise the rule list is unreadable (K-8 fails,
+// K-13 suspends, K-14 fails).
+//
 // A rule that does not match its shape is "malformed": callers treat it as unreadable and fail on the safe side.
 import { normalizeKey } from './normalize.js';
 import {
@@ -22,6 +25,11 @@ import {
   type ExerciseLimits,
   type PainRegion,
 } from './types.js';
+
+/** True when every rule has a version that is a finite whole number >= 1. */
+export function hasValidVersions(rules: readonly ClinicalRule[]): boolean {
+  return rules.every((rule) => Number.isInteger(rule.version) && rule.version >= 1);
+}
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -111,7 +119,7 @@ function isScoreThreshold(value: unknown): value is number {
  */
 export function readThresholds(rules: readonly ClinicalRule[] | null | undefined): Thresholds | null {
   const thresholdRules = (rules ?? []).filter((rule) => rule.type === 'threshold');
-  if (thresholdRules.length === 0) return null;
+  if (thresholdRules.length === 0 || !hasValidVersions(thresholdRules)) return null;
   const highest = Math.max(...thresholdRules.map((rule) => rule.version));
   let painThreshold = Infinity;
   let difficultyThreshold = Infinity;
@@ -123,5 +131,6 @@ export function readThresholds(rules: readonly ClinicalRule[] | null | undefined
     painThreshold = Math.min(painThreshold, a);
     difficultyThreshold = Math.min(difficultyThreshold, z);
   }
+  if (!Number.isFinite(painThreshold) || !Number.isFinite(difficultyThreshold)) return null;
   return { painThreshold, difficultyThreshold };
 }
