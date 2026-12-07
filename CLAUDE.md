@@ -86,7 +86,8 @@
   text; the web turns them into messages. Code comments cite rules as `KAPSAM § <n> K-<n>`.
 - Clinical lists and thresholds are data (`ClinicalRule`, K-18), never constants in code. Risk, candidate list,
   clinical filter, suspension, reassessment and SUS math (K-4…K-8, K-13, K-14, K-21) are pure functions, apart from
-  Express and the database, so they can be unit-tested.
+  Express and the database, so they can be unit-tested. They live in `server/src/domain/clinical/` (exported from its
+  `index.ts`, no imports from outside the folder), tests in `server/tests/clinical/`; "now" is always a parameter.
 - Health data never reaches logs, error messages or the error log (K-26). `role`, `status`, `userId`, `approved`
   and version fields are never read from a request body (K-2). Dates are stored in UTC; day boundaries use
   `Europe/Istanbul` (K-10).

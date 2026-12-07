@@ -160,6 +160,11 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   - `risky` if any selected red-flag symptom matches a `red_flag` rule, or recent surgery = yes, or trauma
     history = yes;
   - otherwise `eligible`.
+  A selected red-flag symptom that matches no `red_flag` rule makes the result `unassessable` (a data problem for the
+  expert), unless another reason already makes it `risky` (Fehmi, 2026-12-07). Recent surgery or trauma = yes gives
+  `risky` even when the red-flag rules cannot be read (Fehmi, 2026-12-07). Symptoms, conditions,
+  contraindications and regions are compared ignoring case, surrounding spaces, Unicode form and the Turkish I/İ/ı
+  letters.
   A risky result shows: "Bir uzmana başvurun; şikâyetleriniz ağırsa acil sağlık hizmetine başvurun." ("See a
   specialist; if your complaints are severe, go to emergency care.") Not having a red flag never means every
   exercise is safe; K-7 and K-8 still apply.
@@ -194,7 +199,8 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   together.
 - **K-13** 🧪 Suspension (Denklem 2): if pain ≥ θa or difficulty ≥ θz, the plan becomes `suspended` in the same
   transaction and the user sees the reassessment warning. θa and θz come from the `threshold` rule; draft values
-  θa = 7, θz = 9 until a specialist approves them [default].
+  θa = 7, θz = 9 until a specialist approves them [default]. If the `threshold` rule is missing or cannot be read, the
+  feedback is saved and the plan is suspended (Fehmi, 2026-12-07).
 - **K-14** 🧪 Reassessment: only from `suspended`. The user updates the survey and presses "Yeniden değerlendir"; the
   plan becomes `under_review`, then K-4 runs on the new survey and the latest feedback.
   - `eligible` → update: for each plan exercise whose feedback crossed a threshold, the remaining days get the
@@ -202,6 +208,12 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
     days [default]. The AI is not called again. The plan becomes `active`. If no exercise remains, it becomes
     `terminated`.
   - `risky` or `unassessable` → `terminated` and the referral warning (K-4).
+  - Details (Fehmi, 2026-12-07): the exercise of the feedback that suspended the plan always counts as crossed, even
+    if the threshold was raised since; "remaining days" are all its days not done yet; when the minimum would raise any
+    value above the current one, the exercise is removed instead; a locked exercise (K-17) that crossed is reduced or
+    removed too; if every remaining unlocked exercise is already done, the plan becomes `active` and K-15 completes it.
+    If the threshold or other rules or the exercises cannot be read, the reassessment fails and the plan stays
+    `suspended` until the data is fixed.
 - **K-15** A plan becomes `completed` when every unlocked plan exercise is done, or when its end date has passed
   (missed items stay "not done"). The end-date check runs daily and when the plan is opened [default].
 - **K-28** Every user screen shows: "FizyoPlan tanı koymaz, muayenenin yerini almaz." ("FizyoPlan does not diagnose
