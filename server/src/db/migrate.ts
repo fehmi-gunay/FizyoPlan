@@ -1,19 +1,14 @@
-import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { migrate } from 'drizzle-orm/mysql2/migrator';
 import { env } from '../config/env.js';
-import { db, pool } from './client.js';
+import { pool } from './client.js';
+import { runMigrations } from './run-migrations.js';
 
-// Applies every pending migration in server/drizzle (written by `npm run db:generate`).
+// Applies every pending migration (see run-migrations.ts).
 // Runs with `npm run db:migrate` locally and before the server starts in Docker.
-const migrationsFolder = fileURLToPath(new URL('../../drizzle', import.meta.url));
-
 try {
-  if (!existsSync(`${migrationsFolder}/meta/_journal.json`)) {
-    console.log('No migrations yet, nothing to apply.');
-  } else {
-    await migrate(db, { migrationsFolder });
+  if (await runMigrations()) {
     console.log(`Migrations applied to ${env.DB_DATABASE}.`);
+  } else {
+    console.log('No migrations yet, nothing to apply.');
   }
 } finally {
   await pool.end();
