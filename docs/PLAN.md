@@ -136,9 +136,22 @@ that picks deterministically from the candidate list, so the whole flow works be
 - İP-24a: suspended → under_review → K-14 result in one transaction; on `failed` roll back (the plan stays
   suspended). Pass K-14 every (exercise id, version) the plan uses.
 
+**Notes from İP-09 (data model, `server/src/clinical-data/`, seed `db:seed-content`):**
+- Read only through `server/src/clinical-data/index.ts`: `readCurrentLibrary` (K-7/K-8 input), `readClinicalRules`
+  (highest version per `rule_key`), `readListItems(kind)`, `readExerciseVersions`, `readLockedExerciseIds`.
+- İP-10a: survey options come from `readListItems` (`{key, label}`); validate survey keys against them.
+- İP-15a: an edit inserts a new `ExerciseVersion` with `approved = false`; "Onayı kaldır" sets
+  `Exercise.approval_removed = true`, approving again clears it (K-16, K-17); validate `version ≥ 1` and the
+  `https://` video URL on write (the database checks only the version).
+- İP-16a: keep a rule's `type` fixed for its `rule_key` (the database does not); decide how a rule is withdrawn
+  (today the newest version of every key is in force).
+- İP-23a: `PlanExercise.locked` comes from `readLockedExerciseIds`.
+- İP-41: never move rows of `Exercise.is_test_content = true`; `ClinicalRule.condition` / `constraint` are MySQL
+  reserved words (backticks in hand-written SQL); the list key column is `item_key`.
+
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
-| İP-09 | Data model slice 1: `Exercise`, `ClinicalRule` (types `red_flag`, `threshold`, `intensity_limit`, versioned), chronic-condition and red-flag lists; draft seed: lists and θa = 7, θz = 9 marked "uzman onayı bekliyor" (K-18), about 20 sample exercises over the four regions, approved by the seeded expert so the candidate list is not empty, marked as test content and never moved to the live database (İP-41) 🧪 | İP-07a | İP-07b | ⬜ | |
+| İP-09 | Data model slice 1: `Exercise`, `ClinicalRule` (types `red_flag`, `threshold`, `intensity_limit`, versioned), chronic-condition and red-flag lists; draft seed: lists and θa = 7, θz = 9 marked "uzman onayı bekliyor" (K-18), about 20 sample exercises over the four regions, approved by the seeded expert so the candidate list is not empty, marked as test content and never moved to the live database (İP-41) 🧪 | İP-07a | İP-07b | ✅ | fehmi/data-model-1 |
 | İP-10a | Survey API: `HealthSurvey` (each update a new row), list endpoints, field rules of KAPSAM § 6 and K-3 🧪, own data only (K-2) 🧪 | İP-07a, İP-09 | İP-10b | ⬜ | |
 | İP-10b | **SV-1 Health survey** (steps, body-region picker, age from the birth date, per-field errors, summary) | İP-07b | İP-10a | ⬜ | |
 | İP-11a | Plan request API: `ExercisePlan`, `PlanExercise`; `AiProvider` + fake provider; versioned prompt template and JSON-schema check, only the K-6 fields leave the server (K-6) 🧪; strict order and one transaction (K-5) 🧪; risk and clinical filter from İP-08 (K-4, K-7, K-8) 🧪; one open plan (K-9) 🧪; approve / reject (K-11) 🧪; plan-request rate limit (K-27) | İP-08, İP-10a | İP-11b | ⬜ | |

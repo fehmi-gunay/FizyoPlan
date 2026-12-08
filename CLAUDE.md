@@ -72,7 +72,11 @@
   the schema into `server/drizzle/`) · `npm run db:migrate` (development database; Docker runs it before the
   server starts) · `npm run build` (production build into `dist/`) · `npm run db:seed` (admin + expert from the
   `SEED_*` settings; runs only with `SEED_CONFIRM=yes` given for that run, refuses "change-me" passwords, never
-  changes an existing account; the new accounts must change their password at first sign-in)
+  changes an existing account; the new accounts must change their password at first sign-in) ·
+  `npm run db:seed-content` (draft chronic-condition and red-flag lists and clinical rules, "uzman onayı bekliyor";
+  needs `SEED_CONFIRM=yes`, `SEED_EXPERT_EMAIL` and the expert account from `db:seed`; the ~20 sample exercises,
+  marked test content and never moved live, only with `SEED_TEST_EXERCISES=yes`; prints the target database first,
+  adds only, a second run writes nothing)
 - Web (`web/`): `npm run dev` (http://localhost:5173, `/api` → 4000)
 - Checks (same as CI): server `npm run typecheck` · `npm run lint` · `npm run build` · `npm test` (MySQL running,
   uses `<DB_NAME>_test`) · web `npm run lint` · `npm run build` (includes the type check)
@@ -85,7 +89,8 @@
 - Session: the JWT lives in an `httpOnly`, `Secure`, `SameSite=Strict` cookie, never in `localStorage`. The web and
   the API share one origin (`/api` behind nginx and the Vite proxy), so there is no CORS.
 - Turkish UI text lives only in `web/src/strings/`. The API returns `ERR_` codes and field names, never Turkish
-  text; the web turns them into messages. Code comments cite rules as `KAPSAM § <n> K-<n>`.
+  text; the web turns them into messages. Exception: specialist content (exercise texts, clinical-list labels, rule
+  descriptions) lives in the database and the API returns it as is (Fehmi, 2026-12-07). Code comments cite rules as `KAPSAM § <n> K-<n>`.
 - Clinical lists and thresholds are data (`ClinicalRule`, K-18), never constants in code. Risk, candidate list,
   clinical filter, suspension, reassessment and SUS math (K-4…K-8, K-13, K-14, K-21) are pure functions, apart from
   Express and the database, so they can be unit-tested. They live in `server/src/domain/clinical/` (exported from its
