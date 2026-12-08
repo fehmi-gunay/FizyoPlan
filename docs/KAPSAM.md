@@ -285,8 +285,8 @@ No reminders, no plan or health content in any email, no browser notifications.
 | Birth date | `birthDate` | Required, age 18–100 |
 | Email | `email` | Required, valid, unique, at most 254 characters |
 | Age | `age` | From the birth date, 18–100 |
-| Height | `heightCm` | Required, 100–250 |
-| Weight | `weightKg` | Required, 30–300 |
+| Height | `heightCm` | Required, whole number 100–250 (Fehmi, 2026-12-07) |
+| Weight | `weightKg` | Required, 30–300, at most one decimal place; the web accepts "72,5" and "72.5" (Fehmi, 2026-12-07) |
 | Activity level | `activityLevel` | Required: low / medium / high, each with a one-line Turkish explanation |
 | Pain regions | `painRegions` | At least 1 of lower back, neck, shoulder, knee |
 | Chronic conditions | `chronicConditions` | From the specialist list; "none" allowed |

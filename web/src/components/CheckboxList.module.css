@@ -1,0 +1,34 @@
+/* Check box list with "Hiçbiri": tasarim-dili.md § 7.9 */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.description {
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.divider {
+  height: 1px;
+  margin: var(--space4) 0;
+  background: var(--border);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  color: var(--danger);
+}
+
+.error:empty {
+  display: none;
+}

@@ -98,8 +98,8 @@ stay as they are (the `main` protection requires them).
 `HomePage` health check; wire the panel "Çıkış yap" (it goes to `/giris` now), route guards with the ready
 `NoPermissionPage`, the signed-out top bar (`UserShell signedIn={false}`) and the `NavItem` selected state on nested
 pages (EX-1 keeps "Bugün" selected). Not built yet, for the first package that needs them: BackLink,
-PageHeader, table, filter, pagination, step form, body-region picker (ErrorSummary, PasswordField and DateField
-came in İP-07b).
+PageHeader, table, filter, pagination (ErrorSummary, PasswordField and DateField came in İP-07b; Stepper,
+ChoiceCards, Segmented, BodyRegionPicker, CheckboxList with "Hiçbiri" and AnswerSummary in İP-10b).
 
 **Notes from İP-07b (web session, `web/src/session/`):** guards `RequireRole` / `GuestOnly`; the session comes from
 `GET /api/auth/me`; every change of the signed-in user goes through `startSession` / `endSession`
@@ -153,7 +153,16 @@ that picks deterministically from the candidate list, so the whole flow works be
 |----|--------------|------|---------|--------|--------|
 | İP-09 | Data model slice 1: `Exercise`, `ClinicalRule` (types `red_flag`, `threshold`, `intensity_limit`, versioned), chronic-condition and red-flag lists; draft seed: lists and θa = 7, θz = 9 marked "uzman onayı bekliyor" (K-18), about 20 sample exercises over the four regions, approved by the seeded expert so the candidate list is not empty, marked as test content and never moved to the live database (İP-41) 🧪 | İP-07a | İP-07b | ✅ | fehmi/data-model-1 |
 | İP-10a | Survey API: `HealthSurvey` (each update a new row), list endpoints, field rules of KAPSAM § 6 and K-3 🧪, own data only (K-2) 🧪 | İP-07a, İP-09 | İP-10b | ⬜ | |
-| İP-10b | **SV-1 Health survey** (steps, body-region picker, age from the birth date, per-field errors, summary) | İP-07b | İP-10a | ⬜ | |
+| İP-10b | **SV-1 Health survey** (steps, body-region picker, age from the birth date, per-field errors, summary) | İP-07b | İP-10a | ✅ | fehmi/survey-page |
+
+**Notes for İP-10a (from İP-10b, the contract the page is built against, `web/src/api/survey.ts`):**
+- `GET /api/survey/options` → `{ chronicConditions: {key, label}[], redFlags: {key, label}[] }` in list order (labels
+  are specialist content from `ClinicalListItem`).
+- `GET /api/surveys/current` → `{ age, survey: null | {id, createdAt, heightCm, weightKg, activityLevel, painRegions,
+  chronicConditions, redFlags, recentSurgery, traumaHistory} }`; `age` from the birth date (the session user has none).
+- `POST /api/surveys` with the answers ("Hiçbiri" = `[]`) → 201 `{ survey }`; 400 `ERR_INVALID_INPUT` with `fields`
+  (`painRegions.0` style paths map to the right step). Height whole number, weight at most one decimal (KAPSAM § 6).
+- The page lives at `/anket`; after a real server exists, try SV-1 end to end in the browser (İP-10b used a mock).
 | İP-11a | Plan request API: `ExercisePlan`, `PlanExercise`; `AiProvider` + fake provider; versioned prompt template and JSON-schema check, only the K-6 fields leave the server (K-6) 🧪; strict order and one transaction (K-5) 🧪; risk and clinical filter from İP-08 (K-4, K-7, K-8) 🧪; one open plan (K-9) 🧪; approve / reject (K-11) 🧪; plan-request rate limit (K-27) | İP-08, İP-10a | İP-11b | ⬜ | |
 | İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-10b | İP-11a | ⬜ | |
 | İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | İP-12b | ⬜ | |

@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import { NotFoundPage } from './pages/GeErrorPages.tsx';
 import { SignInPage } from './pages/auth/SignInPage.tsx';
 import { SignUpPage } from './pages/auth/SignUpPage.tsx';
+import { SurveyPage } from './pages/survey/SurveyPage.tsx';
 import { RootErrorPage, RouteErrorPage } from './pages/RouteErrorPage.tsx';
 import { TodayPlaceholderPage } from './pages/TodayPlaceholderPage.tsx';
 import { paths } from './routes.ts';
@@ -68,7 +69,10 @@ export const router = createBrowserRouter([
             children: [
               {
                 errorElement: <RouteErrorPage />,
-                children: [{ index: true, element: <TodayPlaceholderPage /> }],
+                children: [
+                  { index: true, element: <TodayPlaceholderPage /> },
+                  { path: paths.survey, element: <SurveyPage /> },
+                ],
               },
             ],
           },

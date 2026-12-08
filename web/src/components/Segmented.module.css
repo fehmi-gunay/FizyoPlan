@@ -1,0 +1,68 @@
+/* Segment: tasarim-dili.md § 7.9 */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.segments {
+  display: inline-flex;
+  align-self: flex-start;
+  overflow: hidden;
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 6rem;
+  min-height: calc(var(--controlHeight) - 2 * var(--outlineWidth));
+  padding: 0 var(--space16);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segment + .segment {
+  border-left: var(--outlineWidth) solid var(--outline);
+}
+
+.segment[data-selected] {
+  background: var(--primaryContainer);
+  color: var(--onPrimaryContainer);
+}
+
+/* The ring sits inside the segment: the group clips what is outside */
+.segment[data-focus-visible] {
+  outline-offset: -3px;
+}
+
+.group[data-invalid] .segments {
+  border: 2px solid var(--danger);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  color: var(--danger);
+}
+
+.error:empty {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .segment[data-selected] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

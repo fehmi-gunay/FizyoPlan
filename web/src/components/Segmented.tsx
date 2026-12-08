@@ -1,0 +1,56 @@
+import { FieldError, Label, Radio, RadioGroup } from 'react-aria-components';
+import type { Ref } from 'react';
+import { Icon } from './Icon.tsx';
+import { useGroupFocus, type GroupHandle } from './useGroupFocus.ts';
+import styles from './Segmented.module.css';
+
+export interface SegmentOption {
+  value: string;
+  label: string;
+}
+
+interface SegmentedProps {
+  // The question: shown above the segments
+  label: string;
+  options: readonly SegmentOption[];
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  ref?: Ref<GroupHandle>;
+}
+
+// Segment: 2-4 equal options side by side, e.g. "Evet / Hayır" (tasarim-dili.md § 7.9). Radio semantics: the
+// chosen part is `primaryContainer` with a check; once chosen an answer cannot be un-chosen.
+export function Segmented({ label, options, value, onChange, error, ref }: SegmentedProps) {
+  const root = useGroupFocus(ref);
+  return (
+    <div ref={root}>
+      <RadioGroup
+        value={value === '' ? null : value}
+        onChange={onChange}
+        isInvalid={Boolean(error)}
+        validationBehavior="aria"
+        orientation="horizontal"
+        className={styles.group}
+      >
+        <Label className={styles.label}>{label}</Label>
+        <div className={styles.segments}>
+          {options.map((option) => (
+            <Radio key={option.value} value={option.value} className={styles.segment}>
+              {({ isSelected }) => (
+                <>
+                  {isSelected ? <Icon name="check" size={1.25} /> : null}
+                  {option.label}
+                </>
+              )}
+            </Radio>
+          ))}
+        </div>
+        <FieldError className={styles.error}>
+          <Icon name="error" size={1.25} />
+          <span>{error}</span>
+        </FieldError>
+      </RadioGroup>
+    </div>
+  );
+}

@@ -1,0 +1,44 @@
+/* Summary list: tasarim-dili.md § 7.26. The phone layout is the same grid: question above answer, button top right. */
+.list {
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space16);
+  min-height: var(--targetSize);
+  padding: var(--space12) 0;
+  border-top: 1px solid var(--border);
+}
+
+.row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.row:last-child {
+  padding-bottom: 0;
+}
+
+.question {
+  grid-column: 1;
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+  color: var(--textSecondary);
+}
+
+.answer {
+  grid-column: 1;
+  margin: 0;
+  font-size: var(--bodyLarge-size);
+  line-height: var(--bodyLarge-line);
+}
+
+/* The button spans both rows on the right, centred vertically (ekranlar.html .answers) */
+.edit {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
