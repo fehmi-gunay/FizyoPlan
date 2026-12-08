@@ -3,3 +3,6 @@
 export { errorLog } from './error-log.js';
 export { user } from './user.js';
 export { loginLog } from './login-log.js';
+export { exercise, exerciseVersion } from './exercise.js';
+export { clinicalRule } from './clinical-rule.js';
+export { clinicalListItem } from './clinical-list-item.js';
