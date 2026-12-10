@@ -241,7 +241,7 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 | İP-23b | **EX-1 Exercise detail and video** (timer, "hareketiniz otomatik kontrol edilmez" notice, locked state), **EX-2 Done + feedback**, done marks on TD-1 | İP-12b, İP-45, İP-46 | any ready | ✅ | fehmi/exercise-day-pages |
 | İP-24a | Reassessment and completion API: `suspended` → `under_review` → adjusted `active` or `terminated` + referral (K-14) 🧪; completion when all done or at the end date, daily and when opened (K-15) | İP-23a | any ready | ✅ | fehmi/reassess-api |
 | İP-24b | **PL-6 Plan suspended / reassessment**, **PL-5 My plan** (week switcher, status, dates, past plans) | İP-45, İP-46 | any ready | ✅ | fehmi/my-plan-pages |
-| İP-25a | Progress API: done / not done per week, D for the current plan (Denklem 4), pain and difficulty over time | İP-24a | any ready | ⬜ | |
+| İP-25a | Progress API: done / not done per week, D for the current plan (Denklem 4), pain and difficulty over time | İP-24a | any ready | ✅ | fehmi/progress-api |
 | İP-25b | **PR-1 Progress** | İP-45, İP-46 | any ready | ✅ | fehmi/progress-page |
 | İP-26 | Prototype 3 trial + seam review (mark → suspend → reassess → active or ended; an exercise locked in the panel shows on TD-1 and EX-1; the end date completes the plan; Today → exercise detail in at most 3 interactions, GŞÖA § 6.7) | İP-15a, İP-23a, İP-23b, İP-24a, İP-24b, İP-25a, İP-25b | any ready | ⬜ | |
 
@@ -390,6 +390,7 @@ Already known:
 - İP-36b (Kullanılabilirlik anketi / İstatistik): after sending or "Sonra" the survey returns to the previous page (Today when opened by address); with p < 0,001 the sentence reads "p < 0,001"; when all SUS scores are equal (s = 0) the t / p tiles and the result box are hidden without a note (design has no frame; recommended to keep). Safe choices taken.
 - İP-23a (Plan inceleme, askı kutusu): a plan suspended because the threshold rule could not be read shows no suspension box in the panel (the contract requires threshold numbers). Recommended A: show the exercise and pain/difficulty with "eşik okunamadı" (contract field nullable). Other choices: a suspended plan without a record falls back to now / first exercise; a note of only spaces is stored as no note; marking after the end date is refused. Safe choices taken.
 - İP-24a (Yeniden değerlendirme): after a reassessment the plan row still shows the original survey and rule version (`surveyId`, `ruleVersion`); recommended A: store the survey and rule version that set the new doses (new field, small package). A suspended plan without its suspension record (only from data written outside the API) cannot be reassessed — needs an admin/expert way out. "Other recent feedback" for K-14 = feedback since the previous suspension. Safe choices taken.
+- İP-25a (İlerleme): a mark counts on its plan day (not the day it was entered); a terminated plan counts all items as planned for D; a locked exercise marked before it was locked stays in the chart but not in the counters. Safe choices taken.
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 
@@ -403,7 +404,6 @@ Goes here, not into code. Items from KAPSAM § 10 are not repeated; this list ho
 
 ### Technical debt
 
-- `closeIfOver` (K-15 on open) is copied in `server/src/today/service.ts` and `server/src/reassessment/service.ts`; move it to one shared helper (İP-24a review).
 - `PlanStatus` is declared in four web API files (today, reassessment, panel-review, profile); move it to one shared module (İP-50 review).
 - The web has no unit-test runner: `pageItems` (pagination) and `shouldBlock` (unsaved-changes guard) were proven with a temporary script in İP-44 and have no permanent test; add vitest to `web/` if more pure web logic appears (İP-44, 2026-12-10).
 - The web build warns that the main chunk is over 500 kB (zod, react-hook-form, react-aria); split routes with lazy
