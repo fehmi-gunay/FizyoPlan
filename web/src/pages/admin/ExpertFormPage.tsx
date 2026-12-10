@@ -86,6 +86,8 @@ export function ExpertFormPage() {
   }, [formError]);
 
   const mutation = useMutation({ mutationFn: createExpert, gcTime: 0 });
+  // The button stays pending while the account is looked up after ERR_EMAIL_NOT_SENT
+  const [lookingUp, setLookingUp] = useState(false);
 
   function open(account: ExpertAccount | { id: number }, state?: ExpertCreatedState) {
     markSaved();
@@ -134,6 +136,7 @@ export function ExpertFormPage() {
     } catch (error) {
       if (isApiError(error)) {
         if (error.code === 'ERR_EMAIL_NOT_SENT') {
+          setLookingUp(true);
           await openAfterEmailFailure(values.email);
           return;
         }
@@ -264,7 +267,7 @@ export function ExpertFormPage() {
             <ButtonLink href={paths.panel.users} variant="text">
               {t.cancel}
             </ButtonLink>
-            <Button type="submit" isPending={mutation.isPending} pendingText={t.submitting}>
+            <Button type="submit" isPending={mutation.isPending || lookingUp} pendingText={t.submitting}>
               {t.submit}
             </Button>
           </FormActions>

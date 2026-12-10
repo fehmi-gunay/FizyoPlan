@@ -31,7 +31,9 @@ import styles from './AdminPage.module.css';
 import { DateRangeFilter } from './DateRangeFilter.tsx';
 import { formatDateTime, formatDay, todayInIstanbul } from './format.ts';
 import {
+  checkRange,
   dateParam,
+  DEFAULT_PRESET,
   PAGE_SIZE,
   pageRange,
   parseDateParam,
@@ -124,7 +126,12 @@ export function LoginLogsPage() {
   const setParams = useParamSetter();
   const today = todayInIstanbul();
 
-  const selection = parseDateParam(params.get('tarih'));
+  // A range in the address that breaks the rules of § 7.39 (too old, in the future, reversed) is the default
+  const parsed = parseDateParam(params.get('tarih'));
+  const selection: DateSelection =
+    parsed.kind === 'custom' && checkRange(parsed.range.from, parsed.range.to, today) !== null
+      ? { kind: 'preset', preset: DEFAULT_PRESET }
+      : parsed;
   const { from, to } = selectionRange(selection, today);
   const query: LoginLogQuery = {
     q: params.get('q')?.trim().slice(0, 254) ?? '',
@@ -231,8 +238,8 @@ export function LoginLogsPage() {
         >
           <FilterSearch
             label={t.search}
-            value={query.q}
-            onChange={(value) => setParams({ q: value.trim() === '' ? null : value.trim() }, { replace: true })}
+            value={params.get('q') ?? ''}
+            onChange={(value) => setParams({ q: value.trim() === '' ? null : value }, { replace: true })}
           />
           <DateRangeFilter
             selection={selection}

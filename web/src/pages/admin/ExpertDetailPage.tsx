@@ -182,7 +182,7 @@ export function ExpertDetailPage() {
         badge={
           !account.active ? (
             <Badge variant="inactive" />
-          ) : account.firstSignInPending ? (
+          ) : account.firstSignInPending && !emailNotSent ? (
             <Badge variant="firstLoginPending" />
           ) : undefined
         }

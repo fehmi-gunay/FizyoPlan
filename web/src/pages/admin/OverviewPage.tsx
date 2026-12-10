@@ -27,11 +27,9 @@ function TileLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-// DECISION: the plan list (XP-1) and the exercise list (XP-3) read their filters from `?durum=` and `?onay=`; their
-// packages own the real names — chose these two guesses over no filter because the design asks for the filtered
-// lists (ekranlar.md § 34.1); an unknown parameter is ignored by the list, so a wrong guess only shows the full list
-const ACTIVE_PLANS_LINK = `${paths.panel.plans}?durum=aktif`;
-const PENDING_EXERCISES_LINK = `${paths.panel.exercises}?onay=bekleyen`;
+// The filters of XP-1 (plans) and XP-3 (exercises) as their lists read them from the address
+const ACTIVE_PLANS_LINK = `${paths.panel.plans}?status=active&review=all`;
+const PENDING_EXERCISES_LINK = `${paths.panel.exercises}?approval=pending`;
 
 function plansDescription(data: AdminOverview): string {
   const parts: string[] = [];

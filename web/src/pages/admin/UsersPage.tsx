@@ -236,8 +236,8 @@ export function UsersPage() {
         >
           <FilterSearch
             label={t.search}
-            value={query.q}
-            onChange={(value) => setParams({ q: value.trim() === '' ? null : value.trim() }, { replace: true })}
+            value={params.get('q') ?? ''}
+            onChange={(value) => setParams({ q: value.trim() === '' ? null : value }, { replace: true })}
           />
           <SelectField
             variant="filter"
