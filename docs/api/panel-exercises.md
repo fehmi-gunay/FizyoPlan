@@ -407,6 +407,8 @@ There is no delete endpoint: exercises are never deleted (K-16).
 |------|------|-----------------|
 | `ERR_VERSION_CONFLICT` | 409 | yes (K-16); the answer carries `conflict` next to `code` |
 
+`ERR_PASSWORD_CHANGE_REQUIRED` (listed above) is new too and is defined in `admin.md`.
+
 ## Open points
 
 - DECISION: `measure` (reps or duration) is stored with the version. `ExerciseVersion` has no such column today:
@@ -416,6 +418,6 @@ There is no delete endpoint: exercises are never deleted (K-16).
 - DECISION: `approve` carries `baseVersion` and refuses a newer, unseen version (stricter than K-16 asks).
 - DECISION: `remove-approval` and `approve` are separate POST routes; "Yine de kaydet" is a repeat of PUT with the new
   `baseVersion`, no `force` flag.
-- `activePlans` counts active plans only (K-17 lock is on active plans); suspended and under-review plans count as
-  active here — İP-15a decides with the plan statuses it can read; the page only shows the numbers.
+- `activePlans` counts plans in status `active`, `suspended` or `under_review` (not `pending_approval` and not ended
+  ones); the page only shows the numbers.
 - `savedBy` is null for seeded sample exercises (no creator).

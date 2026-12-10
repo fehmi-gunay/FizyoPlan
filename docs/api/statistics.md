@@ -1,6 +1,6 @@
 # API: statistics (`/api/admin/statistics`)
 
-Server: İP-36a · Page: İP-36c (AD-5) · Design: `design/ekranlar.md` § 38 · Contract:
+Server: İP-36a · Page: İP-36b (AD-5) · Design: `design/ekranlar.md` § 38 · Contract:
 `server/src/statistics/contract.ts` (zod schemas and the exact examples below)
 
 Conventions: as in `panel-exercises.md` (JSON; error shape `{ "code", "fields"? }`; ISO-8601 UTC times). **Admin
