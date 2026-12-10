@@ -59,6 +59,28 @@ const adminPaths = [
   paths.panel.statistics,
 ];
 const adminPages = collect('admin');
+
+// Dev only: the placeholder replacement and the one-owner-per-address rule match on full addresses, so say it loudly
+// when an area breaks that (a relative path, no path, or two areas on one address).
+if (import.meta.env.DEV) {
+  const seen = new Map<string, number>();
+  for (const slot of ['guest', 'user', 'panel', 'admin', 'public'] as const) {
+    for (const route of collect(slot)) {
+      if (route.path === undefined) continue;
+      seen.set(route.path, (seen.get(route.path) ?? 0) + 1);
+      if (slot === 'admin' && !route.path.startsWith('/')) {
+        console.error(`[router] admin route "${route.path}" must be a full address (use paths.panel.*)`);
+      }
+    }
+  }
+  for (const [path, count] of seen) {
+    if (count > 1) console.error(`[router] address "${path}" is registered by ${count} area modules`);
+  }
+  for (const route of adminPages) {
+    if (route.path === undefined) console.error('[router] an admin route has no path; it cannot replace a placeholder');
+  }
+}
+
 const builtAdminPaths = new Set(adminPages.map((route) => route.path));
 const adminPlaceholders: RouteObject[] = adminPaths
   .filter((path) => !builtAdminPaths.has(path))
