@@ -15,7 +15,7 @@ const t = tr.panelShell;
 
 interface PanelItem {
   to: string;
-  icon: 'assignment' | 'directions_run' | 'rule' | 'dashboard' | 'group' | 'history' | 'monitoring';
+  icon: 'assignment' | 'directions_run' | 'rule' | 'dashboard' | 'group' | 'history' | 'monitoring' | 'settings';
   label: string;
 }
 
@@ -24,6 +24,9 @@ const contentItems: readonly PanelItem[] = [
   { to: paths.panel.exercises, icon: 'directions_run', label: t.items.exercises },
   { to: paths.panel.clinicalRules, icon: 'rule', label: t.items.clinicalRules },
 ];
+
+// ST-2b "Ayarlar" (theme and font size): the last item of the expert and the admin menu
+const settingsItem: PanelItem = { to: paths.panel.settings, icon: 'settings', label: tr.profile.panelMenuSettings };
 
 const managementItems: readonly PanelItem[] = [
   { to: paths.panel.overview, icon: 'dashboard', label: t.items.overview },
@@ -45,7 +48,7 @@ function MenuItems({ role, large, onNavigate }: MenuItemsProps) {
   const renderItems = (list: readonly PanelItem[]): ReactNode =>
     list.map((item) => <NavItem key={item.to} {...item} large={large} onNavigate={onNavigate} />);
 
-  if (role === 'expert') return <>{renderItems(contentItems)}</>;
+  if (role === 'expert') return <>{renderItems([...contentItems, settingsItem])}</>;
   return (
     <>
       <div role="group" aria-labelledby={groupHeadingId} className={styles.group}>
@@ -60,6 +63,7 @@ function MenuItems({ role, large, onNavigate }: MenuItemsProps) {
         </p>
         {renderItems(contentItems)}
       </div>
+      {renderItems([settingsItem])}
     </>
   );
 }
