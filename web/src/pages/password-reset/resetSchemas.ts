@@ -22,7 +22,11 @@ const password = z
 
 export const confirmSchema = z
   .object({
-    code: z.string().trim().min(1, c.codeRequired).regex(/^\d{6}$/, c.codeFormat),
+    // Spaces are dropped: a pasted "123 456" works
+    code: z
+      .string()
+      .transform((value) => value.replace(/\s+/g, ''))
+      .pipe(z.string().min(1, c.codeRequired).regex(/^\d{6}$/, c.codeFormat)),
     password,
     passwordRepeat: z.string().min(1, c.passwordRepeatRequired),
   })

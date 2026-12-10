@@ -198,6 +198,7 @@ function ConfirmForm({ email, initialDeadline }: { email: string; initialDeadlin
                       void resend();
                     }}
                     isPending={resendMutation.isPending}
+                    isDisabled={waiting}
                     pendingText={t.resending}
                   >
                     {t.newCode}
@@ -225,7 +226,6 @@ function ConfirmForm({ email, initialDeadline }: { email: string; initialDeadlin
                   inputRef={field.ref}
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  maxLength={6}
                   error={fieldState.error?.message}
                 />
               )}
