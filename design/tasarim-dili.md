@@ -2,7 +2,7 @@
 
 > İP-01 çıktısı; İP-02, İP-03 (panel kalıpları: § 7.17, § 7.27, § 7.28), İP-22 (plan ve ilerleme: § 2.5, § 7.25,
 > § 7.29-7.33) ve İP-14 (uzman paneli: § 7.5 yeni sekme bağlantısı, § 7.9 pasif seçim kartı, § 7.18 değeri olmayan
-> hücre, § 7.25 panel hâli, § 7.32 panelde, § 7.34 Uzman kararı kartı) ekledi. Sayfa tasarımları (`ekranlar.md`) ve web temeli (İP-06) bu belgeye göre
+> hücre, § 7.25 panel hâli, § 7.32 panelde, § 7.34 Uzman kararı kartı), İP-31 (§ 7.35 SUS ölçeği) ve İP-32 (tanıtım, yasal metinler, yönetim: § 7.36-7.40) ekledi. Sayfa tasarımları (`ekranlar.md`) ve web temeli (İP-06) bu belgeye göre
 > yapılır. Görsel örnek: `design/tasarim-dili.html` (yerel sunucuyla aç; `.md` ile çelişirse `.md` kazanır). Değerler
 > yalnız Fehmi'nin onayıyla değişir. Sayfada bu belgede olmayan renk, punto, boşluk veya bileşen kullanılmaz; gerekirse
 > önce buraya eklenir.
@@ -94,11 +94,11 @@ zemin beyazdır; rozet ve uyarı kutusu durum renginde 2 px kenar alır.
 
 | Kod adı | Açık | Koyu | Yüksek kontrast | Kullanım |
 |---------|------|------|-----------------|----------|
-| `success` | `#2B6A38` | `#8BD198` | `#174A21` | Tamamlandı, Yapıldı, Onaylı, Uygun: yazı ve simge |
+| `success` | `#2B6A38` | `#8BD198` | `#174A21` | Tamamlandı, Yapıldı, Onaylı, Uygun, Başarılı (giriş kaydı): yazı ve simge |
 | `successContainer` | `#DDEFE0` | `#1D3A23` | `#FFFFFF` | Aynı durumların zemini |
-| `warning` | `#7F4F00` | `#EFBF62` | `#4F3100` | Onay bekliyor, Yeniden değerlendiriliyor, Kilitli, eşik uyarısı: yazı ve simge |
+| `warning` | `#7F4F00` | `#EFBF62` | `#4F3100` | Onay bekliyor, Yeniden değerlendiriliyor, Kilitli, İlk giriş bekleniyor, eşik uyarısı: yazı ve simge |
 | `warningContainer` | `#FBE9C4` | `#3E2E0A` | `#FFFFFF` | Aynı durumların zemini |
-| `danger` | `#B02A20` | `#FF9D94` | `#7E1610` | Askıda, Risk, Uygun değil, hata, alan hatası, tehlikeli düğme: yazı, simge, kenar |
+| `danger` | `#B02A20` | `#FF9D94` | `#7E1610` | Askıda, Risk, Uygun değil, Başarısız (giriş kaydı), hata, alan hatası, tehlikeli düğme: yazı, simge, kenar |
 | `dangerContainer` | `#FADBD7` | `#4A1813` | `#FFFFFF` | Aynı durumların zemini |
 | `onDanger` | `#FFFFFF` | `#4A0E09` | `#FFFFFF` | Dolu tehlikeli düğme ("Hesabımı sil") yazısı |
 | `neutral` | `#4D555C` | `#C2C8CE` | `#2A2F33` | Sonlandırıldı, Yapılmadı, Dinlenme: yazı ve simge |
@@ -124,6 +124,9 @@ zemin beyazdır; rozet ve uyarı kutusu durum renginde 2 px kenar alır.
 | Uzman kararı · uygun (K-19) | `success` / `successContainer` | `thumb_up` | Uygun |
 | Uzman kararı · uygun değil (K-19) | `danger` / `dangerContainer` | `thumb_down` | Uygun değil |
 | Hesap · pasif (K-24) | `neutral` / `neutralContainer` | `person_off` | Pasif |
+| Hesap · ilk giriş bekleniyor (K-24, İP-32): uzman geçici şifreyle henüz girmedi | `warning` / `warningContainer` | `mail` | İlk giriş bekleniyor |
+| Giriş kaydı · başarılı (K-25, İP-32) | `success` / `successContainer` | `check_circle` | Başarılı |
+| Giriş kaydı · başarısız (K-25, İP-32) | `danger` / `dangerContainer` | `error` | Başarısız |
 | Form · alan hatası, hata özeti | `danger` (yazı, simge, kenar) | `error` | Alanın hata metni |
 
 "Aktif" ayrılmış bir durum rengi değil, ana rengin zeminidir: plan çalışıyorsa sayfa sakin kalır.
@@ -167,6 +170,7 @@ Dekoratif çiftler (`border`) tabloya girmez.
 | `focus` | `surface` | 3 | 8,01 | 8,61 | 21,00 (≥ 4,5) |
 | `primary` | `background` | 4,5 | 7,33 | 9,55 | 11,78 (≥ 7) |
 | `primary` | `surface` | 4,5 | 8,01 | 8,61 | 11,78 (≥ 7) |
+| `primary` | `surfaceVariant` | 4,5 | 6,62 | 7,40 | 10,22 (≥ 7) |
 | `onPrimary` | `primary` | 4,5 | 8,01 | 8,02 | 11,78 (≥ 7) |
 | `onPrimary` | `primaryHover` | 4,5 | 10,21 | 9,74 | 15,50 (≥ 7) |
 | `onPrimaryContainer` | `primaryContainer` | 4,5 | 10,20 | 8,91 | 13,14 (≥ 7) |
@@ -311,6 +315,7 @@ Simge her zaman metinle birlikte kullanılır; metnin yanındaki simge süstür 
 | Plan ve ilerleme (İP-22) | Değişiklik (eski → yeni) `arrow_forward` · Tablo olarak göster `table` · Grafik olarak göster `show_chart` · Satır bağlantısı `chevron_right` |
 | Uzman paneli (İP-14) | Yeni sekmede aç `open_in_new` · Yeni kural `add` · Kararı değiştir `edit` (karar rozetleri `thumb_up` / `thumb_down` § 2.3'te) |
 | Hesap (İP-31) | Ayarlar `settings` · Hesabımı sil `delete` · Kullanılabilirlik anketi `rate_review` |
+| Tanıtım ve yönetim (İP-32) | Yeni uzman hesabı `person_add` · Risk değerlendirmesi (tanıtım) `health_and_safety` · İlk giriş bekleniyor `mail` (tanıtımın diğer maddeleri `verified`, `pause_circle`, `lock`) |
 | Sonuç ve sayfa durumları | Başarı `check_circle` · Bugün (hafta şeridi) `radio_button_checked` · Bağlantı yok `wifi_off` · Tekrar dene `refresh` · Plan yok `event_note` · Anket `edit_note` · Sayfa bulunamadı `search_off` · Yetki yok `lock_person` · Video yüklenemedi `videocam_off` |
 
 ## 7. Bileşenler
@@ -386,7 +391,8 @@ içindeki düğme ya da bağlantı tıklanır (klavye ve ekran okuyucu için tek
 - Durumlar: § 7.0 (üzerine gelme, odak, pasif, yükleniyor).
 - Bir sayfada en çok bir ana düğme; istisnalar: Bugün listesinde sıradaki egzersizin "Başla" düğmesi ana, diğerleri
   çerçeveli · egzersiz detayında süreli egzersizin sayaç düğmesi ("Başlat" / "Duraklat", § 7.22) "Tamamladım" ile
-  birlikte ana (matta uzaktan basılır).
+  birlikte ana (matta uzaktan basılır) · tanıtım sayfasının (§ 7.36) kapanış bölümündeki "Kayıt ol" açılıştaki ana düğmenin
+  aynı eylemidir, o da ana.
 - Telefonda formun ana düğmesi tam genişlik.
 - Bağlantı (`<a>`) metin içinde `primary`, altı çizili; "düğme gibi görünen bağlantı" yalnız sayfa değiştiren ana
   eylemde ("Planımın tamamı").
@@ -562,6 +568,10 @@ söylenmez: uyarı kutusu kullanılır (§ 7.7). `role="status"`.
 - Dar ekranda (< `bpTablet`) tablo kart listesine döner: her satır bir kart (ad bağlantısı, ikinci satırda diğer
   sütunlar "Bel · Kolay · Sürüm 3", altta rozet).
 - Boş tablo: § 7.21 boş blok tablonun yerinde.
+- **Ayrıntı sayfası olmayan kayıt (İP-32):** ilk sütundaki ad düz yazıdır (`textPrimary` 600), bağlantı değildir; kart
+  listesinde de. Aynı tabloda bağlantılı ve bağlantısız satır olabilir (Kullanıcılar: yalnız uzman satırı bağlantı).
+- **Rozetin altında kısa neden (İP-32):** gerekiyorsa rozetin altında `caption` `textSecondary` bir söz ("Şifre yanlış");
+  satır yüksekliği büyür. Kart listesinde rozetin yanında.
 
 ### 7.19 Filtre çubuğu
 
@@ -808,13 +818,97 @@ On maddelik kullanılabilirlik anketinin bir maddesi; § 7.12 ölçeğinin 5 dü
 - Erişilebilirlik: kart `role="radiogroup"`, `aria-labelledby` madde metnine, `aria-describedby` uç sözlerine bağlı; ok
   tuşları seçimi değiştirir; düğmenin adı "1, Hiç katılmıyorum" … "5, Tamamen katılıyorum", aradakiler yalnız rakam.
 
-### 7.36 Sonraya kalanlar
+### 7.36 Tanıtım sayfası (LA-1)
+
+Giriş yapmamış birine ne olduğunu, nasıl çalıştığını ve neden güvenli olduğunu anlatıp kayda götüren tek sayfa.
+- **Kabuk:** giriş yapılmamış üst çubuk (§ 7.1; sağda "Giriş yap" çerçeveli) ve K-28 şeridi (§ 7.2). İçerik en çok 1120,
+  ortada; kenar 16 (44 em ve üstünde 32). Bölümler arası 48. Yönlendirme: giriş yapmış biri gelirse rolünün açılış sayfası.
+- **Açılış bölümü:** 56 em ve üstünde iki sütun (`1fr` + 26 rem, arası 48, dikeyde ortalı); altında tek sütun, önizleme
+  metinden sonra. Sol: `h1` (44 em ve üstünde `display` 40 / 48 800, altında `headline`; sayfanın tek `display` başlığı) ·
+  `bodyLarge` açıklama (satır en çok 680) · `bodyMedium` `textSecondary` kısa bilgi satırı ("Ücretsiz · Reklam yok · 18 yaş
+  ve üstü") · eylemler "Kayıt ol" (ana) ve "Giriş yap" (çerçeveli), aralarında 12; 44 em altında alt alta tam genişlik.
+- **Önizleme:** sitenin kendi bileşenleriyle çizilmiş küçük bir Bugün kartı (§ 7.4, `radiusLarge`): `caption` "Bugün",
+  `titleMedium` "3. hafta, 3. gün", bir egzersiz satırı (ad + `number` doz), ilerleme çubuğu (§ 7.14) ve "Bu hafta %40".
+  Fotoğraf, çizim ya da maske yok. Süs olduğu için `aria-hidden="true"` ve `inert`; tıklanmaz, odak almaz.
+- **Adımlar ("Nasıl çalışır?"):** `h2` `headline` + `<ol>`; her adım bir kart (§ 7.4): solda üstte 32 daire (`primary` dolu,
+  `onPrimary` sayı, § 7.31 "şimdiki" görünümü), `titleMedium` başlık, `bodyMedium` `textSecondary` açıklama. Kartlar
+  `repeat(auto-fit, minmax(min(100%, 16rem), 1fr))`, aralarında 12.
+- **Maddeler ("Güvenliğiniz için"):** `h2` `headline` + `<ul>`; her madde kartsız: solda 48 daire `primaryContainer` içinde
+  24 simge `onPrimaryContainer`, sağda `titleMedium` başlık ve `bodyMedium` `textSecondary` metin. 44 em ve üstünde iki
+  sütun, aralarında 24.
+- **Uyarı:** § 7.7 bilgi kutusu, en çok 680.
+- **Kapanış bölümü:** kart (§ 7.4, iç boşluk 24, ortada metin): `h2` `titleLarge`, `bodyMedium` `textSecondary` bir cümle,
+  "Kayıt ol" (ana; § 7.5 istisnası).
+- **Alt bilgi:** sayfanın tam genişliğinde `surfaceVariant` bant, üst kenar 1 px `border`, iç boşluk 24 × 16; `bodyMedium`
+  `textSecondary` proje cümlesi; altında bağlantılar (§ 7.5, alt çizgili `primary`) yan yana, her biri en az 48 yüksek,
+  sığmazsa alt satıra iner. `<footer>`; bağlantılar `<nav aria-label="Yasal metinler">`.
+- Hareket yok. %130'da sütunlar erken tek sütuna iner; başlık sarar.
+- Erişilebilirlik: `<header>`, `<main>`, `<footer>`; tek `h1`; her bölüm `<section aria-labelledby>`.
+
+### 7.37 Yasal metin sayfası (AU-6)
+
+Uzun hukuki metinleri (aydınlatma metni, açık rıza metni, gizlilik politikası) tek sayfada okumak.
+- **Kabuk:** giriş yapılmamışsa § 7.1 giriş yapılmamış üst çubuk (sağda "Giriş yap"); kullanıcıysa kullanıcı kabuğu (menüde
+  seçili öğe yok); uzman ya da yöneticiyse giriş yapılmamış üst çubuğun aynısı, sağdaki düğme "Panele dön". K-28 şeridi
+  panel rolü dışında durur.
+- **Üst:** sayfa başlığı (§ 7.3, `h1` "Yasal metinler", açıklama satırı) ve gerekiyorsa § 7.7 uyarı kutusu (taslak notu).
+- **"Bu sayfada" listesi:** `<nav aria-label="Bu sayfada">`, başlık `labelMedium` `textSecondary`; bağlantılar alt alta, her
+  biri en az 48, `bodyMedium`. Adresteki bölüm (`#gizlilik`) seçili görünür: solda 3 px `primary` çizgi, yazı `primary` 600,
+  `aria-current="true"`. Seçim kaydırmayla değişmez (yalnız adres). 56 em ve üstünde solda 15 rem sütun, sayfayla birlikte
+  kaymaz (`position: sticky`, üstten 16); altında başlığın altında, kart (§ 7.4) içinde.
+- **Metin:** en çok 680. Her metin bir bölüm: `h2` `titleLarge` + altında `caption` `textSecondary` "Son güncelleme: …";
+  alt başlık `h3` `titleMedium`; paragraf ve madde `bodyLarge` (18 / 28), paragraflar arası 12, madde işaretli liste. Bölümler
+  arası 48 ve 1 px `border` üst çizgi. Bölüm başlığına atlanınca başlık üst çubuğun altında kalmaz (`scroll-margin-top` 16).
+- %130'da ve 375'te tek sütun; uzun sözcük (adres) satır sonunda bölünür.
+- Erişilebilirlik: bölümler `<section aria-labelledby>`; bağlantıyla gelince odak bölüm başlığına gider (`tabindex="-1"`).
+
+### 7.38 Sayı kutusu (AD-1, AD-5)
+
+Bir sayıyı adı ve kısa açıklamasıyla gösterir; panelde özet için.
+- Kart (§ 7.4, panel iç boşluğu 16), yukarıdan aşağı: ad `labelLarge` `textSecondary` (`h2` ya da `h3`, sayfaya göre) ·
+  değer `number` (28 / 34 800, eşit genişlikte rakam; yüzde "%90,3", binlik nokta "1.204") · `bodyMedium` `textSecondary`
+  bir satır (bağlam ya da nasıl hesaplandığı) · varsa en altta metin bağlantısı (`chevron_right`, en az 48: "Planları gör").
+- Kutular `repeat(auto-fit, minmax(min(100%, 15rem), 1fr))`, aralarında 12; aynı satırdakiler aynı yükseklikte, bağlantı
+  dibe yaslı.
+- Renk anlamı yok: değer yeşil ya da kırmızı olmaz, ok ya da eğilim simgesi yok.
+- **Değeri yoksa** (ör. henüz incelenen plan yok): değerin yerinde `titleMedium` `textSecondary` söz ("Henüz yok"); açıklama
+  satırı nedenini söyler. 0 bir değerdir ve yazılır.
+- Erişilebilirlik: kutu `<section aria-labelledby>` (adı başlıktır); değer ve açıklama sırayla okunur.
+
+### 7.39 Tarih aralığı süzgeci (AD-4)
+
+Filtre çubuğunda (§ 7.19) tarihe göre süzmek.
+- Açılır liste "Tarih: Son 7 gün" (§ 7.9): Bugün · Son 7 gün · Son 30 gün · Son 1 yıl · Tarih aralığı… Açılışta "Son 7 gün".
+- "Tarih aralığı…" seçilince listenin hemen yanında (sığmazsa altında) iki alan çıkar: "Başlangıç" ve "Bitiş" (tarayıcının
+  tarih alanı `<input type="date">`, her biri 11 rem, etiket üstte `labelMedium`), arada "–". Son seçili aralıkla dolu gelir.
+  İkisi de geçerli olunca tablo güncellenir; adres `?tarih=2027-04-01..2027-04-07`.
+- Sınırlar: en erken bugünden 1 yıl önce (kayıtlar 1 yıl saklanır, K-25), en geç bugün.
+- **Hata** (§ 7.8 alan hatası, iki alanın altında; alanlar `danger` kenar): bitiş başlangıçtan önce → "Bitiş tarihi
+  başlangıçtan önce olamaz."; 1 yıldan eski → "Kayıtlar 1 yıl saklanır; <tarih> ve sonrasını seçin." Hata varken tablo son
+  geçerli sonucu gösterir.
+- Erişilebilirlik: iki alan `<fieldset>` + gizli `<legend>` "Tarih aralığı"; hata `aria-describedby` ile iki alana bağlı.
+
+### 7.40 Çubuk grafik (AD-5)
+
+Birkaç kategorinin sayısını karşılaştırmak (plan durumları, SUS puan aralıkları); § 7.33 kartının kardeşi.
+- Kart (§ 7.4) içinde: `h2` `titleLarge` başlık, `bodyMedium` `textSecondary` açıklama, çubuklar, metin düğme "Tablo olarak
+  göster" (`table`; basınca § 7.18 tablosu, düğme "Grafik olarak göster" `show_chart`).
+- **Satır:** ad (`bodyMedium` `textPrimary`; 44 em ve üstünde solda 12 rem sütun, altında çubuğun üstünde) · çubuk
+  (yükseklik 20, `chartDifficulty` dolu, sağ uçta `radiusSmall`; uzunluğu satırların en büyüğüne göre yüzde) · çubuğun
+  hemen sağında değer `labelLarge` eşit genişlikte rakam. Değer 0 ise çubuk çizilmez, değer çubuğun başında yazılır.
+  Satır en az 40, satırlar arası 4. Zemin izi yok, eksen yok: değer yazıdır.
+- Tek seri: renk yalnız çubuktur, anlam taşımaz (§ 2.5); durumların ayrılmış renkleri kullanılmaz. Yüksek kontrastta çubuk
+  aynı renk, 2 px `textPrimary` kenarla.
+- Satır sırası veri sırasıdır (durumlar § 2.3 sırasıyla, puan aralıkları yüksekten düşüğe).
+- %130'da ad sütunu daralmaz, çubuk kısalır; 44 em altında ad üstte.
+- Erişilebilirlik: satırlar `<ul>`; her satır "Aktif: 18" diye okunur (çubuk `aria-hidden`); tablo aynı verinin ikinci
+  hâlidir.
+
+### 7.41 Sonraya kalanlar
 
 | Bileşen | Paket |
 |---------|-------|
-| Tarih aralığı seçici (AD-4), istatistik grafikleri (AD-5; § 7.33 ve § 2.5 renkleriyle) | İP-32 |
-| Tanıtım sayfası bölümleri (LA-1), hukuki metin sayfası (AU-6) | İP-32 |
-| Gerçek logo ve ad | İP-37 (ad İP-40'tan önce) |
+| Gerçek logo ve ad (tanıtım sayfası, kabuklar, sekme simgesi) | İP-37 (ad İP-40'tan önce) |
 
 ## 8. CSS'e aktarım (İP-06)
 
@@ -880,6 +974,11 @@ On maddelik kullanılabilirlik anketinin bir maddesi; § 7.12 ölçeğinin 5 dü
 | Çizgi grafik (§ 7.33) | `Button`; çizim kendi SVG'miz (grafik paketi yok) | `LineChart`, tablo hâli `DataTable` |
 | Uzman kararı kartı (§ 7.34) | `Form`, `ToggleButtonGroup`, `TextArea` | `ReviewDecisionCard` |
 | Pasif seçim kartı (§ 7.9), yeni sekme bağlantısı (§ 7.5) | `Radio` (`isDisabled`), `Link` | `ChoiceCard` (`disabledReason`), `TextLink` (`newTab`) |
+| Tanıtım sayfası (§ 7.36) | `Link` | `LandingPage` (`Hero`, `StepCards`, `SafetyList`, `SiteFooter`) |
+| Yasal metin sayfası (§ 7.37) | `Link`, `Heading` | `LegalPage`, `TocNav` |
+| Sayı kutusu (§ 7.38) | `Heading`, `Link` | `StatTile` |
+| Tarih aralığı süzgeci (§ 7.39) | `Select`, `Label`, `Group`; tarih alanları yerel `<input type="date">` | `DateRangeFilter` |
+| Çubuk grafik (§ 7.40) | `Button`; çubuklar kendi CSS'imiz (grafik paketi yok) | `BarChart`, tablo hâli `DataTable` |
 
 react-aria durum öznitelikleri CSS'de doğrudan kullanılır: `[data-focus-visible]`, `[data-hovered]`, `[data-pressed]`,
 `[data-selected]`, `[data-disabled]`, `[data-invalid]`, `[data-expanded]`. Bileşen adları ve öznitelikler İP-06'da

@@ -256,12 +256,20 @@ in the expert and admin panel menu; ST-3 shows all own data in sections, no down
 password, then AU-2e. İP-36a/b — SUS offer card on Today, "Sonra" hides it until the next day (`Europe/Istanbul`), the
 survey also opens from Profile until answered, the user never sees the score; items are SUS-TR word for word
 (KAPSAM § 7, `design/ekranlar.md` § 31).
+İP-32 design notes (2026-12-10): İP-34a — optional expert `title` (≤ 30, KAPSAM § 6, a migration); deactivating ends the
+expert's sessions at once (session version); a password reset clears the must-change-password flag; no name or email
+edit; `LoginLog` events and failure reasons as in `design/ekranlar.md` § 37 (wrong password, unknown account, account
+closed, rate limited, wrong code, code expired); user list with role and account filters, newest sign-up first.
+İP-34b — experts are opened from Users (AD-2 → AD-3), no own menu item. İP-36a — U uses each plan's latest decision;
+D counts only items whose day has come (`Europe/Istanbul`); the t-test is two-sided (K-20, K-21); SUS score ranges in
+10-point bins. İP-37 — LA-1 and AU-6 (one page, three sections) as designed; after account deletion LA-1c replaces AU-2e;
+the signed-out wordmark goes to LA-1; a signed-in visitor to LA-1 goes to their start page.
 **Before İP-37:** decide KAPSAM § 11 "Final KVKK disclosure and privacy texts" with the advisor and record it in KAPSAM.
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
 | İP-31 | Page designs: **AU-3 Forgot password**, **AU-4 Reset password**, **AU-5 Set new password**, **ST-1 Profile**, **ST-2 Settings**, **ST-3 My data and account deletion**, **SU-1 SUS survey** (the 10 items from a published Turkish SUS version, source cited) | İP-02 | İP-23a…İP-30 | ✅ | fehmi/remaining-page-designs |
-| İP-32 | Page designs: **LA-1 Landing**, **AU-6 Legal texts**, admin pages on the İP-03 patterns: **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AD-5 Statistics** | İP-03 | İP-23a…İP-30 | ⬜ | |
+| İP-32 | Page designs: **LA-1 Landing**, **AU-6 Legal texts**, admin pages on the İP-03 patterns: **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AD-5 Statistics** | İP-03 | İP-23a…İP-30 | ✅ | fehmi/remaining-page-designs |
 | İP-33a | Email and password reset API: nodemailer service, welcome email (KAPSAM § 5); reset with a 6-digit hashed code, 15 minutes, single use, 5 attempts, same answer for unknown emails, older sessions invalid (K-23) 🧪; reset rate limit (K-27); reset logged (K-25) | İP-30 | İP-33b | ⬜ | |
 | İP-33b | **AU-3 Forgot password**, **AU-4 Reset password** | İP-26, İP-31 | İP-33a | ⬜ | |
 | İP-34a | Admin API: overview counts, user list without health data, expert accounts with an emailed temporary password, forced password change, deactivate / reactivate, never delete (K-24) 🧪; expert-account changes written to `LoginLog`; sign-in log list with filters and 1-year retention (K-25) | İP-33a | İP-34b | ⬜ | |

@@ -494,6 +494,88 @@ table.tbl.keep { display:table; }
 .wait-line .num { font-variant-numeric:tabular-nums; }
 .segm.fill { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); width:100%; }
 .segm.fill button { justify-content:center; text-align:center; padding:.5rem .5rem; }
+/* ---------- 7.36 Landing · 7.37 Legal page · 7.38 Stat tile · 7.39 Date range · 7.40 Bar chart · 7.18 Plain name, reason (İP-32) ---------- */
+.landing { display:grid; grid-template-columns:minmax(0, 1fr); gap:3rem; width:100%; max-width:70rem; margin:0 auto; padding:1.5rem 1rem 0; }
+@container (min-width: 44em) { .landing { padding:2rem 2rem 0; } }
+.hero { display:grid; grid-template-columns:minmax(0, 1fr); gap:2rem; align-items:center; }
+@container (min-width: 56em) { .hero { grid-template-columns:minmax(0, 1fr) 26rem; gap:3rem; } }
+.hero .h1 { margin:0; font:700 1.75rem/2.25rem var(--font); }
+@container (min-width: 44em) { .hero .h1 { font:800 2.5rem/3rem var(--font); } }
+.hero .lead { margin:.75rem 0 0; max-width:42.5rem; color:var(--textPrimary); font:400 1.125rem/1.75rem var(--font); }
+.hero .facts { margin:.5rem 0 0; color:var(--textSecondary); }
+.hero .acts { display:flex; flex-direction:column; gap:.75rem; margin-top:1.5rem; }
+@container (min-width: 44em) { .hero .acts { flex-direction:row; } }
+.preview { border-radius:var(--radiusLarge); padding:1.25rem; display:grid; gap:.5rem; min-width:0; }
+.preview .cap { color:var(--textSecondary); font:400 .8125rem/1.125rem var(--font); }
+.preview .pt { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.preview .pex { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.25rem 1rem; padding:.75rem 0;
+  border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+.preview .pex span { font:400 1.125rem/1.75rem var(--font); }
+.preview .pex b { font:800 1.75rem/2.125rem var(--font); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.preview .pw { display:flex; justify-content:space-between; gap:1rem; color:var(--textSecondary); }
+.lsec { display:grid; grid-template-columns:minmax(0, 1fr); gap:1.25rem; }
+.lsec > .h2 { margin:0; font:700 1.75rem/2.25rem var(--font); }
+.lsteps { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.lsteps li { display:grid; gap:.5rem; align-content:start; }
+.lsteps .dot { width:2rem; height:2rem; border-radius:50%; background:var(--primary); color:var(--onPrimary); display:grid; place-items:center; font:600 1rem var(--font); }
+.lsteps .h3, .lsafe .h3 { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.lsteps p, .lsafe p { margin:0; color:var(--textSecondary); }
+.lsafe { list-style:none; margin:0; padding:0; display:grid; gap:1.5rem; grid-template-columns:minmax(0, 1fr); }
+@container (min-width: 44em) { .lsafe { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.lsafe li { display:grid; grid-template-columns:3rem minmax(0, 1fr); gap:.25rem 1rem; align-content:start; }
+.lsafe .ic { grid-row:1 / span 2; width:3rem; height:3rem; border-radius:50%; background:var(--primaryContainer); color:var(--onPrimaryContainer); display:grid; place-items:center; }
+.lclose { padding:1.5rem; display:grid; justify-items:center; text-align:center; gap:.75rem; }
+.lclose .h2 { margin:0; font:700 1.375rem/1.875rem var(--font); }
+.lclose p { margin:0; color:var(--textSecondary); }
+.sitefoot { margin-top:3rem; background:var(--surfaceVariant); border-top:var(--borderWidth) solid var(--border); padding:1.5rem 1rem; color:var(--textSecondary); }
+.sitefoot .in { max-width:68rem; margin:0 auto; display:grid; gap:.5rem; }
+.sitefoot p { margin:0; }
+.sitefoot ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:0 1.25rem; }
+.sitefoot a { display:inline-flex; align-items:center; min-height:3rem; color:var(--primary); text-decoration:underline; text-underline-offset:.15em; }
+.legal { display:grid; grid-template-columns:minmax(0, 1fr); gap:1.5rem; align-items:start; }
+@container (min-width: 56em) { .legal { grid-template-columns:15rem minmax(0, 1fr); gap:3rem; } .legal .toc { position:sticky; top:1rem; background:transparent; border:0; padding:0; } }
+.toc { display:grid; gap:.25rem; align-content:start; padding:.5rem; }
+.toc .tt { font:600 .875rem/1.25rem var(--font); color:var(--textSecondary); padding:.25rem .75rem; }
+.toc ul { list-style:none; margin:0; padding:0; display:grid; }
+.toc a { display:flex; align-items:center; min-height:3rem; padding:0 .75rem; color:var(--textPrimary); text-decoration:none; border-radius:0 var(--radiusSmall) var(--radiusSmall) 0;
+  box-shadow:inset 3px 0 0 transparent; }
+.toc a:hover, .toc a.is-hover { background:var(--surfaceVariant); }
+.toc a[aria-current] { color:var(--primary); font-weight:600; box-shadow:inset 3px 0 0 var(--primary); }
+.ltext { max-width:42.5rem; min-width:0; overflow-wrap:anywhere; }
+.ltext section + section { margin-top:3rem; padding-top:3rem; border-top:1px solid var(--border); }
+.ltext .h2 { margin:0; font:700 1.375rem/1.875rem var(--font); scroll-margin-top:1rem; }
+.ltext .upd { margin:.25rem 0 1rem; color:var(--textSecondary); font:400 .8125rem/1.125rem var(--font); }
+.ltext .h3 { margin:1.5rem 0 .5rem; font:700 1.125rem/1.625rem var(--font); }
+.ltext p, .ltext li { font:400 1.125rem/1.75rem var(--font); }
+.ltext p { margin:0 0 .75rem; }
+.ltext ul { margin:0 0 .75rem; padding-left:1.5rem; }
+.tiles { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.stat { padding:1rem; display:flex; flex-direction:column; gap:.25rem; min-width:0; }
+.stat .sl { margin:0; font:600 1rem/1.5rem var(--font); color:var(--textSecondary); }
+.stat .sv { font:800 1.75rem/2.125rem var(--font); font-variant-numeric:tabular-nums; color:var(--textPrimary); }
+.stat .sv.none { font:700 1.125rem/1.625rem var(--font); color:var(--textSecondary); }
+.stat p { margin:0; color:var(--textSecondary); }
+.stat .go { margin-top:auto; display:inline-flex; align-items:center; gap:.25rem; min-height:3rem; align-self:flex-start; color:var(--primary); font-weight:600; text-decoration:none; }
+.stat .go:hover { text-decoration:underline; }
+.stat .go .mi { font-size:1.25rem; }
+.daterange { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.5rem; }
+.daterange .field { width:11rem; gap:.25rem; }
+.daterange .field label { font:600 .875rem/1.25rem var(--font); }
+.filters .daterange .input { min-width:0; }
+.daterange .dash { min-height:3rem; display:flex; align-items:center; color:var(--textSecondary); }
+.daterange .err { flex-basis:100%; }
+.hbars { list-style:none; margin:0; padding:0; display:grid; gap:.25rem; }
+.hbars li { display:grid; grid-template-columns:minmax(0, 1fr); gap:.25rem; min-height:2.5rem; align-items:center; }
+@container (min-width: 44em) { .hbars li { grid-template-columns:12rem minmax(0, 1fr); gap:1rem; } }
+.hbars .bl { overflow-wrap:anywhere; }
+.hbars .bt { display:flex; align-items:center; gap:.5rem; min-width:0; }
+.hbars .bb { height:1.25rem; flex:none; width:calc((100% - 3.5rem) * var(--w)); background:var(--chartDifficulty); border-radius:0 var(--radiusSmall) var(--radiusSmall) 0; }
+[data-theme="hc"] .hbars .bb { box-shadow:inset 0 0 0 2px var(--textPrimary); }
+.hbars .bv { font:600 1rem/1.5rem var(--font); font-variant-numeric:tabular-nums; }
+.tbl td .why, .rc .why { display:block; margin-top:.15rem; font:400 .8125rem/1.125rem var(--font); color:var(--textSecondary); }
+.tbl td.two { padding-top:.5rem; padding-bottom:.5rem; }
+.tbl td .plain { font-weight:600; color:var(--textPrimary); }
+.rc .plain { font-weight:600; font-size:1.0625rem; color:var(--textPrimary); }
 /* ===== End of the copy ===== */
 
 /* ---------- Page layouts of ekranlar.md (tasarim-dili.md § 4.1, § 7.3, § 7.15, § 7.16) ---------- */
@@ -564,6 +646,11 @@ main.pagebody { max-width:70rem; margin-inline:auto; width:100%; align-content:s
 </style>
 
 <style id="page-css">
+/* ---------- İP-32 page layouts: landing inside the window, legal page, admin tiles ---------- */
+.landing + .sitefoot { margin-top:3rem; }
+.ltext h5, .ltext h6, .lsec h5, .lsec h6, .lclose h5, .hero h4 { font-weight:700; }
+.tiles + .alert, .alert + .tiles { margin-top:0; }
+
 /* ---------- İP-31 page layouts: account pages (ST-1, ST-2, ST-3), SUS (SU-1), password pages ---------- */
 .stcard { padding:1rem 1.25rem; display:grid; gap:.5rem; min-width:0; }
 .stcard h5, .stsec > h5 { margin:0; font:700 1.125rem/1.625rem var(--font); }
@@ -656,7 +743,7 @@ body.pg-tap .pg-screen [data-git^="sonra"], body.pg-tap .pg-screen [data-git="no
 <div class="pg-doc">
   <div class="pg-intro">
     <h1>FizyoPlan — Sayfalar</h1>
-    <p class="pg-lead">İP-02 çekirdek sayfalar · İP-03 panel kalıpları (Egzersizler listesi, Egzersiz ayrıntısı, Egzersiz formu; panel ana anı aynı gün, uzman Dr. Fzt. Elif Kara) · İP-22 Planım, Plan askıda / yeniden değerlendirme, İlerleme ve kilitli egzersiz (Bugün ve Egzersiz detayı) · İP-14 uzman paneli: Planlar, Plan inceleme, Klinik kurallar, Klinik kural ayrıntısı, Klinik kural formu ve egzersiz formunda sürüm çakışması · İP-31 şifre sayfaları (Şifremi unuttum, Şifre sıfırla, Yeni şifre), Profil, Ayarlar, Verilerim ve hesap silme, Kullanılabilirlik anketi (SUS) ve Bugün'de SUS teklifi. Metinlerin ve kuralların tek kaynağı <code>design/ekranlar.md</code>; bu sayfa onun tıklanabilir örneğidir ve çelişirse <code>.md</code> kazanır. Renk, yazı ve bileşenler <code>tasarim-dili.md</code>'den. Ana an: 7 Nisan 2027 Çarşamba, 09:30 (planın 17. günü). Her çerçeve seçilen genişlikte bir tarayıcı penceresidir; içi kayar. Bir sayfanın adına ya da içindeki bir öğeye tıklayınca Tek sayfa görünümünde açılır.</p>
+    <p class="pg-lead">İP-02 çekirdek sayfalar · İP-03 panel kalıpları (Egzersizler listesi, Egzersiz ayrıntısı, Egzersiz formu; panel ana anı aynı gün, uzman Dr. Fzt. Elif Kara) · İP-22 Planım, Plan askıda / yeniden değerlendirme, İlerleme ve kilitli egzersiz (Bugün ve Egzersiz detayı) · İP-14 uzman paneli: Planlar, Plan inceleme, Klinik kurallar, Klinik kural ayrıntısı, Klinik kural formu ve egzersiz formunda sürüm çakışması · İP-31 şifre sayfaları (Şifremi unuttum, Şifre sıfırla, Yeni şifre), Profil, Ayarlar, Verilerim ve hesap silme, Kullanılabilirlik anketi (SUS) ve Bugün'de SUS teklifi · İP-32 Tanıtım, Yasal metinler ve yönetim sayfaları: Genel bakış, Kullanıcılar, Uzman hesabı, Giriş kayıtları, İstatistik (yönetici Kerem Aydın, aynı gün 09:50). Metinlerin ve kuralların tek kaynağı <code>design/ekranlar.md</code>; bu sayfa onun tıklanabilir örneğidir ve çelişirse <code>.md</code> kazanır. Renk, yazı ve bileşenler <code>tasarim-dili.md</code>'den. Ana an: 7 Nisan 2027 Çarşamba, 09:30 (planın 17. günü). Her çerçeve seçilen genişlikte bir tarayıcı penceresidir; içi kayar. Bir sayfanın adına ya da içindeki bir öğeye tıklayınca Tek sayfa görünümünde açılır.</p>
     <p class="pg-legend">Tıklanabilirler: mavi kesikli çizgi bir sayfaya gider; gri kesikli çizgi henüz tasarlanmamış bir sayfaya ya da bir açıklamaya gider. Dar pencerede "Menü" düğmesi paneli açar.</p>
   </div>
   <div id="pgGroups"></div>
@@ -669,11 +756,7 @@ body.pg-tap .pg-screen [data-git^="sonra"], body.pg-tap .pg-screen [data-git="no
 const ic = n => `<span class="mi" aria-hidden="true">${n}</span>`;
 // data-git: a frame code, "geri", "sonra:İP-xx (KOD Ad)" for a later page, "not" with an explanation.
 const git = (to, note) => to ? ` data-git="${to}"${note ? ` data-not="${note}"` : ""}` : "";
-const LATER = {
-  land: "sonra:İP-37 (LA-1 Tanıtım)",
-  ad1: "sonra:İP-32 (AD-1 Genel bakış)",
-  ad2: "sonra:İP-32 (AD-2 Kullanıcılar)", ad4: "sonra:İP-32 (AD-4 Giriş kayıtları)", ad5: "sonra:İP-32 (AD-5 İstatistik)",
-};
+const LATER = { land: "LA-1a", ad1: "AD-1a", ad2: "AD-2a", ad4: "AD-4a", ad5: "AD-5a" };   // designed in İP-32
 // § 7.5 button; § 7.6 badge; § 7.7 alert
 const btn = (cls, text, icon, to, note) => `<button class="btn ${cls}" type="button"${git(to, note)}>${icon ? ic(icon) : ""}${text}</button>`;
 const badge = (t, i, x) => `<span class="badge ${t}">${ic(i)}${x}</span>`;
@@ -1187,7 +1270,7 @@ const ST3 = (o = {}) => user({ cur: "Profil", over: o.over, body: `<div class="n
 const DEL = (o = {}) => dialog("Hesabınız kalıcı olarak silinsin mi?", `<p style="margin:0">Bu işlem geri alınamaz. Hesabınız, sağlık anketleriniz, planlarınız, işaretleriniz, notlarınız ve kullanılabilirlik anketi cevabınız silinir.</p>
   ${field("Şifreniz", pass(o.busy ? "••••••••••" : "", !!o.bad), { help: "Onaylamak için şifrenizi yazın.", err: o.bad })}`,
   o.busy ? `<button class="btn outline" type="button" disabled>Vazgeç</button><button class="btn danger" type="button" aria-disabled="true"><span class="spinner" aria-hidden="true"></span>Siliniyor…</button>`
-    : `${btn("outline", "Vazgeç", "", "geri")}${btn("danger", "Hesabımı kalıcı olarak sil", "delete", o.bad ? "AU-2e" : "ST-3c")}`);
+    : `${btn("outline", "Vazgeç", "", "geri")}${btn("danger", "Hesabımı kalıcı olarak sil", "delete", o.bad ? "LA-1c" : "ST-3c")}`);
 
 // § 7.35 SUS items (SUS-TR, Demirkol & Şeneler 2018, Table A2; word for word)
 const SUS_Q = ["Bu sistemi sıklıkla kullanmak isteyeceğimi düşünüyorum.", "Bu sistemi gereksiz bir şekilde karmaşık buldum.", "Bu sistemin kullanımının kolay olduğunu düşündüm.",
@@ -1207,6 +1290,183 @@ const SU1 = (vals, o = {}) => user({ body: `<div class="narrowpage">${head("Kull
 const SUS_A = [4, 2, 4, 1, 4, 2, 5, 2, 4, 2];
 const TD1A = (o = {}) => TD_NOW(exCard("kopru", "3 × 12 tekrar", "next", "EX-1a") + exCard("cene", "2 × 30 sn", "wait", "EX-1b") + exCard("yana", "2 × 20 sn", "wait", "not", OTHER) + exCard("kedi", "2 × 10 tekrar", "done", "", "Ağrı 2 · Zorluk 3"),
   MISSED, week(W3(day(7, "Çar", "now", "1/4"), day(8, "Per", ""), day(9, "Cum", "rest")), 8, 20), "3. hafta, 3. gün · 4 egzersizden 1'i yapıldı", "", o);
+
+// ---------- İP-32: LA-1 landing (§ 7.36), AU-6 legal texts (§ 7.37), admin pages AD-1…AD-5 (§ 7.38-7.40) ----------
+// data-start on a .pg-scroll: "end" or an anchor name; the engine scrolls the window there when the frame opens.
+const GIRIS_BTN = `<button class="btn outline" type="button" style="margin-left:auto"${git("AU-2a")}>Giriş yap</button>`;
+const pubShell = (main, o = {}) => `<div class="pg-scroll"${o.at ? ` data-start="${o.at}"` : ""}><header class="topbar"><a class="wordmark" href="#"${git("LA-1a")}>FizyoPlan</a>${GIRIS_BTN}</header>${NOTICE}${main}</div>`;
+const FOOT = `<footer class="sitefoot"><div class="in"><p>FizyoPlan, TÜBİTAK 2209-A Üniversite Öğrencileri Araştırma Projeleri kapsamında hazırlanan bir öğrenci projesidir.</p>
+  <nav aria-label="Yasal metinler"><ul><li><a href="#"${git("AU-6a")}>Aydınlatma metni</a></li><li><a href="#"${git("AU-6a")}>Açık rıza metni</a></li><li><a href="#"${git("AU-6b")}>Gizlilik politikası</a></li></ul></nav></div></footer>`;
+const LA_STEPS = [["Anketi doldurun", "Boyunuz, kilonuz, hareket düzeyiniz, ağrı bölgeleriniz ve sağlık durumunuz. Birkaç dakika sürer."],
+  ["Planınızı alın", "Riskli bir durum yoksa uzman onaylı egzersizlerden 4 haftalık bir plan hazırlanır. Planı görüp onaylarsanız başlar."],
+  ["Her gün uygulayın", "Kısa videolara bakarak egzersizleri yapın; ağrınızı ve zorluğu işaretleyin. İlerlemenizi haftalık görürsünüz."]];
+const LA_SAFE = [["verified", "Uzman onaylı egzersizler", "Plana yalnız fizyoterapistin onayladığı egzersizler girer; her öneri klinik kurallarla kontrol edilir."],
+  ["health_and_safety", "Önce risk değerlendirmesi", "Cevaplarınızda riskli bir durum varsa plan yerine bir uzmana başvurmanızı söyleriz."],
+  ["pause_circle", "Ağrı artarsa plan durur", "Bildirdiğiniz ağrı ya da zorluk sınırı geçerse plan kendiliğinden durur ve yeniden değerlendirilir."],
+  ["lock", "Verileriniz bizde", "Sağlık bilgileriniz yalnız bizim sunucumuzda saklanır. Yapay zekâ hizmetine adınız, e-postanız ve doğum tarihiniz gönderilmez."]];
+const LA1 = (o = {}) => pubShell(`<main class="landing">${o.box || ""}
+  <section class="hero" aria-labelledby="la-h"><div><h4 class="h1" id="la-h">Ağrınıza göre, güvenli egzersiz planı</h4>
+    <p class="lead">Bel, boyun, omuz ya da diz ağrınız için sağlık anketinizi doldurun. FizyoPlan önce riskinizi değerlendirir, sonra uzman onaylı egzersizlerden size 4 haftalık bir plan hazırlar.</p>
+    <p class="facts">Ücretsiz · Reklam yok · 18 yaş ve üstü</p>
+    <div class="acts">${btn("primary", "Kayıt ol", "", "AU-1a")}${btn("outline", "Giriş yap", "", "AU-2a")}</div></div>
+    <div class="card preview" aria-hidden="true"><span class="cap">Bugün</span><p class="pt">3. hafta, 3. gün</p><div class="pex"><span>Köprü kurma</span><b>3 × 12 tekrar</b></div>
+      <div class="progress"><i style="width:40%"></i></div><div class="pw"><span>Bu hafta</span><span class="num">%40</span></div></div></section>
+  <section class="lsec" aria-labelledby="la-s"><h5 class="h2" id="la-s">Nasıl çalışır?</h5><ol class="lsteps">${LA_STEPS.map(([t, d], i) => `<li class="card"><span class="dot">${i + 1}</span><h6 class="h3">${t}</h6><p>${d}</p></li>`).join("")}</ol></section>
+  <section class="lsec" aria-labelledby="la-g"><h5 class="h2" id="la-g">Güvenliğiniz için</h5><ul class="lsafe">${LA_SAFE.map(([i, t, d]) => `<li><span class="ic">${ic(i)}</span><h6 class="h3">${t}</h6><p>${d}</p></li>`).join("")}</ul></section>
+  ${alert("info", "info", "FizyoPlan tanı koymaz, muayenenin yerini almaz.", "Ağrınız şiddetliyse, yeni başladıysa ya da bir düşme veya kazadan sonra olduysa önce bir sağlık kuruluşuna başvurun.")}
+  <section class="card lclose" aria-labelledby="la-c"><h5 class="h2" id="la-c">Planınızı oluşturmaya başlayın</h5><p>Kayıt ücretsizdir; hesabınızı ve bütün verilerinizi istediğiniz zaman silebilirsiniz.</p>${btn("primary", "Kayıt ol", "", "AU-1a")}</section>
+  </main>${FOOT}`, o);
+
+// AU-6 texts (ekranlar.md § 33.1)
+const lsec = (id, title, inner) => `<section aria-labelledby="lg-${id}" data-anchor="${id}"><h5 class="h2" id="lg-${id}">${title}</h5><p class="upd">Son güncelleme: 1 Mart 2027 · Taslak</p>${inner}</section>`;
+const lh = (t, p) => `<h6 class="h3">${t}</h6>${p}`;
+const LEGAL_TEXT = lsec("aydinlatma", "Aydınlatma metni",
+  lh("Veri sorumlusu", "<p>(Yayından önce yazılacak.)</p>")
+  + lh("Hangi verileri işliyoruz?", "<ul><li>Kimlik ve iletişim: ad, soyad, doğum tarihi, e-posta.</li><li>Sağlık bilgileri: boy, kilo, aktivite düzeyi, ağrı bölgeleri, kronik rahatsızlıklar, belirtiler, ameliyat ve travma cevapları; egzersizlerden sonra bildirdiğiniz ağrı, zorluk ve notlar.</li><li>Kullanım kayıtları: giriş ve çıkış zamanı, IP adresi.</li></ul>")
+  + lh("Neden işliyoruz?", "<p>Size egzersiz planı hazırlamak, planınızı izlemek, hesabınızın güvenliğini sağlamak ve kimliğiniz gizlenerek projenin bilimsel değerlendirmesini yapmak için.</p>")
+  + lh("Hukuki sebep", "<p>Sağlık bilgileriniz açık rızanıza dayanarak (KVKK m. 6), diğer veriler hizmeti sunmak için gerekli olduğundan (KVKK m. 5) işlenir.</p>")
+  + lh("Kimlere aktarılıyor?", "<p>Plan hazırlanırken yapay zekâ hizmet sağlayıcısına yalnız yaşınız, boyunuz, kilonuz, aktivite düzeyiniz, ağrı bölgeleriniz ve kronik rahatsızlıklarınız gönderilir; kimliğiniz gönderilmez. Uzmanlar planları adınızı görmeden, bir kullanıcı koduyla inceler.</p>")
+  + lh("Haklarınız", "<p>KVKK'nın 11. maddesine göre verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini ya da silinmesini isteme ve diğer haklara sahipsiniz. Bütün verilerinizi Profil › Verilerim sayfasında görebilir, hesabınızı orada silebilirsiniz.</p>"))
+  + lsec("acik-riza", "Açık rıza metni", "<p>Aydınlatma metnini okudum. Sağlık bilgilerimin (anket cevaplarım, bildirdiğim ağrı ve zorluk değerleri, notlarım) bana egzersiz planı hazırlanması ve planımın izlenmesi için işlenmesine, plan hazırlanırken kimliğim gönderilmeden yapay zekâ hizmet sağlayıcısına aktarılmasına açık rıza veriyorum.</p><p>Rızanızı hesabınızı silerek istediğiniz zaman geri alabilirsiniz; bu durumda bütün verileriniz silinir.</p>")
+  + lsec("gizlilik", "Gizlilik politikası",
+  lh("Verileriniz nerede saklanır?", "<p>Yalnız bizim sunucumuzda, şifreli bağlantıyla (HTTPS). Şifreniz açık metin olarak saklanmaz.</p>")
+  + lh("Yapay zekâ hizmeti", "<p>Hizmet sağlayıcı: (seçildikten sonra yazılacak). Gönderilenler: yaş, boy, kilo, aktivite düzeyi, ağrı bölgeleri, kronik rahatsızlıklar. Gönderilmeyenler: ad, soyad, e-posta, doğum tarihi. Sağlayıcının verileri ne kadar sakladığı: (seçildikten sonra yazılacak).</p>")
+  + lh("Toplamadıklarımız", "<ul><li>Telefon numarası, kimlik numarası, adres.</li><li>Kamera görüntüsü ve konum.</li><li>Reklam ya da başka şirketlerin takip araçları.</li></ul>")
+  + lh("Ne kadar saklanır?", "<p>Hesabınız durduğu sürece. Hesabınızı silerseniz verileriniz hemen silinir; yedeklerden bir sonraki yedekleme döngüsünde çıkar. Giriş kayıtları 1 yıl saklanır; silinen hesabın kayıtlarında adınız yerine “silinmiş kullanıcı” yazar.</p>")
+  + lh("E-postalar", "<p>Yalnız hoş geldiniz e-postası ve şifre sıfırlama kodu gönderilir; e-postalarda sağlık bilgisi yoktur.</p>")
+  + lh("İletişim", "<p>(Yayından önce yazılacak.)</p>"));
+const TOC = [["Aydınlatma metni", "aydinlatma"], ["Açık rıza metni", "acik-riza"], ["Gizlilik politikası", "gizlilik"]];
+const LEGAL = cur => `${head("Yasal metinler", "", "FizyoPlan'ın kişisel verilerinizi nasıl işlediği.")}
+  ${alert("warning", "warning", "Bu metinler taslaktır.", "Son hâlleri yayından önce danışmanımızla birlikte yazılacak; boş bırakılan yerler o zaman dolacak.")}
+  <div class="legal"><nav class="card toc" aria-label="Bu sayfada"><span class="tt">Bu sayfada</span><ul>${TOC.map(([t, a]) => `<li><a href="#"${a === cur ? ' aria-current="true"' : ""}${a === "gizlilik" && cur !== a ? git("AU-6b") : git("not", `Sayfa ${t} başlığına kayar; adres #${a} olur ve bu bağlantı seçili görünür.`)}>${t}</a></li>`).join("")}</ul></nav>
+  <div class="ltext">${LEGAL_TEXT}</div></div>`;
+
+// Admin pages
+const ADMIN = (cur, body, o = {}) => panel({ admin: 1, cur, body, over: o.over, toast: o.toast });
+const tile = (label, val, text, link, none) => `<section class="card stat"><h5 class="sl">${label}</h5><span class="sv${none ? " none" : ""}">${val}</span>${text ? `<p>${text}</p>` : ""}${link || ""}</section>`;
+const tgo = (t, to, note) => `<a class="go" href="#"${git(to, note)}>${t}${ic("chevron_right")}</a>`;
+const SKEL_TILES = n => `<div class="tiles" aria-busy="true" aria-label="Yükleniyor">${Array.from({ length: n }, () => `<div class="card stat">${sk(1.25, 55)}${sk(2.125, 30)}${sk(1, 85)}</div>`).join("")}</div>`;
+const gPager = (info, last) => `<div class="pager" aria-live="polite"><span class="info num">${info}</span>${last > 1 ? `<span class="wide"><button class="pg" type="button" aria-label="Önceki sayfa" disabled>${ic("chevron_left")}</button>
+  ${pgBtn(1, 1)}${pgBtn(2)}${last > 2 ? pgBtn(3) : ""}${last > 4 ? `<span>…</span>${pgBtn(last)}` : last === 4 ? pgBtn(4) : ""}<button class="pg" type="button" aria-label="Sonraki sayfa"${git("not", "2. sayfayı açar.")}>${ic("chevron_right")}</button></span>
+  <span class="narrow"><button class="btn outline sm" type="button" disabled>Önceki</button><span class="num">Sayfa 1 / ${last}</span>${btn("outline sm", "Sonraki", "", "not", "2. sayfayı açar.")}</span>` : ""}</div>`;
+const SKEL_ROWS = `<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.5, 100)}${[1, 2, 3, 4, 5, 6].map(() => sk(3, 100)).join("")}</div>`;
+const noHits = (what, to) => empty("search_off", `Bu filtrelere uyan ${what} yok.`, what === "kayıt" ? "Aramayı, tarihi ya da filtreleri değiştirip tekrar deneyin." : "Aramayı ya da filtreleri değiştirip tekrar deneyin.", btn("outline", "Filtreleri temizle", "", to));
+
+// AD-1 Overview
+const AD1 = inner => ADMIN("Genel bakış", `${dhead("Genel bakış", "", "Bugün, 7 Nisan 2027 Çarşamba")}${inner}`);
+const AD1_TILES = `<div class="tiles">${tile("Kullanıcılar", "44", "Kullanıcı hesabı; 3 uzman ve 1 yönetici ayrıca sayılır.", tgo("Kullanıcıları gör", "AD-2a"))}
+  ${tile("Aktif planlar", "18", "1 plan askıda, 2 plan onay bekliyor.", tgo("Planları gör", "not", "Planlar sayfası Durum: Aktif süzgeciyle açılır (Planlar sayfasının kalıbı)."))}
+  ${tile("Bugün oluşturulan planlar", "1", "Son plan 09:12'de oluşturuldu.", tgo("Planları gör", "XP-1a"))}
+  ${tile("Onaylı egzersizler", "125", "3 egzersiz uzman onayı bekliyor.", tgo("Onay bekleyenleri gör", "XP-3b"))}</div>`;
+const AD1_ZERO = `<div class="tiles">${tile("Kullanıcılar", "0", "Henüz kullanıcı yok; kayıtlar tanıtım sayfasından gelir.")}${tile("Aktif planlar", "0", "Henüz plan yok.")}
+  ${tile("Bugün oluşturulan planlar", "0", "Bugün plan oluşturulmadı.")}${tile("Onaylı egzersizler", "0", "Henüz onaylı egzersiz yok; uzmanlar ekleyip onayladıkça artar.", tgo("Egzersizlere git", "XP-3d"))}</div>`;
+
+// AD-2 Users: [name, email, role, signed up, last sign-in, account ("" open | off | first), frame]
+const UROWS = [["Mehmet Arslan", "mehmet.arslan", "7 Nisan 2027", "7 Nisan 2027, 09:10"], ["Zeynep Çelik", "zeynep.celik", "6 Nisan 2027", "6 Nisan 2027, 21:40"],
+  ["Hasan Öztürk", "hasan.ozturk", "5 Nisan 2027", "7 Nisan 2027, 08:41"], ["Esra Şahin", "esra.sahin", "4 Nisan 2027", "4 Nisan 2027, 19:02"],
+  ["Murat Kaya", "murat.kaya", "3 Nisan 2027", "6 Nisan 2027, 20:30"], ["Fatma Demir", "fatma.demir", "2 Nisan 2027", "2 Nisan 2027, 18:45"],
+  ["Ali Yıldız", "ali.yildiz", "1 Nisan 2027", "6 Nisan 2027, 07:55"], ["Gül Aksoy", "gul.aksoy", "31 Mart 2027", "5 Nisan 2027, 12:10"],
+  ["Emre Polat", "emre.polat", "30 Mart 2027", "1 Nisan 2027, 22:05"], ["Merve Aydemir", "merve.aydemir", "29 Mart 2027", "7 Nisan 2027, 07:30"],
+  ["Hakan Erdoğan", "hakan.erdogan", "28 Mart 2027", "6 Nisan 2027, 18:20"], ["Seda Kurt", "seda.kurt", "27 Mart 2027", "27 Mart 2027, 15:00"],
+  ["Burcu Özkan", "burcu.ozkan", "26 Mart 2027", "3 Nisan 2027, 20:15"], ["Okan Yalçın", "okan.yalcin", "25 Mart 2027", "5 Nisan 2027, 09:40"],
+  ["Derya Güneş", "derya.gunes", "24 Mart 2027", "24 Mart 2027, 11:30"], ["Cem Aslan", "cem.aslan", "23 Mart 2027", "4 Nisan 2027, 19:50"],
+  ["Ayşe Yılmaz", "ayse.yilmaz", "22 Mart 2027", "7 Nisan 2027, 09:28"], ["Nur Ateş", "nur.ates", "20 Mart 2027", "2 Nisan 2027, 08:00"],
+  ["Kemal Doğan", "kemal.dogan", "18 Mart 2027", "6 Nisan 2027, 17:45"], ["Pınar Avcı", "pinar.avci", "17 Mart 2027", "17 Mart 2027, 20:10"]]
+  .map(([n, m, k, s]) => [n, m + "@ornek.com", "Kullanıcı", k, s, "", ""]);
+const XROWS_U = [["Fzt. Deniz Uçar", "deniz.ucar@ornek.com", "Uzman", "15 Mart 2027", "6 Nisan 2027, 18:05", "", "AD-3d"],
+  ["Fzt. Burak Tekin", "burak.tekin@ornek.com", "Uzman", "1 Mart 2027", "31 Mart 2027, 16:20", "off", "AD-3f"],
+  ["Dr. Fzt. Elif Kara", "elif.kara@ornek.com", "Uzman", "1 Şubat 2027", "7 Nisan 2027, 09:05", "", "not"]];
+const B_OFF = badge("t-neutral", "person_off", "Pasif"), B_FIRST = badge("t-warning", "mail", "İlk giriş bekleniyor");
+const uName = r => r[6] ? `<a href="#"${r[6] === "not" ? git("not", "Bu uzmanın ayrıntı sayfasını açar (Deniz Uçar örneğindeki kalıp).") : git(r[6])}>${r[0]}</a>` : `<span class="plain">${r[0]}</span>`;
+const uAcc = a => a === "off" ? B_OFF : a === "first" ? B_FIRST : `<span class="muted">Açık</span>`;
+const uTable = rows => `<table class="tbl"><caption class="pg-sr">Hesaplar, kayıt tarihine göre yeniden eskiye</caption><thead><tr>
+  <th scope="col"><button type="button"${git("not", "Basınca ada göre A → Z sıralanır.")}>Ad soyad</button></th><th scope="col">Rol</th>
+  <th scope="col" aria-sort="descending"><button type="button"${git("not", "Yeniden basınca eskiden yeniye sıralanır.")}>Kayıt${ic("arrow_downward")}</button></th>
+  <th scope="col"><button type="button"${git("not", "Basınca son girişe göre sıralanır.")}>Son giriş</button></th><th scope="col">Hesap</th></tr></thead>
+  <tbody>${rows.map(r => `<tr><td class="two">${uName(r)}<span class="why">${r[1]}</span></td><td>${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td>${uAcc(r[5])}</td></tr>`).join("")}</tbody></table>
+  <div class="cardlist">${rows.map(r => `<div class="card rc">${uName(r)}<span class="meta">${r[2]} · ${r[1]}</span><span class="meta">Kayıt ${r[3]} · Son giriş ${r[4]}</span>${r[5] ? `<span>${uAcc(r[5])}</span>` : ""}</div>`).join("")}</div>`;
+const uFilters = (o = {}) => `<div class="filters"><div class="input"${git("not", "Yazdıkça (0,3 sn sonra) ad, soyad ve e-postada aranır.")}>${ic("search")}${o.q ? `<span>${o.q}</span>` : `<span class="ph">Ad ya da e-posta ara</span>`}</div>
+  <div class="input sel" style="min-width:10rem"${git("not", "Açılır liste: Tümü, Açık, Pasif.")}><span>Hesap: Tümü</span>${ic("expand_more")}</div>
+  <div class="chips" role="group" aria-label="Rol">${chip("Tümü", !o.exp, o.exp ? "AD-2a" : "")}${chip("Kullanıcı · 44", 0, "not", "Yalnız kullanıcı hesapları kalır.")}${chip("Uzman · 3", o.exp, o.exp ? "" : "AD-2b")}${chip("Yönetici · 1", 0, "not", "Yalnız yönetici hesabı kalır.")}</div>
+  ${o.clear ? btn("text", "Filtreleri temizle", "", "AD-2a") : ""}</div>`;
+const AD2 = (inner, o = {}) => ADMIN("Kullanıcılar", `${dhead("Kullanıcılar", "", "48 hesap · 44 kullanıcı, 3 uzman, 1 yönetici", btn("primary", "Yeni uzman hesabı", "person_add", "AD-3a"))}${uFilters(o)}${inner}`);
+
+// AD-3 Expert account: form (§ 7.28) and detail (§ 7.27, one column)
+const BACK_U = `<a class="btn text backlink" href="#"${git("AD-2a")}>${ic("chevron_left")}Kullanıcılar</a>`;
+const AD3F = (o = {}) => ADMIN("Kullanıcılar", `<a class="btn text backlink" href="#"${git(o.err ? "not" : "AD-2a", o.err ? "Form değiştiği için Değişiklikler kaydedilmedi penceresi açılır (Kaydetmeden çık penceresindeki kalıp)." : "")}>${ic("chevron_left")}Kullanıcılar</a>
+  ${head("Yeni uzman hesabı")}<div class="fpage">${alert("info", "info", "Uzmana geçici şifre e-postayla gider.", "Uzman ilk girişte kendi şifresini belirler. Uzman hesabı silinmez; gerekirse kapatılır.")}
+  ${o.err ? errSummary(2, ["Soyad", "E-posta"]) : ""}
+  ${fsec("Uzman bilgileri", `${field("Unvan", input(o.err ? "Fzt." : ""), { opt: 1, help: "Örnek: Fzt., Dr. Fzt." })}${field("Ad", input(o.err ? "Selin" : ""))}
+    ${field("Soyad", input("", { bad: o.err }), { err: o.err && "Soyadı yazın." })}
+    ${field("E-posta", input(o.err ? "deniz.ucar@ornek.com" : "", { bad: o.err }), { help: "Geçici şifre bu adrese gönderilir. Sonradan değiştirilemez.", err: o.err && "Bu e-postayla bir hesap var. Başka bir e-posta yazın." })}`)}
+  <div class="acts">${btn("text", "Vazgeç", "", o.err ? "not" : "AD-2a", o.err ? "Form değiştiği için Değişiklikler kaydedilmedi penceresi açılır." : "")}${btn("primary", "Hesabı oluştur", "", o.err ? "not" : "AD-3c", o.err ? "Hatalar düzeltilince hesap açılır (Hesap oluşturuldu sayfası)." : "")}</div></div>`);
+const EXPERTS = {
+  selin: { name: "Fzt. Selin Koç", mail: "selin.koc@ornek.com", rows: [["Unvan", "Fzt."], ["Ad soyad", "Selin Koç"], ["E-posta", "selin.koc@ornek.com"], ["Rol", "Uzman"], ["Hesabı açan", "Kerem Aydın · 7 Nisan 2027, 09:52"], ["Son giriş", "Henüz giriş yapmadı"], ["Şifre", "Geçici şifre; ilk girişte değişecek"]] },
+  deniz: { name: "Fzt. Deniz Uçar", mail: "deniz.ucar@ornek.com", rows: [["Unvan", "Fzt."], ["Ad soyad", "Deniz Uçar"], ["E-posta", "deniz.ucar@ornek.com"], ["Rol", "Uzman"], ["Hesabı açan", "Kerem Aydın · 15 Mart 2027, 10:05"], ["Son giriş", "6 Nisan 2027, 18:05"], ["Şifre", "Uzmanın kendi şifresi"]] },
+  burak: { name: "Fzt. Burak Tekin", mail: "burak.tekin@ornek.com", rows: [["Unvan", "Fzt."], ["Ad soyad", "Burak Tekin"], ["E-posta", "burak.tekin@ornek.com"], ["Rol", "Uzman"], ["Hesabı açan", "Kerem Aydın · 1 Mart 2027, 14:00"], ["Hesabı kapatan", "Kerem Aydın · 2 Nisan 2027, 10:15"], ["Son giriş", "31 Mart 2027, 16:20"], ["Şifre", "Uzmanın kendi şifresi"]] },
+};
+const CLOSE_BTN = to => btn("outline", "Hesabı kapat", "", to || "not", to ? "" : "Hesabı kapat penceresi açılır (Deniz Uçar örneğindeki kalıp).");
+const AD3D = (x, o = {}) => ADMIN("Kullanıcılar", `${BACK_U}<div class="narrowpage" style="margin-inline:0">${dhead(x.name, o.bdg, "Uzman · " + x.mail, o.acts)}${o.box || ""}
+  ${info("Hesap bilgileri", x.rows)}<a class="btn text backlink" href="#"${git(o.logs || "not", o.logs ? "" : "Giriş kayıtları bu hesapla ve Son 1 yıl süzülmüş açılır (Deniz Uçar örneğindeki kalıp).")}>${ic("history")}Giriş kayıtlarını gör</a></div>`, o);
+const FIRST_BOX = alert("info", "info", "Geçici şifre selin.koc@ornek.com adresine gönderildi.", "E-posta gelmediyse uzman, giriş sayfasındaki “Şifremi unuttum” bağlantısıyla kendi şifresini belirleyebilir.");
+const OFF_BOX = alert("info", "info", "Bu hesap kapalı.", "Kerem Aydın 2 Nisan 2027'de kapattı. Uzman giriş yapamaz; onayları ve kararları adıyla duruyor.");
+const CLOSE_DLG = dialog("Deniz Uçar'ın hesabını kapatmak istiyor musunuz?", `<p style="margin:0">Uzman hemen çıkış yapar ve giriş yapamaz. Verdiği onaylar ve plan kararları adıyla kalır. Hesabı istediğiniz zaman yeniden açabilirsiniz.</p>`,
+  `${btn("text", "Vazgeç", "", "geri")}${btn("primary", "Hesabı kapat", "", "not", "Hesap kapanır, bildirim: Hesap kapatıldı. Sayfa kapalı hesap hâline döner (Burak Tekin örneğindeki kalıp).")}`);
+
+// AD-4 Sign-in logs: [time, user, role, event, ok, reason, ip]
+const LROWS = [["7 Nisan 2027, 09:52", "Fzt. Selin Koç", "Uzman", "Uzman hesabı açıldı (Kerem Aydın)", 1, "", "85.105.12.40"],
+  ["7 Nisan 2027, 09:28", "Ayşe Yılmaz", "", "Giriş", 1, "", "78.180.44.21"], ["7 Nisan 2027, 09:20", "Kerem Aydın", "Yönetici", "Giriş", 1, "", "85.105.12.40"],
+  ["7 Nisan 2027, 09:14", "", "", "Giriş", 0, "Hesap yok", "176.88.3.9"], ["7 Nisan 2027, 09:10", "Mehmet Arslan", "", "Giriş", 1, "", "88.230.17.5"],
+  ["7 Nisan 2027, 09:05", "Dr. Fzt. Elif Kara", "Uzman", "Giriş", 1, "", "193.140.28.7"], ["7 Nisan 2027, 08:41", "Hasan Öztürk", "", "Şifre sıfırlandı", 1, "", "31.142.90.18"],
+  ["7 Nisan 2027, 08:37", "Hasan Öztürk", "", "Şifre sıfırlama kodu istendi", 1, "", "31.142.90.18"], ["7 Nisan 2027, 08:15", "Hasan Öztürk", "", "Giriş", 0, "Şifre yanlış", "31.142.90.18"],
+  ["7 Nisan 2027, 07:30", "Merve Aydemir", "", "Giriş", 1, "", "95.70.130.2"], ["6 Nisan 2027, 22:10", "Zeynep Çelik", "", "Çıkış", 1, "", "78.165.9.33"],
+  ["6 Nisan 2027, 21:40", "Zeynep Çelik", "", "Giriş", 1, "", "78.165.9.33"], ["6 Nisan 2027, 20:30", "Murat Kaya", "", "Giriş", 1, "", "46.1.220.71"],
+  ["6 Nisan 2027, 18:20", "Hakan Erdoğan", "", "Giriş", 1, "", "159.146.5.60"], ["6 Nisan 2027, 18:05", "Fzt. Deniz Uçar", "Uzman", "Giriş", 1, "", "193.140.28.9"],
+  ["6 Nisan 2027, 18:03", "Fzt. Deniz Uçar", "Uzman", "Giriş", 0, "Şifre yanlış", "193.140.28.9"], ["6 Nisan 2027, 17:45", "Kemal Doğan", "", "Giriş", 1, "", "81.214.66.3"],
+  ["6 Nisan 2027, 16:02", "", "", "Giriş", 0, "Çok deneme", "176.88.3.9"], ["6 Nisan 2027, 16:01", "", "", "Giriş", 0, "Hesap yok", "176.88.3.9"],
+  ["6 Nisan 2027, 07:55", "Ali Yıldız", "", "Giriş", 1, "", "88.241.10.4"]];
+const DENIZ = ["6 Nisan 2027, 18:05|Giriş|1|", "6 Nisan 2027, 18:03|Giriş|0|Şifre yanlış", "2 Nisan 2027, 09:12|Giriş|1|", "30 Mart 2027, 17:30|Çıkış|1|", "30 Mart 2027, 14:40|Giriş|1|",
+  "22 Mart 2027, 10:01|Giriş|1|", "15 Mart 2027, 11:22|Yeni şifre belirlendi (ilk giriş)|1|", "15 Mart 2027, 11:20|Giriş|1|", "15 Mart 2027, 10:05|Uzman hesabı açıldı (Kerem Aydın)|1|"]
+  .map(s => { const [t, e, ok, r] = s.split("|"); return [t, "Fzt. Deniz Uçar", "Uzman", e, +ok, r, e.startsWith("Uzman") ? "85.105.12.40" : "193.140.28.9"]; });
+const B_OK = badge("t-success", "check_circle", "Başarılı"), B_FAIL = badge("t-danger", "error", "Başarısız");
+const lUser = r => r[1] ? `<span class="plain">${r[1]}</span>${r[2] ? `<span class="why">${r[2]}</span>` : ""}` : `<span class="muted">Bilinmeyen hesap</span>`;
+const lRes = r => (r[4] ? B_OK : B_FAIL) + (r[5] ? `<span class="why">${r[5]}</span>` : "");
+const lTable = rows => `<table class="tbl"><caption class="pg-sr">Giriş kayıtları, yeniden eskiye</caption><thead><tr>
+  <th scope="col" aria-sort="descending"><button type="button"${git("not", "Yeniden basınca eskiden yeniye sıralanır.")}>Zaman${ic("arrow_downward")}</button></th><th scope="col">Kullanıcı</th><th scope="col">Olay</th><th scope="col">Sonuç</th><th scope="col">IP adresi</th></tr></thead>
+  <tbody>${rows.map(r => `<tr><td class="num">${r[0]}</td><td class="two">${lUser(r)}</td><td>${r[3]}</td><td class="two">${lRes(r)}</td><td class="num">${r[6]}</td></tr>`).join("")}</tbody></table>
+  <div class="cardlist">${rows.map(r => `<div class="card rc"><span class="plain num">${r[0]}</span><span class="meta">${r[1] || "Bilinmeyen hesap"} · ${r[3]} · <span class="num">${r[6]}</span></span><span>${r[4] ? B_OK : B_FAIL}${r[5] ? ` <span class="muted">${r[5]}</span>` : ""}</span></div>`).join("")}</div>`;
+const RANGE_ERR = `<fieldset class="daterange" aria-describedby="dr-e"><legend class="pg-sr">Tarih aralığı</legend>
+  <div class="field"><label>Başlangıç</label>${input("07.04.2027", { bad: 1 })}</div><span class="dash" aria-hidden="true">–</span><div class="field"><label>Bitiş</label>${input("01.04.2027", { bad: 1 })}</div>
+  ${errLine("Bitiş tarihi başlangıçtan önce olamaz.").replace('class="err"', 'class="err" id="dr-e"')}</fieldset>`;
+const lFilters = (o = {}) => `<div class="filters"><div class="input"${git("not", "Yazdıkça (0,3 sn sonra) ad, soyad ve e-postada aranır; bilinmeyen hesaplarda yazılan e-posta saklanmadığı için bulunmaz.")}>${ic("search")}${o.q ? `<span>${o.q}</span>` : `<span class="ph">Ad ya da e-posta ara</span>`}</div>
+  <div class="input sel" style="min-width:12rem"${git("not", "Açılır liste: Bugün, Son 7 gün, Son 30 gün, Son 1 yıl, Tarih aralığı… (Tarih aralığı seçilince iki tarih alanı çıkar).")}><span>Tarih: ${o.date || "Son 7 gün"}</span>${ic("expand_more")}</div>
+  ${o.range ? RANGE_ERR : ""}
+  <div class="input sel" style="min-width:10rem"${git("not", "Açılır liste: Tümü, Giriş, Çıkış, Şifre sıfırlama kodu istendi, Şifre sıfırlandı, Yeni şifre belirlendi (ilk giriş), Uzman hesabı açıldı, kapatıldı, yeniden açıldı.")}><span>Olay: Tümü</span>${ic("expand_more")}</div>
+  <div class="chips" role="group" aria-label="Sonuç">${chip("Tümü", !o.fail, o.fail ? "AD-4a" : "")}${chip("Başarılı", 0, "not", "Yalnız başarılı kayıtlar kalır.")}${chip(o.fail ? "Başarısız · 2" : "Başarısız · 23", o.fail, o.fail ? "" : "AD-4b")}</div>
+  ${o.clear ? btn("text", "Filtreleri temizle", "", "AD-4a") : ""}</div>`;
+const AD4 = (inner, o = {}) => ADMIN("Giriş kayıtları", `${dhead("Giriş kayıtları", "", o.desc || "Son 7 gün · 312 kayıt · Kayıtlar 1 yıl saklanır.")}${lFilters(o)}${inner}`);
+
+// AD-5 Statistics
+const BARS_PLAN = [["Onay bekliyor", 2], ["Aktif", 18], ["Askıda", 1], ["Yeniden değerlendiriliyor", 0], ["Tamamlandı", 9], ["Sonlandırıldı", 7]];
+const BARS_SUS = [["90–100", 1], ["80–89,9", 3], ["70–79,9", 4], ["60–69,9", 1], ["50–59,9", 0], ["0–49,9", 0]];
+const hbars = (rows, cap) => { const m = Math.max(...rows.map(r => r[1])); return `<ul class="hbars" aria-label="${cap}">${rows.map(([l, v]) =>
+  `<li><span class="bl">${l}</span><span class="bt">${v ? `<span class="bb" style="--w:${(v / m).toFixed(3)}" aria-hidden="true"></span>` : ""}<span class="bv"><span class="pg-sr">: </span>${v}</span></span></li>`).join("")}</ul>`; };
+const hTable = (rows, c1, c2) => `<table class="tbl keep"><thead><tr><th scope="col">${c1}</th><th scope="col" class="r">${c2}</th></tr></thead><tbody>${rows.map(([l, v]) => `<tr><td>${l}</td><td class="r num">${v}</td></tr>`).join("")}</tbody></table>`;
+const barCard = (title, desc, rows, c1, c2, o = {}) => `<section class="card chartcard"><h5>${title}</h5><p>${desc}</p>${o.table ? hTable(rows, c1, c2) : hbars(rows, title)}
+  ${o.table ? btn("text", "Grafik olarak göster", "show_chart", o.to || "not", o.to ? "" : "Grafik hâline döner.") : btn("text", "Tablo olarak göster", "table", o.to || "not", o.to ? "" : "Aynı veri tablo olarak açılır.")}</section>`;
+const sh2 = t => `<h4 class="sectitle" style="margin:0">${t}</h4>`;
+const AD5_UD = (none) => `${sh2("Başarı ölçüleri")}<div class="tiles">${none ? tile("U · Uygun bulunan planlar", "Henüz yok", "Henüz incelenen plan yok.", "", 1) + tile("D · Yapılan egzersizler", "Henüz yok", "Henüz aktif olmuş plan yok.", "", 1)
+  : tile("U · Uygun bulunan planlar", "%90,3", "İncelenen 31 planın 28'i uygun (her planın son uzman kararı).") + tile("D · Yapılan egzersizler", "%81,0", "Günü gelmiş 1.486 egzersizin 1.204'ü yapıldı (kilitli egzersizler sayılmaz).")}</div>`;
+const AD5_SUS = (o = {}) => `${sh2("Kullanılabilirlik (SUS)")}${o.n !== undefined ? `<div class="tiles">${tile("Cevap sayısı (n)", String(o.n), "Hedef en az 15.")}</div>
+  ${alert("info", "info", "İstatistik için en az 2 cevap gerekir.", o.n ? "Şimdilik 1 cevap var." : "Şimdilik cevap yok.")}`
+  : `${alert("info", "info", "9 cevap var; hedef en az 15.", "Sonuç şimdilik ön bilgidir.")}
+  <div class="tiles">${tile("Cevap sayısı (n)", "9", "Kullanılabilirlik anketini cevaplayanlar.")}${tile("Ortalama (x̄)", "77,8", "0-100 arası SUS puanı.")}${tile("Standart sapma (s)", "7,3", "Örneklem standart sapması.")}
+    ${tile("t değeri", "4,00", "Ölçüt 68'e göre; serbestlik derecesi 8.")}${tile("p değeri", "0,004", "İki yönlü; anlamlılık düzeyi 0,05.")}</div>
+  ${alert("info", "info", "Ortalama, ölçüt değer 68'den anlamlı olarak yüksek.", "Tek örneklem t-testi, iki yönlü: t(8) = 4,00; p = 0,004 &lt; 0,05.")}
+  ${barCard("SUS puanlarının dağılımı", "9 cevap, 10 puanlık aralıklar.", BARS_SUS, "Puan aralığı", "Cevap", { table: o.table, to: o.table ? "AD-5a" : "AD-5b" })}`}`;
+const AD5_PLANS = none => `${sh2("Planlar")}${none ? empty("monitoring", "Henüz plan yok.", "Kullanıcılar plan oluşturdukça burada görünür.")
+  : barCard("Planlar duruma göre", "Bugüne kadar oluşturulan 37 plan.", BARS_PLAN, "Durum", "Plan")}`;
+const AD5 = inner => ADMIN("İstatistik", `${dhead("İstatistik", "", "Bütün planlar ve cevaplar · 7 Nisan 2027, 09:50")}${inner}`);
 
 // ---------- Pages: groups follow ekranlar.md; one entry per frame ----------
 const GROUPS = [
@@ -1470,6 +1730,48 @@ const GROUPS = [
   { no:"SU-1b", name:"Hata özeti", html: SU1([4, 2, 4, 0, 4, 2, 5, 2, 0, 2], { bad:1, sum: SUS_SUM }) },
   { no:"SU-1c", name:"Gönderiliyor", html: SU1(SUS_A, { busy:1 }) },
   { no:"SU-1d", name:"Zaten cevaplandı", html: SU1([], { done:1 }) } ]},
+ { id:"LA-1", title:"LA-1 · Tanıtım", md:"ekranlar.md § 32 · Giriş yapılmamış üst çubuk ve şerit; açılış, Nasıl çalışır?, Güvenliğiniz için, uyarı, kapanış ve alt bilgi. Önizleme yalnız süstür. Giriş yapmış biri kendi açılış sayfasına gider.", screens:[
+  { no:"LA-1a", name:"Tanıtım", html: LA1() },
+  { no:"LA-1b", name:"Sayfanın sonu", html: LA1({ at:"end" }) },
+  { no:"LA-1c", name:"Hesap silindikten sonra", html: LA1({ box: alert("success", "check_circle", "Hesabınız silindi.", "Bütün verileriniz silindi. FizyoPlan'ı kullandığınız için teşekkür ederiz.") }) } ]},
+ { id:"AU-6", title:"AU-6 · Yasal metinler", md:"ekranlar.md § 33 · Tek sayfa, üç bölüm; geniş ekranda Bu sayfada listesi solda ve sabit. Metinler taslak; son hâli İP-37'de danışmanla.", screens:[
+  { no:"AU-6a", name:"Yasal metinler", html: pubShell(`<main class="pagebody">${LEGAL("")}</main>`) },
+  { no:"AU-6b", name:"Gizlilik politikasına atlanmış", html: pubShell(`<main class="pagebody">${LEGAL("gizlilik")}</main>`, { at:"gizlilik" }) },
+  { no:"AU-6c", name:"Giriş yapmış kullanıcı", html: user({ body: LEGAL("") }) } ]},
+ { id:"AD-1", title:"AD-1 · Genel bakış", md:"ekranlar.md § 34 · Yöneticinin açılış sayfası: dört sayı kutusu, her biri ilgili listeye götürür. Renk anlamı yok.", screens:[
+  { no:"AD-1a", name:"Genel bakış", html: AD1(AD1_TILES) },
+  { no:"AD-1b", name:"İlk kurulum", html: AD1(AD1_ZERO) },
+  { no:"AD-1c", name:"Yükleniyor", html: AD1(SKEL_TILES(4)) },
+  { no:"AD-1d", name:"Bağlantı hatası", html: AD1(GE1B) } ]},
+ { id:"AD-2", title:"AD-2 · Kullanıcılar", md:"ekranlar.md § 35 · Liste kalıbı; sağlık bilgisi yok. Yalnız uzman adı bağlantıdır (uzman ayrıntısı); kullanıcı ve yönetici adı düz yazı.", screens:[
+  { no:"AD-2a", name:"Hesaplar", html: AD2(uTable(UROWS) + gPager("1–20 / 48 hesap", 3)) },
+  { no:"AD-2b", name:"Uzmanlar", html: AD2(uTable(XROWS_U) + gPager("1–3 / 3 hesap", 1), { exp:1, clear:1 }) },
+  { no:"AD-2c", name:"Sonuç yok", html: AD2(noHits("hesap", "AD-2a"), { q:"ozan", clear:1 }) },
+  { no:"AD-2d", name:"Yükleniyor", html: AD2(SKEL_ROWS) },
+  { no:"AD-2e", name:"Bağlantı hatası", html: AD2(GE1B) } ]},
+ { id:"AD-3", title:"AD-3 · Uzman hesabı", md:"ekranlar.md § 36 · Form kalıbı ve tek sütunlu ayrıntı. Geçici şifre e-postayla gider; kapatınca oturum hemen biter; uzman silinmez; ad ve e-posta sonradan değişmez (K-24).", screens:[
+  { no:"AD-3a", name:"Yeni uzman hesabı", html: AD3F() },
+  { no:"AD-3b", name:"Hata özeti", html: AD3F({ err:1 }) },
+  { no:"AD-3c", name:"Hesap oluşturuldu", html: AD3D(EXPERTS.selin, { bdg: B_FIRST, box: FIRST_BOX, acts: CLOSE_BTN(), toast:"Uzman hesabı oluşturuldu. Geçici şifre e-postayla gönderildi." }) },
+  { no:"AD-3d", name:"Açık hesap", html: AD3D(EXPERTS.deniz, { acts: CLOSE_BTN("AD-3e"), logs:"AD-4c" }) },
+  { no:"AD-3e", name:"Hesabı kapat penceresi", html: AD3D(EXPERTS.deniz, { acts: CLOSE_BTN("AD-3e"), logs:"AD-4c", over: CLOSE_DLG }) },
+  { no:"AD-3f", name:"Kapalı hesap", html: AD3D(EXPERTS.burak, { bdg: B_OFF, box: OFF_BOX, acts: btn("primary", "Hesabı yeniden aç", "", "not", "Hesap hemen açılır; bildirim: Hesap yeniden açıldı. Rozet ve kutu kalkar (Deniz Uçar örneğindeki kalıp).") }) },
+  { no:"AD-3g", name:"Yükleniyor", html: ADMIN("Kullanıcılar", `${BACK_U}<div class="narrowpage" style="margin-inline:0"><div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 45)}${sk(1, 35)}${sk(18, 100, 1)}</div></div>`) } ]},
+ { id:"AD-4", title:"AD-4 · Giriş kayıtları", md:"ekranlar.md § 37 · Liste kalıbı ve tarih aralığı süzgeci. Giriş, çıkış, şifre sıfırlama ve uzman hesabı olayları; sağlık bilgisi yok; 1 yıl saklanır (K-25).", screens:[
+  { no:"AD-4a", name:"Son 7 gün", html: AD4(lTable(LROWS) + gPager("1–20 / 312 kayıt", 16)) },
+  { no:"AD-4b", name:"Bugünün başarısız girişleri", html: AD4(lTable([LROWS[3], LROWS[8]]) + gPager("1–2 / 2 kayıt", 1), { date:"Bugün", fail:1, clear:1, desc:"Bugün · 2 kayıt · Kayıtlar 1 yıl saklanır." }) },
+  { no:"AD-4c", name:"Bir uzmanın kayıtları", html: AD4(lTable(DENIZ) + gPager("1–9 / 9 kayıt", 1), { q:"deniz.ucar@ornek.com", date:"Son 1 yıl", clear:1, desc:"Son 1 yıl · 9 kayıt · Kayıtlar 1 yıl saklanır." }) },
+  { no:"AD-4d", name:"Sonuç yok", html: AD4(noHits("kayıt", "AD-4a"), { q:"ozan", clear:1 }) },
+  { no:"AD-4e", name:"Tarih aralığı hatası", html: AD4(lTable(LROWS) + gPager("1–20 / 312 kayıt", 16), { date:"Tarih aralığı…", range:1, clear:1 }) },
+  { no:"AD-4f", name:"Yükleniyor", html: AD4(SKEL_ROWS) },
+  { no:"AD-4g", name:"Bağlantı hatası", html: AD4(GE1B) } ]},
+ { id:"AD-5", title:"AD-5 · İstatistik", md:"ekranlar.md § 38 · U ve D (K-20), SUS n, ortalama, s, t, p iki yönlü (K-21), planlar duruma göre. Grafikler tek renkli çubuk; değerler yazıyla okunur.", screens:[
+  { no:"AD-5a", name:"İstatistik", html: AD5(AD5_UD() + AD5_SUS() + AD5_PLANS()) },
+  { no:"AD-5b", name:"Dağılım tablo olarak", html: AD5(AD5_UD() + AD5_SUS({ table:1 }) + AD5_PLANS()) },
+  { no:"AD-5c", name:"Tek SUS cevabı", html: AD5(AD5_UD() + AD5_SUS({ n:1 }) + AD5_PLANS()) },
+  { no:"AD-5d", name:"Hiç veri yok", html: AD5(AD5_UD(1) + AD5_SUS({ n:0 }) + AD5_PLANS(1)) },
+  { no:"AD-5e", name:"Yükleniyor", html: AD5(SKEL_TILES(2) + SKEL_TILES(5) + `<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(16, 100, 1)}${sk(16, 100, 1)}</div>`) },
+  { no:"AD-5f", name:"Bağlantı hatası", html: AD5(GE1B) } ]},
 ];
 
 // ---------- Render ----------
@@ -1479,6 +1781,16 @@ const ORDER = GROUPS.flatMap(g => g.screens.map(s => s.no));
 const NAME = Object.fromEntries(GROUPS.flatMap(g => g.screens.map(s => [s.no, s.name])));
 const pick = document.getElementById("pgPick");
 pick.innerHTML = GROUPS.map(g => `<optgroup label="${g.title.replace(/"/g, "")}">${g.screens.map(s => `<option value="${s.no}">${s.no} · ${s.name}</option>`).join("")}</optgroup>`).join("");
+
+// A window may open scrolled: data-start="end" or an anchor name (data-anchor) inside it.
+function startScroll(sc) {
+  const t = sc.dataset.start; if (!t) { sc.scrollTop = 0; return; }
+  if (t === "end") { sc.scrollTop = sc.scrollHeight; return; }
+  const el = sc.querySelector(`[data-anchor="${t}"]`);
+  if (el) sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 16;
+}
+const startAll = () => document.querySelectorAll(".pg-scroll[data-start]").forEach(startScroll);
+document.fonts.ready.then(startAll);
 
 // ---------- Prototype engine: Tüm sayfalar · Tek sayfa · Tıklanabilirler ----------
 let mode = "all", current = ORDER[0], stack = [];
@@ -1499,7 +1811,7 @@ function show(no, push) {
   pick.value = no; document.getElementById("pgBack").disabled = !stack.length;
   const i = ORDER.indexOf(no); document.getElementById("pgPrev").disabled = i <= 0; document.getElementById("pgNext").disabled = i >= ORDER.length - 1;
   history.replaceState(null, "", "#sayfa/" + no);
-  const sc = document.querySelector(".pg-on .pg-scroll"); if (sc) sc.scrollTop = 0;
+  const sc = document.querySelector(".pg-on .pg-scroll"); if (sc) startScroll(sc);
   window.scrollTo(0, 0);
 }
 function goTo(no) { if (mode !== "one") { stack = []; current = no; setMode("one"); } else show(no, true); }
@@ -1529,9 +1841,9 @@ pick.onchange = () => show(pick.value, true);
 // Width, theme, text size, grayscale, tappable areas
 const SIZES = { 375: "740px", 768: "960px", 1280: "800px" };
 document.querySelectorAll("[data-fw]").forEach(b => b.onclick = () => {
-  document.documentElement.style.setProperty("--page-fw", b.dataset.fw + "px"); document.documentElement.style.setProperty("--page-fh", SIZES[b.dataset.fw]); press(b); });
+  document.documentElement.style.setProperty("--page-fw", b.dataset.fw + "px"); document.documentElement.style.setProperty("--page-fh", SIZES[b.dataset.fw]); press(b); startAll(); });
 document.querySelectorAll("[data-theme-btn]").forEach(b => b.onclick = () => { document.documentElement.dataset.theme = b.dataset.themeBtn; press(b); });
-document.querySelectorAll("[data-text-btn]").forEach(b => b.onclick = () => { document.documentElement.dataset.text = b.dataset.textBtn; press(b); });
+document.querySelectorAll("[data-text-btn]").forEach(b => b.onclick = () => { document.documentElement.dataset.text = b.dataset.textBtn; press(b); startAll(); });
 document.getElementById("pgGray").onclick = e => e.currentTarget.setAttribute("aria-pressed", String(document.documentElement.classList.toggle("pg-gray")));
 const tapBtn = document.getElementById("pgTap");
 tapBtn.onclick = () => tapBtn.setAttribute("aria-pressed", String(document.body.classList.toggle("pg-tap")));

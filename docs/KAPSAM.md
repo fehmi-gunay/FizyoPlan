@@ -101,7 +101,7 @@ User                                   System                                  E
 
 | Object | Code name | Holds |
 |--------|-----------|-------|
-| User (Kullanici) | `User` | Email, password hash, first name, last name, birth date, role, KVKK consent + time, active flag, must-change-password flag |
+| User (Kullanici) | `User` | Email, password hash, first name, last name, title (experts only, optional, e.g. "Dr. Fzt."; 2026-12-10), birth date, role, KVKK consent + time, active flag, must-change-password flag |
 | Health survey (SaglikAnketi) | `HealthSurvey` | User, age, height cm, weight kg, activity level, pain regions, chronic conditions, red-flag symptoms, recent surgery, trauma history, created at. Each update is a new row; the newest is the current survey. |
 | Exercise plan (EgzersizPlani) | `ExercisePlan` | User, survey it was built from, created/start/end dates, status, clinical-rule version, prompt version, generator (`ai` / `rule_based`) |
 | Plan exercise (PlanEgzersizi) | `PlanExercise` | Plan, exercise, exercise version, week 1–4, day 1–7, sets, reps, duration seconds |
@@ -155,6 +155,10 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   the expert must set a new password before anything else. An admin can deactivate and reactivate an expert; an
   expert is never deleted (their approvals and reviews keep their name). The new password must differ from the
   temporary one [default] (2026-12-10).
+  Deactivating an expert ends all of their sessions at once. If the temporary password never arrives, the expert uses
+  "Şifremi unuttum" (K-23); a reset also clears the must-change-password flag. The admin cannot change an expert's
+  name or email in the first release; a wrong email is fixed by deactivating and creating a new account. The admin
+  works on experts from the user list (AD-2 → AD-3) (Fehmi, 2026-12-10).
 - **K-25** Sign-in log: successful and failed sign-ins, sign-outs, password resets and expert-account changes are
   logged with time, user, result and IP address. No health data. Kept 1 year [default]. Only admins see it.
 - **K-27** Sign-in, password reset and plan requests are rate-limited [default]. Sign-in: at most 10 attempts per
@@ -268,6 +272,8 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
 - **K-20** Success measures (Denklem 3–4), shown to admins:
   `U = plans reviewed as suitable / plans reviewed` · `D = done plan exercises / planned plan exercises`, over plans
   that reached `active`, without locked items. Shown as percentages with one decimal.
+  U uses each plan's latest expert decision, over every reviewed plan. D's "planned" items are the ones whose day has
+  come (`Europe/Istanbul`): all items of an ended plan, items up to today in a running plan (Fehmi, 2026-12-10).
 
 ### 4.7 SUS, deletion, logs
 
@@ -275,7 +281,8 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   be postponed ("Sonra") but answered only once. 10 standard Turkish SUS items, answers 1–5. Score (Denklem 5):
   `SUS = 2.5 × [Σ over odd items (xᵢ − 1) + Σ over even items (5 − xᵢ)]`, 0–100. Admin statistics (Denklem 6): n, mean
   x̄, sample standard deviation s, `t = (x̄ − 68) / (s / √n)`, degrees of freedom n − 1, p-value, α = 0.05; shown when
-  n ≥ 2, with a note that the target is n ≥ 15.
+  n ≥ 2, with a note that the target is n ≥ 15. The t-test is two-sided (H₁: μ ≠ 68); the page states the direction
+  in words (Fehmi, 2026-12-10).
   The offer is a card on Today (TD-1); "Sonra" hides it until the next day (`Europe/Istanbul`); until answered, the
   survey also opens from Profile. The user never sees their own score (Fehmi, 2026-12-10).
 - **K-22** 🧪 Account deletion (İG-09): from Profile, confirmed by typing the password. The user, all surveys, plans,
@@ -302,6 +309,7 @@ No reminders, no plan or health content in any email, no browser notifications.
 | Field | Code name | Rule |
 |-------|-----------|------|
 | First name, last name | `firstName`, `lastName` | Required, 1–50 characters [default] |
+| Title (expert) | `title` | Optional, at most 30 characters, set by the admin when creating the account (2026-12-10) |
 | Birth date | `birthDate` | Required, age 18–100 |
 | Email | `email` | Required, valid, unique, at most 254 characters |
 | Age | `age` | From the birth date, 18–100 |
@@ -364,13 +372,13 @@ Target: from Today to the day's exercise detail in at most 3 interactions (GŞÖ
 
 | # | Screen | Content |
 |---|--------|---------|
-| LA-1 | Landing | What it does, how it works in 3 steps, the "tanı koymaz" notice, links to KVKK/privacy texts, "Kayıt ol" / "Giriş yap" |
+| LA-1 | Landing | What it does, how it works in 3 steps, the "tanı koymaz" notice, links to KVKK/privacy texts, "Kayıt ol" / "Giriş yap"; a signed-in visitor goes to their role's start page (2026-12-10) |
 | AU-1 | Sign up | Fields of K-1, KVKK disclosure + explicit consent checkbox |
 | AU-2 | Sign in | Email, password, "Şifremi unuttum" (forgot password) link |
 | AU-3 | Forgot password | Email → code sent |
 | AU-4 | Reset password | Code + new password + repeat → signed in |
 | AU-5 | Set new password | Forced on an expert's first sign-in (K-24) |
-| AU-6 | Legal texts | KVKK disclosure, explicit consent, privacy |
+| AU-6 | Legal texts | KVKK disclosure, explicit consent, privacy policy: one page, three sections with a contents list; links open the section (2026-12-10) |
 
 ### 9.2 User
 
@@ -413,8 +421,8 @@ unsaved changes (2026-12-06).
 | # | Screen | Content |
 |---|--------|---------|
 | AD-1 | Overview | Counts: users, active plans, plans today, exercises approved/awaiting |
-| AD-2 | Users | Name, email, role, sign-up date, last sign-in, active flag; no health data |
-| AD-3 | Expert account | Create (name, email → temporary password emailed), deactivate / reactivate |
+| AD-2 | Users | Name, email, role, sign-up date, last sign-in, active flag; no health data; "Yeni uzman hesabı" and an expert's name open AD-3 (2026-12-10) |
+| AD-3 | Expert account | Form: create (title, name, email → temporary password emailed). Detail: account info, deactivate (dialog) / reactivate (2026-12-10) |
 | AD-4 | Sign-in logs | Filter by date, user, event, result (K-25) |
 | AD-5 | Statistics | U and D (K-20), SUS n / mean / s / t / p (K-21), plans by status |
 

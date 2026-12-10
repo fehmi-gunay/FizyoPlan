@@ -526,6 +526,88 @@ table.tbl.keep { display:table; }
 .wait-line .num { font-variant-numeric:tabular-nums; }
 .segm.fill { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); width:100%; }
 .segm.fill button { justify-content:center; text-align:center; padding:.5rem .5rem; }
+/* ---------- 7.36 Landing · 7.37 Legal page · 7.38 Stat tile · 7.39 Date range · 7.40 Bar chart · 7.18 Plain name, reason (İP-32) ---------- */
+.landing { display:grid; grid-template-columns:minmax(0, 1fr); gap:3rem; width:100%; max-width:70rem; margin:0 auto; padding:1.5rem 1rem 0; }
+@container (min-width: 44em) { .landing { padding:2rem 2rem 0; } }
+.hero { display:grid; grid-template-columns:minmax(0, 1fr); gap:2rem; align-items:center; }
+@container (min-width: 56em) { .hero { grid-template-columns:minmax(0, 1fr) 26rem; gap:3rem; } }
+.hero .h1 { margin:0; font:700 1.75rem/2.25rem var(--font); }
+@container (min-width: 44em) { .hero .h1 { font:800 2.5rem/3rem var(--font); } }
+.hero .lead { margin:.75rem 0 0; max-width:42.5rem; color:var(--textPrimary); font:400 1.125rem/1.75rem var(--font); }
+.hero .facts { margin:.5rem 0 0; color:var(--textSecondary); }
+.hero .acts { display:flex; flex-direction:column; gap:.75rem; margin-top:1.5rem; }
+@container (min-width: 44em) { .hero .acts { flex-direction:row; } }
+.preview { border-radius:var(--radiusLarge); padding:1.25rem; display:grid; gap:.5rem; min-width:0; }
+.preview .cap { color:var(--textSecondary); font:400 .8125rem/1.125rem var(--font); }
+.preview .pt { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.preview .pex { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.25rem 1rem; padding:.75rem 0;
+  border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+.preview .pex span { font:400 1.125rem/1.75rem var(--font); }
+.preview .pex b { font:800 1.75rem/2.125rem var(--font); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.preview .pw { display:flex; justify-content:space-between; gap:1rem; color:var(--textSecondary); }
+.lsec { display:grid; grid-template-columns:minmax(0, 1fr); gap:1.25rem; }
+.lsec > .h2 { margin:0; font:700 1.75rem/2.25rem var(--font); }
+.lsteps { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.lsteps li { display:grid; gap:.5rem; align-content:start; }
+.lsteps .dot { width:2rem; height:2rem; border-radius:50%; background:var(--primary); color:var(--onPrimary); display:grid; place-items:center; font:600 1rem var(--font); }
+.lsteps .h3, .lsafe .h3 { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.lsteps p, .lsafe p { margin:0; color:var(--textSecondary); }
+.lsafe { list-style:none; margin:0; padding:0; display:grid; gap:1.5rem; grid-template-columns:minmax(0, 1fr); }
+@container (min-width: 44em) { .lsafe { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.lsafe li { display:grid; grid-template-columns:3rem minmax(0, 1fr); gap:.25rem 1rem; align-content:start; }
+.lsafe .ic { grid-row:1 / span 2; width:3rem; height:3rem; border-radius:50%; background:var(--primaryContainer); color:var(--onPrimaryContainer); display:grid; place-items:center; }
+.lclose { padding:1.5rem; display:grid; justify-items:center; text-align:center; gap:.75rem; }
+.lclose .h2 { margin:0; font:700 1.375rem/1.875rem var(--font); }
+.lclose p { margin:0; color:var(--textSecondary); }
+.sitefoot { margin-top:3rem; background:var(--surfaceVariant); border-top:var(--borderWidth) solid var(--border); padding:1.5rem 1rem; color:var(--textSecondary); }
+.sitefoot .in { max-width:68rem; margin:0 auto; display:grid; gap:.5rem; }
+.sitefoot p { margin:0; }
+.sitefoot ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:0 1.25rem; }
+.sitefoot a { display:inline-flex; align-items:center; min-height:3rem; color:var(--primary); text-decoration:underline; text-underline-offset:.15em; }
+.legal { display:grid; grid-template-columns:minmax(0, 1fr); gap:1.5rem; align-items:start; }
+@container (min-width: 56em) { .legal { grid-template-columns:15rem minmax(0, 1fr); gap:3rem; } .legal .toc { position:sticky; top:1rem; background:transparent; border:0; padding:0; } }
+.toc { display:grid; gap:.25rem; align-content:start; padding:.5rem; }
+.toc .tt { font:600 .875rem/1.25rem var(--font); color:var(--textSecondary); padding:.25rem .75rem; }
+.toc ul { list-style:none; margin:0; padding:0; display:grid; }
+.toc a { display:flex; align-items:center; min-height:3rem; padding:0 .75rem; color:var(--textPrimary); text-decoration:none; border-radius:0 var(--radiusSmall) var(--radiusSmall) 0;
+  box-shadow:inset 3px 0 0 transparent; }
+.toc a:hover, .toc a.is-hover { background:var(--surfaceVariant); }
+.toc a[aria-current] { color:var(--primary); font-weight:600; box-shadow:inset 3px 0 0 var(--primary); }
+.ltext { max-width:42.5rem; min-width:0; overflow-wrap:anywhere; }
+.ltext section + section { margin-top:3rem; padding-top:3rem; border-top:1px solid var(--border); }
+.ltext .h2 { margin:0; font:700 1.375rem/1.875rem var(--font); scroll-margin-top:1rem; }
+.ltext .upd { margin:.25rem 0 1rem; color:var(--textSecondary); font:400 .8125rem/1.125rem var(--font); }
+.ltext .h3 { margin:1.5rem 0 .5rem; font:700 1.125rem/1.625rem var(--font); }
+.ltext p, .ltext li { font:400 1.125rem/1.75rem var(--font); }
+.ltext p { margin:0 0 .75rem; }
+.ltext ul { margin:0 0 .75rem; padding-left:1.5rem; }
+.tiles { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.stat { padding:1rem; display:flex; flex-direction:column; gap:.25rem; min-width:0; }
+.stat .sl { margin:0; font:600 1rem/1.5rem var(--font); color:var(--textSecondary); }
+.stat .sv { font:800 1.75rem/2.125rem var(--font); font-variant-numeric:tabular-nums; color:var(--textPrimary); }
+.stat .sv.none { font:700 1.125rem/1.625rem var(--font); color:var(--textSecondary); }
+.stat p { margin:0; color:var(--textSecondary); }
+.stat .go { margin-top:auto; display:inline-flex; align-items:center; gap:.25rem; min-height:3rem; align-self:flex-start; color:var(--primary); font-weight:600; text-decoration:none; }
+.stat .go:hover { text-decoration:underline; }
+.stat .go .mi { font-size:1.25rem; }
+.daterange { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.5rem; }
+.daterange .field { width:11rem; gap:.25rem; }
+.daterange .field label { font:600 .875rem/1.25rem var(--font); }
+.filters .daterange .input { min-width:0; }
+.daterange .dash { min-height:3rem; display:flex; align-items:center; color:var(--textSecondary); }
+.daterange .err { flex-basis:100%; }
+.hbars { list-style:none; margin:0; padding:0; display:grid; gap:.25rem; }
+.hbars li { display:grid; grid-template-columns:minmax(0, 1fr); gap:.25rem; min-height:2.5rem; align-items:center; }
+@container (min-width: 44em) { .hbars li { grid-template-columns:12rem minmax(0, 1fr); gap:1rem; } }
+.hbars .bl { overflow-wrap:anywhere; }
+.hbars .bt { display:flex; align-items:center; gap:.5rem; min-width:0; }
+.hbars .bb { height:1.25rem; flex:none; width:calc((100% - 3.5rem) * var(--w)); background:var(--chartDifficulty); border-radius:0 var(--radiusSmall) var(--radiusSmall) 0; }
+[data-theme="hc"] .hbars .bb { box-shadow:inset 0 0 0 2px var(--textPrimary); }
+.hbars .bv { font:600 1rem/1.5rem var(--font); font-variant-numeric:tabular-nums; }
+.tbl td .why, .rc .why { display:block; margin-top:.15rem; font:400 .8125rem/1.125rem var(--font); color:var(--textSecondary); }
+.tbl td.two { padding-top:.5rem; padding-bottom:.5rem; }
+.tbl td .plain { font-weight:600; color:var(--textPrimary); }
+.rc .plain { font-weight:600; font-size:1.0625rem; color:var(--textPrimary); }
 </style>
 </head>
 <body>
@@ -1041,6 +1123,63 @@ table.tbl.keep { display:table; }
       </div>
     </div>
   </div>
+  <h3 id="yonetim">7.36 Tanıtım · 7.37 Yasal metin · 7.38 Sayı kutusu · 7.39 Tarih aralığı · 7.40 Çubuk grafik · 7.18 Düz ad ve neden</h3>
+  <p class="note">Tanıtımda önizleme süstür (ekran okuyucudan gizli). Yasal metinde "Bu sayfada" listesi geniş ekranda solda durur. Sayı kutusunda renk anlamı yok. Çubuk grafikte değer yazıyla okunur; renk yalnız çubuktur.</p>
+  <div class="frames">
+    <div class="frame">
+      <div class="landing" style="padding-bottom:1rem">
+        <section class="hero" aria-labelledby="lh1">
+          <div><p class="h1" id="lh1">Ağrınıza göre, güvenli egzersiz planı</p>
+            <p class="lead">Bel, boyun, omuz ya da diz ağrınız için sağlık anketinizi doldurun. FizyoPlan önce riskinizi değerlendirir, sonra uzman onaylı egzersizlerden size 4 haftalık bir plan hazırlar.</p>
+            <p class="facts">Ücretsiz · Reklam yok · 18 yaş ve üstü</p>
+            <div class="acts"><a class="btn primary" href="#yonetim">Kayıt ol</a><a class="btn outline" href="#yonetim">Giriş yap</a></div></div>
+          <div class="card preview" aria-hidden="true"><span class="cap">Bugün</span><p class="pt">3. hafta, 3. gün</p>
+            <div class="pex"><span>Köprü kurma</span><b>3 × 12 tekrar</b></div>
+            <div class="progress"><i style="width:40%"></i></div><div class="pw"><span>Bu hafta</span><span class="num">%40</span></div></div>
+        </section>
+        <section class="lsec" aria-labelledby="lh2"><p class="h2" id="lh2">Nasıl çalışır?</p>
+          <ol class="lsteps"><li class="card"><span class="dot">1</span><p class="h3">Anketi doldurun</p><p>Boyunuz, kilonuz, hareket düzeyiniz, ağrı bölgeleriniz ve sağlık durumunuz.</p></li>
+            <li class="card"><span class="dot">2</span><p class="h3">Planınızı alın</p><p>Uzman onaylı egzersizlerden 4 haftalık plan; onaylarsanız başlar.</p></li></ol></section>
+        <ul class="lsafe"><li><span class="ic"><span class="mi" aria-hidden="true">health_and_safety</span></span><p class="h3">Önce risk değerlendirmesi</p><p>Riskli bir durum varsa plan yerine bir uzmana başvurmanızı söyleriz.</p></li>
+          <li><span class="ic"><span class="mi" aria-hidden="true">lock</span></span><p class="h3">Verileriniz bizde</p><p>Yapay zekâ hizmetine adınız ve e-postanız gönderilmez.</p></li></ul>
+      </div>
+      <footer class="sitefoot"><div class="in"><p>FizyoPlan, TÜBİTAK 2209-A kapsamında desteklenen bir üniversite öğrenci projesidir.</p>
+        <nav aria-label="Yasal metinler"><ul><li><a href="#yonetim">Aydınlatma metni</a></li><li><a href="#yonetim">Açık rıza metni</a></li><li><a href="#yonetim">Gizlilik politikası</a></li></ul></nav></div></footer>
+    </div>
+    <div class="frame">
+      <div class="pagebody">
+        <div class="legal">
+          <nav class="card toc" aria-label="Bu sayfada"><span class="tt">Bu sayfada</span><ul><li><a href="#yonetim">Aydınlatma metni</a></li><li><a href="#yonetim">Açık rıza metni</a></li><li><a href="#yonetim" aria-current="true">Gizlilik politikası</a></li></ul></nav>
+          <div class="ltext"><section aria-labelledby="lg3"><p class="h2" id="lg3">Gizlilik politikası</p><p class="upd">Son güncelleme: 1 Mart 2027 · Taslak</p>
+            <p class="h3">Hangi bilgiler sunucumuzdan çıkar?</p><p>Plan hazırlanırken yapay zekâ hizmetine yalnız yaşınız, boyunuz, kilonuz, aktivite düzeyiniz, ağrı bölgeleriniz ve kronik rahatsızlıklarınız gönderilir.</p>
+            <ul><li>Adınız, e-postanız ve doğum tarihiniz gönderilmez.</li><li>E-postalarda sağlık bilgisi yoktur.</li></ul></section></div>
+        </div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="pmain">
+        <div class="tiles">
+          <section class="card stat" aria-labelledby="st1"><p class="sl" id="st1">Aktif planlar</p><span class="sv">18</span><p>1 plan askıda, 2 plan onay bekliyor.</p><a class="go" href="#yonetim">Planları gör<span class="mi" aria-hidden="true">chevron_right</span></a></section>
+          <section class="card stat" aria-labelledby="st2"><p class="sl" id="st2">U · Uygun bulunan planlar</p><span class="sv">%90,3</span><p>İncelenen 31 planın 28'i uygun.</p></section>
+          <section class="card stat" aria-labelledby="st3"><p class="sl" id="st3">SUS ortalaması</p><span class="sv none">Henüz yok</span><p>En az 2 cevap gerekir; şimdilik 1 cevap var.</p></section>
+        </div>
+        <div class="filters">
+          <div class="input sel" style="min-width:0">Tarih: Tarih aralığı…<span class="mi" aria-hidden="true">expand_more</span></div>
+          <fieldset class="daterange" aria-describedby="dre"><legend class="vh">Tarih aralığı</legend>
+            <div class="field"><label>Başlangıç</label><div class="input is-invalid"><span class="num">07.04.2027</span></div></div><span class="dash" aria-hidden="true">–</span>
+            <div class="field"><label>Bitiş</label><div class="input is-invalid"><span class="num">01.04.2027</span></div></div>
+            <span class="err" id="dre"><span class="mi" aria-hidden="true">error</span>Bitiş tarihi başlangıçtan önce olamaz.</span></fieldset>
+        </div>
+        <div class="card chartcard"><h5>Planlar duruma göre</h5><p>Bugüne kadar oluşturulan 37 plan.</p>
+          <ul class="hbars" id="barSample"></ul>
+          <button class="btn text" type="button"><span class="mi" aria-hidden="true">table</span>Tablo olarak göster</button></div>
+        <table class="tbl"><thead><tr><th>Kullanıcı</th><th>Olay</th><th>Sonuç</th></tr></thead><tbody>
+          <tr><td><span class="plain">Ayşe Yılmaz</span></td><td>Giriş</td><td><span class="badge t-success"><span class="mi" aria-hidden="true">check_circle</span>Başarılı</span></td></tr>
+          <tr><td><a href="#yonetim">Fzt. Deniz Uçar</a></td><td>Giriş</td><td class="two"><span class="badge t-danger"><span class="mi" aria-hidden="true">error</span>Başarısız</span><span class="why">Şifre yanlış</span></td></tr>
+          <tr><td><a href="#yonetim">Fzt. Selin Koç</a></td><td>Uzman hesabı açıldı</td><td><span class="badge t-warning"><span class="mi" aria-hidden="true">mail</span>İlk giriş bekleniyor</span></td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1106,7 +1245,7 @@ const ICONS = ["today", "calendar_month", "show_chart", "person", "menu", "close
   "monitoring", "play_arrow", "pause", "timer", "check", "search", "expand_more", "chevron_left", "chevron_right", "add", "edit", "visibility",
   "visibility_off", "info", "warning", "error", "report", "hourglass_top", "play_circle", "pause_circle", "autorenew", "task_alt", "block",
   "remove", "lock", "bedtime", "verified", "pending", "thumb_up", "thumb_down", "person_off", "logout", "check_circle", "radio_button_checked",
-  "wifi_off", "refresh", "event_note", "edit_note", "search_off", "lock_person", "videocam_off", "arrow_upward", "arrow_downward", "arrow_forward", "table", "open_in_new", "settings", "delete", "rate_review"];
+  "wifi_off", "refresh", "event_note", "edit_note", "search_off", "lock_person", "videocam_off", "arrow_upward", "arrow_downward", "arrow_forward", "table", "open_in_new", "settings", "delete", "rate_review", "person_add", "health_and_safety", "mail"];
 document.getElementById("icons").innerHTML = ICONS.map(n => `<div><span class="mi" aria-hidden="true">${n}</span>${n}</div>`).join("");
 
 // 0-10 scales.
@@ -1152,6 +1291,11 @@ const LEGEND = `<div class="chartlegend"><span><svg viewBox="0 0 24 12" aria-hid
   <span><svg viewBox="0 0 24 12" aria-hidden="true"><line class="thr thr-key" x1="0" y1="6" x2="24" y2="6"/></svg>eşik (planı durduran değer)</span></div>`;
 document.getElementById("chartSample").innerHTML = `<h5>Ağrı ve zorluk</h5><p>Egzersiz günlerinde bildirdiğiniz değerlerin günlük ortalaması (0-10).</p>${LEGEND}${lineChart(CHART)}
   <button class="btn text" type="button"><span class="mi" aria-hidden="true">table</span>Tablo olarak göster</button>`;
+// Bar chart (§ 7.40): width is the share of the largest value.
+const BARS = [["Onay bekliyor", 2], ["Aktif", 18], ["Askıda", 1], ["Yeniden değerlendiriliyor", 0], ["Tamamlandı", 9], ["Sonlandırıldı", 7]];
+const bmax = Math.max(...BARS.map(b => b[1]));
+document.getElementById("barSample").innerHTML = BARS.map(([l, v]) =>
+  `<li><span class="bl">${l}</span><span class="bt">${v ? `<span class="bb" style="--w:${(v / bmax).toFixed(3)}" aria-hidden="true"></span>` : ""}<span class="bv"><span class="vh">: </span>${v}</span></span></li>`).join("");
 </script>
 </body>
 </html>
