@@ -1,16 +1,11 @@
 import { api } from './client.ts';
+import type { PlanStatus } from './planStatus.ts';
 
 // Contract of docs/api/today.md (server İP-12a, `server/src/today/contract.ts`). Dates are `YYYY-MM-DD` in
 // Europe/Istanbul (K-10); the answer carries the texts of specialists only (exercise names), never UI text.
 export type PainRegion = 'lower_back' | 'neck' | 'shoulder' | 'knee';
 export type ExerciseDifficulty = 'easy' | 'medium' | 'hard';
-export type PlanStatus =
-  | 'pending_approval'
-  | 'active'
-  | 'suspended'
-  | 'under_review'
-  | 'completed'
-  | 'terminated';
+export type { PlanStatus };
 
 export interface PlanRef {
   id: number;

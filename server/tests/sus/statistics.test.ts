@@ -98,12 +98,12 @@ describe('D (K-20): done / planned items whose day has come, locked left out', (
     const c = await insertPlan(owner.id, 'pending_approval', null);
     await insertItem(c, ex, 1, 1);
 
-    // D: terminated after 3 days: only the days that came
+    // D: terminated: a finished plan, every item counts (K-20, as in the progress API)
     const d = await insertPlan(owner.id, 'terminated', '2027-03-12', '2027-04-08');
-    await insertItem(d, ex, 1, 1); // 03-12 counts, not done
-    await insertItem(d, ex2, 1, 7); // 03-18 future
+    await insertItem(d, ex, 1, 1); // not done, counts
+    await insertItem(d, ex2, 1, 7); // not done, counts although its day has not come
 
-    expect((await stats()).success.d).toEqual({ plannedItems: 5, doneItems: 2, percent: 40 });
+    expect((await stats()).success.d).toEqual({ plannedItems: 6, doneItems: 2, percent: 33.3 });
   });
 
   it('a plan past its end date counts all its items', async () => {

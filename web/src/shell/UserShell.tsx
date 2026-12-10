@@ -17,13 +17,15 @@ interface MenuItem {
   icon: 'today' | 'calendar_month' | 'show_chart' | 'person';
   label: string;
   end?: boolean;
-  // Pages opened from this item keep it selected (EX-1 opens from Bugün, ekranlar.md § 1.2)
-  alsoCurrentUnder?: readonly string[];
+  // Pages opened from this item keep it selected (EX-1 opens from Bugün, or from Planım with `?kaynak=plan`; ekranlar.md § 1.2)
+  alsoCurrentUnder?: readonly { base: string; fromPlan: boolean }[];
 }
 
 const items: readonly MenuItem[] = [
-  { to: paths.today, icon: 'today', label: tr.userShell.items.today, end: true, alsoCurrentUnder: [paths.exercise] },
-  { to: paths.plan, icon: 'calendar_month', label: tr.userShell.items.plan },
+  { to: paths.today, icon: 'today', label: tr.userShell.items.today, end: true, alsoCurrentUnder: [{ base: paths.exercise, fromPlan: false }] },
+  { to: paths.plan, icon: 'calendar_month', label: tr.userShell.items.plan,
+    alsoCurrentUnder: [{ base: paths.exercise, fromPlan: true }],
+  },
   { to: paths.progress, icon: 'show_chart', label: tr.userShell.items.progress },
   { to: paths.profile, icon: 'person', label: tr.userShell.items.profile },
 ];

@@ -56,15 +56,29 @@ async function readD(today: string): Promise<StatisticsResponse['success']['d']>
   let doneItems = 0;
   for (const row of rows) {
     if (!row.startDate || row.status === 'pending_approval') continue;
-    // DECISION: which plans count as "ended" (all items planned) — chose completed or past its end date over also
-    // `terminated`, because a plan stopped midway should not be charged for days that never came; KAPSAM silent.
-    const ended = row.status === 'completed' || (row.endDate !== null && row.endDate < today);
+    // A finished plan (completed, terminated or past its end date) has every item planned (K-20, as in the progress API)
+    const ended = row.status === 'completed' || row.status === 'terminated' || (row.endDate !== null && row.endDate < today);
     const itemDate = addDays(row.startDate, (row.week - 1) * 7 + row.day - 1);
     if (!ended && itemDate > today) continue;
     plannedItems += 1;
     if (row.done === true) doneItems += 1;
   }
   return { plannedItems, doneItems, percent: percentOf(doneItems, plannedItems) };
+}
+
+type Distribution = NonNullable<StatisticsResponse['sus']['distribution']>;
+
+/** The six fixed ranges of the contract, counts from the domain function. */
+function distributionOf(scores: readonly number[]): Distribution {
+  const [b0, b1, b2, b3, b4, b5] = susDistribution(scores).map((bin) => bin.count) as [number, number, number, number, number, number];
+  return [
+    { min: 0, max: 49.9, count: b0 },
+    { min: 50, max: 59.9, count: b1 },
+    { min: 60, max: 69.9, count: b2 },
+    { min: 70, max: 79.9, count: b3 },
+    { min: 80, max: 89.9, count: b4 },
+    { min: 90, max: 100, count: b5 },
+  ];
 }
 
 async function readSus(): Promise<StatisticsResponse['sus']> {
@@ -85,7 +99,7 @@ async function readSus(): Promise<StatisticsResponse['sus']> {
           result: stats.result,
         }
       : null,
-    distribution: stats ? (susDistribution(scores) as unknown as NonNullable<StatisticsResponse['sus']['distribution']>) : null,
+    distribution: stats ? distributionOf(scores) : null,
   };
 }
 
