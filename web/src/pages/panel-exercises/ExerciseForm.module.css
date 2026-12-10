@@ -1,0 +1,39 @@
+.form {
+  display: grid;
+  gap: var(--space32);
+}
+
+.preview {
+  display: grid;
+  gap: var(--space8);
+}
+
+.previewLabel {
+  margin: 0;
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.saveError {
+  outline-offset: 2px;
+}
+
+/* At 375 px with 130 % text three segments of min-width 6rem are wider than the page: let the parts share the row */
+.segments {
+  min-width: 0;
+}
+
+.segments [role='radiogroup'] > div:has(> label) {
+  max-width: 100%;
+}
+
+.segments [role='radiogroup'] > div > label {
+  /* 6rem as in the design; only a narrow screen with big text shrinks it so three parts fit the row */
+  min-width: min(6rem, 28vw);
+}
+
+.form,
+.form [data-field] {
+  min-width: 0;
+}

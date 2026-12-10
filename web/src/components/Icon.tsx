@@ -74,6 +74,9 @@ export type IconName =
   | 'mail'
   | 'chevron_right'
   | 'arrow_forward'
+  | 'add'
+  | 'videocam_off'
+  | 'person_add'
   | 'table'
   | 'edit_note';
 
