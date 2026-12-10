@@ -631,6 +631,6 @@ None (`ERR_PASSWORD_CHANGE_REQUIRED` is defined in `admin.md`).
 - DECISION: `percent` is a rounded whole number (design shows "%51").
 - The weeks and items shape is this area's own; the user-side plan contract (İP-46) may differ in names. The server
   package maps both from the same tables.
-- `suspension.painThreshold` / `difficultyThreshold` are the thresholds of the threshold-rule version stored on the plan
-  (the version the plan was built and checked with), not the version in force today, so the box says what really
+- `suspension.painThreshold` / `difficultyThreshold` are the thresholds stored with the suspension record at the moment of
+  suspension (İP-23a), not the plan's rule version and not the version in force today, so the box says what really
   suspended it (K-13).

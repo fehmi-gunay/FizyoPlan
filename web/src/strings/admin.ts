@@ -238,6 +238,7 @@ export const adminStrings = {
         expert_created: 'Uzman hesabı açıldı',
         expert_deactivated: 'Uzman hesabı kapatıldı',
         expert_reactivated: 'Uzman hesabı yeniden açıldı',
+        expert_password_resent: 'Geçici şifre yeniden gönderildi',
       },
       eventWithActor: (event: string, actor: string) => `${event} (${actor})`,
       failures: {

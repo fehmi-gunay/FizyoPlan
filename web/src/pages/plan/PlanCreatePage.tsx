@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { isApiError } from '../../api/client.ts';
-import { usePendingPlan, useRequestPlan } from '../../api/plan.ts';
+import { useQueryClient } from '@tanstack/react-query';
+import { fetchPendingPlan, planQueryKeys, usePendingPlan, useRequestPlan } from '../../api/plan.ts';
 import { Button, ButtonLink } from '../../components/Button.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { useDelayedVisible } from '../../lib/useDelayedVisible.ts';
@@ -60,6 +61,7 @@ function Entry({ onStart }: { onStart: () => void }) {
 // There is no cancel button: the server work is not cut. A created plan goes on to PL-4.
 export function PlanCreatePage() {
   const request = useRequestPlan();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const entryKey = useLocation().key;
   const started = useRef(false);
@@ -84,10 +86,27 @@ export function PlanCreatePage() {
   // DECISION: ERR_INVALID_STATE (K-9: an open plan exists, e.g. the request was sent from another tab) — chose
   // sending the user to PL-4 over an error block because PL-4 shows the waiting plan, or its own "Bu plan artık onay
   // beklemiyor." box with a way back to Today; KAPSAM silent.
+  // DECISION: ERR_INVALID_STATE with an ACTIVE plan (no pending one) — chose Today over the PL-4 box because "Bu plan
+  // artık onay beklemiyor." would mislead there; the pending plan is checked first; KAPSAM silent.
   const openPlanExists = isApiError(error) && error.code === 'ERR_INVALID_STATE';
   useEffect(() => {
-    if (created || openPlanExists) void navigate(paths.planPreview, { replace: true });
-  }, [created, openPlanExists, navigate]);
+    if (created) {
+      void navigate(paths.planPreview, { replace: true });
+      return;
+    }
+    if (!openPlanExists) return;
+    let cancelled = false;
+    const go = (pending: boolean) => {
+      if (!cancelled) void navigate(pending ? paths.planPreview : paths.today, { replace: true });
+    };
+    queryClient
+      .fetchQuery({ queryKey: planQueryKeys.pending, queryFn: ({ signal }) => fetchPendingPlan(signal), staleTime: 0 })
+      .then((r) => go(Boolean(r.plan)))
+      .catch(() => go(true));
+    return () => {
+      cancelled = true;
+    };
+  }, [created, openPlanExists, navigate, queryClient]);
 
   const retry = () => {
     reset();
