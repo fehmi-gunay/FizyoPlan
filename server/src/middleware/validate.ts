@@ -69,8 +69,12 @@ export function validate(schemas: ValidationSchemas): RequestHandler {
     for (const source of ['body', 'query', 'params'] as const) {
       const schema = schemas[source];
       if (!schema) continue;
-      const input: unknown = req[source];
-      const result = schema.safeParse(input);
+      // A request without a body (POST with no payload) has `req.body` undefined in Express 5: a schema that
+      // accepts an empty object passes; any other schema still reports `body: required`
+      const raw: unknown = req[source];
+      const emptyBody = source === 'body' && raw === undefined ? schema.safeParse({}) : undefined;
+      const input: unknown = emptyBody?.success ? {} : raw;
+      const result = emptyBody?.success ? emptyBody : schema.safeParse(input);
       if (result.success) {
         parsedValues[source] = result.data;
       } else {

@@ -169,4 +169,19 @@ describe('validate middleware', () => {
     expect(record.body).toEqual({ code: 'ERR_INVALID_INPUT', fields: { body: 'invalid' } });
     expect(JSON.stringify([strict.body, record.body])).not.toContain('kkkk');
   });
+
+  it('treats a POST without a body as an empty object', async () => {
+    const { agent } = buildTestApp({
+      routes: (app) => {
+        app.post('/api/no-body', validate({ body: z.object({}) }), (req, res) => {
+          res.json({ received: req.body as unknown });
+        });
+      },
+    });
+
+    const res = await agent.post('/api/no-body');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ received: {} });
+  });
 });
