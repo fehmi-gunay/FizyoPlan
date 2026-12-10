@@ -24,14 +24,29 @@ export function endSessionOnUnauthenticated(client: QueryClient, error: unknown)
   endSession(client, 'expired', session.user);
 }
 
+// K-24: any API call that answers 403 ERR_PASSWORD_CHANGE_REQUIRED says the temporary password is still in place; the
+// cache says so and the route guards send the user to AU-5, whichever address was open.
+export function requirePasswordChange(client: QueryClient, error: unknown): void {
+  if (!isApiError(error) || error.code !== 'ERR_PASSWORD_CHANGE_REQUIRED') return;
+  const session = client.getQueryData<Session>(sessionQueryKey);
+  if (!session?.user || session.user.mustChangePassword) return;
+  client.setQueryData<Session>(sessionQueryKey, { ...session, user: { ...session.user, mustChangePassword: true } });
+}
+
 export function createQueryClient(): QueryClient {
   const client: QueryClient = new QueryClient({
-    queryCache: new QueryCache({ onError: (error) => endSessionOnUnauthenticated(client, error) }),
+    queryCache: new QueryCache({
+      onError: (error) => {
+        endSessionOnUnauthenticated(client, error);
+        requirePasswordChange(client, error);
+      },
+    }),
     mutationCache: new MutationCache({
       onError: (error, _variables, _context, mutation) => {
         // A 401 on sign-out only says the session was already over: useSignOut treats it as success
         if (mutation.options.mutationKey?.[0] === SIGN_OUT_KEY) return;
         endSessionOnUnauthenticated(client, error);
+        requirePasswordChange(client, error);
       },
     }),
     defaultOptions: {
