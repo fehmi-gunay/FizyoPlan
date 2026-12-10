@@ -231,7 +231,7 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 | İP-24a | Reassessment and completion API: `suspended` → `under_review` → adjusted `active` or `terminated` + referral (K-14) 🧪; completion when all done or at the end date, daily and when opened (K-15) | İP-23a | any ready | ⬜ | |
 | İP-24b | **PL-6 Plan suspended / reassessment**, **PL-5 My plan** (week switcher, status, dates, past plans) | İP-45, İP-46 | any ready | ⬜ | |
 | İP-25a | Progress API: done / not done per week, D for the current plan (Denklem 4), pain and difficulty over time | İP-24a | any ready | ⬜ | |
-| İP-25b | **PR-1 Progress** | İP-45, İP-46 | any ready | ⬜ | |
+| İP-25b | **PR-1 Progress** | İP-45, İP-46 | any ready | ✅ | fehmi/progress-page |
 | İP-26 | Prototype 3 trial + seam review (mark → suspend → reassess → active or ended; an exercise locked in the panel shows on TD-1 and EX-1; the end date completes the plan; Today → exercise detail in at most 3 interactions, GŞÖA § 6.7) | İP-15a, İP-23a, İP-23b, İP-24a, İP-24b, İP-25a, İP-25b | any ready | ⬜ | |
 
 ## Prototype 4 — The real AI builds the plan
@@ -262,6 +262,7 @@ Turkish email texts live in `server/src/mail/texts/<area>.ts` (recorded in `CLAU
 İP-35a comes last on the server: account deletion removes the user's rows from every table. They do not need the real
 AI; only İP-37b waits for İP-28 (the privacy text names the AI provider).
 **Notes from İP-46 (contracts in `docs/api/`):** İP-33a — unknown and closed emails get a dummy code record like real accounts (so confirm never reveals an account); keep dummy and real records in the same store (a restart must not make them differ); constant-time comparison. İP-35a — deleting a user also deletes the expert decisions (`PlanReview`, K-19) on that user's plans, or the foreign key stops the deletion.
+**Notes from İP-34b (admin pages):** İP-34a — `/auth/me` and the sign-in answer return `mustChangePassword` and `title` (`server/src/auth/middleware.ts` `toPublicUser`); then move the `/auth/me` mock from `web/src/api/mocks/admin.ts` into `mocks/auth.ts`.
 **Notes from İP-07a (sign-in server, `server/src/auth/`):**
 - Protected routes use `requireAuth` then `requireRole(...)`; a session ends everywhere by `session_version + 1`
   (atomic SQL, as in sign-out).
@@ -298,7 +299,7 @@ The design files cite "İP-37" for the final texts, the logo and the name: that 
 | İP-33a | Email and password reset API: nodemailer service, welcome email (KAPSAM § 5); reset with a 6-digit hashed code, 15 minutes, single use, 5 attempts, same answer for unknown emails, older sessions invalid (K-23) 🧪; reset rate limit (K-27); reset logged (K-25) | İP-43a, İP-46 | any ready | ⬜ | |
 | İP-33b | **AU-3 Forgot password**, **AU-4 Reset password** | İP-43b, İP-46 | any ready | ✅ | fehmi/reset-pages |
 | İP-34a | Admin API: overview counts, user list without health data, expert accounts with an emailed temporary password, forced password change, deactivate / reactivate, never delete (K-24) 🧪; expert-account changes written to `LoginLog`; sign-in log list with filters and 1-year retention (K-25) | İP-33a, İP-47 | any ready | ⬜ | |
-| İP-34b | **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AU-5 Set new password** | İP-44, İP-45, İP-47 | any ready | ⬜ | |
+| İP-34b | **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AU-5 Set new password** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/admin-pages |
 | İP-35a | Profile and deletion API: edit name, all own data (İG-09), account deletion with password, all rows at once, sign-in logs show "silinmiş kullanıcı", experts and admins cannot delete themselves (K-22) 🧪 | İP-34a, İP-36a | any ready | ⬜ | |
 | İP-35b | **ST-1 Profile**, **ST-2 Settings** (theme, font size), **ST-3 My data and account deletion** | İP-45, İP-46 | any ready | ⬜ | |
 | İP-36a | SUS and statistics API: `SusResponse`, offered after 7 active days or at the end, answered once, "Sonra"; score Denklem 5 and n, mean, s, t, p Denklem 6 (K-21) 🧪; U and D (K-20); plans by status | İP-17a, İP-25a | any ready | ⬜ | |
@@ -357,6 +358,8 @@ Already known:
 - İP-10a: the survey offers and accepts the draft chronic-condition and red-flag list items still awaiting specialist approval (KAPSAM § 7: drafts are the only content until approval); handled by the specialist approval before release (İP-19, İP-41).
 - İP-12b (Bugün ekranı): no "Video 0:45" on exercise cards — the API has no video length (design shows one). Safe choice: hidden; recommended: store the length with the video (İP-20/İP-21) and show it.
 - İP-33b (Şifre sıfırla ekranı): "E-postayı değiştir" is a button that carries the email back (the design says link); opening AU-4 without an email goes to AU-3. Safe choices taken. AU-2's "Şifremi unuttum" link does not carry the typed email yet (AU-3 reads `location.state.email`) — small follow-up in the auth pages.
+- İP-25b (İlerleme ekranı): screen readers do not hear the pain/difficulty thresholds (labels hidden, table has none, as designed). Recommended: one sentence with the thresholds in the chart's summary label (design change).
+- İP-34b (Uzman hesabı / Giriş kayıtları): texts the design lacks were written (email-not-sent warning, future date in the date range, plain welcome without a name, two ERR_ titles); AU-5 lives in the admin area at `/yeni-sifre`; panel URL params are Turkish here (`sayfa`, `rol`) but English in XP-1/XP-3 — one convention to pick later.
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 
