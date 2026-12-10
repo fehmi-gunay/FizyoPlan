@@ -173,6 +173,9 @@ describe('POST /api/admin/experts (K-24)', () => {
 
     expect(resent.status).toBe(200);
     expect(mail.sent.at(-1)!.text.includes(SECOND_TEMP)).toBe(true);
+    const resentLog = await db.select().from(loginLog).where(eq(loginLog.event, 'expert_password_resent'));
+    expect(resentLog).toHaveLength(1);
+    expect(resentLog[0]).toMatchObject({ userId: created.body.id as number, actorId: admin.id });
     expect((await agent.post('/api/auth/signin').send({ email: newExpert.email, password: FIRST_TEMP })).status).toBe(401);
     expect((await agent.post('/api/auth/signin').send({ email: newExpert.email, password: SECOND_TEMP })).status).toBe(200);
   });

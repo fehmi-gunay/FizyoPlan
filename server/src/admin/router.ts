@@ -197,6 +197,13 @@ export function createAdminRouter({ now, mail, generateTemporary = generateTempo
       .set({ passwordHash, sessionVersion: sql`${user.sessionVersion} + 1`, updatedAt: now() })
       .where(and(eq(user.id, id), eq(user.mustChangePassword, true), eq(user.status, 'active')));
     if (changed.affectedRows === 0) throw new AppError('ERR_INVALID_STATE');
+    await writeLoginLog(db, req, now(), {
+      userId: id,
+      subject: 'user',
+      event: 'expert_password_resent',
+      result: 'success',
+      actorId: req.authUser!.id,
+    });
     res.json(await loadExpert(id));
   });
 

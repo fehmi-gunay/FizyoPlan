@@ -1,6 +1,7 @@
 import { lt } from 'drizzle-orm';
 import type { Request } from 'express';
 import { db } from '../db/client.js';
+import { createLogger } from '../logging/logger.js';
 import {
   LOGIN_LOG_RETENTION_DAYS,
   loginLog,
@@ -8,6 +9,8 @@ import {
   type LoginFailureReason,
   type LoginSubject,
 } from '../db/schema/login-log.js';
+
+const logger = createLogger();
 
 /** What an insert can run on: the database itself or a transaction. */
 export type LogExecutor = Pick<typeof db, 'insert'>;
@@ -48,5 +51,10 @@ export async function writeLoginLog(executor: LogExecutor, req: Request, now: Da
 /** KAPSAM § 4.3 K-25: rows are kept 1 year. Called when the log is read and after a successful sign-in. */
 export async function purgeOldLoginLogs(now: Date): Promise<void> {
   const cutoff = new Date(now.getTime() - LOGIN_LOG_RETENTION_DAYS * 24 * 60 * 60 * 1000);
-  await db.delete(loginLog).where(lt(loginLog.createdAt, cutoff));
+  try {
+    await db.delete(loginLog).where(lt(loginLog.createdAt, cutoff));
+  } catch {
+    // Cleanup never fails the request that triggered it (a sign-in, a log read); the next call tries again
+    logger.log('warn', { operation: 'login_log_purge', code: 'ERR_INTERNAL' });
+  }
 }

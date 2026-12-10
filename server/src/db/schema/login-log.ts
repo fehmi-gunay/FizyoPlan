@@ -10,6 +10,7 @@ export const LOGIN_EVENTS = [
   'expert_created',
   'expert_deactivated',
   'expert_reactivated',
+  'expert_password_resent',
 ] as const;
 export type LoginEvent = (typeof LOGIN_EVENTS)[number];
 

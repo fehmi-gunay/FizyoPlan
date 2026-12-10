@@ -16,6 +16,7 @@ export const LOG_EVENTS = [
   'expert_created',
   'expert_deactivated',
   'expert_reactivated',
+  'expert_password_resent',
 ] as const;
 export const LOG_FAILURE_REASONS = [
   'wrong_password',

@@ -528,7 +528,7 @@
         },
         "event": {
           "name": "event",
-          "type": "enum('sign_in','sign_out','password_reset_requested','password_reset','password_set','expert_created','expert_deactivated','expert_reactivated')",
+          "type": "enum('sign_in','sign_out','password_reset_requested','password_reset','password_set','expert_created','expert_deactivated','expert_reactivated','expert_password_resent')",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
