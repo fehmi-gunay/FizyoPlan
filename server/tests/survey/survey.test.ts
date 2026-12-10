@@ -13,9 +13,12 @@ import { eq } from 'drizzle-orm';
 
 // KAPSAM § 4.4 K-3 (survey field rules) and § 4.3 K-2 (own data only), § 4.7 K-26 (no health data in logs).
 
+// A test moves `clock.now`; beforeEach puts it back
+const clock = { now: FIXED_NOW };
+
 const harness = buildTestApp({
   routes: (app: Express) => {
-    const deps = { now: () => FIXED_NOW };
+    const deps = { now: () => clock.now };
     mountRouter(app, '/api', createSurveyRouter(deps));
   },
 });
@@ -80,6 +83,7 @@ async function signUp(role: 'user' | 'expert' | 'admin' = 'user', birthDate = '1
 
 beforeAll(reset);
 beforeEach(async () => {
+  clock.now = FIXED_NOW;
   await reset();
   await seedLists();
 });
@@ -171,6 +175,30 @@ describe('current survey and new rows', () => {
     const current = await agent.get('/api/surveys/current').set('Cookie', cookie);
     expect(surveyOf(current).id).toBe(surveyOf(second).id);
     expect(surveyOf(current).heightCm).toBe(171);
+  });
+});
+
+describe('age', () => {
+  it('uses the Istanbul day: 21:30 UTC on 19 May is already 20 May, the birthday', async () => {
+    const { cookie } = await signUp('user', '1990-05-20');
+    clock.now = new Date('2027-05-19T21:30:00Z');
+    const current = await agent.get('/api/surveys/current').set('Cookie', cookie);
+    expect((current.body as { age: number }).age).toBe(37);
+    const saved = await agent.post('/api/surveys').set('Cookie', cookie).send(valid);
+    expect(saved.status).toBe(201);
+    const [row] = await db.select().from(healthSurvey);
+    expect(row!.age).toBe(37);
+    clock.now = new Date('2027-05-19T20:30:00Z');
+    const before = await agent.get('/api/surveys/current').set('Cookie', cookie);
+    expect((before.body as { age: number }).age).toBe(36);
+  });
+
+  it('ignores an age in the body: the row gets the computed age', async () => {
+    const { cookie } = await signUp('user', '1990-05-20');
+    const res = await agent.post('/api/surveys').set('Cookie', cookie).send({ ...valid, age: 99 });
+    expect(res.status).toBe(201);
+    const [row] = await db.select().from(healthSurvey);
+    expect(row!.age).toBe(36);
   });
 });
 
