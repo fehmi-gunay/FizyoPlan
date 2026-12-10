@@ -1,11 +1,13 @@
 import { paths } from '../../routes.ts';
 import type { AreaRoutes } from '../areaRoutes.ts';
-import { ExpertDetailPage } from './ExpertDetailPage.tsx';
-import { ExpertFormPage } from './ExpertFormPage.tsx';
-import { LoginLogsPage } from './LoginLogsPage.tsx';
-import { OverviewPage } from './OverviewPage.tsx';
-import { SetPasswordPage } from './SetPasswordPage.tsx';
-import { UsersPage } from './UsersPage.tsx';
+import { lazyPage } from '../lazyPage.tsx';
+
+const ExpertDetailPage = lazyPage(() => import('./ExpertDetailPage.tsx'), 'ExpertDetailPage');
+const ExpertFormPage = lazyPage(() => import('./ExpertFormPage.tsx'), 'ExpertFormPage');
+const LoginLogsPage = lazyPage(() => import('./LoginLogsPage.tsx'), 'LoginLogsPage');
+const OverviewPage = lazyPage(() => import('./OverviewPage.tsx'), 'OverviewPage');
+const SetPasswordPage = lazyPage(() => import('./SetPasswordPage.tsx'), 'SetPasswordPage');
+const UsersPage = lazyPage(() => import('./UsersPage.tsx'), 'UsersPage');
 
 // AD-1 to AD-4 (admin only, full addresses replace the GE-2 placeholders) and AU-5 (every signed-in visitor lands
 // there while the temporary password stands; it draws its own bar, see `SessionShell`)

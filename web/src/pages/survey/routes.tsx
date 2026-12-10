@@ -1,6 +1,8 @@
 import { paths } from '../../routes.ts';
 import type { AreaRoutes } from '../areaRoutes.ts';
-import { SurveyPage } from './SurveyPage.tsx';
+import { lazyPage } from '../lazyPage.tsx';
+
+const SurveyPage = lazyPage(() => import('./SurveyPage.tsx'), 'SurveyPage');
 
 // SV-1
 export const routes: AreaRoutes = {
