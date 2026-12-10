@@ -11,5 +11,5 @@ CREATE TABLE `PlanReview` (
 );
 --> statement-breakpoint
 ALTER TABLE `PlanReview` ADD CONSTRAINT `PlanReview_plan_id_ExercisePlan_id_fk` FOREIGN KEY (`plan_id`) REFERENCES `ExercisePlan`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `PlanReview` ADD CONSTRAINT `PlanReview_expert_id_User_id_fk` FOREIGN KEY (`expert_id`) REFERENCES `User`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `PlanReview` ADD CONSTRAINT `PlanReview_expert_id_User_id_fk` FOREIGN KEY (`expert_id`) REFERENCES `User`(`id`) ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX `plan_review_plan_updated_idx` ON `PlanReview` (`plan_id`,`updated_at`,`id`);

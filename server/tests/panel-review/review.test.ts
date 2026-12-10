@@ -294,6 +294,8 @@ describe('list: filters, paging, sorting', () => {
     expect(idsOf(await agent.get(`${BASE}?status=suspended`).set('Cookie', expert.cookie))).toEqual([p2]);
     expect(idsOf(await agent.get(`${BASE}?q=K-${String(u2.id).padStart(4, '0')}`).set('Cookie', expert.cookie))).toEqual([p2]);
     expect(idsOf(await agent.get(`${BASE}?q=${u2.id}`).set('Cookie', expert.cookie))).toEqual([p2]);
+    expect(idsOf(await agent.get(`${BASE}?q=k${u2.id}`).set('Cookie', expert.cookie))).toEqual([p2]);
+    expect(idsOf(await agent.get(`${BASE}?q=K-${String(u2.id).padStart(5, '0')}`).set('Cookie', expert.cookie))).toEqual([p2]);
     expect(idsOf(await agent.get(`${BASE}?q=zzz`).set('Cookie', expert.cookie))).toEqual([]);
     expect((await agent.get(`${BASE}?q=${'1'.repeat(11)}`).set('Cookie', expert.cookie)).status).toBe(400);
   });

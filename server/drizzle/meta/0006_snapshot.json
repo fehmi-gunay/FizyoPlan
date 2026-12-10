@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "d6808f4c-c35b-4ef8-a56b-486fef46c162",
+  "id": "fa76993f-4bd3-4c47-a566-ee7c7cc653a2",
   "prevId": "f52cfe9c-c96b-42c0-8bbe-a15867776fb4",
   "tables": {
     "ClinicalListItem": {
@@ -1078,8 +1078,8 @@
         }
       }
     },
-    "PlanReview": {
-      "name": "PlanReview",
+    "PasswordResetCode": {
+      "name": "PasswordResetCode",
       "columns": {
         "id": {
           "name": "id",
@@ -1088,30 +1088,45 @@
           "notNull": true,
           "autoincrement": true
         },
-        "plan_id": {
-          "name": "plan_id",
-          "type": "bigint",
+        "email_key": {
+          "name": "email_key",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "expert_id": {
-          "name": "expert_id",
-          "type": "bigint",
+        "code_hash": {
+          "name": "code_hash",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "decision": {
-          "name": "decision",
-          "type": "enum('suitable','not_suitable')",
+        "previous_code_hashes": {
+          "name": "previous_code_hashes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "datetime(3)",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "note": {
-          "name": "note",
-          "type": "varchar(500)",
+        "used_at": {
+          "name": "used_at",
+          "type": "datetime(3)",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -1122,65 +1137,21 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "datetime(3)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
         }
       },
       "indexes": {
-        "plan_review_plan_expert_uq": {
-          "name": "plan_review_plan_expert_uq",
+        "PasswordResetCode_email_key_unique": {
+          "name": "PasswordResetCode_email_key_unique",
           "columns": [
-            "plan_id",
-            "expert_id"
+            "email_key"
           ],
           "isUnique": true
-        },
-        "plan_review_plan_updated_idx": {
-          "name": "plan_review_plan_updated_idx",
-          "columns": [
-            "plan_id",
-            "updated_at",
-            "id"
-          ],
-          "isUnique": false
         }
       },
-      "foreignKeys": {
-        "PlanReview_plan_id_ExercisePlan_id_fk": {
-          "name": "PlanReview_plan_id_ExercisePlan_id_fk",
-          "tableFrom": "PlanReview",
-          "tableTo": "ExercisePlan",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "PlanReview_expert_id_User_id_fk": {
-          "name": "PlanReview_expert_id_User_id_fk",
-          "tableFrom": "PlanReview",
-          "tableTo": "User",
-          "columnsFrom": [
-            "expert_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {
-        "PlanReview_id": {
-          "name": "PlanReview_id",
+        "PasswordResetCode_id": {
+          "name": "PasswordResetCode_id",
           "columns": [
             "id"
           ]

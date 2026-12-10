@@ -17,7 +17,7 @@ export const planReview = mysqlTable(
       .references(() => exercisePlan.id, { onDelete: 'cascade' }),
     expertId: bigint('expert_id', { mode: 'number' })
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => user.id, { onDelete: 'restrict' }),
     decision: mysqlEnum('decision', REVIEW_DECISION_VALUES).notNull(),
     note: varchar('note', { length: 500 }),
     createdAt: datetime('created_at', { fsp: 3 }).notNull(),
