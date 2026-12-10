@@ -1,0 +1,20 @@
+.form {
+  display: grid;
+  gap: var(--space32);
+}
+
+.preview {
+  display: grid;
+  gap: var(--space8);
+}
+
+.previewLabel {
+  margin: 0;
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.saveError {
+  outline-offset: 2px;
+}
