@@ -1,0 +1,47 @@
+/* XP-8 Klinik kural ayrıntısı: ekranlar.md § 23 */
+.page {
+  display: grid;
+  gap: var(--space16);
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space8);
+}
+
+/* "Onayla" first, then "Düzenle"; both full width on a phone */
+@media (max-width: 43.99em) {
+  .actions > * {
+    flex: 1 1 100%;
+  }
+}
+
+.sentence {
+  max-width: 42.5rem;
+  font-size: var(--bodyLarge-size);
+  line-height: var(--bodyLarge-line);
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space12);
+}
+
+.skeletonBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space24);
+}
+
+.skeletonMain {
+  display: grid;
+  gap: var(--space24);
+}
+
+@media (min-width: 56em) {
+  .skeletonBody {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}

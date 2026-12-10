@@ -1,6 +1,7 @@
-import { and, asc, desc, eq, max, sql, type SQL } from 'drizzle-orm';
+import { and, asc, countDistinct, desc, eq, inArray, max, sql, type SQL } from 'drizzle-orm';
 import { clinicalListItem } from '../db/schema/clinical-list-item.js';
 import { exercise, exerciseVersion, type ExerciseMeasure } from '../db/schema/exercise.js';
+import { exercisePlan, planExercise } from '../db/schema/plan.js';
 import { user } from '../db/schema/user.js';
 import { AppError, type VersionConflict } from '../errors/app-error.js';
 import type { Db } from './read.js';
@@ -166,12 +167,16 @@ export async function listExercises(db: Db, filters: ListFilters): Promise<Exerc
   };
 }
 
-/**
- * Plans using this exercise, per version. The plan tables arrive with İP-11a (docs/PLAN.md "Data model"); until then
- * no plan exists, so the answer is empty. İP-11a / İP-23a fill it (active, suspended and under_review plans).
- */
-function readActivePlanCounts(): Promise<{ version: number; count: number }[]> {
-  return Promise.resolve([]);
+/** Plans using this exercise, per version: active, suspended and under_review plans (K-16, K-17). */
+async function readActivePlanCounts(db: Executor, exerciseId: number): Promise<{ version: number; count: number }[]> {
+  const rows = await db
+    .select({ version: planExercise.exerciseVersion, count: countDistinct(planExercise.planId) })
+    .from(planExercise)
+    .innerJoin(exercisePlan, eq(exercisePlan.id, planExercise.planId))
+    .where(and(eq(planExercise.exerciseId, exerciseId), inArray(exercisePlan.status, ['active', 'suspended', 'under_review'])))
+    .groupBy(planExercise.exerciseVersion)
+    .orderBy(asc(planExercise.exerciseVersion));
+  return rows.map((row) => ({ version: row.version, count: Number(row.count) }));
 }
 
 async function toDetail(db: Executor, shown: VersionRow, currentVersion: number, removed: boolean): Promise<ExerciseDetail> {
@@ -222,7 +227,7 @@ async function toDetail(db: Executor, shown: VersionRow, currentVersion: number,
     lastApproved,
     savedBy: await readPerson(db, shown.createdBy),
     savedAt: shown.createdAt.toISOString(),
-    activePlans: await readActivePlanCounts(),
+    activePlans: await readActivePlanCounts(db, shown.exerciseId),
   };
 }
 
