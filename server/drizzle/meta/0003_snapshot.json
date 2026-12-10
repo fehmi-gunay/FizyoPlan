@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "bfe6fd16-1d66-4046-9306-0331443bde08",
+  "id": "1866d31f-e9cf-4404-b4c1-38fddf6b1f4b",
   "prevId": "99bd1713-ac23-44bb-9d28-15117ff7c719",
   "tables": {
     "ClinicalListItem": {
@@ -693,8 +693,8 @@
       },
       "checkConstraint": {}
     },
-    "PasswordResetCode": {
-      "name": "PasswordResetCode",
+    "HealthSurvey": {
+      "name": "HealthSurvey",
       "columns": {
         "id": {
           "name": "id",
@@ -703,47 +703,74 @@
           "notNull": true,
           "autoincrement": true
         },
-        "email_key": {
-          "name": "email_key",
-          "type": "varchar(64)",
+        "user_id": {
+          "name": "user_id",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "code_hash": {
-          "name": "code_hash",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "previous_code_hash": {
-          "name": "previous_code_hash",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "attempts": {
-          "name": "attempts",
+        "age": {
+          "name": "age",
           "type": "int",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "default": 0
+          "autoincrement": false
         },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "datetime(3)",
+        "height_cm": {
+          "name": "height_cm",
+          "type": "int",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "used_at": {
-          "name": "used_at",
-          "type": "datetime(3)",
+        "weight_kg": {
+          "name": "weight_kg",
+          "type": "decimal(4,1)",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "activity_level": {
+          "name": "activity_level",
+          "type": "enum('low','medium','high')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pain_regions": {
+          "name": "pain_regions",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "chronic_conditions": {
+          "name": "chronic_conditions",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "red_flags": {
+          "name": "red_flags",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recent_surgery": {
+          "name": "recent_surgery",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "trauma_history": {
+          "name": "trauma_history",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
           "autoincrement": false
         },
         "created_at": {
@@ -755,18 +782,34 @@
         }
       },
       "indexes": {
-        "PasswordResetCode_email_key_unique": {
-          "name": "PasswordResetCode_email_key_unique",
+        "health_survey_user_created_idx": {
+          "name": "health_survey_user_created_idx",
           "columns": [
-            "email_key"
+            "user_id",
+            "created_at",
+            "id"
           ],
-          "isUnique": true
+          "isUnique": false
         }
       },
-      "foreignKeys": {},
+      "foreignKeys": {
+        "HealthSurvey_user_id_User_id_fk": {
+          "name": "HealthSurvey_user_id_User_id_fk",
+          "tableFrom": "HealthSurvey",
+          "tableTo": "User",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {
-        "PasswordResetCode_id": {
-          "name": "PasswordResetCode_id",
+        "HealthSurvey_id": {
+          "name": "HealthSurvey_id",
           "columns": [
             "id"
           ]
