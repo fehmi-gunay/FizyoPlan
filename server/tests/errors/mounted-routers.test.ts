@@ -12,8 +12,6 @@ const PREFIXES = [
   '/api/password-reset',
   '/api/profile',
   '/api/sus',
-  '/api/panel/rules',
-  '/api/panel/plans',
   '/api/admin',
   '/api/admin/statistics',
   '/api/survey/options',

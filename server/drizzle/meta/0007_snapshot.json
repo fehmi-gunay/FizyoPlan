@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "8a31d81b-4d96-4c01-b3d8-6d3b4f821da9",
+  "id": "6664375e-e90d-4ed7-adb7-e6a89cf593d9",
   "prevId": "fa76993f-4bd3-4c47-a566-ee7c7cc653a2",
   "tables": {
     "ClinicalListItem": {
@@ -528,7 +528,7 @@
         },
         "event": {
           "name": "event",
-          "type": "enum('sign_in','sign_out','password_reset_requested','password_reset','password_set','expert_created','expert_deactivated','expert_reactivated','expert_password_resent')",
+          "type": "enum('sign_in','sign_out','password_reset','expert_account_change')",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -538,20 +538,6 @@
           "type": "enum('success','failure')",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
-        },
-        "failure_reason": {
-          "name": "failure_reason",
-          "type": "enum('wrong_password','unknown_account','account_closed','rate_limited','wrong_code','code_expired')",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "actor_id": {
-          "name": "actor_id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false
         },
         "ip": {
@@ -569,15 +555,7 @@
           "autoincrement": false
         }
       },
-      "indexes": {
-        "login_log_created_at_idx": {
-          "name": "login_log_created_at_idx",
-          "columns": [
-            "created_at"
-          ],
-          "isUnique": false
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "LoginLog_user_id_User_id_fk": {
           "name": "LoginLog_user_id_User_id_fk",
@@ -585,19 +563,6 @@
           "tableTo": "User",
           "columnsFrom": [
             "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "LoginLog_actor_id_User_id_fk": {
-          "name": "LoginLog_actor_id_User_id_fk",
-          "tableFrom": "LoginLog",
-          "tableTo": "User",
-          "columnsFrom": [
-            "actor_id"
           ],
           "columnsTo": [
             "id"
@@ -639,13 +604,6 @@
           "type": "varchar(50)",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
-        },
-        "title": {
-          "name": "title",
-          "type": "varchar(30)",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false
         },
         "birth_date": {
@@ -1194,6 +1152,117 @@
       "compositePrimaryKeys": {
         "PasswordResetCode_id": {
           "name": "PasswordResetCode_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "PlanReview": {
+      "name": "PlanReview",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "plan_id": {
+          "name": "plan_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expert_id": {
+          "name": "expert_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "decision": {
+          "name": "decision",
+          "type": "enum('suitable','not_suitable')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "datetime(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "datetime(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "plan_review_plan_expert_uq": {
+          "name": "plan_review_plan_expert_uq",
+          "columns": [
+            "plan_id",
+            "expert_id"
+          ],
+          "isUnique": true
+        },
+        "plan_review_plan_updated_idx": {
+          "name": "plan_review_plan_updated_idx",
+          "columns": [
+            "plan_id",
+            "updated_at",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "PlanReview_plan_id_ExercisePlan_id_fk": {
+          "name": "PlanReview_plan_id_ExercisePlan_id_fk",
+          "tableFrom": "PlanReview",
+          "tableTo": "ExercisePlan",
+          "columnsFrom": [
+            "plan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "PlanReview_expert_id_User_id_fk": {
+          "name": "PlanReview_expert_id_User_id_fk",
+          "tableFrom": "PlanReview",
+          "tableTo": "User",
+          "columnsFrom": [
+            "expert_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "PlanReview_id": {
+          "name": "PlanReview_id",
           "columns": [
             "id"
           ]

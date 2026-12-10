@@ -4,6 +4,7 @@ import { clinicalListItem, type ClinicalListKind } from '../db/schema/clinical-l
 import { clinicalRule } from '../db/schema/clinical-rule.js';
 import { exercise, exerciseVersion } from '../db/schema/exercise.js';
 import type { ClinicalRule, Exercise } from '../domain/clinical/index.js';
+import { pickInForce } from './rules.js';
 import { toClinicalExercise, toClinicalRule, toListEntry, type ListEntry } from './mapping.js';
 
 export type Db = MySql2Database<Record<string, unknown>>;
@@ -89,21 +90,12 @@ export async function readExerciseVersions(
 }
 
 /**
- * The clinical rules in force: the highest version of each rule key, draft and approved (drafts are the only rules
- * until the specialist approves, KAPSAM § 7). An older version of a rule is never returned.
+ * The clinical rules in force (K-18): per rule key the newest APPROVED version, or the newest draft while none is
+ * approved (KAPSAM § 7). A draft never replaces an approved version; an older version is never returned.
  */
 export async function readClinicalRules(db: Db): Promise<ClinicalRule[]> {
-  const latest = db
-    .select({ ruleKey: clinicalRule.ruleKey, maxVersion: max(clinicalRule.version).as('max_version') })
-    .from(clinicalRule)
-    .groupBy(clinicalRule.ruleKey)
-    .as('latest');
-  const rows = await db
-    .select({ row: clinicalRule })
-    .from(clinicalRule)
-    .innerJoin(latest, and(eq(clinicalRule.ruleKey, latest.ruleKey), eq(clinicalRule.version, latest.maxVersion)))
-    .orderBy(asc(clinicalRule.id));
-  return rows.map((r) => toClinicalRule(r.row));
+  const rows = await db.select().from(clinicalRule).orderBy(asc(clinicalRule.id));
+  return pickInForce(rows).map(toClinicalRule);
 }
 
 /** The specialist list of one kind (survey options), in display order. */

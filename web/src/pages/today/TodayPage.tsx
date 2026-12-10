@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import {
   fetchToday,
   todayQueryKeys,
@@ -245,6 +246,11 @@ function TodaySkeleton() {
   );
 }
 
+// EX-2 leaves `{ focusNext: true }` in the history state after a save (İP-23b): focus goes to the next card's "Başla"
+function wantsFocusNext(state: unknown): boolean {
+  return typeof state === 'object' && state !== null && 'focusNext' in state && state.focusNext === true;
+}
+
 // TD-1 "Bugün" (ekranlar.md § 4): one answer from GET /api/today decides which block is drawn (docs/api/today.md).
 export function TodayPage() {
   const session = useSession();
@@ -258,6 +264,17 @@ export function TodayPage() {
   const badge = data ? badgeFor(data) : null;
 
   const loading = !data && !query.isError;
+
+  // After "Kaydet" on EX-2 the page opens with focus on the next card's "Başla" (once: the flag is cleared)
+  const location = useLocation();
+  const navigate = useNavigate();
+  const focusNext = wantsFocusNext(location.state);
+  const hasData = Boolean(data);
+  useEffect(() => {
+    if (!focusNext || !hasData) return;
+    document.querySelector<HTMLElement>('article[data-kind="next"] a')?.focus();
+    void navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
+  }, [focusNext, hasData, navigate, location.pathname, location.search]);
 
   return (
     <div className={styles.page}>

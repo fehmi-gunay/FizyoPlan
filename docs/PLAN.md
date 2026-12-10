@@ -172,8 +172,10 @@ that picks deterministically from the candidate list, so the whole flow works be
   (`painRegions.0` style paths map to the right step). Height whole number, weight at most one decimal (KAPSAM § 6).
 - The page lives at `/anket`; after a real server exists, try SV-1 end to end in the browser (İP-10b used a mock).
 | İP-11a | Plan request API: `ExercisePlan`, `PlanExercise`; `AiProvider` + fake provider; versioned prompt template and JSON-schema check, only the K-6 fields leave the server (K-6) 🧪; strict order and one transaction (K-5) 🧪; risk and clinical filter from İP-08 (K-4, K-7, K-8) 🧪; one open plan (K-9) 🧪; approve / reject (K-11) 🧪; plan-request rate limit (K-27) | İP-08, İP-10a, İP-46 | any ready | ✅ | fehmi/plan-api |
-| İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-45, İP-46 | any ready | ⬜ | |
+| İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-45, İP-46 | any ready | ✅ | fehmi/plan-pages |
 | İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | any ready | ⬜ | |
+| İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-45, İP-46 | any ready | ⬜ | |
+| İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | any ready | ✅ | fehmi/today-api |
 | İP-12b | **TD-1 Today** (no survey / no plan / pending / active / suspended), user menu (Bugün, Planım, İlerleme, Profil) | İP-45, İP-46 | any ready | ✅ | fehmi/today-page |
 | İP-13 | Prototype 1 trial in the browser (375 px and desktop) + seam review (sign-up → survey → risk → plan → approval → Today, SV-1 against the real server; every `ERR_` code has a Turkish message) | İP-07b, İP-10a, İP-11a, İP-11b, İP-12a, İP-12b | any ready | ⬜ | |
 
@@ -200,9 +202,9 @@ that picks deterministically from the candidate list, so the whole flow works be
 | İP-14 | Panel page designs on the İP-03 patterns: **XP-1 Plans**, **XP-2 Plan review**, **XP-3 Exercises**, **XP-4 Exercise form** (video preview), **XP-7 Exercise detail** (approval buttons), **XP-5 Clinical rules**, **XP-6 Clinical rule form**; the exercise pages start from the İP-03 samples; new page **XP-8 Clinical rule detail** (rule approval) and the version-conflict state XP-4f | İP-03 | İP-09…İP-13 | ✅ | fehmi/remaining-page-designs |
 | İP-15a | Exercise API: list and filters, create / edit with version + 1, video URL required (KAPSAM § 6), new or edited starts unapproved (an edited approved exercise leaves new plans until approved; existing plans keep their version, not locked), approve / remove approval by `expert` only with approver and time (K-16) 🧪; an unapproved exercise never enters the candidate list (K-17) 🧪 | İP-09, İP-43a, İP-47 | any ready | ✅ | fehmi/exercise-api |
 | İP-15b | **XP-3 Exercises**, **XP-7 Exercise detail**, **XP-4 Exercise form** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/exercise-pages |
-| İP-16a | Clinical rule API: list, create / edit with version, draft / approved state, approve by `expert` only with approver and time, the latest approved version in force (else the latest draft), type fixed, no delete (K-16, K-18) 🧪 | İP-15a | any ready | ⬜ | |
+| İP-16a | Clinical rule API: list, create / edit with version, draft / approved state, approve by `expert` only with approver and time, the latest approved version in force (else the latest draft), type fixed, no delete (K-16, K-18) 🧪 | İP-15a | any ready | ✅ | fehmi/rules-api |
 | İP-16b | **XP-5 Clinical rules**, **XP-8 Clinical rule detail**, **XP-6 Clinical rule form** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/rule-pages |
-| İP-17a | Plan review API: anonymised plans with user code, survey values, plan, status and progress; one decision per expert, changeable, never changes the plan (K-19) 🧪 | İP-11a, İP-47 | any ready | ⬜ | |
+| İP-17a | Plan review API: anonymised plans with user code, survey values, plan, status and progress; one decision per expert, changeable, never changes the plan (K-19) 🧪 | İP-11a, İP-47 | any ready | ✅ | fehmi/review-api |
 | İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/review-pages |
 | İP-18 | Prototype 2 trial + seam review (an exercise added and approved in the panel reaches a new plan; removing approval keeps it out; no name, email or birth date in any panel view) | İP-15a, İP-15b, İP-16a, İP-16b, İP-17a, İP-17b | any ready | ⬜ | |
 
@@ -227,11 +229,13 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 
 **Notes from İP-24b:** İP-24a — every `changes[]` item of `POST /api/reassessment/start` carries `mode` (reps | timed), required by the contract.
 
+**Notes from İP-12a:** İP-23a — `server/src/today/service.ts` has three TODOs to connect: the done-marks reader, the real suspension record (the `suspended` state uses a placeholder until then: now, first exercise, no reasons) and the K-15 "all done" branch. İP-36a — fill `readSusOffer`. A finished plan is closed on GET /api/today (conditional UPDATE, idempotent).
+
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
 | İP-22 | Page designs: **PL-5 My plan**, **PL-6 Plan suspended / reassessment**, **PR-1 Progress**, the locked-exercise state on TD-1 and EX-1 (K-17) | İP-02 | İP-15a…İP-18 | ✅ | fehmi/remaining-page-designs |
 | İP-23a | Marking done API: `ProgressRecord`, `Feedback`; owner only, `active` only, day 1 … today, once, pain and difficulty required (K-12) 🧪; suspension in the same transaction (K-13) 🧪; locked exercises cannot be marked and do not count (K-17) 🧪 | İP-12a | any ready | ⬜ | |
-| İP-23b | **EX-1 Exercise detail and video** (timer, "hareketiniz otomatik kontrol edilmez" notice, locked state), **EX-2 Done + feedback**, done marks on TD-1 | İP-12b, İP-45, İP-46 | any ready | ⬜ | |
+| İP-23b | **EX-1 Exercise detail and video** (timer, "hareketiniz otomatik kontrol edilmez" notice, locked state), **EX-2 Done + feedback**, done marks on TD-1 | İP-12b, İP-45, İP-46 | any ready | ✅ | fehmi/exercise-day-pages |
 | İP-24a | Reassessment and completion API: `suspended` → `under_review` → adjusted `active` or `terminated` + referral (K-14) 🧪; completion when all done or at the end date, daily and when opened (K-15) | İP-23a | any ready | ⬜ | |
 | İP-24b | **PL-6 Plan suspended / reassessment**, **PL-5 My plan** (week switcher, status, dates, past plans) | İP-45, İP-46 | any ready | ✅ | fehmi/my-plan-pages |
 | İP-25a | Progress API: done / not done per week, D for the current plan (Denklem 4), pain and difficulty over time | İP-24a | any ready | ⬜ | |
@@ -306,7 +310,7 @@ The design files cite "İP-37" for the final texts, the logo and the name: that 
 | İP-34a | Admin API: overview counts, user list without health data, expert accounts with an emailed temporary password, forced password change, deactivate / reactivate, never delete (K-24) 🧪; expert-account changes written to `LoginLog`; sign-in log list with filters and 1-year retention (K-25) | İP-33a, İP-47 | any ready | ⬜ | |
 | İP-34b | **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AU-5 Set new password** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/admin-pages |
 | İP-35a | Profile and deletion API: edit name, all own data (İG-09), account deletion with password, all rows at once, sign-in logs show "silinmiş kullanıcı", experts and admins cannot delete themselves (K-22) 🧪 | İP-34a, İP-36a | any ready | ⬜ | |
-| İP-35b | **ST-1 Profile**, **ST-2 Settings** (theme, font size), **ST-3 My data and account deletion** | İP-45, İP-46 | any ready | ⬜ | |
+| İP-35b | **ST-1 Profile**, **ST-2 Settings** (theme, font size), **ST-3 My data and account deletion** | İP-45, İP-46 | any ready | ✅ | fehmi/profile-pages |
 | İP-36a | SUS and statistics API: `SusResponse`, offered after 7 active days or at the end, answered once, "Sonra"; score Denklem 5 and n, mean, s, t, p Denklem 6 (K-21) 🧪; U and D (K-20); plans by status | İP-17a, İP-25a | any ready | ⬜ | |
 | İP-36b | **SU-1 SUS survey** (with the offer card on TD-1), **AD-5 Statistics** | İP-23b, İP-44, İP-45, İP-47 | any ready | ⬜ | |
 | İP-37a | **LA-1 Landing** and **AU-6 Legal texts** with the draft texts of `design/ekranlar.md` (split 2026-12-10) | İP-43b | any ready | ✅ | fehmi/landing-legal-pages |
@@ -373,6 +377,11 @@ Already known:
 - İP-33a (K-27, reset limits): per IP 10 code requests and 20 code checks per 15 minutes (KAPSAM gives no numbers); a request within 60 s answers the same 200 and sends nothing; the 5th wrong code answers "invalid". Safe choices taken. Later (Sonra): a per-email hourly cap against repeated requests for someone else's address.
 - İP-17b (Plan inceleme): the day rows show "Sürüm 2" under the exercise name because the contract has no region per exercise (recommended: add `region` to the panel-review contract); the survey card's saved date is a row, not a description line. Safe choices taken.
 - İP-24b (Planım / Plan askıda / Sonuç): texts for cases the design is silent on were written (several locked exercises, empty reasons, several reductions, resumed with no changes, completed right after, "unassessable" sentence); EX-1 is opened with `?kaynak=plan&hafta=n` (İP-23b reads it). Safe choices taken.
+- İP-17a (Planlar listesi): the user-code search matches exactly ("K-0042", "k42", "42"), not partly; the region filter uses the plan's survey pain regions. Account deletion (K-22) also deletes the expert decisions on that user's plans, so the study measure U changes afterwards — recommended to keep (K-22 deletes everything). Safe choices taken.
+- İP-23b (Egzersiz detayı / Nasıldı?): texts the design lacks ("Devam et" after pause, "Bu egzersizi yaptınız." on a past day, "Bu egzersiz şu anda açılamıyor…" on ERR_INVALID_STATE); ERR_INVALID_STATE on save always shows the suspended text; the exercise description is not shown (no place in the design); the menu keeps "Bugün" selected when EX-1 is opened from Planım (shell change needed for "Planım"). Safe choices taken.
+- İP-11b (Plan hazırlanıyor): the plan request is sent only on in-app navigation; a reload, back/forward or bookmark shows a new entry frame ("Yeni plan", one sentence, "Plan oluştur") — texts not in the design. ERR_INVALID_STATE on create goes to the preview. Safe choices taken.
+- İP-35b (Verilerim ve hesap silme): the too-many-attempts box in the deletion dialog uses the general "işlemi durdurduk" text (AU-2c's text talks about signing in); "Kayıt yok" when there is no sign-in yet; "Onaylanmamış plan" for never-approved plans. After deletion the app goes to LA-1c first and LA-1 ends the session. Safe choices taken.
+- İP-16a (Klinik kurallar): an empty list counts as not approved; the approved flag is `ClinicalRule.status` (no separate column). Before release the specialist approves the seeded draft rules (until then drafts are in force, K-18). Safe choices taken.
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 

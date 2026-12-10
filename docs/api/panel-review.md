@@ -573,7 +573,7 @@ Saves the caller's one decision for the plan, or replaces it (an expert has one 
 K-19). `decidedAt` becomes the time of the save. The decision never changes the plan, and the user never sees it.
 Allowed for a plan in any status, including `pending_approval`.
 
-Request (body): `decision` (`suitable` · `not_suitable`, required), `note` (optional text ≤ 500; empty = no note).
+Request (body): `decision` (`suitable` · `not_suitable`, required), `note` (optional text ≤ 500 characters, counted as code points: an emoji is one; empty = no note).
 
 ```json
 {
