@@ -27,6 +27,12 @@
   order: -1;
 }
 
+.headerSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space8);
+}
+
 .sectionTitle {
   font-size: var(--titleLarge-size);
   line-height: var(--titleLarge-line);

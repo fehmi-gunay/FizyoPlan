@@ -132,8 +132,6 @@ export const todayStrings = {
       markNowLabel: (name: string) => `${name}: şimdi işaretle`,
       feedback: (pain: number, difficulty: number) => `Ağrı ${pain} · Zorluk ${difficulty}`,
       locked: 'Bu egzersiz uzman incelemesinde, şimdilik yapmayın.',
-      // Locked card for screen readers: the name is followed by the state
-      lockedLabel: 'Uzman incelemesinde, açılmaz',
     },
 
     week: {

@@ -135,7 +135,7 @@ function Body({ data }: { data: TodayResponse }) {
     case 'no_survey':
       return (
         <EmptyState
-          icon="assignment"
+          icon="edit_note"
           title={t.noSurvey.title}
           text={t.noSurvey.text}
           action={<ButtonLink href={paths.survey}>{t.noSurvey.action}</ButtonLink>}
@@ -257,13 +257,26 @@ export function TodayPage() {
   const dateLabel = dayMonthWeekday(data?.date ?? istanbulToday());
   const badge = data ? badgeFor(data) : null;
 
+  const loading = !data && !query.isError;
+
   return (
     <div className={styles.page}>
-      <PageHeader
-        title={t.title(dateLabel)}
-        badge={badge ? <Badge variant={badge} /> : undefined}
-        description={data ? descriptionFor(data, session.data?.user?.firstName ?? '') : undefined}
-      />
+      {loading ? (
+        // TD-1k: two skeleton lines in the place of the title; the h1 stays for screen readers
+        <>
+          <h1 className="visually-hidden">{t.title(dateLabel)}</h1>
+          <div className={styles.headerSkeleton} aria-hidden="true">
+            <Skeleton width="45%" height="2.25rem" />
+            <Skeleton width="30%" height="1.5rem" />
+          </div>
+        </>
+      ) : (
+        <PageHeader
+          title={t.title(dateLabel)}
+          badge={badge ? <Badge variant={badge} /> : undefined}
+          description={data ? descriptionFor(data, session.data?.user?.firstName ?? '') : undefined}
+        />
+      )}
       {data ? (
         <Body data={data} />
       ) : query.isError ? (
