@@ -61,6 +61,8 @@ export function RequireRole({ allow, nested }: { allow: readonly Role[]; nested?
       endedBy === 'signout' ? {} : { from: `${location.pathname}${location.search}${location.hash}`, expired: endedBy === 'expired' };
     return <Navigate to={paths.signIn} replace state={state} />;
   }
+  // K-24: a temporary password must be replaced first; every panel address leads to AU-5 until then
+  if (user.mustChangePassword) return <Navigate to={paths.firstSignIn} replace />;
   if (allow.includes(user.role)) return <Outlet />;
 
   // DECISION: an expert or admin who opens the site root (`/`) is sent to their own home instead of seeing GE-2 —
@@ -103,6 +105,8 @@ export function PanelHomeRedirect() {
 export function SessionShell() {
   const session = useSession();
   const { pathname } = useLocation();
+  // AU-5 draws its own bar (logo and "Çıkış yap" only) and handles every session state itself (ekranlar.md § 27.1)
+  if (matchPath(paths.firstSignIn, pathname)) return <Outlet />;
   if (session.isPending) {
     return (
       <Bare>

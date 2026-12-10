@@ -1,4 +1,8 @@
+import { paths } from '../../routes.ts';
 import type { AreaRoutes } from '../areaRoutes.ts';
+import { ProgressPage } from './ProgressPage.tsx';
 
-// Routes of the "progress" area: its package fills the slots (see areaRoutes.ts) and adds nothing to router.tsx.
-export const routes: AreaRoutes = {};
+// PR-1 "İlerleme"
+export const routes: AreaRoutes = {
+  user: [{ path: paths.progress, element: <ProgressPage /> }],
+};

@@ -1,0 +1,64 @@
+/* Form card page of AU-3 and AU-4: one card, at most 480 wide (tasarim-dili.md § 7.4) */
+.page {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+}
+
+.title {
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--headline-weight);
+}
+
+.intro {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  color: var(--textSecondary);
+}
+
+.footer {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+/* Code box (tasarim-dili.md § 7.8): at most 11 rem, digits spaced .2em and of equal width */
+.code {
+  max-width: 11rem;
+}
+
+.code input {
+  letter-spacing: 0.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.wait {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  color: var(--textSecondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.waitRow {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* Text for screen readers only */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

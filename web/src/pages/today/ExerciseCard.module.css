@@ -1,0 +1,93 @@
+/* Exercise card: tasarim-dili.md § 7.13. The card look is the card of § 7.4 (Card.module.css). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+  background: var(--surface);
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusMedium);
+  padding: var(--space20);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space12);
+}
+
+.iconBox {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  background: var(--surfaceVariant);
+  border-radius: var(--radiusSmall);
+  color: var(--icon);
+}
+
+.text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  color: var(--textSecondary);
+}
+
+.dose {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space8) var(--space12);
+}
+
+.feedback {
+  color: var(--textSecondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Locked (K-17): warning strip, no button; the card does not open */
+.lockedStrip {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space8);
+  margin: 0;
+  padding: var(--space8) var(--space12);
+  background: var(--warningContainer);
+  color: var(--warning);
+  border: var(--statusBorderWidth) solid var(--warning);
+  border-radius: var(--radiusSmall);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.lockedStrip svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+/* A bottom row of a narrow phone: the main button takes the width */
+@media (max-width: 30em) {
+  .bottom > a:only-child {
+    flex: 1;
+  }
+}
