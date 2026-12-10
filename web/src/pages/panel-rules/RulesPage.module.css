@@ -1,0 +1,98 @@
+/* XP-5 Klinik kurallar: ekranlar.md § 22 */
+.page {
+  display: grid;
+  gap: var(--space24);
+  min-width: 0;
+}
+
+.section {
+  display: grid;
+  gap: var(--space12);
+  min-width: 0;
+}
+
+.sectionTitle {
+  font-size: var(--titleLarge-size);
+  line-height: var(--titleLarge-line);
+  font-weight: var(--titleLarge-weight);
+}
+
+/* The three tables share one set of column widths so the columns line up one under the other (§ 22.1) */
+.tables table {
+  table-layout: fixed;
+}
+
+.tables th:nth-child(1) {
+  width: 34%;
+}
+
+.tables th:nth-child(2) {
+  width: 24%;
+}
+
+.tables th:nth-child(3) {
+  width: 10%;
+}
+
+.tables th:nth-child(4) {
+  width: 16%;
+}
+
+.tables th:nth-child(5) {
+  width: 16%;
+}
+
+.tables td {
+  overflow-wrap: anywhere;
+}
+
+.cardMeta {
+  color: var(--textSecondary);
+}
+
+.skeletonSections {
+  display: grid;
+  gap: var(--space24);
+}
+
+.listsIntro {
+  color: var(--textSecondary);
+  max-width: 42.5rem;
+}
+
+/* Two cards side by side from 44 em of the page's own width, one under the other below */
+.listCardsWrap {
+  container-type: inline-size;
+}
+
+.listCards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space12);
+}
+
+@container (min-width: 44em) {
+  .listCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.listHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space8);
+}
+
+.listCount {
+  margin: var(--space4) 0 var(--space8);
+  color: var(--textSecondary);
+}
+
+.listItems {
+  display: grid;
+  gap: var(--space4);
+  margin: 0;
+  padding-left: var(--space20);
+}

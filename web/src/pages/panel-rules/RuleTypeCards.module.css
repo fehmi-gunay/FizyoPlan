@@ -1,0 +1,96 @@
+/* Rule type cards: tasarim-dili.md § 7.9 (selection card and passive selection card with a reason) */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cards {
+  display: grid;
+  gap: var(--space8);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--space12);
+  padding: var(--space16);
+  background: var(--surface);
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusMedium);
+  cursor: pointer;
+}
+
+.title {
+  grid-column: 1;
+  font-weight: 700;
+}
+
+.text {
+  grid-column: 1;
+  color: var(--textSecondary);
+}
+
+/* The reason sits under the text and wraps onto more lines at 130 % */
+.reason {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space8);
+  margin-top: var(--space4);
+  color: var(--textSecondary);
+}
+
+.check {
+  display: none;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--primary);
+}
+
+.card[data-selected] {
+  background: var(--primaryContainer);
+  border: 2px solid var(--primary);
+  padding: calc(var(--space16) - (2px - var(--outlineWidth)));
+}
+
+.card[data-selected] .text {
+  color: var(--onPrimaryContainer);
+}
+
+.card[data-selected] .check {
+  display: block;
+}
+
+.card[data-disabled] {
+  background: var(--surfaceVariant);
+  border: var(--borderWidth) solid var(--border);
+  cursor: default;
+}
+
+.card[data-disabled] .title,
+.card[data-disabled] .text {
+  color: var(--textDisabled);
+}
+
+.card[data-invalid]:not([data-selected]):not([data-disabled]) {
+  border: 2px solid var(--danger);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  color: var(--danger);
+}
+
+.error:empty {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .card[data-selected] {
+    border-color: Highlight;
+  }
+}
