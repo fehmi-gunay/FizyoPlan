@@ -212,7 +212,9 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   θa = 7, θz = 9 until a specialist approves them [default]. If the `threshold` rule is missing or cannot be read, the
   feedback is saved and the plan is suspended (Fehmi, 2026-12-07).
 - **K-14** 🧪 Reassessment: only from `suspended`. The user updates the survey and presses "Yeniden değerlendir"; the
-  plan becomes `under_review`, then K-4 runs on the new survey and the latest feedback.
+  plan becomes `under_review`, then K-4 runs on the new survey and the latest feedback. The survey must have been saved
+  after the plan was suspended: until then "Yeniden değerlendir" is not shown and the API refuses it
+  (`ERR_INVALID_STATE`) (Fehmi, 2026-12-09).
   - `eligible` → update: for each plan exercise whose feedback crossed a threshold, the remaining days get the
     minimum sets/reps/duration allowed by the rules; if it was already at the minimum, it is removed from the remaining
     days [default]. The AI is not called again. The plan becomes `active`. If no exercise remains, it becomes
@@ -239,7 +241,9 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   their version and are not locked; only "Onayı kaldır" (remove approval) locks (K-17) (2026-12-06).
 - **K-17** 🧪 If an exercise loses approval, it never enters a new plan and is **locked** in existing plans: shown with
   "Bu egzersiz uzman incelemesinde, şimdilik yapmayın." ("This exercise is under specialist review; do not do it for
-  now."), cannot be marked, and does not count in D (K-20) or completion (K-15). Approval again unlocks it.
+  now."), cannot be marked, and does not count in D (K-20) or completion (K-15). Approval again unlocks it. On TD-1 the
+  locked card cannot be opened; EX-1 of a locked exercise shows only the warning, its video and steps are hidden
+  (Fehmi, 2026-12-09).
 - **K-18** Clinical rules have three types: `red_flag` (a symptom that makes the user risky), `threshold` (θa, θz)
   and `intensity_limit` (stricter set/rep/duration limits for a region, condition or activity level). The draft lists
   are seeded and marked "awaiting specialist approval" until approved (§ 7).
@@ -359,11 +363,11 @@ Target: from Today to the day's exercise detail in at most 3 interactions (GŞÖ
 | PL-2 | Risk warning | The K-4 referral text; no plan; link to update the survey |
 | PL-3 | Plan could not be created | Unassessable, no suitable exercise, or AI error; plain Turkish reason and "Tekrar dene" (try again) where it makes sense |
 | PL-4 | Plan preview and approval | 4-week overview, days and exercises with sets/reps/duration; "Onayla" / "Reddet" |
-| PL-5 | My plan | Weekly view (7 day cards, week switcher), plan status and dates, past plans |
+| PL-5 | My plan | Weekly view (7 day cards, week switcher), plan status and dates, past plans (read-only). In an active plan the rows of today and past days open EX-1, future days do not (2026-12-09) |
 | PL-6 | Plan suspended / reassessment | Why it stopped, update the survey, "Yeniden değerlendir", result (active again or ended + referral) |
 | EX-1 | Exercise detail and video | Animated video (looping, silent), steps, sets/reps/duration, simple timer, notice that the movement is not checked; "Tamamladım" (done) |
 | EX-2 | Done + feedback (dialog) | Pain 0–10 and difficulty 0–10 (required), note; warning if this suspends the plan |
-| PR-1 | Progress | Done / not done per week, D for the current plan, pain and difficulty over time |
+| PR-1 | Progress | Done / not done per week, D for the current plan, pain and difficulty over time (a daily line chart with the threshold lines and a table view); the current plan, or the last one when none is open (2026-12-09) |
 | ST-1 | Profile | Name, email, birth date (edit name), current survey summary + "Anketi güncelle", sign out |
 | ST-2 | Settings | Theme (light / dark / high contrast / system), font size (Normal / Büyük / Çok büyük, § 2) |
 | ST-3 | My data and account deletion | View all own data (İG-09), "Hesabımı sil" with password confirmation (K-22) |

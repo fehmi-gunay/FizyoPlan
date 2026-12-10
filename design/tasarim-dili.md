@@ -1,6 +1,7 @@
 # FizyoPlan — Tasarım dili
 
-> İP-01 çıktısı; İP-02 ve İP-03 (panel kalıpları: § 7.17, § 7.27, § 7.28) ekledi. Sayfa tasarımları (`ekranlar.md`) ve web temeli (İP-06) bu belgeye göre
+> İP-01 çıktısı; İP-02, İP-03 (panel kalıpları: § 7.17, § 7.27, § 7.28) ve İP-22 (plan ve ilerleme: § 2.5, § 7.25,
+> § 7.29-7.33) ekledi. Sayfa tasarımları (`ekranlar.md`) ve web temeli (İP-06) bu belgeye göre
 > yapılır. Görsel örnek: `design/tasarim-dili.html` (yerel sunucuyla aç; `.md` ile çelişirse `.md` kazanır). Değerler
 > yalnız Fehmi'nin onayıyla değişir. Sayfada bu belgede olmayan renk, punto, boşluk veya bileşen kullanılmaz; gerekirse
 > önce buraya eklenir.
@@ -116,6 +117,7 @@ zemin beyazdır; rozet ve uyarı kutusu durum renginde 2 px kenar alır.
 | Egzersiz · yapılmadı (geçmiş gün) | `neutral` / `neutralContainer` | `remove` | Yapılmadı |
 | Egzersiz · kilitli (K-17) | `warning` / `warningContainer` | `lock` | Uzman incelemesinde |
 | Gün · dinlenme (K-10) | `neutral` / `neutralContainer`, kesik kenar | `bedtime` | Dinlenme |
+| Gün · bugün (PL-5 gün kartı, İP-22) | `onPrimaryContainer` / `primaryContainer` | `radio_button_checked` | Bugün |
 | İçerik · onaylı (K-16) | `success` / `successContainer` | `verified` | Onaylı |
 | İçerik · uzman onayı bekliyor (K-16, § 7) | `warning` / `warningContainer` | `pending` | Uzman onayı bekliyor |
 | Uzman kararı · uygun (K-19) | `success` / `successContainer` | `thumb_up` | Uygun |
@@ -131,9 +133,16 @@ Bu uygulamada yeni renk yok. 0-10 ölçeği nötrdür (renk sıralaması yok, "k
 `primary` dolu olur. Seçilen değer eşiğe (θa ağrı, θz zorluk; `ClinicalRule` verisinden, K-13) ulaşırsa ölçeğin altında
 `warning` uyarı kutusu çıkar (§ 7.12). Eşik sayısı kodda sabit değildir.
 
-### 2.5 Kullanıcıya verilen renkler
+### 2.5 Grafik renkleri
 
-Bu uygulamada yok. Grafik renkleri (İlerleme ve İstatistik sayfaları) o sayfaların tasarım paketinde eklenir (§ 7.29).
+Kullanıcıya verilen (kategori) renk yok. Grafik renkleri yalnız çizgi grafikte (§ 7.33) seriyi ayırır; durum anlamı
+taşımaz ve başka yerde kullanılmaz. Renk tek başına seriyi söylemez: her serinin kendi işareti (daire / kare) ve çizginin
+ucunda adı vardır (gri tonda da okunur). İstatistik sayfasının (AD-5) grafikleri İP-32'de bu iki renkle başlar.
+
+| Kod adı | Açık | Koyu | Yüksek kontrast | Kullanım |
+|---------|------|------|-----------------|----------|
+| `chartPain` | `#A23E62` | `#F09BB8` | `#7A1F42` | Ağrı çizgisi, daire işareti ve ağrı eşiği (gül kurusu) |
+| `chartDifficulty` | `#3B6B8C` | `#8CC3E8` | `#173E5C` | Zorluk çizgisi, kare işareti ve zorluk eşiği (arduvaz mavisi, `primary`'den açık) |
 
 ### 2.6 Kontrast çiftleri
 
@@ -175,6 +184,8 @@ Dekoratif çiftler (`border`) tabloya girmez.
 | `textPrimary` | `successContainer` | 4,5 | 13,24 | 10,40 | 21,00 (≥ 7) |
 | `textPrimary` | `warningContainer` | 4,5 | 13,28 | 10,93 | 21,00 (≥ 7) |
 | `textPrimary` | `dangerContainer` | 4,5 | 12,24 | 12,22 | 21,00 (≥ 7) |
+| `chartPain` | `surface` | 3 | 6,17 | 7,81 | 9,99 (≥ 4,5) |
+| `chartDifficulty` | `surface` | 3 | 5,73 | 8,58 | 11,17 (≥ 4,5) |
 
 ## 3. Yazı
 
@@ -296,6 +307,7 @@ Simge her zaman metinle birlikte kullanılır; metnin yanındaki simge süstür 
 | Egzersiz | Başla `play_arrow` · Durdur `pause` · Sayaç `timer` · Tamamladım `check` |
 | Durumlar | § 2.3 tablosunda |
 | Form ve gezinme | Ara `search` · Açılır liste `expand_more` · Önceki / sonraki `chevron_left` / `chevron_right` · Ekle `add` · Düzenle `edit` · Şifreyi göster / gizle `visibility` / `visibility_off` · Bilgi `info` · Uyarı `warning` · Hata `error` · Çıkış yap `logout` · Sıralama (tablo başlığı) `arrow_upward` / `arrow_downward` |
+| Plan ve ilerleme (İP-22) | Değişiklik (eski → yeni) `arrow_forward` · Tablo olarak göster `table` · Grafik olarak göster `show_chart` · Satır bağlantısı `chevron_right` |
 | Sonuç ve sayfa durumları | Başarı `check_circle` · Bugün (hafta şeridi) `radio_button_checked` · Bağlantı yok `wifi_off` · Tekrar dene `refresh` · Plan yok `event_note` · Anket `edit_note` · Sayfa bulunamadı `search_off` · Yetki yok `lock_person` · Video yüklenemedi `videocam_off` |
 
 ## 7. Bileşenler
@@ -585,8 +597,32 @@ olunca iki satıra iner, § 7.12): başlık "Köprü kurma nasıldı?", "Ağrı"
   `border`, satır en az 48.
 - Dinlenme günü: aynı kart, zemin `surfaceVariant`, kenar `outlineWidth` kesik `outline` (hafta şeridiyle aynı dil),
   başlığın yanında "Dinlenme" rozeti (§ 2.3); satır yok.
-- Kartlar telefonda alt alta, `bpTablet` ve üstünde iki sütun, `bpDesktop` ve üstünde üç sütun (gün sırası soldan sağa,
-  yukarıdan aşağı). Liste `<ol>`; her kart `<li>`, başlık `h3`.
+- Kartlar en az 20 rem (Normal'de 320) genişlikte sütunlara dizilir: telefonda alt alta, tablette iki, masaüstünde üç
+  sütun; %130 yazıda masaüstünde iki sütun (gün sırası soldan sağa, yukarıdan aşağı; İP-22'de sabit kırılma noktalarının
+  yerine geldi, satır durumu dar kartta sığsın diye). Liste `<ol>`; her kart `<li>`, başlık `h3`.
+- **Satır durumu (PL-5, İP-22):** planı yürüyen kullanıcıya her satır durumunu söyler. Solda 24 simge sütunu (durum
+  renginde; simgesi olmayan durumda boş kalır, adlar hizalı durur), ortada ad (`bodyLarge`) ve altında ikinci satır
+  (`bodyMedium`): bölge `textSecondary` + " · " + durum sözcüğü (durum renginde, 600), sağda doz. İkinci satır dozun
+  altına da uzanır (dar kartta ve %130 yazıda ad daha az kırılır).
+
+  | Durum | Simge | İkinci satır | Ne zaman |
+  |-------|-------|--------------|----------|
+  | Yapıldı | `check` `success` | "Bel · **Yapıldı** · Ağrı 2, Zorluk 3" | geçmiş gün ve bugün |
+  | Yapılmadı | `remove` `neutral` | "Boyun · **Yapılmadı**" | yalnız geçmiş gün |
+  | Bekliyor | — | "Bel · Bekliyor" (`textSecondary`) | yalnız bugün |
+  | Kilitli (K-17) | `lock` `warning` | "Boyun · **Uzman incelemesinde**" | her gün |
+  | Gelecek | — | "Bel" | gelecek gün |
+
+  "Ağrı 2, Zorluk 3" `textSecondary`; dar alanda ikinci satır alt satıra iner, doz kesilmez.
+- **Tıklanır satır (PL-5):** aktif planda bugünün ve geçmiş günlerin satırı bağlantıdır (`<a>`; bütün satır tek hedef,
+  en az 48): sağ uçta `chevron_right` (`icon`), üzerine gelince `surfaceVariant` zemin, odak halkası satırın çevresinde.
+  Gelecek günün satırı, askıdaki ve geçmiş plandaki satırlar bağlantı değildir ve ok taşımaz (K-12: gelecek gün
+  işaretlenmez). Erişilebilir ad satırın tamamıdır: "Köprü kurma, 7 Nisan, bekliyor". Bu, § 7.4 "tıklanabilir kart yok"
+  kuralının istisnası değildir: kart değil, kartın içindeki satır bağlantıdır.
+- **Başlık sayacı:** geçmiş günde ve bugün "3 / 4 yapıldı", gelecek günde "4 egzersiz" (`bodyMedium` `textSecondary`);
+  kilitli egzersiz sayılmaz ("3 / 3 yapıldı", K-17).
+- **Bugün kartı:** kenar 2 px `primary`; başlığın yanında "Bugün" rozeti (§ 2.3, `radio_button_checked`). Rozet asıl
+  işarettir (yüksek kontrastta bütün kenarlar zaten 2 px).
 
 ### 7.26 Özet listesi (SV-1)
 
@@ -634,14 +670,81 @@ Bir kaydı eklemek ya da düzenlemek için uzun form (egzersiz, klinik kural, uz
 - Kaydedince kaydın ayrıntı sayfasına dönülür ve bildirim çıkar (§ 7.16).
 - Erişilebilirlik: her bölüm `<section aria-labelledby>`; birden çok seçenekli alan `<fieldset>` + `<legend>`.
 
-### 7.29 Sonraya kalanlar
+### 7.29 Hafta değiştirici (PL-5)
+
+- § 7.9 segment, etiket "Hafta": "1. hafta" · "2. hafta" · "3. hafta" · "4. hafta"; telefonda tam genişlik, dört eşit
+  parça; 30 em altında (375'te %130 yazı) 2 × 2 ızgara; 44 em ve üstünde kendi genişliğinde, sola yaslı. PL-4'teki hafta seçici aynı bileşendir (özet satırı olmadan).
+- Altında **özet satırı:** `titleMedium` tarih aralığı ("5 – 11 Nisan") ve yanında (sığmazsa altında) `bodyMedium`
+  `textSecondary` "20 egzersizden 8'i yapıldı" (gelecek haftada "Henüz başlamadı"; kilitli egzersizler sayılmaz).
+- Varsayılan hafta: aktif ve askıdaki planda bu hafta, geçmiş planda son hafta. Hafta değişince gün kartları değişir,
+  sayfa kaymaz, odak segmentte kalır; seçili hafta adreste durur (`?hafta=3`, geri tuşu ve paylaşım için).
+- Erişilebilirlik: `RadioGroup` "Hafta", ok tuşlarıyla; özet satırı `aria-live="polite"`.
+
+### 7.30 Geçmiş plan satırı (PL-5)
+
+- Kart (§ 7.4, iç boşluk 0) içinde liste (`<ul>`); her satır bir bağlantı (`<a>`, en az 56, iç boşluk 12 × 20), satırlar
+  arası 1 px `border`, üzerine gelince `surfaceVariant`. Yeniden eskiye sıralı. Kartın üstünde `h2` `titleLarge`
+  "Geçmiş planlar".
+- Satır: solda tarih aralığı (`labelLarge` `primary`, "22 Mart – 18 Nisan 2027") ve altında `bodyMedium` `textSecondary`
+  "80 egzersizin 72'si yapıldı (%90)"; sağda durum rozeti (§ 2.3 "Tamamlandı" ya da "Sonlandırıldı") ve `chevron_right`.
+  Dar alanda rozet ikinci satırın altına iner.
+- Erişilebilir ad: "22 Mart – 18 Nisan 2027 planı, tamamlandı, 80 egzersizin 72'si yapıldı".
+
+### 7.31 Adım listesi (PL-6)
+
+- Sırayla yapılacak birkaç adım (PL-6: anketi güncelle → yeniden değerlendir). `<ol>`; her adımda solda 32 daire ve
+  sağda içerik; daireler arası 2 px `border` dikey çizgi; adımlar arası 20.
+- Daire: **şimdiki** `primary` dolu + `onPrimary` sayı (`labelLarge`) · **biten** `successContainer` + `check` `success`
+  (yüksek kontrastta 2 px `success` kenar) · **açılmamış** `surface` + `outlineWidth` `outline` kenar + `textSecondary`
+  sayı.
+- İçerik: başlık `titleMedium`, açıklama `bodyMedium` `textSecondary` (satır en çok 680), sonra durum ya da eylem:
+  - şimdiki adım: eylem düğmesi (§ 7.5; sayfanın ana eylemi);
+  - biten adım: `success` `check_circle` + "Bugün 10:12'de güncellendi." ve gerekirse metin düğme;
+  - açılmamış adım: eylem **görünmez**; yerine `textSecondary` cümle "Önce 1. adımı tamamlayın." (K-14).
+- Erişilebilirlik: şimdiki adımda `aria-current="step"`; biten adımın dairesi "tamamlandı", açılmamış adımınki
+  "henüz açılmadı" diye okunur (gizli metin).
+
+### 7.32 Değişiklik listesi (PL-6)
+
+- Yeniden değerlendirmede plana ne olduğunu söyler. Kart (§ 7.4) içinde `h2` `titleMedium` "Planınızdaki değişiklikler"
+  ve liste; satırlar arası 1 px `border`, satır en az 48.
+- Satır: egzersiz adı (`bodyLarge` 600); altında eski ve yeni doz: "3 × 12 tekrar" (`bodyMedium` `textSecondary`) +
+  `arrow_forward` (`icon`, 20) + "2 × 8 tekrar" (`labelLarge` `textPrimary`); sonra `caption` `textSecondary` "Kalan 7
+  gün". Plandan çıkarılan egzersizde ok ve yeni doz yerine `remove` `neutral` + "Plandan çıkarıldı".
+  Üstü çizili yazı kullanılmaz (okunurluk).
+- Erişilebilirlik: ok gizli; satır "Köprü kurma: 3 × 12 tekrar yerine 2 × 8 tekrar, kalan 7 gün" diye okunur (gizli
+  metin "yerine").
+
+### 7.33 Çizgi grafik (PR-1)
+
+- Kart (§ 7.4) içinde, yukarıdan aşağı: `h2` `titleLarge` başlık, `bodyMedium` `textSecondary` açıklama, **açıklama
+  satırı** (her seri: 24 genişlikte çizgi parçası + işareti + adı; eşik için kesik parça + "eşik"), çizim, sonra metin
+  düğme "Tablo olarak göster" (`table`).
+- **Çizim** SVG'dir (paket yok): kartın tam genişliği, yükseklik 240 (44 em altında 200). Dikey eksen 0-10, ızgara
+  çizgileri 0, 5 ve 10'da 1 px `border`; eksen yazıları `caption` `textSecondary`, eşit genişlikte rakam. Yatay eksen
+  yalnız egzersiz yapılan günler (dinlenme günü yok), etiket "22 Mar" biçiminde; 56 em altında her ikinci, 44 em altında her dördüncü gün yazılır (son gün hep yazılır).
+- **Seriler:** Ağrı `chartPain`, 2 px çizgi, daire işaret (çap 8); Zorluk `chartDifficulty`, 2 px çizgi, kare işaret
+  (8 × 8). Son noktanın sağında serinin adı (`caption` 600, serinin renginde): renk ayırt edilemese de çizgi okunur.
+  Yüksek kontrastta çizgiler 3 px. Her gün bir nokta: o gün işaretlenen egzersizlerin ortalaması, bir ondalık.
+- **Eşik çizgileri (K-13):** serisinin renginde 1,5 px kesik çizgi (6 / 4); çizimin sağ ucunda, çizginin hemen üstünde
+  `caption` 600 serinin renginde "Ağrı eşiği 7", "Zorluk eşiği 9" (sayılar `ClinicalRule` verisinden). Açıklama
+  satırında eşik parçası `textSecondary` ve metni "eşik (planı durduran değer)".
+- **Yerleşim:** noktaların yatay ve dikey yeri yüzde olarak verilir (SVG `viewBox` ölçeklemesi yok); böylece çizgi, işaret
+  ve yazı her genişlikte ve yazı boyutunda kendi ölçüsünde kalır. Çizimin solunda eksen yazısına 28, sağında seri adına
+  60 boşluk.
+- **Tablo hâli:** "Tablo olarak göster" çizimin yerine aynı verinin tablosunu açar: § 7.18 görünümü, sütunlar Gün · Ağrı ·
+  Zorluk (sayılar sağa yaslı); üç kısa sütun olduğu için dar ekranda kart listesine dönmez. Düğme "Grafik olarak göster"
+  (`show_chart`) olur. Seçim adreste durmaz.
+- Hareket yok (çizim animasyonu yok). %130 yazıda çizim yüksekliği aynı kalır, yazılar büyür, etiketler seyrekleşir.
+- Erişilebilirlik: SVG `role="img"` + özet `aria-label` ("Ağrı 3,8'den 2,0'a, zorluk 5,0'dan 3,0'a indi; 13 egzersiz
+  günü."); tablo verinin asıl erişilebilir hâlidir; düğme `aria-pressed` değil, metni değişen düğmedir.
+
+### 7.34 Sonraya kalanlar
 
 | Bileşen | Paket |
 |---------|-------|
-| Hafta değiştirici (PL-5) | İP-22 |
-| Ağrı / zorluk zaman grafiği (PR-1) ve grafik renkleri | İP-22 |
 | SUS 1-5 ölçeği (SU-1; § 7.12 kalıbıyla) | İP-31 |
-| Tarih aralığı seçici (AD-4), istatistik grafikleri (AD-5) | İP-32 |
+| Tarih aralığı seçici (AD-4), istatistik grafikleri (AD-5; § 7.33 ve § 2.5 renkleriyle) | İP-32 |
 | Tanıtım sayfası bölümleri (LA-1), hukuki metin sayfası (AU-6) | İP-32 |
 | Gerçek logo ve ad | İP-37 (ad İP-40'tan önce) |
 
@@ -703,6 +806,10 @@ Bir kaydı eklemek ya da düzenlemek için uzun form (egzersiz, klinik kural, uz
 | Sayı aralığı (§ 7.8) | `NumberField` × 2, `Label`, `Group` | `RangeField` |
 | Ayrıntı sayfası, salt okunur liste (§ 7.27, § 7.26) | `Heading` | `DetailHeader`, `InfoList` |
 | Form sayfası, kaydedilmemiş değişiklik penceresi (§ 7.28) | `Form`, `Modal`, `Dialog`; React Router'ın gezinmeyi durdurma kancası | `FormPage`, `UnsavedChangesDialog` |
+| Gün kartı satırı, hafta değiştirici (§ 7.25, § 7.29) | `Link`, `ToggleButtonGroup` | `PlanDayCard` (satır durumu), `WeekSwitcher` |
+| Geçmiş plan satırı (§ 7.30) | `Link` | `PastPlanList` |
+| Adım listesi, değişiklik listesi (§ 7.31-7.32) | — | `StepList`, `ChangeList` |
+| Çizgi grafik (§ 7.33) | `Button`; çizim kendi SVG'miz (grafik paketi yok) | `LineChart`, tablo hâli `DataTable` |
 
 react-aria durum öznitelikleri CSS'de doğrudan kullanılır: `[data-focus-visible]`, `[data-hovered]`, `[data-pressed]`,
 `[data-selected]`, `[data-disabled]`, `[data-invalid]`, `[data-expanded]`. Bileşen adları ve öznitelikler İP-06'da

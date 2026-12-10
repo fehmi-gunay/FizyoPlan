@@ -31,7 +31,7 @@
   --icon:#495765; --inverseSurface:#27313A; --onInverseSurface:#F1F4F6; --inversePrimary:#9EC1DD;
   --focus:#2F5470; --scrim:rgba(11,16,21,.45); --success:#2B6A38; --successContainer:#DDEFE0; --warning:#7F4F00;
   --warningContainer:#FBE9C4; --danger:#B02A20; --dangerContainer:#FADBD7; --onDanger:#FFFFFF;
-  --neutral:#4D555C; --neutralContainer:#E6E8EA;
+  --neutral:#4D555C; --neutralContainer:#E6E8EA; --chartPain:#A23E62; --chartDifficulty:#3B6B8C;
   /* /tokens:light */
   --font:"Atkinson Hyperlegible Next", system-ui, sans-serif; --textScale:100%;
   --space4:.25rem; --space8:.5rem; --space12:.75rem; --space16:1rem; --space20:1.25rem; --space24:1.5rem; --space32:2rem; --space48:3rem;
@@ -49,7 +49,7 @@
   --icon:#A9B5C0; --inverseSurface:#E6EBEF; --onInverseSurface:#1B232B; --inversePrimary:#2F5470;
   --focus:#9EC1DD; --scrim:rgba(0,0,0,.60); --success:#8BD198; --successContainer:#1D3A23; --warning:#EFBF62;
   --warningContainer:#3E2E0A; --danger:#FF9D94; --dangerContainer:#4A1813; --onDanger:#4A0E09;
-  --neutral:#C2C8CE; --neutralContainer:#2C3238;
+  --neutral:#C2C8CE; --neutralContainer:#2C3238; --chartPain:#F09BB8; --chartDifficulty:#8CC3E8;
   /* /tokens:dark */
   --shadowOverlay:0 8px 24px rgba(0,0,0,.5);
 }
@@ -61,7 +61,7 @@
   --icon:#1F2A33; --inverseSurface:#000000; --onInverseSurface:#FFFFFF; --inversePrimary:#A9C8E2;
   --focus:#000000; --scrim:rgba(0,0,0,.60); --success:#174A21; --successContainer:#FFFFFF; --warning:#4F3100;
   --warningContainer:#FFFFFF; --danger:#7E1610; --dangerContainer:#FFFFFF; --onDanger:#FFFFFF;
-  --neutral:#2A2F33; --neutralContainer:#FFFFFF;
+  --neutral:#2A2F33; --neutralContainer:#FFFFFF; --chartPain:#7A1F42; --chartDifficulty:#173E5C;
   /* /tokens:hc */
   --shadowOverlay:none; --borderWidth:2px; --outlineWidth:2px;
 }
@@ -297,9 +297,7 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .dialog .longtext p { margin:0 0 .75rem; }
 
 /* ---------- 7.25 Plan day card · 7.26 Answer summary ---------- */
-.daycards { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; grid-template-columns:minmax(0, 1fr); }
-@container (min-width: 44em) { .daycards { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-@container (min-width: 56em) { .daycards { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+.daycards { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; grid-template-columns:repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); align-items:start; }
 .daycard { padding:1rem; display:grid; gap:.25rem; align-content:start; }
 .daycard .dh { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .75rem; }
 .daycard h3 { margin:0 auto 0 0; font:700 1.125rem/1.625rem var(--font); }
@@ -363,6 +361,91 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .range .dash { min-height:3rem; display:flex; align-items:center; color:var(--textSecondary); }
 .menupanel .grp { font-size:.8125rem; font-weight:600; color:var(--textSecondary); padding:.75rem .875rem .25rem; }
 .menupanel .who { margin-top:.5rem; padding:.75rem .875rem .25rem; font-size:.875rem; color:var(--textSecondary); border-top:var(--borderWidth) solid var(--border); }
+
+/* ---------- 7.25 Day card rows · 7.29 Week switcher · 7.30 Past plans · 7.31 Steps · 7.32 Changes · 7.33 Line chart (İP-22) ---------- */
+.daycard.today { border:2px solid var(--primary); }
+.daycard .srow { display:grid; grid-template-columns:1.5rem minmax(0, 1fr) auto; grid-template-areas:"si nm dose" "si st st"; gap:0 .75rem;
+  align-items:center; min-height:3rem; padding:.5rem 0; border-top:1px solid var(--border); color:var(--textPrimary); text-decoration:none; }
+.daycard a.srow { grid-template-columns:1.5rem minmax(0, 1fr) auto 1.5rem; grid-template-areas:"si nm dose go" "si st st go"; margin:0 -.5rem; padding:.5rem;
+  border-radius:var(--radiusSmall); }
+.srow .si { grid-area:si; } .srow .nm { grid-area:nm; } .srow .st { grid-area:st; } .srow .dose { grid-area:dose; } .srow .go { grid-area:go; }
+.daycard a.srow:hover, .daycard a.srow.is-hover { background:var(--surfaceVariant); }
+.srow .nm { display:block; font-size:1.125rem; line-height:1.75rem; }
+.srow .st { display:block; color:var(--textSecondary); }
+.srow .st b { font-weight:600; }
+.srow .dose { font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.srow .go { color:var(--icon); }
+.s-ok .si, .s-ok .st b { color:var(--success); }
+.s-no .si, .s-no .st b { color:var(--neutral); }
+.s-lock .si, .s-lock .st b { color:var(--warning); }
+.weeksw { display:grid; gap:.5rem; width:100%; }
+.weeksw .segm { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); width:100%; }
+.weeksw .segm button, .weeksw .segm button + button { justify-content:center; box-shadow:inset 0 0 0 calc(var(--outlineWidth) / 2) var(--outline); }
+@container (max-width: 29.99em) { .weeksw .segm { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 44em) { .weeksw .segm { grid-template-columns:repeat(4, auto); width:auto; } .weeksw .segm button { padding:0 1.25rem; } }
+.weeksw .sum { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .75rem; }
+.weeksw .sum b { font:700 1.125rem/1.625rem var(--font); }
+.weeksw .sum span { color:var(--textSecondary); }
+.pastlist { list-style:none; margin:0; padding:0; }
+.pastlist li + li { border-top:1px solid var(--border); }
+.pastlist a { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .75rem; min-height:3.5rem; padding:.75rem 1.25rem; text-decoration:none; color:var(--textPrimary); }
+.pastlist a:hover, .pastlist a.is-hover { background:var(--surfaceVariant); }
+.pastlist .t { flex:1 1 14rem; display:grid; }
+.pastlist .t b { color:var(--primary); font-weight:600; }
+.pastlist .t span { color:var(--textSecondary); }
+.pastlist .go { color:var(--icon); margin-left:auto; }
+.steplist { list-style:none; margin:0; padding:0; display:grid; gap:1.25rem; max-width:42.5rem; }
+.steplist li { display:grid; grid-template-columns:2rem minmax(0, 1fr); gap:.25rem 1rem; position:relative; align-content:start; }
+.steplist li > :not(.dot) { grid-column:2; }
+.steplist li:not(:last-child)::before { content:""; position:absolute; left:calc(1rem - 1px); top:2.5rem; bottom:-1rem; width:2px; background:var(--border); }
+.steplist .dot { grid-column:1; grid-row:1 / span 4; width:2rem; height:2rem; border-radius:50%; display:grid; place-items:center; font:600 1rem var(--font); }
+.steplist .now .dot { background:var(--primary); color:var(--onPrimary); }
+.steplist .done .dot { background:var(--successContainer); color:var(--success); }
+.steplist .done .dot .mi { font-size:1.25rem; }
+[data-theme="hc"] .steplist .done .dot { box-shadow:inset 0 0 0 2px var(--success); }
+.steplist .later .dot { background:var(--surface); box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); color:var(--textSecondary); }
+.steplist h3 { margin:.15rem 0 0; font:700 1.125rem/1.625rem var(--font); }
+.steplist p { margin:0; color:var(--textSecondary); }
+.steplist .okline { display:flex; gap:.4rem; align-items:center; color:var(--success); font-weight:600; }
+.steplist .act { margin-top:.5rem; display:flex; flex-wrap:wrap; gap:.5rem; }
+.changes { list-style:none; margin:0; padding:0; }
+.changes li { display:grid; gap:.15rem; padding:.75rem 0; border-top:1px solid var(--border); min-height:3rem; }
+.changes li:first-child { border-top:0; }
+.changes .nm { font:600 1.125rem/1.75rem var(--font); }
+.changes .dz { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .5rem; font-variant-numeric:tabular-nums; }
+.changes .old { color:var(--textSecondary); }
+.changes .new { font-weight:600; }
+.changes .dz .mi { font-size:1.25rem; color:var(--icon); }
+.changes .rm { display:flex; gap:.3rem; align-items:center; color:var(--neutral); font-weight:600; }
+.changes .left { font-size:.8125rem; color:var(--textSecondary); }
+.chartcard { display:grid; gap:.75rem; min-width:0; }
+.chartcard h5 { margin:0; font:700 1.375rem/1.875rem var(--font); }
+.chartcard > p { margin:0; color:var(--textSecondary); }
+.chartlegend { display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; align-items:center; font-size:.8125rem; color:var(--textSecondary); }
+.chartlegend span { display:inline-flex; gap:.4rem; align-items:center; }
+.chartlegend svg { width:1.5rem; height:.75rem; overflow:visible; flex:none; }
+.chartbox { position:relative; height:15rem; margin:.75rem 3.75rem 1.75rem 1.75rem; }
+@container (max-width: 55.99em) { .chartbox .xl.n2 { display:none; } }
+@container (max-width: 43.99em) { .chartbox { height:12.5rem; } .chartbox .xl.n4 { display:none; } }
+.chartbox svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.chartbox .gl { stroke:var(--border); stroke-width:1; }
+.chartcard .s-pain { stroke:var(--chartPain); stroke-width:2; }
+.chartcard .s-diff { stroke:var(--chartDifficulty); stroke-width:2; }
+[data-theme="hc"] .chartcard .s-pain, [data-theme="hc"] .chartcard .s-diff { stroke-width:3; }
+.chartcard .m-pain { fill:var(--chartPain); }
+.chartcard .m-diff { fill:var(--chartDifficulty); }
+.chartcard .thr { stroke-width:1.5; stroke-dasharray:6 4; }
+.chartcard .thr-key { stroke:var(--textSecondary); }
+.chartbox .lab { position:absolute; font:400 .8125rem/1.125rem var(--font); color:var(--textSecondary); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.chartbox .yl { left:-.5rem; transform:translate(-100%, -50%); }
+.chartbox .xl { top:calc(100% + .35rem); transform:translateX(-50%); }
+.chartbox .end { transform:translate(.6rem, -50%); font-weight:600; }
+.chartbox .thl { right:0; transform:translateY(-110%); }
+.chartbox .c-pain { color:var(--chartPain); }
+.chartbox .c-diff { color:var(--chartDifficulty); }
+.chartcard .btn { justify-self:start; }
+table.tbl.keep { display:table; }
+.vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 /* ===== End of the copy ===== */
 
 /* ---------- Page layouts of ekranlar.md (tasarim-dili.md § 4.1, § 7.3, § 7.15, § 7.16) ---------- */
@@ -393,9 +476,16 @@ main.pagebody { max-width:70rem; margin-inline:auto; width:100%; align-content:s
 .stats div { display:grid; }
 .stats b { font:800 1.75rem/2.125rem var(--font); font-variant-numeric:tabular-nums; }
 .stats span { color:var(--textSecondary); }
+.stats b.num { white-space:nowrap; }
 .weeksel { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); width:100%; }
 .weeksel button { justify-content:center; padding:0 .5rem; text-align:center; }
 @container (min-width: 44em) { .weeksel { display:inline-flex; width:auto; justify-self:start; } .weeksel button { padding:0 1rem; } }
+.weeks { display:grid; align-content:start; gap:.25rem; padding:1rem 1.25rem; }
+.weeks h5, .chartcard h5 { margin:0; font:700 1.375rem/1.875rem var(--font); }
+.wrow { display:grid; gap:.375rem; padding:.75rem 0; border-top:1px solid var(--border); }
+.weeks h5 + .wrow { border-top:0; }
+.wrow .wh { display:flex; flex-wrap:wrap; gap:.25rem .5rem; align-items:baseline; }
+.wrow .wh span, .wrow .meta { color:var(--textSecondary); }
 .exdetail { display:grid; gap:1rem; grid-template-columns:minmax(0, 1fr); align-items:start; }
 @container (min-width: 56em) { .exdetail { grid-template-columns:minmax(0, 1fr) 20rem; } }
 .exdetail .video { width:100%; }
@@ -492,7 +582,7 @@ body.pg-tap .pg-screen [data-git^="sonra"], body.pg-tap .pg-screen [data-git="no
 <div class="pg-doc">
   <div class="pg-intro">
     <h1>FizyoPlan — Sayfalar</h1>
-    <p class="pg-lead">İP-02 çekirdek sayfalar · İP-03 panel kalıpları (Egzersizler listesi, Egzersiz ayrıntısı, Egzersiz formu; panel ana anı aynı gün, uzman Dr. Fzt. Elif Kara). Metinlerin ve kuralların tek kaynağı <code>design/ekranlar.md</code>; bu sayfa onun tıklanabilir örneğidir ve çelişirse <code>.md</code> kazanır. Renk, yazı ve bileşenler <code>tasarim-dili.md</code>'den. Ana an: 7 Nisan 2027 Çarşamba, 09:30 (planın 17. günü). Her çerçeve seçilen genişlikte bir tarayıcı penceresidir; içi kayar. Bir sayfanın adına ya da içindeki bir öğeye tıklayınca Tek sayfa görünümünde açılır.</p>
+    <p class="pg-lead">İP-02 çekirdek sayfalar · İP-03 panel kalıpları (Egzersizler listesi, Egzersiz ayrıntısı, Egzersiz formu; panel ana anı aynı gün, uzman Dr. Fzt. Elif Kara) · İP-22 Planım, Plan askıda / yeniden değerlendirme, İlerleme ve kilitli egzersiz (Bugün ve Egzersiz detayı). Metinlerin ve kuralların tek kaynağı <code>design/ekranlar.md</code>; bu sayfa onun tıklanabilir örneğidir ve çelişirse <code>.md</code> kazanır. Renk, yazı ve bileşenler <code>tasarim-dili.md</code>'den. Ana an: 7 Nisan 2027 Çarşamba, 09:30 (planın 17. günü). Her çerçeve seçilen genişlikte bir tarayıcı penceresidir; içi kayar. Bir sayfanın adına ya da içindeki bir öğeye tıklayınca Tek sayfa görünümünde açılır.</p>
     <p class="pg-legend">Tıklanabilirler: mavi kesikli çizgi bir sayfaya gider; gri kesikli çizgi henüz tasarlanmamış bir sayfaya ya da bir açıklamaya gider. Dar pencerede "Menü" düğmesi paneli açar.</p>
   </div>
   <div id="pgGroups"></div>
@@ -506,8 +596,7 @@ const ic = n => `<span class="mi" aria-hidden="true">${n}</span>`;
 // data-git: a frame code, "geri", "sonra:İP-xx (KOD Ad)" for a later page, "not" with an explanation.
 const git = (to, note) => to ? ` data-git="${to}"${note ? ` data-not="${note}"` : ""}` : "";
 const LATER = {
-  plan: "sonra:İP-22 (PL-5 Planım)", prog: "sonra:İP-22 (PR-1 İlerleme)", prof: "sonra:İP-31 (ST-1 Profil)",
-  pl6: "sonra:İP-22 (PL-6 Plan askıda / yeniden değerlendirme)", forgot: "sonra:İP-31 (AU-3 Şifremi unuttum)",
+  prof: "sonra:İP-31 (ST-1 Profil)", forgot: "sonra:İP-31 (AU-3 Şifremi unuttum)",
   land: "sonra:İP-37 (LA-1 Tanıtım)",
   xp1: "sonra:İP-14 (XP-1 Planlar)", xp5: "sonra:İP-14 (XP-5 Klinik kurallar)", ad1: "sonra:İP-32 (AD-1 Genel bakış)",
   ad2: "sonra:İP-32 (AD-2 Kullanıcılar)", ad4: "sonra:İP-32 (AD-4 Giriş kayıtları)", ad5: "sonra:İP-32 (AD-5 İstatistik)",
@@ -519,6 +608,8 @@ const B = {
   active: badge("t-active", "play_circle", "Aktif"), pending: badge("t-warning", "hourglass_top", "Onay bekliyor"),
   susp: badge("t-danger", "pause_circle", "Askıda"), done: badge("t-success", "task_alt", "Tamamlandı"),
   ok: badge("t-success", "check", "Yapıldı"), no: badge("t-neutral", "remove", "Yapılmadı"),
+  term: badge("t-neutral", "block", "Sonlandırıldı"), review: badge("t-warning", "autorenew", "Yeniden değerlendiriliyor"),
+  lock: badge("t-warning", "lock", "Uzman incelemesinde"),
 };
 const alert = (kind, icon, title, text, act, extra) => `<div class="alert a-${kind}"${extra || ""}>${ic(icon)}<div><b>${title}</b>${text ? `<p>${text}</p>` : ""}${act ? `<div class="act">${act}</div>` : ""}</div></div>`;
 const errSummary = (n, links) => `<div class="alert a-danger" role="alert" tabindex="-1">${ic("error")}<div><b>${n} alanı düzeltin:</b><p>${links.map(l => `<a class="link" href="#"${git("not", "Bağlantı o alana odaklanır.")}>${l}</a>`).join(" · ")}</p></div></div>`;
@@ -528,7 +619,7 @@ const NOTICE = `<div class="notice">${ic("info")}<span>FizyoPlan tanı koymaz, m
 // § 7.16 toast (on the window)
 const toast = t => `<div class="toastpos"><div class="toast" role="status">${ic("check_circle")}${t}</div></div>`;
 // § 7.1 user top bar + phone menu panel; § 7.3 shell content
-const NAV = [["today", "Bugün", "TD-1a"], ["calendar_month", "Planım", LATER.plan], ["show_chart", "İlerleme", LATER.prog], ["person", "Profil", LATER.prof]];
+const NAV = [["today", "Bugün", "TD-1a"], ["calendar_month", "Planım", "PL-5a"], ["show_chart", "İlerleme", "PR-1a"], ["person", "Profil", LATER.prof]];
 const navItems = cur => NAV.map(([i, t, g]) => `<a class="navlink" href="#"${t === cur ? ' aria-current="page"' : ""}${git(g)}>${ic(i)}${t}</a>`).join("");
 const user = o => `<div class="pg-scroll user"><header class="topbar"><a class="wordmark" href="#"${git("TD-1a")}>FizyoPlan</a>
   <nav class="topnav" aria-label="Ana menü">${navItems(o.cur)}</nav><a class="avatar" href="#" aria-label="Profil: Ayşe Yılmaz"${git(LATER.prof)}>AY</a>
@@ -549,9 +640,11 @@ const exCard = (k, dose, state, to, extra) => {
   const act = state === "next" ? `${btn("primary", "Başla", "play_arrow", to, extra)}<span class="meta">Video ${vid}</span>`
     : state === "wait" ? `${btn("outline", "Başla", "play_arrow", to, extra)}<span class="meta">Video ${vid}</span>`
     : state === "no" ? `${B.no}${btn("text", "Şimdi işaretle", "", to)}`
+    : state === "lock" ? `<span class="lockmsg">${ic("lock")}${LOCK_TXT}</span>`
     : `${B.ok}<span class="meta">${extra}</span>`;
-  return `<article class="card ex"><span class="ico">${ic(state === "done" ? "check_circle" : icon)}</span><div><h4>${n}</h4><div class="meta">${meta}${state === "no" ? " · 6 Nisan Salı" : ""}</div><div class="reps">${dose}</div></div><div class="act">${act}</div></article>`;
+  return `<article class="card ex"><span class="ico">${ic(state === "done" ? "check_circle" : state === "lock" ? "lock" : icon)}</span><div><h4>${n}</h4><div class="meta">${meta}${state === "no" ? " · 6 Nisan Salı" : ""}</div><div class="reps">${dose}</div></div><div class="act">${act}</div></article>`;
 };
+const LOCK_TXT = "Bu egzersiz uzman incelemesinde, şimdilik yapmayın.";
 const OTHER = "Boyun yana esnetme de Çene içe çekme gibi süreli egzersiz sayfasını açar (EX-1b kalıbı).";
 // § 7.14 week strip
 const day = (n, d, st, cap) => `<div class="day ${st}"><b>${n}</b><span>${d}</span>${st.includes("rest") ? `<span class="mi" role="img" aria-label="dinlenme">bedtime</span>`
@@ -560,7 +653,7 @@ const week = (days, done, total) => { const pct = Math.round(done * 100 / total)
   <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Bu hafta ${total} egzersizden ${done} tanesi yapıldı"><i style="width:${pct}%"></i></div>
   <span class="num">${done} / ${total} egzersiz · %${pct}</span><div class="days">${days}</div>
   <div class="legend"><span>${ic("check")} yapıldı</span><span>${ic("radio_button_checked")} bugün</span><span>${ic("bedtime")} dinlenme (kesik kenar)</span></div>
-  ${btn("text", `Planımın tamamı${ic("chevron_right")}`, "", LATER.plan).replace('type="button"', 'type="button" style="justify-self:start"')}</div>`; };
+  ${btn("text", `Planımın tamamı${ic("chevron_right")}`, "", "PL-5a").replace('type="button"', 'type="button" style="justify-self:start"')}</div>`; };
 const W3 = (d7, d8, d9) => day(5, "Pzt", "ok") + day(6, "Sal", "", "3/4") + d7 + d8 + d9 + day(10, "Cmt", "") + day(11, "Paz", "rest");
 // § 7.21 empty block and skeleton
 const empty = (icon, title, text, acts) => `<div class="card empty center">${ic(icon)}<h4>${title}</h4><p>${text}</p>${acts || ""}</div>`;
@@ -747,6 +840,83 @@ const XFORM = (o = {}) => {
   <div class="acts">${acts}</div></div>` });
 };
 
+// ---------- İP-22: § 7.25 day card rows, § 7.29 week switcher, § 7.30 past plans, § 7.31 steps, § 7.32 changes, § 7.33 chart ----------
+// Row: [name, region, dose, state, values, [to, note]]; state ok | no | wait | lock | fut (ekranlar.md § 17).
+const ST = { ok:["check", "Yapıldı"], no:["remove", "Yapılmadı"], lock:["lock", "Uzman incelemesinde"] };
+const ROW_NOTE = "Bu egzersizin o günkü detay sayfası açılır (Egzersiz detayı kalıbı).";
+const srow = (r, link) => {
+  const [n, reg, dose, st, val, to] = r;
+  const icon = ST[st] ? `<span class="mi si" aria-hidden="true">${ST[st][0]}</span>` : `<span class="si"></span>`;
+  const sub = st === "fut" ? reg : st === "wait" ? `${reg} · Bekliyor` : `${reg} · <b>${ST[st][1]}</b>${val ? ` · ${val}` : ""}`;
+  const inner = `${icon}<span class="nm">${n}</span><span class="st">${sub}</span><span class="dose">${dose}</span>`;
+  const cls = `srow${ST[st] ? " s-" + st : ""}`;
+  const [g, gn] = to || ["not", ROW_NOTE];
+  return link ? `<a class="${cls}" href="#"${git(g, gn)}>${inner}<span class="mi go" aria-hidden="true">chevron_right</span></a>` : `<div class="${cls}">${inner}</div>`;
+};
+const R = (k, dose, st, val, to) => [EXS[k][0], EXS[k][1].split(" · ")[0], dose, st, val, to];
+const dayS = (d, rows, o = {}) => o.rest ? dayCard(d, 1)
+  : `<li class="card daycard${o.today ? " today" : ""}"><div class="dh"><h3>${d}</h3>${o.today ? badge("t-active", "radio_button_checked", "Bugün") : ""}<span class="cnt">${o.cnt}</span></div>${rows.map(r => srow(r, o.link)).join("")}</li>`;
+const weekSw = (sel, range, sum) => `<div class="weeksw"><div class="field" style="width:100%"><span class="lab" style="font-weight:600">Hafta</span><div class="segm" role="radiogroup" aria-label="Hafta">${[1, 2, 3, 4].map(n =>
+  `<button type="button" role="radio" aria-checked="${n === sel}"${n === sel ? "" : git("not", `${n}. haftanın gün kartları açılır; sayfa kaymaz (aynı kalıp).`)}>${n === sel ? ic("check") : ""}${n}. hafta</button>`).join("")}</div></div>
+  <div class="sum" aria-live="polite"><b>${range}</b><span>${sum}</span></div></div>`;
+// Week 3 (ekranlar.md § 17.3 PL-5a); fut = future rows of a day
+const FUT3 = [R("kedi", "2 × 10", "fut"), R("kopru", "3 × 12", "fut"), R("cene", "2 × 30 sn", "fut"), R("yana", "2 × 20 sn", "fut")];
+const W3_MON = [R("kedi", "2 × 10", "ok", "Ağrı 2, Zorluk 3"), R("kopru", "3 × 12", "ok", "Ağrı 3, Zorluk 4"), R("cene", "2 × 30 sn", "ok", "Ağrı 2, Zorluk 3"), R("yana", "2 × 20 sn", "ok", "Ağrı 2, Zorluk 4")];
+const W3_TUE = [R("kedi", "2 × 10", "ok", "Ağrı 2, Zorluk 3"), R("kopru", "3 × 12", "ok", "Ağrı 3, Zorluk 4"), R("cene", "2 × 30 sn", "no", "", ["EX-1e"]), R("yana", "2 × 20 sn", "ok", "Ağrı 2, Zorluk 3")];
+const W3_REST = () => dayS("Perşembe · 8 Nisan", FUT3, { cnt:"4 egzersiz" }) + dayS("Cuma · 9 Nisan", [], { rest:1 }) + dayS("Cumartesi · 10 Nisan", FUT3, { cnt:"4 egzersiz" }) + dayS("Pazar · 11 Nisan", [], { rest:1 });
+const PL5 = o => user({ cur:"Planım", body: `${o.back || ""}${head(o.title || "Planım", o.badge, o.desc)}${o.box || ""}${o.wk || ""}${o.days ? `<ol class="daycards">${o.days}</ol>` : ""}${o.past || ""}` });
+// § 7.30 past plans
+const PAST = `<h4 class="sectitle">Geçmiş planlar</h4><div class="card" style="padding:0; overflow:hidden"><ul class="pastlist"><li><a href="#"${git("PL-5f")}><span class="t"><b>22 Mart – 18 Nisan 2027</b><span>80 egzersizin 72'si yapıldı (%90)</span></span>${B.done}<span class="mi go" aria-hidden="true">chevron_right</span></a></li></ul></div>`;
+// Week 4 (lock branch and finished plan)
+const W4 = (d, st) => [R("kedi", "3 × 10", st, st === "ok" ? "Ağrı 1, Zorluk 2" : ""), R("kopru", "3 × 12", st, st === "ok" ? "Ağrı 2, Zorluk 3" : ""), R("cene", "3 × 30 sn", st, st === "ok" ? "Ağrı 1, Zorluk 2" : "")];
+const LOCKROW = to => R("yana", "2 × 25 sn", "lock", "", to || ["not", "Kilitli egzersizin sayfası yalnız uyarıyı gösterir (Kilitli egzersiz sayfasındaki kalıp)."]);
+const DONE4 = d => dayS(d, [...W4(d, "ok"), R("yana", "2 × 25 sn", "ok", "Ağrı 1, Zorluk 2")], { cnt:"4 / 4 yapıldı" });
+// § 7.31 steps (PL-6)
+const STEP1_P = "<p>Ağrınız ya da sağlık durumunuz değiştiyse cevaplarınızı düzeltin; değişmediyse kontrol edip kaydedin.</p>";
+const STEP2_P = "<p>Planınız yeni cevaplarınıza ve son bildiriminize göre kontrol edilir: ya hafifletilerek sürer ya da güvenliğiniz için sonlandırılır.</p>";
+const steps6 = done => `<h4 class="sectitle">Planınıza devam etmek için</h4><ol class="steplist">${done
+  ? `<li class="done"><span class="dot">${ic("check")}<span class="vh">tamamlandı</span></span><h3>Sağlık anketinizi güncelleyin</h3>${STEP1_P}<span class="okline">${ic("check_circle")}Bugün 10:12'de güncellendi.</span><div class="act">${btn("text", "Anketi gör", "", "SV-1g")}</div></li>
+     <li class="now" aria-current="step"><span class="dot">2</span><h3>Yeniden değerlendirme isteyin</h3>${STEP2_P}<div class="act">${btn("primary", "Yeniden değerlendir", "autorenew", "PL-6c")}</div></li>`
+  : `<li class="now" aria-current="step"><span class="dot">1</span><h3>Sağlık anketinizi güncelleyin</h3>${STEP1_P}<div class="act">${btn("primary", "Anketi güncelle", "edit_note", "SV-1g")}</div></li>
+     <li class="later"><span class="dot">2<span class="vh">, henüz açılmadı</span></span><h3>Yeniden değerlendirme isteyin</h3>${STEP2_P}<p>Önce anketinizi güncelleyin.</p></li>`}</ol>`;
+const WHY = alert("danger", "pause_circle", "Planınızı neden durdurduk?", "Köprü kurma için 7 Nisan'da ağrıyı 7 olarak bildirdiniz. 7 ve üstü ağrı, güvenliğiniz için planı durdurur. Ağrınız şiddetliyse ya da geçmiyorsa bir uzmana başvurun.");
+const PL6 = o => user({ cur:"Planım", toast:o.toast, body: `${head(o.title || "Planınız askıda", o.badge || B.susp, o.desc === undefined ? "22 Mart – 18 Nisan planı · 7 Nisan'da durduruldu" : o.desc)}${o.body}` });
+// § 7.33 line chart: x and y in percent, so lines, markers and text keep their size at every width and text size
+const CHART = { x:["22 Mar", "23 Mar", "24 Mar", "25 Mar", "27 Mar", "29 Mar", "30 Mar", "31 Mar", "1 Nis", "3 Nis", "5 Nis", "6 Nis", "7 Nis"],
+  full:["22 Mart", "23 Mart", "24 Mart", "25 Mart", "27 Mart", "29 Mart", "30 Mart", "31 Mart", "1 Nisan", "3 Nisan", "5 Nisan", "6 Nisan", "7 Nisan"],
+  pain:[3.8, 3.5, 3.5, 3.3, 3.0, 3.0, 2.8, 2.8, 2.5, 2.5, 2.3, 2.3, 2.0], diff:[5.0, 4.8, 4.5, 4.5, 4.3, 4.0, 4.0, 3.8, 3.8, 3.5, 3.5, 3.3, 3.0],
+  label:"Ağrı 3,8'den 2,0'a, zorluk 5,0'dan 3,0'a indi; 13 egzersiz günü." };
+const lineChart = d => {
+  const n = d.x.length, X = i => (i * 100 / (n - 1)).toFixed(2) + "%", Y = v => ((10 - v) * 10).toFixed(1) + "%";
+  const hl = (cls, v) => `<line class="${cls}" x1="0" x2="100%" y1="${Y(v)}" y2="${Y(v)}"/>`;
+  const seg = (vals, cls) => vals.slice(1).map((v, i) => `<line class="${cls}" x1="${X(i)}" y1="${Y(vals[i])}" x2="${X(i + 1)}" y2="${Y(v)}"/>`).join("");
+  const lab = (cls, style, t) => `<span class="lab ${cls}" style="${style}" aria-hidden="true">${t}</span>`;
+  return `<div class="chartbox" role="img" aria-label="${d.label}"><svg aria-hidden="true">${[0, 5, 10].map(v => hl("gl", v)).join("")}${hl("thr s-pain", 7)}${hl("thr s-diff", 9)}
+    ${seg(d.pain, "s-pain")}${seg(d.diff, "s-diff")}${d.pain.map((v, i) => `<circle class="m-pain" cx="${X(i)}" cy="${Y(v)}" r="4"/>`).join("")}
+    ${d.diff.map((v, i) => `<svg x="${X(i)}" y="${Y(v)}" overflow="visible"><rect class="m-diff" x="-4" y="-4" width="8" height="8"/></svg>`).join("")}</svg>
+    ${[0, 5, 10].map(v => lab("yl", `top:${Y(v)}`, v)).join("")}${d.x.map((t, i) => lab(`xl${i === n - 1 ? "" : i % 2 ? " n2 n4" : i % 4 ? " n4" : ""}`, `left:${X(i)}`, t)).join("")}
+    ${lab("thl c-pain", `top:${Y(7)}`, "Ağrı eşiği 7")}${lab("thl c-diff", `top:${Y(9)}`, "Zorluk eşiği 9")}
+    ${lab("end c-pain", `left:${X(n - 1)}; top:${Y(d.pain[n - 1])}`, "Ağrı")}${lab("end c-diff", `left:${X(n - 1)}; top:${Y(d.diff[n - 1])}`, "Zorluk")}</div>`;
+};
+const LEGEND = `<div class="chartlegend"><span><svg viewBox="0 0 24 12" aria-hidden="true"><line class="s-pain" x1="0" y1="6" x2="24" y2="6"/><circle class="m-pain" cx="12" cy="6" r="4"/></svg>Ağrı</span>
+  <span><svg viewBox="0 0 24 12" aria-hidden="true"><line class="s-diff" x1="0" y1="6" x2="24" y2="6"/><rect class="m-diff" x="8" y="2" width="8" height="8"/></svg>Zorluk</span>
+  <span><svg viewBox="0 0 24 12" aria-hidden="true"><line class="thr thr-key" x1="0" y1="6" x2="24" y2="6"/></svg>eşik (planı durduran değer)</span></div>`;
+const dec = v => v.toFixed(1).replace(".", ",");
+const CHART_TBL = `<table class="tbl keep"><caption class="vh">Günlük ağrı ve zorluk ortalamaları</caption><thead><tr><th>Gün</th><th class="r">Ağrı</th><th class="r">Zorluk</th></tr></thead>
+  <tbody>${CHART.full.map((d, i) => `<tr><td class="num">${d}</td><td class="r num">${dec(CHART.pain[i])}</td><td class="r num">${dec(CHART.diff[i])}</td></tr>`).join("")}</tbody></table>`;
+const chartCard = mode => `<div class="card chartcard"><h5>Ağrı ve zorluk</h5><p>Egzersiz günlerinde bildirdiğiniz değerlerin günlük ortalaması (0-10).</p>${
+  mode === "empty" ? `<div class="empty center" style="padding:1rem 0; width:100%">${ic("show_chart")}<h4>Henüz işaretlenmiş egzersiz yok.</h4><p>Egzersizlerinizi yapıp işaretledikçe ağrı ve zorluk burada görünür.</p></div>`
+  : mode === "table" ? CHART_TBL + btn("text", "Grafik olarak göster", "show_chart", "PR-1a") : LEGEND + lineChart(CHART) + btn("text", "Tablo olarak göster", "table", "PR-1b")}</div>`;
+const stats = a => `<div class="card stats">${a.map(([b, s]) => `<div><b class="num">${b}</b><span>${s}</span></div>`).join("")}</div>`;
+const wrow = (n, range, done, cur) => done === null
+  ? `<div class="wrow"><div class="wh"><b>${n}. hafta</b><span>${range}</span></div><span class="meta">Henüz başlamadı</span></div>`
+  : `<div class="wrow"><div class="wh"><b>${n}. hafta</b><span>${range}${cur ? " · bu hafta" : ""}</span></div>
+    <div class="progress" role="progressbar" aria-valuenow="${done * 5}" aria-valuemin="0" aria-valuemax="100" aria-label="${n}. hafta, 20 egzersizden ${done} tanesi yapıldı"><i style="width:${done * 5}%"></i></div>
+    <span class="num">${done} / 20 · %${done * 5}</span></div>`;
+const weeksCard = rows => `<div class="card weeks"><h5>Haftalar</h5>${rows}</div>`;
+const PR1 = o => user({ cur:"İlerleme", body: `${head("İlerleme", o.badge, o.desc)}${o.body}` });
+const BACK_PLAN = to => `<a class="btn text backlink" href="#"${git(to)}>${ic("chevron_left")}Planım</a>`;
+
 // ---------- Pages: groups follow ekranlar.md; one entry per frame ----------
 const GROUPS = [
  { id:"AU-1", title:"AU-1 · Kayıt ol", md:"ekranlar.md § 2 · Giriş yapılmamış üst çubuk; tek kart en çok 480. Doğum tarihi üç açılır liste (telefonda sistemin seçicisi). Rıza kutusu boş açılır.", screens:[
@@ -774,7 +944,7 @@ const GROUPS = [
   { no:"TD-1d", name:"Onay bekliyor", html: user({ cur:"Bugün", body: `${head("Bugün, 22 Mart Pazartesi", B.pending)}
       ${alert("info", "info", "Planınız onayınızı bekliyor.", "4 haftalık planı inceleyip onaylayınca ilk gün bugün başlar.", btn("primary", "Planı incele", "", "PL-4a"))}` }) },
   { no:"TD-1e", name:"Askıda", html: user({ cur:"Bugün", body: `${head("Bugün, 7 Nisan Çarşamba", B.susp)}
-      <div class="cols"><div class="exlist">${alert("danger", "pause_circle", "Planınız askıya alındı.", "Köprü kurma için ağrıyı 7 olarak bildirdiniz. Güvenliğiniz için egzersizleri durdurduk. Anketinizi güncelleyip yeniden değerlendirme isteyin. Ağrınız şiddetliyse bir uzmana başvurun.", btn("primary", "Ne yapmalıyım?", "", LATER.pl6))}</div>
+      <div class="cols"><div class="exlist">${alert("danger", "pause_circle", "Planınız askıya alındı.", "Köprü kurma için ağrıyı 7 olarak bildirdiniz. Güvenliğiniz için egzersizleri durdurduk. Anketinizi güncelleyip yeniden değerlendirme isteyin. Ağrınız şiddetliyse bir uzmana başvurun.", btn("primary", "Ne yapmalıyım?", "", "PL-6a"))}</div>
       ${week(W3(day(7, "Çar", "now", "2/4"), day(8, "Per", ""), day(9, "Cum", "rest")), 9, 20)}</div>` }) },
   { no:"TD-1f", name:"İşaretlendikten sonra", html: user({ cur:"Bugün", toast:"Kaydedildi.", body: `${head("Bugün, 7 Nisan Çarşamba", B.active, "3. hafta, 3. gün · 4 egzersizden 2'si yapıldı")}
       <div class="cols"><div class="exlist"><h4 class="sectitle">Bugünün egzersizleri</h4>${exCard("cene", "2 × 30 sn", "next", "EX-1b") + exCard("yana", "2 × 20 sn", "wait", "not", OTHER) + exCard("kedi", "2 × 10 tekrar", "done", "", "Ağrı 2 · Zorluk 3") + exCard("kopru", "3 × 12 tekrar", "done", "", "Ağrı 3 · Zorluk 4")}
@@ -790,7 +960,10 @@ const GROUPS = [
       <div class="cols"><div class="exlist"><h4 class="sectitle">Bugünün egzersizleri</h4>${exCard("kedi", "2 × 8 tekrar", "next", "not", "Egzersiz detayını açar (EX-1a kalıbı).") + exCard("kopru", "2 × 10 tekrar", "wait", "EX-1a") + exCard("cene", "2 × 20 sn", "wait", "EX-1b") + exCard("yana", "2 × 15 sn", "wait", "not", OTHER)}</div>
       ${week(day(22, "Pzt", "now") + day(23, "Sal", "") + day(24, "Çar", "") + day(25, "Per", "") + day(26, "Cum", "rest") + day(27, "Cmt", "") + day(28, "Paz", "rest"), 0, 20)}</div>` }) },
   { no:"TD-1k", name:"Yükleniyor", html: user({ cur:"Bugün", body: SKEL_TD }) },
-  { no:"TD-1l", name:"Hata", html: user({ cur:"Bugün", body: `${head("Bugün, 7 Nisan Çarşamba")}${GE1B}` }) } ]},
+  { no:"TD-1l", name:"Hata", html: user({ cur:"Bugün", body: `${head("Bugün, 7 Nisan Çarşamba")}${GE1B}` }) },
+  { no:"TD-1m", name:"Kilitli egzersiz (13 Nisan)", html: user({ cur:"Bugün", body: `${head("Bugün, 13 Nisan Salı", B.active, "4. hafta, 2. gün · 3 egzersizden 0'ı yapıldı")}
+      <div class="cols"><div class="exlist"><h4 class="sectitle">Bugünün egzersizleri</h4>${exCard("kedi", "3 × 10 tekrar", "next", "not", ROW_NOTE) + exCard("kopru", "3 × 12 tekrar", "wait", "not", ROW_NOTE) + exCard("cene", "3 × 30 sn", "wait", "not", ROW_NOTE) + exCard("yana", "2 × 25 sn", "lock")}</div>
+      ${week(day(12, "Pzt", "ok") + day(13, "Sal", "now", "0/3") + day(14, "Çar", "") + day(15, "Per", "") + day(16, "Cum", "rest") + day(17, "Cmt", "") + day(18, "Paz", "rest"), 3, 15)}</div>` }) } ]},
  { id:"SV-1", title:"SV-1 · Sağlık anketi", md:"ekranlar.md § 5 · 6 adım, en çok 680 genişlik. Cevaplar Kaydet'e kadar tarayıcıda tutulur; sunucuya bütün anket birden gider. Telefonda adım adları gizli.", screens:[
   { no:"SV-1a", name:"Vücut bilgileri", html: SURVEY(1, "Vücut bilgileriniz", `${field("Yaş", input("52", { off:1 }), { help:"Doğum tarihinizden hesaplanır." })}${field("Boy", input("165", { unit:"cm" }))}${field("Kilo", input("72", { unit:"kg" }))}`, { next:"SV-1c" }) },
   { no:"SV-1b", name:"Alan hataları", html: SURVEY(1, "Vücut bilgileriniz", `${field("Yaş", input("52", { off:1 }), { help:"Doğum tarihinizden hesaplanır." })}${field("Boy", input("95", { unit:"cm", bad:1 }), { err:"Boy 100 ile 250 cm arasında olmalı." })}${field("Kilo", input("", { unit:"kg", bad:1 }), { err:"Kilonuzu yazın." })}`, { next:"SV-1c", sum: errSummary(2, ["Boy", "Kilo"]) }) },
@@ -814,7 +987,7 @@ const GROUPS = [
   { no:"PL-3b", name:"Uygun egzersiz yok", html: PL3("Size uygun egzersiz bulamadık.", "Kütüphanemizde şu an ağrı bölgelerinize ve sağlık durumunuza uyan egzersiz yok. Bu sizinle ilgili bir sorun değil; kütüphane büyüdükçe tekrar deneyebilirsiniz.", btn("outline", "Bugün'e dön", "", "TD-1c")) },
   { no:"PL-3c", name:"Geçici hata", html: PL3("Plan şu anda hazırlanamadı.", "Sistemde geçici bir sorun oldu; hiçbir şey kaydedilmedi. Birkaç dakika sonra tekrar deneyin.", btn("text", "Bugün'e dön", "", "TD-1c") + btn("primary", "Tekrar dene", "refresh", "PL-1a")) },
   { no:"PL-3d", name:"Çok sık istek", html: PL3("Kısa sürede çok fazla plan istediniz.", "Biraz bekleyip tekrar deneyin.", btn("outline", "Bugün'e dön", "", "TD-1c")) } ]},
- { id:"PL-4", title:"PL-4 · Plan önizleme ve onay", md:"ekranlar.md § 9 · Hafta segmenti + seçili haftanın 7 gün kartı (telefonda tek, 44 em'de iki, 56 em'de üç sütun). Onaylanınca 1. gün bugündür (K-10).", screens:[
+ { id:"PL-4", title:"PL-4 · Plan önizleme ve onay", md:"ekranlar.md § 9 · Hafta segmenti + seçili haftanın 7 gün kartı (en az 20 rem genişlikte sütunlar: telefonda tek, tablette iki, masaüstünde üç). Onaylanınca 1. gün bugündür (K-10).", screens:[
   { no:"PL-4a", name:"1. hafta", html: PL4() },
   { no:"PL-4b", name:"Reddet penceresi", html: PL4(dialog("Planı reddetmek istiyor musunuz?", `<p style="margin:0">Reddedilen plan kullanılamaz. İsterseniz anketinizi güncelleyip yeni bir plan isteyebilirsiniz.</p>`, btn("text", "Vazgeç", "", "geri") + btn("danger", "Planı reddet", "", "TD-1c"))) } ]},
  { id:"EX-1", title:"EX-1 · Egzersiz detayı ve video", md:"ekranlar.md § 10 · Bugün'den 1 tıklama. 56 em üstünde video solda, doz kartı sağda. Süreli egzersizde sayaç düğmesi de ana düğme (§ 7.5 istisnası).", screens:[
@@ -828,7 +1001,9 @@ const GROUPS = [
       dose: doseTimer(1, "0:30", 0), steps: STEPS_CENE, act: btn("primary mainact", "Tamamladım", "check", "not", "6 Nisan için \"Nasıldı?\" penceresi açılır (EX-2 kalıbı).") }) }) },
   { no:"EX-1f", name:"Video yüklenemedi", html: user({ cur:"Bugün", body: exPage({ name:"Köprü kurma", meta:"Bel · Orta · 3. hafta, 3. gün", vfail:1, dose: doseReps, steps: STEPS_KOPRU, act: DONE_BTN() }) }) },
   { no:"EX-1g", name:"Yükleniyor", html: user({ cur:"Bugün", body: `<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.5, 20)}${sk(2.25, 50)}${sk(1, 35)}</div>
-      <div class="exdetail"><div class="sk" style="aspect-ratio:16 / 9; border-radius:var(--radiusMedium)"></div>${sk(9, 100, 1)}</div><div class="skel" style="width:100%">${sk(1.25, 90)}${sk(1.25, 80)}${sk(1.25, 85)}${sk(1.25, 60)}</div>` }) } ]},
+      <div class="exdetail"><div class="sk" style="aspect-ratio:16 / 9; border-radius:var(--radiusMedium)"></div>${sk(9, 100, 1)}</div><div class="skel" style="width:100%">${sk(1.25, 90)}${sk(1.25, 80)}${sk(1.25, 85)}${sk(1.25, 60)}</div>` }) },
+  { no:"EX-1h", name:"Kilitli egzersiz (Planım'dan)", html: user({ cur:"Planım", body: `${BACK_PLAN("PL-5d")}${head("Boyun yana esnetme", B.lock, "Boyun · Kolay · 4. hafta, 2. gün")}
+      ${alert("warning", "lock", LOCK_TXT, "Uzman yeniden onaylayınca videosu ve adımları burada görünür ve egzersizi işaretleyebilirsiniz. Planınızın diğer egzersizleri sürüyor.")}` }) } ]},
  { id:"EX-2", title:"EX-2 · \"Nasıldı?\" penceresi", md:"ekranlar.md § 11 · Egzersiz detayının üstünde; telefonda alttan tam genişlik. Eşik sayıları kuraldan gelir (taslak: ağrı 7, zorluk 9).", screens:[
   { no:"EX-2a", name:"Boş", html: user({ cur:"Bugün", body: EXB, over: feedback(-1, -1, "", { to:"EX-2d" }) }) },
   { no:"EX-2b", name:"Dolu", html: user({ cur:"Bugün", body: EXB, over: feedback(3, 4, "", { to:"EX-2e" }) }) },
@@ -866,6 +1041,57 @@ const GROUPS = [
   { no:"XP-4c", name:"Hata özeti", html: XFORM({ isNew:1, fill:"err" }) },
   { no:"XP-4d", name:"Kaydetmeden çık penceresi", html: XFORM({ fill:1, save:["XP-4e"], over: dialog("Değişiklikler kaydedilmedi", `<p style="margin:0">Çıkarsanız bu sayfada yazdıklarınız silinir.</p>`, btn("outline", "Sayfada kal", "", "geri") + btn("danger", "Kaydetmeden çık", "", "XP-7a")) }) },
   { no:"XP-4e", name:"Kaydediliyor", html: XFORM({ fill:1, busy:1 }) } ]},
+ { id:"PL-5", title:"PL-5 · Planım", md:"ekranlar.md § 17 · Hafta değiştirici + seçili haftanın 7 gün kartı. Bugün ve geçmiş günlerin satırları egzersiz detayını açar, gelecek günler açılmaz (K-12). Geçmiş plan yalnız görüntülenir.", screens:[
+  { no:"PL-5a", name:"Aktif plan, 3. hafta", html: PL5({ badge: B.active, desc:"22 Mart – 18 Nisan · 3. hafta, 3. gün", wk: weekSw(3, "5 – 11 Nisan", "20 egzersizden 8'i yapıldı"),
+      days: dayS("Pazartesi · 5 Nisan", W3_MON, { cnt:"4 / 4 yapıldı", link:1 }) + dayS("Salı · 6 Nisan", W3_TUE, { cnt:"3 / 4 yapıldı", link:1 })
+        + dayS("Çarşamba · 7 Nisan", [R("kedi", "2 × 10", "ok", "Ağrı 2, Zorluk 3", ["EX-1d"]), R("kopru", "3 × 12", "wait", "", ["EX-1a"]), R("cene", "2 × 30 sn", "wait", "", ["EX-1b"]), R("yana", "2 × 20 sn", "wait", "", ["not", OTHER])], { today:1, cnt:"1 / 4 yapıldı", link:1 })
+        + W3_REST() }) },
+  { no:"PL-5b", name:"Askıda", html: PL5({ badge: B.susp, desc:"22 Mart – 18 Nisan · 3. hafta, 3. gün",
+      box: alert("danger", "pause_circle", "Planınız askıya alındı.", "Egzersizler durduruldu. Planınıza devam etmek için anketinizi güncelleyip yeniden değerlendirme isteyin.", btn("primary", "Ne yapmalıyım?", "", "PL-6a")),
+      wk: weekSw(3, "5 – 11 Nisan", "20 egzersizden 9'u yapıldı"),
+      days: dayS("Pazartesi · 5 Nisan", W3_MON, { cnt:"4 / 4 yapıldı" }) + dayS("Salı · 6 Nisan", W3_TUE, { cnt:"3 / 4 yapıldı" })
+        + dayS("Çarşamba · 7 Nisan", [R("kedi", "2 × 10", "ok", "Ağrı 2, Zorluk 3"), R("kopru", "3 × 12", "ok", "Ağrı 7, Zorluk 4"), R("cene", "2 × 30 sn", "wait"), R("yana", "2 × 20 sn", "wait")], { today:1, cnt:"2 / 4 yapıldı" })
+        + W3_REST() }) },
+  { no:"PL-5c", name:"Onay bekliyor", html: PL5({ badge: B.pending,
+      box: alert("info", "info", "Planınız onayınızı bekliyor.", "4 haftalık planı inceleyip onaylayınca ilk gün bugün başlar.", btn("primary", "Planı incele", "", "PL-4a")) }) },
+  { no:"PL-5d", name:"4. hafta, kilitli egzersiz", html: PL5({ badge: B.active, desc:"22 Mart – 18 Nisan · 4. hafta, 2. gün",
+      box: alert("warning", "lock", "Boyun yana esnetme uzman incelemesinde.", "Uzman yeniden onaylayana kadar bu egzersizi yapmayın; işaretlenemez ve ilerlemenize sayılmaz. Planınızın diğer egzersizleri sürüyor."),
+      wk: weekSw(4, "12 – 18 Nisan", "15 egzersizden 3'ü yapıldı"),
+      days: dayS("Pazartesi · 12 Nisan", [...W4(0, "ok"), LOCKROW()], { cnt:"3 / 3 yapıldı", link:1 }) + dayS("Salı · 13 Nisan", [...W4(0, "wait"), LOCKROW(["EX-1h"])], { today:1, cnt:"0 / 3 yapıldı", link:1 })
+        + dayS("Çarşamba · 14 Nisan", [...W4(0, "fut"), LOCKROW()], { cnt:"3 egzersiz" }) + dayS("Perşembe · 15 Nisan", [...W4(0, "fut"), LOCKROW()], { cnt:"3 egzersiz" })
+        + dayS("Cuma · 16 Nisan", [], { rest:1 }) + dayS("Cumartesi · 17 Nisan", [...W4(0, "fut"), LOCKROW()], { cnt:"3 egzersiz" }) + dayS("Pazar · 18 Nisan", [], { rest:1 }) }) },
+  { no:"PL-5e", name:"Açık plan yok, geçmiş plan var", html: PL5({ box: empty("event_note", "Şu anda planınız yok.", "Yeni bir plan oluşturabilir ya da aşağıdan geçmiş planlarınıza bakabilirsiniz.", btn("primary", "Yeni plan oluştur", "", "PL-1a")), past: PAST }) },
+  { no:"PL-5f", name:"Geçmiş plan", html: PL5({ back: BACK_PLAN("PL-5e"), title:"22 Mart – 18 Nisan planı", badge: B.done, desc:"80 egzersizin 72'si yapıldı (%90) · Geçmiş plan yalnız görüntülenir",
+      wk: weekSw(4, "12 – 18 Nisan", "20 egzersizden 20'si yapıldı"),
+      days: DONE4("Pazartesi · 12 Nisan") + DONE4("Salı · 13 Nisan") + DONE4("Çarşamba · 14 Nisan") + DONE4("Perşembe · 15 Nisan") + dayS("Cuma · 16 Nisan", [], { rest:1 }) + DONE4("Cumartesi · 17 Nisan") + dayS("Pazar · 18 Nisan", [], { rest:1 }) }) },
+  { no:"PL-5g", name:"Hiç plan yok", html: PL5({ box: empty("event_note", "Henüz planınız yok.", "Sağlık anketinize göre size özel 4 haftalık bir plan oluşturabiliriz.", btn("primary", "Plan oluştur", "", "PL-1a")) }) },
+  { no:"PL-5h", name:"Yükleniyor", html: user({ cur:"Planım", body: `<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 30)}${sk(1, 45)}${sk(3, 100, 1)}${sk(1.5, 40)}</div>
+      <div class="daycards">${sk(14, 100, 1)}${sk(14, 100, 1)}${sk(14, 100, 1)}</div>` }) } ]},
+ { id:"PL-6", title:"PL-6 · Plan askıda / yeniden değerlendirme", md:"ekranlar.md § 18 · Neden kutusu + iki adım: anketi güncelle, sonra yeniden değerlendir. Anket askıdan sonra güncellenmeden Yeniden değerlendir görünmez (K-14). Sonuç: plan sürer, sonlanır ya da askıda kalır.", screens:[
+  { no:"PL-6a", name:"Anket güncellenmedi", html: PL6({ body: WHY + steps6(0) }) },
+  { no:"PL-6b", name:"Anket güncellendi", html: PL6({ toast:"Anketiniz kaydedildi.", body: WHY + steps6(1) }) },
+  { no:"PL-6c", name:"Değerlendiriliyor", html: PL6({ title:"Planım", badge: B.review, desc:"", body: `<div class="wait" role="status" aria-live="polite"${git("not", "Sonuç gelince kendiliğinden açılır: plan sürerse Yeniden başladı, riskliyse Sonlandırıldı, sistem hatasında Değerlendirilemedi çerçevesi.")}><span class="spinner lg" aria-hidden="true"></span><h4>Planınız yeniden değerlendiriliyor</h4><p>Anketiniz ve son bildiriminiz kontrol ediliyor. Birkaç saniye sürer.</p></div>` }) },
+  { no:"PL-6d", name:"Yeniden başladı", html: PL6({ title:"Planınız yeniden başladı", badge: B.active, desc:"22 Mart – 18 Nisan planı · 18 Nisan'da biter",
+      body: `${alert("success", "check_circle", "Planınız yeniden başladı.", "Güvenliğiniz için bir egzersizin dozunu azalttık. Ağrınız artarsa egzersizi durdurun ve bildirin.")}
+      <div class="card" style="display:grid; gap:.25rem; max-width:42.5rem"><h4 class="sectitle" style="margin:0; font-size:1.125rem; line-height:1.625rem">Planınızdaki değişiklikler</h4>
+      <ul class="changes"><li><span class="nm">Köprü kurma</span><span class="dz"><span class="old">3 × 12 tekrar</span>${ic("arrow_forward")}<span class="vh">yerine</span><span class="new">2 × 8 tekrar</span></span><span class="left">Kalan 7 gün</span></li></ul></div>
+      <div class="formacts end">${btn("outline", "Planımı gör", "", "not", "Planım açılır; Köprü kurma kalan 7 günde 2 × 8 tekrar (Planım kalıbı).")}${btn("primary", "Bugün'e dön", "", "not", "Bugün açılır: plan aktif, Köprü kurma bugün yapıldı sayılır (Bugün sayfasının aktif hâli).")}</div>` }) },
+  { no:"PL-6e", name:"Sonlandırıldı", html: PL6({ title:"Planınız sonlandırıldı", badge: B.term, desc:"22 Mart – 18 Nisan planı · 7 Nisan'da sonlandırıldı",
+      body: `${alert("danger", "report", "Bir uzmana başvurun.", "Şikâyetleriniz ağırsa acil sağlık hizmetine başvurun.")}
+      <div class="card" style="display:grid; gap:.5rem"><h4 class="sectitle" style="margin:0; font-size:1.125rem; line-height:1.625rem">Bu sonuca yol açan cevaplarınız</h4><ul class="reasons"><li>Geceleri geçmeyen ağrı</li></ul></div>
+      <p class="prose">Bu bir tanı değildir. Güncellediğiniz cevaplar, egzersize devam etmeden önce bir uzmanın sizi görmesi gerektiğini gösteriyor. Planınızın kayıtları Planım'daki geçmiş planlarda durur.</p>
+      <div class="formacts end">${btn("text", "Bugün'e dön", "", "TD-1c")}${btn("outline", "Anketi güncelle", "", "SV-1g")}</div>` }) },
+  { no:"PL-6f", name:"Değerlendirilemedi (sistem hatası)", html: PL6({ body: alert("warning", "info", "Planınız şu anda değerlendirilemedi.", "Sistemde geçici bir sorun oldu; planınız askıda kalıyor. Birkaç dakika sonra tekrar deneyin.") + WHY + steps6(1) }) } ]},
+ { id:"PR-1", title:"PR-1 · İlerleme", md:"ekranlar.md § 19 · Özet, günlük ağrı ve zorluk grafiği (eşik çizgileriyle, tablo olarak da), haftalar. Güncel plan; açık plan yoksa son plan. 56 em üstünde grafik solda, haftalar sağda.", screens:[
+  { no:"PR-1a", name:"Grafik", html: PR1({ badge: B.active, desc:"22 Mart – 18 Nisan planı · 3. hafta, 3. gün", body: stats([["%51", "planın yapılan kısmı"], ["41 / 80", "yapılan egzersiz"], ["41 / 52", "bugüne kadar planlanandan"], ["13", "egzersiz günü"]])
+      + `<div class="cols"><div class="exlist">${chartCard()}</div>${weeksCard(wrow(1, "22 – 28 Mart", 17) + wrow(2, "29 Mart – 4 Nisan", 16) + wrow(3, "5 – 11 Nisan", 8, 1) + wrow(4, "12 – 18 Nisan", null))}</div>` }) },
+  { no:"PR-1b", name:"Tablo", html: PR1({ badge: B.active, desc:"22 Mart – 18 Nisan planı · 3. hafta, 3. gün", body: stats([["%51", "planın yapılan kısmı"], ["41 / 80", "yapılan egzersiz"], ["41 / 52", "bugüne kadar planlanandan"], ["13", "egzersiz günü"]])
+      + `<div class="cols"><div class="exlist">${chartCard("table")}</div>${weeksCard(wrow(1, "22 – 28 Mart", 17) + wrow(2, "29 Mart – 4 Nisan", 16) + wrow(3, "5 – 11 Nisan", 8, 1) + wrow(4, "12 – 18 Nisan", null))}</div>` }) },
+  { no:"PR-1c", name:"Henüz işaret yok", html: PR1({ badge: B.active, desc:"22 Mart – 18 Nisan planı · 1. hafta, 1. gün", body: stats([["%0", "planın yapılan kısmı"], ["0 / 80", "yapılan egzersiz"], ["0 / 4", "bugüne kadar planlanandan"], ["0", "egzersiz günü"]])
+      + `<div class="cols"><div class="exlist">${chartCard("empty")}</div>${weeksCard(wrow(1, "22 – 28 Mart", 0, 1) + wrow(2, "29 Mart – 4 Nisan", null) + wrow(3, "5 – 11 Nisan", null) + wrow(4, "12 – 18 Nisan", null))}</div>` }) },
+  { no:"PR-1d", name:"Plan yok", html: PR1({ body: empty("show_chart", "Henüz planınız yok.", "Planınız başlayınca yaptığınız egzersizler ve ağrı ve zorluk değerleriniz burada görünür.", btn("primary", "Plan oluştur", "", "PL-1a")) }) },
+  { no:"PR-1e", name:"Yükleniyor", html: user({ cur:"İlerleme", body: `<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 30)}${sk(1, 45)}${sk(5, 100, 1)}</div>
+      <div class="cols"><div class="exlist">${sk(22, 100, 1)}</div>${sk(16, 100, 1)}</div>` }) } ]},
 ];
 
 // ---------- Render ----------

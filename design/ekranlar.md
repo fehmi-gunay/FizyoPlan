@@ -2,7 +2,8 @@
 
 > İP-02 çıktısı: çekirdek sayfalar (AU-1, AU-2, TD-1, SV-1, PL-1, PL-2, PL-3, PL-4, EX-1, EX-2), kullanıcı kabuğu ve
 > genel durumlar (GE-1, GE-2). İP-03 ekledi: panel kabuğu ve panel kalıpları (liste XP-3, ayrıntı XP-7, form XP-4;
-> bu belge § 13-16). Görsel örnek: `design/ekranlar.html` (tıklanabilir, genişlik 375 / 768 / 1280; `.md` ile
+> bu belge § 13-16). İP-22 ekledi: PL-5 Planım, PL-6 Plan askıda / yeniden değerlendirme, PR-1 İlerleme (bu belge
+> § 17-19), kilitli egzersiz TD-1m ve EX-1h (K-17). Görsel örnek: `design/ekranlar.html` (tıklanabilir, genişlik 375 / 768 / 1280; `.md` ile
 > çelişirse `.md` kazanır).
 > Bu belgede "§ 7.x" tasarım dilinin (`design/tasarim-dili.md`) bölüm numarasıdır; bu belgenin kendi bölümü "bu belge § x"
 > diye yazılır. Bütün renk, yazı, ölçü ve bileşenler tasarım dilinden gelir. Bu belgede olmayan bir sayfa ya da durum
@@ -85,14 +86,38 @@ satır → 7 sayfa. Listenin ilk sayfası (ada göre A → Z):
   kaydırın." 3 "Ağrısız gidebildiğiniz yere kadar çıkın, 2 saniye bekleyin." 4 "Kollarınızı yavaşça başlangıç konumuna
   indirin." Video 0:35. Tarih ve içerik örnektir; uzman yazar.
 
+**İP-22 ekleri (plan ve ilerleme).** Aynı kullanıcı ve aynı plan. Bugüne kadar yapılanlar: 1. hafta 17 / 20, 2. hafta
+16 / 20, 3. hafta 7 Nisan'da 8 / 20 (bu belge § 1.1); 7 Nisan'da planın 80 egzersizinden 41'i yapıldı (%51), bugüne kadar
+planlanan 52 egzersizin 41'i. 13 egzersiz günü: 22, 23, 24, 25, 27, 29, 30, 31 Mart, 1, 3, 5, 6, 7 Nisan.
+
+| Gün | 22 Mar | 23 Mar | 24 Mar | 25 Mar | 27 Mar | 29 Mar | 30 Mar | 31 Mar | 1 Nis | 3 Nis | 5 Nis | 6 Nis | 7 Nis |
+|-----|--------|--------|--------|--------|--------|--------|--------|--------|-------|-------|-------|-------|-------|
+| Ağrı (günlük ortalama) | 3,8 | 3,5 | 3,5 | 3,3 | 3,0 | 3,0 | 2,8 | 2,8 | 2,5 | 2,5 | 2,3 | 2,3 | 2,0 |
+| Zorluk (günlük ortalama) | 5,0 | 4,8 | 4,5 | 4,5 | 4,3 | 4,0 | 4,0 | 3,8 | 3,8 | 3,5 | 3,5 | 3,3 | 3,0 |
+
+3. haftanın işaretleri (ağrı / zorluk): 5 Nisan Kedi-deve 2 / 3, Köprü 3 / 4, Çene 2 / 3, Boyun yana 2 / 4 (ortalama 2,3 /
+3,5) · 6 Nisan Kedi-deve 2 / 3, Köprü 3 / 4, Boyun yana 2 / 3, Çene yapılmadı (2,3 / 3,3) · 7 Nisan Kedi-deve 2 / 3.
+
+Üç kol (her biri ana andan ayrılır, birbirine karışmaz):
+- **Askı kolu (7 Nisan):** 09:30'da Köprü kurma ağrı 7, zorluk 4 ile işaretlenir → plan askıda (TD-1e), 9 / 20. 10:12'de
+  anket güncellenir (cevaplar aynı). Olumlu sonuç: Köprü kurmanın yapılmamış 7 günü (8, 10, 12, 13, 14, 15, 17 Nisan)
+  3 × 12 tekrar → 2 × 8 tekrar (kuralın en azı: set 2, tekrar 8), plan aktif. Riskli sonuç (değişik cevap: belirtilerde
+  "Geceleri geçmeyen ağrı") → plan sonlandırıldı.
+- **Kilit kolu (13 Nisan Salı):** uzman 12 Nisan'da Boyun yana esnetmenin onayını kaldırdı (K-17). 4. hafta (12-18 Nisan):
+  12 Nisan diğer üçü yapıldı (Kedi-deve 1 / 2, Köprü 2 / 3, Çene 1 / 2); bu hafta 3 / 15 (%20; kilitli 5 egzersiz
+  sayılmaz).
+- **Bitiş kolu (19 Nisan):** plan 72 / 80 (%90) ile tamamlandı (TD-1i): 1. hafta 17, 2. hafta 16, 3. hafta 19, 4. hafta
+  20 (4. haftanın her günü Kedi-deve 1 / 2, Köprü 2 / 3, Çene 1 / 2, Boyun yana 1 / 2).
+
 ### 1.2 Kabuk: üst çubuk ve "tanı koymaz" şeridi (§ 7.1, § 7.2)
 
 - **Giriş yapılmış kullanıcı sayfaları** (TD, SV, PL, EX, GE): üst çubuk yazı-logo "FizyoPlan", menü **Bugün** `today` ·
   **Planım** `calendar_month` · **İlerleme** `show_chart` · **Profil** `person`, sağda profil dairesi "AY". 44 em altında
   "Menü" düğmesi ve aşağı açılan panel (§ 7.1). Site Bugün sayfasında açılır.
-  Seçili menü öğesi: TD-1'de Bugün; EX-1'de Bugün (Bugün'den açılır); SV-1, PL-1 … PL-4 ve GE'de hiçbiri.
-  Planım ve İlerleme İP-22'de (PL-5, PR-1), Profil ve profil dairesi İP-31'de (ST-1) tasarlanır; "Çıkış yap" Profil
-  sayfasındadır (KAPSAM § 9 ST-1).
+  Seçili menü öğesi: TD-1'de Bugün; EX-1'de Bugün (Bugün'den açılır; Planım'dan açılınca Planım); PL-5 ve PL-6'da Planım;
+  PR-1'de İlerleme; SV-1, PL-1 … PL-4 ve GE'de hiçbiri.
+  Planım PL-5a'yı, İlerleme PR-1a'yı açar (İP-22); Profil ve profil dairesi İP-31'de (ST-1) tasarlanır; "Çıkış yap"
+  Profil sayfasındadır (KAPSAM § 9 ST-1).
 - **Giriş yapılmamış sayfalar** (AU-1, AU-2; çıkış yapmış kullanıcıda GE-2): § 7.1 "giriş yapılmamış" üst çubuğu.
   Yazı-logo tanıtım sayfasına gider (LA-1, İP-37; o gelene kadar giriş sayfasına).
 - K-28 şeridi her iki kabukta da üst çubuğun altındadır: "FizyoPlan tanı koymaz, muayenenin yerini almaz." EX-1'de ikinci
@@ -256,11 +281,12 @@ egzersiz, GŞÖA § 6.7). Plan yoksa bir sonraki adımı göstermek. Kurallar: K
   önce nerede olduğunu görür, sonra listeye iner).
 - Egzersiz kartları (§ 7.13): sıradaki "Başla" ana düğme + "Video 0:45"; diğer bekleyenler "Başla" çerçeveli; yapılan
   "Yapıldı" rozeti + "Ağrı 2 · Zorluk 3"; yapılmayan "Yapılmadı" rozeti + meta satırında tarih "Boyun · Kolay · 6 Nisan
-  Salı" + metin düğme "Şimdi işaretle". Kilitli kart İP-22'de.
+  Salı" + metin düğme "Şimdi işaretle". Kilitli kart (K-17): § 7.13 kilitli şeridi, düğme yok ve kart açılmaz (TD-1m);
+  listede bekleyenlerden sonra, yapılanlardan önce durur ve sayaçlara girmez.
 - Hafta şeridi (§ 7.14) 5-11 Nisan: 5 yapıldı · 6 kısmen ("3/4") · 7 bugün · 8 gelecek · 9 dinlenme · 10 gelecek ·
   11 dinlenme. Açıklama satırı: "yapıldı · bugün · dinlenme (kesik kenar)".
-- **Dokununca:** "Başla" ve "Şimdi işaretle" → EX-1 (o egzersiz, o gün) · "Planımın tamamı" → PL-5 (İP-22) · menü
-  Planım / İlerleme → İP-22 · Profil ve profil dairesi → ST-1 (İP-31).
+- **Dokununca:** "Başla" ve "Şimdi işaretle" → EX-1 (o egzersiz, o gün) · "Planımın tamamı" → PL-5a · menü
+  Planım / İlerleme → PL-5a / PR-1a · Profil ve profil dairesi → ST-1 (İP-31).
 - **Erişilebilirlik:** her kart `<article>`, başlığı egzersiz adı (`h3`). "Başla" düğmesinin erişilebilir adı "Köprü
   kurma: başla". Hafta günü: "7 Nisan Çarşamba, bugün, 4 egzersizden 1'i yapıldı".
 
@@ -272,8 +298,8 @@ egzersiz, GŞÖA § 6.7). Plan yoksa bir sonraki adımı göstermek. Kurallar: K
 | Anket var, açık plan yok (ya da plan reddedildi / sonlandırıldı) | — | Boş blok `event_note` | "Plan oluştur" → PL-1a |
 | Onay bekliyor | rozet "Onay bekliyor" | Bilgi kutusu | "Planı incele" → PL-4a |
 | Aktif | rozet "Aktif" | bu belge § 4.1 | "Başla" |
-| Askıda | rozet "Askıda" | `danger` kutusu + "Bu hafta" kartı (salt okunur) | "Ne yapmalıyım?" → PL-6 (İP-22) |
-| Yeniden değerlendiriliyor | — | İP-22 (PL-6 ile birlikte) | — |
+| Askıda | rozet "Askıda" | `danger` kutusu + "Bu hafta" kartı (salt okunur) | "Ne yapmalıyım?" → PL-6a (anket güncellendiyse PL-6b) |
+| Yeniden değerlendiriliyor | rozet "Yeniden değerlendiriliyor" | bilgi kutusu (`autorenew`): **"Planınız yeniden değerlendiriliyor."** "Birkaç saniye sürer; sonucu Planım'da görebilirsiniz." (çerçeve yok; durum kısa sürer) | "Sonucu gör" → PL-6c |
 | Tamamlandı | rozet "Tamamlandı" | `success` kutusu | "Yeni plan oluştur" → PL-1a |
 
 ### 4.3 Çerçeveler
@@ -300,7 +326,7 @@ incele" (ana) → PL-4a.
 **TD-1e · Askıda** (7 Nisan, EX-2c kaydedilince) — Rozet "Askıda". `danger` uyarı kutusu (`pause_circle`), sayfa açılınca
 (`role="alert"` yok): **"Planınız askıya alındı."** "Köprü kurma için ağrıyı 7 olarak bildirdiniz. Güvenliğiniz için
 egzersizleri durdurduk. Anketinizi güncelleyip yeniden değerlendirme isteyin. Ağrınız şiddetliyse bir uzmana başvurun."
-· "Ne yapmalıyım?" (ana) → PL-6 (İP-22). Egzersiz listeleri yok; "Bu hafta" kartı 9 / 20 · %45 (son kayıt sayılır).
+· "Ne yapmalıyım?" (ana) → PL-6a. Egzersiz listeleri yok; "Bu hafta" kartı 9 / 20 · %45 (son kayıt sayılır).
 Zorluk eşiği aşıldıysa: "… zorluğu 9 olarak bildirdiniz. …"
 
 **TD-1f · İşaretlendikten sonra** (7 Nisan, EX-2b kaydedilince) — Bildirim "Kaydedildi.". Açıklama "4 egzersizden 2'si
@@ -330,6 +356,14 @@ yok. Hafta şeridi 22-28 Mart: 22 bugün, 26 ve 28 dinlenme, diğerleri gelecek;
 **TD-1l · Hata** — Başlık "Bugün, 7 Nisan Çarşamba" durur (tarih tarayıcıdan); içerik yerinde GE-1b kutusu ("Bağlantı
 kurulamadı." … "Tekrar dene").
 
+**TD-1m · Kilitli egzersiz** (13 Nisan Salı, kilit kolu; İP-22, K-17) — Başlık "Bugün, 13 Nisan Salı" + rozet "Aktif",
+açıklama "4. hafta, 2. gün · 3 egzersizden 0'ı yapıldı" (kilitli egzersiz sayılmaz). Bugünün egzersizleri: Kedi-deve
+esnetmesi (Bel · Kolay, 3 × 10 tekrar, sıradaki, "Başla" ana) · Köprü kurma (Bel · Orta, 3 × 12 tekrar, "Başla"
+çerçeveli) · Çene içe çekme (Boyun · Kolay, 3 × 30 sn, "Başla" çerçeveli) · Boyun yana esnetme (Boyun · Kolay, 2 × 25 sn)
+kilitli: simge kutusunda `lock`, alt satırda `warningContainer` şerit `lock` "Bu egzersiz uzman incelemesinde, şimdilik
+yapmayın."; düğme yok, kart açılmaz. "Bu hafta yapılmayanlar" yok. "Bu hafta" kartı 12-18 Nisan: 12 yapıldı · 13 bugün
+("0/3") · 14 ve 15 gelecek · 16 dinlenme · 17 gelecek · 18 dinlenme; "3 / 15 egzersiz · %20".
+
 ## 5. SV-1 · Sağlık anketi
 
 **Görev:** Plan için gereken bilgileri 6 kısa adımda, hatasız toplamak (an: ilk kez, oturarak; ayrıca güncelleme).
@@ -353,7 +387,7 @@ Kurallar: K-3 (alanlar, alan alan hata, yaş doğum tarihinden), KAPSAM § 6, K-
 - **Güncelleme:** anket varken açılırsa bütün alanlar son anketle dolu gelir ve doğrudan 6. adım (özet) açılır.
 - **Dokununca:** "İleri" → adımı doğrular, hata yoksa sonraki adım · "Geri" → önceki adım (cevaplar durur) · Özet
   "Düzenle" → o adım, adım bitince "İleri" yerine "Özete dön" · "Kaydet" → kaydeder ("Kaydediliyor…"), TD-1c
-  ("Anketiniz kaydedildi."); açık plan varsa (askıda) İP-22'nin PL-6'sına döner.
+  ("Anketiniz kaydedildi."); plan askıdaysa PL-6b'ye döner (aynı bildirimle).
 
 | Adım | Başlık (`h2`) | Alanlar | Hata metni |
 |------|---------------|---------|------------|
@@ -541,6 +575,16 @@ işaretleyebilirsiniz; plan bitene kadar (18 Nisan) açık." "Tamamladım" o gü
 edebilirsiniz." + "Tekrar dene" (çerçeveli, `refresh`). Sayfanın geri kalanı aynı.
 
 **EX-1g · Yükleniyor** — Başlık, video (16:9), doz kartı ve 4 satır adım şeklinde iskelet.
+
+- **Planım'dan açılınca** (İP-22): geri bağlantısı "Planım" (seçili hafta adreste durduğu için aynı haftaya döner),
+  menüde Planım seçili; sayfanın geri kalanı aynı.
+
+**EX-1h · Kilitli egzersiz** (13 Nisan, kilit kolu; Planım'daki kilitli satırdan; İP-22, K-17) — Geri bağlantısı
+"Planım" → PL-5d; menüde Planım seçili. Başlık "Boyun yana esnetme" + rozet "Uzman incelemesinde" (`lock`, § 2.3);
+açıklama "Boyun · Kolay · 4. hafta, 2. gün". `warning` uyarı kutusu (`lock`): **"Bu egzersiz uzman incelemesinde,
+şimdilik yapmayın."** "Uzman yeniden onaylayınca videosu ve adımları burada görünür ve egzersizi işaretleyebilirsiniz.
+Planınızın diğer egzersizleri sürüyor." Video, doz kartı, adımlar ve "Tamamladım" yok (Fehmi, 9 Ara 2026: yapılmaması
+gereken hareketin videosu gösterilmez). K-28 şeridi kabukta durur.
 
 ## 11. EX-2 · "Nasıldı?" penceresi
 
@@ -830,7 +874,222 @@ odaklanır) · "Kaydetmeden çık" (tehlikeli) → XP-7a.
 
 **XP-4e · Kaydediliyor** — XP-4a; "Kaydet" yerinde gösterge + "Kaydediliyor…", ikinci basış engelli, "Vazgeç" pasif.
 
-## 17. Geçişler
+
+## 17. PL-5 · Planım
+
+**Görev:** Planın tamamını hafta hafta göstermek: hangi gün ne var, ne yapıldı, ne kaldı; bugün ve geçmiş günlerin
+egzersizine geçmek; geçmiş planlara bakmak (an: evde, çoğu zaman Bugün'den "Planımın tamamı" ile). Kurallar: K-9, K-10,
+K-12 (gelecek gün işaretlenmez), K-15, K-17 (kilitli egzersiz). Geçmiş plan salt okunur (KAPSAM § 9, Fehmi, 9 Ara 2026).
+
+### 17.1 Düzen (aktif plan)
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | bu belge § 1.2 | Planım seçili |
+| 2 | Sayfa başlığı | § 7.3 | "Planım" + plan durum rozeti; açıklama "22 Mart – 18 Nisan · 3. hafta, 3. gün" |
+| 3 | Durum kutusu (varsa) | § 7.7 | askıda, kilitli egzersiz (aşağıda) |
+| 4 | Hafta değiştirici | § 7.29 | "1. hafta" … "4. hafta" + özet satırı "5 – 11 Nisan" · "20 egzersizden 8'i yapıldı" |
+| 5 | Gün kartları | § 7.25 (satır durumu, tıklanır satır, bugün kartı) | seçili haftanın 7 günü |
+| 6 | Geçmiş planlar (varsa) | § 7.30 | `h2` "Geçmiş planlar" + satırlar, yeniden eskiye |
+
+- Varsayılan hafta: aktif ve askıdaki planda bu hafta; geçmiş planda son hafta (§ 7.29).
+- Gün kartı başlığı: "Çarşamba · 7 Nisan"; bugünün kartında "Bugün" rozeti; sayaç "1 / 4 yapıldı" (gelecekte "4
+  egzersiz").
+- Satırlar (§ 7.25): bugün ve geçmiş günde durumlu ve bağlantı; gelecekte yalnız bölge, bağlantı değil. Planda ağrı ve
+  zorluk "Ağrı 2, Zorluk 3" diye yapılan satırda yazar.
+- Geçmiş planlar bölümü yalnız geçmiş plan varsa görünür; satırı o planı salt okunur açar (PL-5f).
+- **Dokununca:** bugünün ya da geçmiş bir günün satırı → EX-1 (o egzersiz, o gün; geri bağlantısı "Planım") · hafta
+  parçası → o hafta (sayfa kaymaz) · geçmiş plan satırı → PL-5f · durum kutularındaki düğmeler (aşağıda).
+- **Erişilebilirlik:** gün kartları `<ol>`, başlıkları `h3`; satırın erişilebilir adı "Köprü kurma, 7 Nisan, bekliyor";
+  hafta değişince özet satırı okunur (`aria-live`).
+
+### 17.2 Plan durumuna göre
+
+| Durum | Rozet | Kutu ve gövde |
+|-------|-------|---------------|
+| Aktif | "Aktif" | § 17.1 |
+| Aktif, bu hafta kilitli egzersiz var | "Aktif" | `warning` kutusu (`lock`) + § 17.1 |
+| Askıda | "Askıda" | `danger` kutusu (`pause_circle`) "Ne yapmalıyım?" → PL-6a; satırlar bağlantı değil |
+| Yeniden değerlendiriliyor | "Yeniden değerlendiriliyor" | bilgi kutusu ("Planınız yeniden değerlendiriliyor." "Birkaç saniye sürer.") + "Sonucu gör" → PL-6c; satırlar bağlantı değil |
+| Onay bekliyor | "Onay bekliyor" | bilgi kutusu + "Planı incele" → PL-4a; hafta görünümü yok (PL-4'te) |
+| Açık plan yok, geçmiş plan var | — | boş blok + geçmiş planlar |
+| Hiç plan yok | — | boş blok ("Plan oluştur"; anket yoksa "Önce sağlık anketini doldurun." + "Anketi doldur" → SV-1a, TD-1b metni) |
+| Yükleniyor / bağlantı hatası | — | iskelet / GE-1b kutusu (başlık durur) |
+
+### 17.3 Çerçeveler
+
+**PL-5a · Aktif plan, 3. hafta** (7 Nisan, ana an) — Rozet "Aktif"; açıklama "22 Mart – 18 Nisan · 3. hafta, 3. gün".
+"3. hafta" seçili; özet "5 – 11 Nisan" · "20 egzersizden 8'i yapıldı". Gün kartları (3. hafta dozları):
+- Pazartesi · 5 Nisan "4 / 4 yapıldı": Kedi-deve esnetmesi Yapıldı · Ağrı 2, Zorluk 3 · 2 × 10 / Köprü kurma Yapıldı ·
+  Ağrı 3, Zorluk 4 · 3 × 12 / Çene içe çekme Yapıldı · Ağrı 2, Zorluk 3 · 2 × 30 sn / Boyun yana esnetme Yapıldı · Ağrı 2,
+  Zorluk 4 · 2 × 20 sn.
+- Salı · 6 Nisan "3 / 4 yapıldı": Kedi-deve Yapıldı · Ağrı 2, Zorluk 3 / Köprü kurma Yapıldı · Ağrı 3, Zorluk 4 / Çene
+  içe çekme **Yapılmadı** / Boyun yana esnetme Yapıldı · Ağrı 2, Zorluk 3.
+- Çarşamba · 7 Nisan, **Bugün**, "1 / 4 yapıldı": Kedi-deve Yapıldı · Ağrı 2, Zorluk 3 / Köprü kurma Bekliyor / Çene içe
+  çekme Bekliyor / Boyun yana esnetme Bekliyor.
+- Perşembe · 8 Nisan "4 egzersiz" (gelecek) · Cuma · 9 Nisan Dinlenme · Cumartesi · 10 Nisan "4 egzersiz" · Pazar ·
+  11 Nisan Dinlenme.
+Geçmiş planlar bölümü yok (Ayşe'nin ilk planı). 6 Nisan Çene içe çekme → EX-1e; 7 Nisan Kedi-deve → EX-1d, Köprü kurma →
+EX-1a, Çene içe çekme → EX-1b.
+
+**PL-5b · Askıda** (7 Nisan, askı kolu; TD-1e ile aynı an) — Rozet "Askıda". `danger` kutusu (`pause_circle`):
+**"Planınız askıya alındı."** "Egzersizler durduruldu. Planınıza devam etmek için anketinizi güncelleyip yeniden
+değerlendirme isteyin." · "Ne yapmalıyım?" (ana) → PL-6a. "3. hafta" seçili; özet "20 egzersizden 9'u yapıldı". Bugünün
+kartında Köprü kurma Yapıldı · Ağrı 7, Zorluk 4; Çene ve Boyun yana Bekliyor. Hiçbir satır bağlantı değildir, ok yok
+(askıda egzersiz işaretlenmez, K-12).
+
+**PL-5c · Onay bekliyor** (22 Mart, TD-1d ile aynı an) — Rozet "Onay bekliyor"; açıklama yok. Bilgi kutusu (`info`):
+**"Planınız onayınızı bekliyor."** "4 haftalık planı inceleyip onaylayınca ilk gün bugün başlar." · "Planı incele"
+(ana) → PL-4a. Hafta görünümü yok.
+
+**PL-5d · 4. hafta, kilitli egzersiz** (13 Nisan Salı, kilit kolu) — Rozet "Aktif"; açıklama "22 Mart – 18 Nisan · 4.
+hafta, 2. gün". `warning` kutusu (`lock`): **"Boyun yana esnetme uzman incelemesinde."** "Uzman yeniden onaylayana kadar bu
+egzersizi yapmayın; işaretlenemez ve ilerlemenize sayılmaz. Planınızın diğer egzersizleri sürüyor." "4. hafta" seçili;
+özet "12 – 18 Nisan" · "15 egzersizden 3'ü yapıldı". Gün kartları (4. hafta dozları):
+- Pazartesi · 12 Nisan "3 / 3 yapıldı": Kedi-deve esnetmesi Yapıldı · Ağrı 1, Zorluk 2 · 3 × 10 / Köprü kurma Yapıldı ·
+  Ağrı 2, Zorluk 3 · 3 × 12 / Çene içe çekme Yapıldı · Ağrı 1, Zorluk 2 · 3 × 30 sn / Boyun yana esnetme **Uzman
+  incelemesinde** · 2 × 25 sn.
+- Salı · 13 Nisan, **Bugün**, "0 / 3 yapıldı": üçü Bekliyor, Boyun yana esnetme Uzman incelemesinde → EX-1h.
+- Çarşamba · 14 Nisan "3 egzersiz" (Boyun yana satırı kilitli durumuyla, bağlantı değil) · Perşembe · 15 Nisan "3
+  egzersiz" · Cuma · 16 Nisan Dinlenme · Cumartesi · 17 Nisan "3 egzersiz" · Pazar · 18 Nisan Dinlenme.
+Bugün kilitli olmayan satırlar ve 12 Nisan'ın yapılmış satırları EX-1'i açar (aynı kalıp).
+
+**PL-5e · Açık plan yok, geçmiş plan var** (19 Nisan Pazartesi, bitiş kolu; TD-1i ile aynı an) — Rozet ve açıklama yok.
+Boş blok (`event_note`): "Şu anda planınız yok." · "Yeni bir plan oluşturabilir ya da aşağıdan geçmiş planlarınıza
+bakabilirsiniz." · "Yeni plan oluştur" (ana) → PL-1a. Geçmiş planlar: "22 Mart – 18 Nisan 2027" · "80 egzersizin 72'si
+yapıldı (%90)" · "Tamamlandı" → PL-5f. (Sonlandırılan bir plan aynı satırda "Sonlandırıldı" rozetiyle görünür.)
+
+**PL-5f · Geçmiş plan** (19 Nisan, PL-5e'deki satırdan) — Geri bağlantısı "Planım" → PL-5e. Başlık "22 Mart – 18 Nisan
+planı" + rozet "Tamamlandı"; açıklama "80 egzersizin 72'si yapıldı (%90) · Geçmiş plan yalnız görüntülenir". "4. hafta"
+seçili; özet "12 – 18 Nisan" · "20 egzersizden 20'si yapıldı". Beş egzersiz gününün kartında dört satır Yapıldı (Kedi-deve
+Ağrı 1, Zorluk 2 · Köprü Ağrı 2, Zorluk 3 · Çene Ağrı 1, Zorluk 2 · Boyun yana Ağrı 1, Zorluk 2), Cuma ve Pazar Dinlenme;
+bugün kartı yok. Satırlar bağlantı değildir. Menüde Planım seçili.
+
+**PL-5g · Hiç plan yok** (22 Mart, anket kaydedildi; TD-1c ile aynı an) — Boş blok (`event_note`): "Henüz planınız yok." ·
+"Sağlık anketinize göre size özel 4 haftalık bir plan oluşturabiliriz." · "Plan oluştur" (ana) → PL-1a.
+
+**PL-5h · Yükleniyor** — Başlık yerinde iki iskelet çizgisi, hafta değiştirici şeklinde blok ve üç gün kartı iskeleti.
+
+## 18. PL-6 · Plan askıda / yeniden değerlendirme
+
+**Görev:** Kötü haberi sakin söylemek: plan neden durdu, ne yapmalı; kişiyi iki adımda (anketi güncelle → yeniden
+değerlendir) sonuca götürmek ve sonucu açıkça göstermek (an: kötü haber, belki ağrılı). Kurallar: K-13, K-14 (anket
+askıdan sonra güncellenmeden "Yeniden değerlendir" görünmez; Fehmi, 9 Ara 2026), K-4 (riskli sonuç).
+
+### 18.1 Düzen (askıda)
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | bu belge § 1.2 | Planım seçili (sayfa planın bir hâlidir) |
+| 2 | Sayfa başlığı | § 7.3 | "Planınız askıda" + rozet "Askıda"; açıklama "22 Mart – 18 Nisan planı · 7 Nisan'da durduruldu" |
+| 3 | Neden kutusu | § 7.7 `danger` `pause_circle` | **"Planınızı neden durdurduk?"** "Köprü kurma için 7 Nisan'da ağrıyı 7 olarak bildirdiniz. 7 ve üstü ağrı, güvenliğiniz için planı durdurur. Ağrınız şiddetliyse ya da geçmiyorsa bir uzmana başvurun." |
+| 4 | Adımlar | `h2` `titleLarge` "Planınıza devam etmek için" + § 7.31 | iki adım (aşağıda) |
+
+- **1. adım "Sağlık anketinizi güncelleyin":** "Ağrınız ya da sağlık durumunuz değiştiyse cevaplarınızı düzeltin;
+  değişmediyse kontrol edip kaydedin." Şimdiki adımken "Anketi güncelle" (ana) → SV-1g (kaydedince PL-6b'ye döner).
+  Bitince `check_circle` "Bugün 10:12'de güncellendi." + metin düğme "Anketi gör" → SV-1g.
+- **2. adım "Yeniden değerlendirme isteyin":** "Planınız yeni cevaplarınıza ve son bildiriminize göre kontrol edilir: ya
+  hafifletilerek sürer ya da güvenliğiniz için sonlandırılır." Açılmamışken düğme yok, yerine "Önce anketinizi
+  güncelleyin."; şimdiki adımken "Yeniden değerlendir" (ana, `autorenew`) → PL-6c.
+- Neden kutusunun sayısı ve egzersizi askıya alan bildirimden gelir; zorlukta "… zorluğu 9 olarak bildirdiniz. 9 ve üstü
+  zorluk …".
+- "Anket güncellendi" yalnız askıdan sonra kaydedilen anket için doğrudur (K-14); askıdan önceki kayıt sayılmaz.
+- Plan askıda değilken bu adres açılırsa PL-5 açılır. "Yeniden değerlendir"e basıldığında plan artık askıda değilse ya
+  da anket güncellenmemişse (`ERR_INVALID_STATE`, ör. başka sekme): `warning` kutusu "Planınızın durumu değişti."
+  "Güncel durumu görmek için Planım sayfasına dönün." + "Planım'a dön".
+- **Erişilebilirlik:** neden kutusu sayfa açılırken vardır (`role="alert"` yok); adım listesinde `aria-current="step"`;
+  sonuç sayfası açılınca odak `h1`'de.
+
+### 18.2 Sonuç
+
+| Sonuç (K-14) | Başlık + rozet | Kutu | Gövde | Eylemler |
+|--------------|----------------|------|-------|----------|
+| Uygun → plan aktif | "Planınız yeniden başladı" + "Aktif" | `success` `check_circle` **"Planınız yeniden başladı."** "Güvenliğiniz için bir egzersizin dozunu azalttık. Ağrınız artarsa egzersizi durdurun ve bildirin." | § 7.32 değişiklik listesi | "Bugün'e dön" (ana) · "Planımı gör" (çerçeveli) |
+| Uygun ama egzersiz kalmadı → sonlandırıldı | "Planınız sonlandırıldı" + "Sonlandırıldı" | `warning` `info` **"Planınızda egzersiz kalmadı."** "Dozu azaltılamayan egzersizleri güvenliğiniz için plandan çıkardık. Ağrınız sürüyorsa bir uzmana başvurun." | § 7.32 (hepsi "Plandan çıkarıldı") | "Yeni plan oluştur" (ana) → PL-1a · "Bugün'e dön" (metin) |
+| Riskli ya da değerlendirilemedi → sonlandırıldı (K-4) | "Planınız sonlandırıldı" + "Sonlandırıldı" | `danger` `report` **"Bir uzmana başvurun."** "Şikâyetleriniz ağırsa acil sağlık hizmetine başvurun." | "Bu sonuca yol açan cevaplarınız" kartı (PL-2 gibi) + açıklama | "Anketi güncelle" (çerçeveli) → SV-1g · "Bugün'e dön" (metin) → TD-1c |
+| Sistem hatası → askıda kalır | "Planınız askıda" + "Askıda" | `warning` `info` **"Planınız şu anda değerlendirilemedi."** "Sistemde geçici bir sorun oldu; planınız askıda kalıyor. Birkaç dakika sonra tekrar deneyin." | adımlar (1. bitti, 2. şimdiki) | "Yeniden değerlendir" |
+
+- Sonlandırılan plan Planım'da "Geçmiş planlar"a geçer; kayıtları durur.
+- Değerlendirilemedi (anket eksik) riskli sonuçla aynı sayfadır; kart yerine cümle: "Anketinizi değerlendiremedik.
+  Cevaplarınızı kontrol edip yeni bir plan isteyebilirsiniz."
+
+### 18.3 Çerçeveler
+
+**PL-6a · Anket güncellenmedi** (7 Nisan 09:45, askı kolu) — § 18.1 düzeni; 1. adım şimdiki ("Anketi güncelle" ana),
+2. adım açılmamış ("Önce anketinizi güncelleyin.").
+
+**PL-6b · Anket güncellendi** (7 Nisan 10:12, SV-1g'de "Kaydet"ten sonra) — Bildirim "Anketiniz kaydedildi."; 1. adım
+bitti ("Bugün 10:12'de güncellendi." + "Anketi gör"); 2. adım şimdiki, "Yeniden değerlendir" (ana); odak bu düğmede.
+
+**PL-6c · Değerlendiriliyor** — Rozet "Yeniden değerlendiriliyor" (`autorenew`) başlık yerinde; ortada § 7.21 bekleme
+bloğu: **"Planınız yeniden değerlendiriliyor"** "Anketiniz ve son bildiriminiz kontrol ediliyor. Birkaç saniye sürer."
+Sonuç gelince kendiliğinden PL-6d, PL-6e ya da PL-6f. Vazgeç yok.
+
+**PL-6d · Yeniden başladı** — § 18.2 ilk satır. Açıklama "22 Mart – 18 Nisan planı · 18 Nisan'da biter". Değişiklik
+listesi: Köprü kurma · "3 × 12 tekrar" → "2 × 8 tekrar" · "Kalan 7 gün". "Bugün'e dön" Bugün'ü aktif hâliyle açar
+(Köprü kurma bugün yapıldı sayılır); "Planımı gör" PL-5'i açar (kalan günlerde 2 × 8).
+
+**PL-6e · Sonlandırıldı** (değişik cevap: belirtilerde "Geceleri geçmeyen ağrı") — § 18.2 üçüncü satır. Açıklama "22 Mart
+– 18 Nisan planı · 7 Nisan'da sonlandırıldı". Kart "Bu sonuca yol açan cevaplarınız": "Geceleri geçmeyen ağrı".
+Açıklama (`bodyLarge`): "Bu bir tanı değildir. Güncellediğiniz cevaplar, egzersize devam etmeden önce bir uzmanın sizi
+görmesi gerektiğini gösteriyor. Planınızın kayıtları Planım'daki geçmiş planlarda durur."
+
+**PL-6f · Değerlendirilemedi (sistem hatası)** — § 18.2 son satır; kutu adımların üstünde; 1. adım bitti, 2. adım
+şimdiki ("Yeniden değerlendir" tekrar dener).
+
+## 19. PR-1 · İlerleme
+
+**Görev:** Kişiye planın ne kadarını yaptığını ve ağrısıyla zorluğunun zamanla nasıl değiştiğini göstermek;
+motivasyon, ama oyunlaştırma yok (rozet, seri yok). Kurallar: K-12 (ağrı, zorluk), K-13 (eşikler), K-17 (kilitli
+sayılmaz), K-20 (D'nin kullanıcı hâli). Güncel plan, açık plan yoksa son plan (KAPSAM § 9, Fehmi, 9 Ara 2026).
+
+### 19.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | bu belge § 1.2 | İlerleme seçili |
+| 2 | Sayfa başlığı | § 7.3 | "İlerleme" + plan durum rozeti; açıklama "22 Mart – 18 Nisan planı · 3. hafta, 3. gün" |
+| 3 | Özet kartı | § 7.4 (PL-4 özet kartı düzeni) | dört sayı: "%51" planın yapılan kısmı · "41 / 80" yapılan egzersiz · "41 / 52" bugüne kadar planlanandan · "13" egzersiz günü |
+| 4 | Sol sütun: "Ağrı ve zorluk" | § 7.33 | açıklama "Egzersiz günlerinde bildirdiğiniz değerlerin günlük ortalaması (0-10)."; grafik; "Tablo olarak göster" |
+| 5 | Sağ sütun: "Haftalar" | § 7.4 + § 7.14 ilerleme çubuğu | dört satır: "1. hafta" (`labelLarge`) · "22 – 28 Mart" (`textSecondary`) · çubuk · "17 / 20 · %85" |
+
+- 56 em ve üstünde iki sütun (`1fr` + 20 rem, Bugün gibi); altında tek sütun: özet, grafik, haftalar.
+- Yüzde: yapılan / plandaki egzersiz (kilitli hariç), tam sayıya yuvarlanır (bu belge § 1.1). "Bugüne kadar
+  planlanan" bugünün egzersizlerini de sayar.
+- Haftalar: bu hafta satırında tarihten sonra " · bu hafta"; başlamamış hafta çubuksuz "Henüz başlamadı".
+- Eşik sayıları ve çizgileri kuraldan gelir (K-13); tabloda eşik yok, grafikte var.
+- Plan askıdaysa rozet "Askıda", grafikte askıya alan gün de görünür (ağrı 7 eşik çizgisinde); tamamlanmış son planda
+  rozet "Tamamlandı", açıklama "22 Mart – 18 Nisan planı · tamamlandı", özet "%90" · "72 / 80" (ayrı çerçeve yok).
+- **Dokununca:** "Tablo olarak göster" / "Grafik olarak göster" → PR-1b / PR-1a (aynı sayfada, sayfa kaymaz, odak
+  düğmede kalır).
+- **Erişilebilirlik:** grafik `role="img"` + özet etiketi ("Ağrı 3,8'den 2,0'a, zorluk 5,0'dan 3,0'a indi; 13 egzersiz
+  günü."); tablo `<caption>` "Günlük ağrı ve zorluk ortalamaları"; her haftanın çubuğu `progressbar` ("1. hafta, 20
+  egzersizden 17'si yapıldı").
+
+### 19.2 Çerçeveler
+
+**PR-1a · Grafik** (7 Nisan, ana an) — Rozet "Aktif". Özet "%51" · "41 / 80" · "41 / 52" · "13". Grafik § 1.1 İP-22
+tablosundaki 13 gün; eşik çizgileri "Ağrı eşiği 7", "Zorluk eşiği 9". Haftalar: 1. hafta 22 – 28 Mart 17 / 20 · %85 ·
+2. hafta 29 Mart – 4 Nisan 16 / 20 · %80 · 3. hafta 5 – 11 Nisan · bu hafta 8 / 20 · %40 · 4. hafta 12 – 18 Nisan Henüz
+başlamadı.
+
+**PR-1b · Tablo** — PR-1a; grafiğin yerinde tablo (§ 7.33 tablo hâli): Gün · Ağrı · Zorluk, 13 satır ("22 Mart" · "3,8" ·
+"5,0" …); düğme "Grafik olarak göster" (`show_chart`).
+
+**PR-1c · Henüz işaret yok** (22 Mart, TD-1j ile aynı an: plan bugün başladı) — Rozet "Aktif"; açıklama "22 Mart – 18
+Nisan planı · 1. hafta, 1. gün". Özet "%0" · "0 / 80" · "0 / 4" · "0". Grafik kartının içinde boş blok (`show_chart`):
+"Henüz işaretlenmiş egzersiz yok." · "Egzersizlerinizi yapıp işaretledikçe ağrı ve zorluk burada görünür." (eylem
+yok, tablo düğmesi yok). Haftalar: 1. hafta · bu hafta 0 / 20 · %0, diğerleri "Henüz başlamadı".
+
+**PR-1d · Plan yok** (22 Mart, anket kaydedildi; TD-1c ile aynı an) — Başlık "İlerleme", rozet ve açıklama yok. Boş blok
+(`show_chart`): "Henüz planınız yok." · "Planınız başlayınca yaptığınız egzersizler ve ağrı ve zorluk değerleriniz
+burada görünür." · "Plan oluştur" (ana) → PL-1a. Plan onay bekliyorsa aynı blok: "Planınız onayınızı bekliyor." ·
+"Onaylayınca ilerlemeniz burada görünür." · "Planı incele" → PL-4a.
+
+**PR-1e · Yükleniyor** — Başlık iki iskelet çizgisi, özet kartı, grafik kartı (yükseklik 15 rem) ve haftalar kartı
+şeklinde iskelet.
+
+## 20. Geçişler
 
 | Nereden | Ne | Nereye |
 |---------|----|--------|
@@ -840,17 +1099,27 @@ odaklanır) · "Kaydetmeden çık" (tehlikeli) → XP-7a.
 | AU-2 | "Giriş yap" (doğru, kullanıcı) | TD-1 (ya da oturumu düşen sayfa) |
 | AU-2 | "Giriş yap" (doğru, uzman / yönetici) | XP-1 Planlar (İP-14) / AD-1 Genel bakış (İP-32) |
 | TD-1b | "Anketi doldur" | SV-1a |
-| SV-1 | "İleri" … "Kaydet" | SV-1a → … → SV-1g → TD-1c |
-| TD-1c, TD-1i | "Plan oluştur" / "Yeni plan oluştur" | PL-1a |
+| SV-1 | "İleri" … "Kaydet" | SV-1a → … → SV-1g → TD-1c (plan askıdaysa PL-6b) |
+| TD-1c, TD-1i, PL-5e, PL-5g, PR-1d | "Plan oluştur" / "Yeni plan oluştur" | PL-1a |
 | PL-1 | sonuç | PL-4a · PL-2a · PL-3a-d |
-| PL-2a, PL-3a | "Anketi güncelle" | SV-1g |
+| PL-2a, PL-3a, PL-6e | "Anketi güncelle" | SV-1g |
 | PL-3c | "Tekrar dene" | PL-1a |
-| TD-1d | "Planı incele" | PL-4a |
+| TD-1d, PL-5c | "Planı incele" | PL-4a |
 | PL-4a | "Planı onayla" / "Reddet" | TD-1j / PL-4b → TD-1c |
 | TD-1a | "Başla" / "Şimdi işaretle" | EX-1a / EX-1e |
+| TD-1, kabuk | "Planımın tamamı", menü Planım / İlerleme | PL-5a / PR-1a |
 | EX-1 | "Tamamladım" | EX-2a |
 | EX-2 | "Kaydet" | TD-1f (eşik altı) · TD-1e (eşik aşıldı) |
-| EX-1 | "Bugün" geri bağlantısı | TD-1 |
+| EX-1 | "Bugün" / "Planım" geri bağlantısı | TD-1 / PL-5 |
+| TD-1e, PL-5b | "Ne yapmalıyım?" | PL-6a |
+| PL-5a | bugünün ve geçmiş günlerin satırı | EX-1a · EX-1b · EX-1d · EX-1e (o egzersiz, o gün) |
+| PL-5d | kilitli satır (bugün) | EX-1h |
+| PL-5e | geçmiş plan satırı | PL-5f |
+| PL-5f | "Planım" geri bağlantısı | PL-5e |
+| PL-6a | "Anketi güncelle" | SV-1g → "Kaydet" → PL-6b |
+| PL-6b, PL-6f | "Yeniden değerlendir" | PL-6c → PL-6d · PL-6e · PL-6f |
+| PL-6d | "Bugün'e dön" / "Planımı gör" | TD-1 / PL-5 |
+| PR-1a ↔ PR-1b | "Tablo olarak göster" / "Grafik olarak göster" | PR-1b / PR-1a |
 | Herhangi bir sayfa | oturum doldu | AU-2d |
 | Panel | "Çıkış yap" | AU-2a |
 | XP-3 | egzersiz adı | XP-7a (Köprü kurma) · XP-7b (Duvarda omuz kaydırma) |
@@ -861,16 +1130,14 @@ odaklanır) · "Kaydetmeden çık" (tehlikeli) → XP-7a.
 | XP-7 | "Egzersizler" geri bağlantısı | XP-3a |
 | XP-4 | "Kaydet" (doğru) | XP-4e → XP-7 onay bekleyen sürüm (XP-7b kalıbı) |
 | XP-4 (değişiklik var) | "Vazgeç", geri bağlantısı, menü | XP-4d → "Kaydetmeden çık" → XP-7a / XP-3a |
-| Henüz tasarlanmamış hedefler | Dokun | Planım, "Planımın tamamı", PL-6 "Ne yapmalıyım?", İlerleme (İP-22) · Profil, profil dairesi, "Şifremi unuttum", yeni şifre (İP-31) · tanıtım sayfası (İP-37) · panelde Planlar, Klinik kurallar (İP-14) · yönetim sayfaları (İP-32) |
+| Henüz tasarlanmamış hedefler | Dokun | Profil, profil dairesi, "Şifremi unuttum", yeni şifre (İP-31) · tanıtım sayfası (İP-37) · panelde Planlar, Klinik kurallar (İP-14) · yönetim sayfaları (İP-32) |
 
-## 18. Sonraya kalanlar
+## 21. Sonraya kalanlar
 
-- Kilitli egzersiz (K-17) TD-1 ve EX-1'de, PL-5 Planım, PL-6 askı ve yeniden değerlendirme, "Yeniden değerlendiriliyor"
-  durumu, PR-1 İlerleme → İP-22.
 - ST-1 Profil (Çıkış yap burada), ST-2 Ayarlar (tema, yazı boyutu), AU-3/4/5 şifre sayfaları, TD-1i'ye SUS teklifi → İP-31.
 - LA-1 Tanıtım (giriş yapılmamış üst çubuğun yazı-logosu buraya gider), aydınlatma metninin son hâli (AU-1c) → İP-37.
 - Panel sayfaları bu kalıplarla: XP-1 Planlar, XP-2 Plan inceleme, XP-5 / XP-6 Klinik kurallar; egzersiz sayfalarının
-  son hâli bu örnekten başlar → İP-14. Yönetim sayfaları AD-1 … AD-5 → İP-32.
+  son hâli bu örnekten başlar → İP-14. Yönetim sayfaları AD-1 … AD-5 (AD-5 grafikleri § 7.33 ile) → İP-32.
 - Aynı egzersizi iki kişi aynı anda düzenlerse (sürüm çakışması) ne olacağı → İP-15a (sunucu sürümü karşılaştırır;
   metin İP-14'te).
 - B planına geçilirse (KAPSAM § 2: video yerine resim + metin) video alanı, egzersiz formu ve EX-1 yeniden tasarlanır;
@@ -878,3 +1145,4 @@ odaklanır) · "Kaydetmeden çık" (tehlikeli) → XP-7a.
 - "Yakın zamanda ameliyat" sorusunun süresi (ör. son 6 ay) uzmanla belirlenir; belirlenince soru metnine ve KAPSAM
   § 6'ya yazılır → İP-19.
 - Kronik rahatsızlık ve belirti listeleri taslaktır (KAPSAM § 7); son hâlleri → İP-19.
+- PL-5, PL-6 ve PR-1'in kodu: PL-6 ve PL-5 → İP-24b, PR-1 → İP-25b; kilitli kart ve EX-1h → İP-23b.
