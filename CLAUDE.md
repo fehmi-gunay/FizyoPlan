@@ -80,7 +80,14 @@
   needs `SEED_CONFIRM=yes`, `SEED_EXPERT_EMAIL` and the expert account from `db:seed`; the ~20 sample exercises,
   marked test content and never moved live, only with `SEED_TEST_EXERCISES=yes`; prints the target database first,
   adds only, a second run writes nothing)
+- Mail: `SMTP_HOST` (default 127.0.0.1), `SMTP_PORT` (1025), `MAIL_FROM`; `npm run dev` sends to Mailpit on
+  127.0.0.1:1025, the Docker server uses `SMTP_HOST=mailpit`
 - Web (`web/`): `npm run dev` (http://localhost:5173, `/api` → 4000)
+  · mock mode without a server: `VITE_API_MOCK=1 npm run dev` (PowerShell: `$env:VITE_API_MOCK='1'; npm run dev`),
+  role with `?mockRole=user|expert|admin|none` (kept in localStorage `fizyoplan.mockRole`); never in a production
+  build (`npm run build` runs `scripts/check-no-mock.mjs`)
+- Parallel work (İP-43b): a page package edits only its own `web/src/pages/<area>/routes.tsx`, `strings/<area>.ts`,
+  `api/<area>.ts` and `api/mocks/<area>.ts`; admin-slot routes use full addresses
 - Checks (same as CI): server `npm run typecheck` · `npm run lint` · `npm run build` · `npm test` (MySQL running,
   uses `<DB_NAME>_test`) · web `npm run lint` · `npm run build` (includes the type check)
 - One test (in `server/`): `npx vitest run tests/<file> -t "<test name>"` · every server test needs MySQL and the
@@ -93,7 +100,8 @@
   the API share one origin (`/api` behind nginx and the Vite proxy), so there is no CORS.
 - Turkish UI text lives only in `web/src/strings/`. The API returns `ERR_` codes and field names, never Turkish
   text; the web turns them into messages. Exception: specialist content (exercise texts, clinical-list labels, rule
-  descriptions) lives in the database and the API returns it as is (Fehmi, 2026-12-07). Code comments cite rules as `KAPSAM § <n> K-<n>`.
+  descriptions) lives in the database and the API returns it as is (Fehmi, 2026-12-07). Second exception: email texts the
+  server sends live in `server/src/mail/texts/<area>.ts` (lead decision, 2026-12-10, on "Sona kalanlar"). Code comments cite rules as `KAPSAM § <n> K-<n>`.
 - Clinical lists and thresholds are data (`ClinicalRule`, K-18), never constants in code. Risk, candidate list,
   clinical filter, suspension, reassessment and SUS math (K-4…K-8, K-13, K-14, K-21) are pure functions, apart from
   Express and the database, so they can be unit-tested. They live in `server/src/domain/clinical/` (exported from its
@@ -127,6 +135,12 @@ no permanent page tests:
 A test expectation is never changed just to make it pass; a changed clinical rule needs Fehmi.
 
 ## Gotchas
+- Two parallel branches each generate a migration → numbers and the drizzle journal clash → one migration per
+  package; the branch merged later merges `main`, deletes its own unmerged migration and runs `npm run db:generate`
+  again (an applied migration on `main` is never regenerated).
+- Server parallel work (İP-43a): a package writes only its own `server/src/<area>/router.ts`, `errors/codes/<area>.ts`
+  and `db/schema/<area>.ts`; `routes.ts` only lists the areas. The survey router is mounted at `/api`: never a
+  path-less `router.use(...)` there (it would answer every unknown `/api` route), put auth on each route.
 - `npm test` fails with "Table … already exists" after a migration on an unmerged branch was regenerated → the test
   database applied the old file → drop that migration's tables and its `__drizzle_migrations` row in
   `fizyoplan_test` only, then `npm test` migrates again (an applied migration on `main` is never regenerated).
