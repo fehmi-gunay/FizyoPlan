@@ -36,6 +36,8 @@
   --onDanger: #ffffff;
   --neutral: #4d555c;
   --neutralContainer: #e6e8ea;
+  --chartPain: #a23e62;
+  --chartDifficulty: #3b6b8c;
 
   --shadowOverlay: 0 8px 24px rgb(11 16 21 / 0.18);
   --borderWidth: 1px;
@@ -76,6 +78,8 @@
   --onDanger: #4a0e09;
   --neutral: #c2c8ce;
   --neutralContainer: #2c3238;
+  --chartPain: #f09bb8;
+  --chartDifficulty: #8cc3e8;
 
   /* Shadows are invisible on dark: overlays are separated by a border instead (§ 4.3) */
   --shadowOverlay: none;
@@ -114,6 +118,8 @@
   --onDanger: #ffffff;
   --neutral: #2a2f33;
   --neutralContainer: #ffffff;
+  --chartPain: #7a1f42;
+  --chartDifficulty: #173e5c;
 
   --shadowOverlay: none;
   --borderWidth: 2px;

@@ -1,0 +1,48 @@
+/* Table view of the chart: § 7.18 look, three short columns, so it stays a table on a phone */
+.wrap {
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusMedium);
+  overflow: hidden;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.table thead th {
+  height: 2.5rem;
+  background: var(--surfaceVariant);
+  color: var(--textSecondary);
+  font-size: var(--labelMedium-size);
+  line-height: var(--labelMedium-line);
+  font-weight: var(--labelMedium-weight);
+}
+
+.table th,
+.table td {
+  padding: 0 var(--space16);
+  text-align: left;
+}
+
+.table tbody th {
+  font-weight: 400;
+}
+
+.table tbody tr {
+  height: 3rem;
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.table tbody tr:hover {
+  background: var(--surfaceVariant);
+}
+
+.table .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
