@@ -53,8 +53,15 @@ export function ResultView({ result }: ResultViewProps) {
     const completed = plan.status === 'completed';
     const r = t.resumed;
     const rows = changeRows(result.changes);
+    const anyRemoved = result.changes.some((change) => change.action === 'removed');
     const text =
-      rows.length === 0 ? r.alertTextNone : rows.length === 1 ? r.alertTextOne : r.alertTextMany;
+      rows.length === 0
+        ? r.alertTextNone
+        : anyRemoved
+          ? r.alertTextLightened
+          : rows.length === 1
+            ? r.alertTextOne
+            : r.alertTextMany;
     return (
       <div className={`${pageStyles.page} ${pageStyles.narrow}`}>
         <PageHeader
