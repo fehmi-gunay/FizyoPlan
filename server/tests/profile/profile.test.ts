@@ -134,6 +134,8 @@ describe('POST /api/profile/delete (K-22)', () => {
     expect(kept.every((row) => row.userId === null)).toBe(true);
     // The other user's data is whole
     expect(await db.select().from(healthSurvey).where(eq(healthSurvey.userId, other.id))).toHaveLength(1);
+    const resetRows = await db.select().from(passwordResetCode);
+    expect(resetRows.map((r) => r.emailKey)).toEqual([emailKeyOf(other.email)]);
     expect((await db.select().from(feedback))[0]!.note).toBe('other note');
     const log = await db.select().from(loginLog).where(eq(loginLog.userId, other.id));
     expect(log.every((row) => row.subject === 'user')).toBe(true);

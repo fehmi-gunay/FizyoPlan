@@ -25,7 +25,7 @@ export interface ProfileRouterDeps {
 
 // K-27: same numbers as sign-in (10 wrong passwords per IP in 15 minutes; successful requests are not counted), with
 // its own counter
-// DECISION: deletion has its own counter with the sign-in numbers — chose a separate counter over sharing the sign-in one because the limiter lives inside the auth router; KAPSAM silent
+// DECISION: deletion has its own counter per signed-in user with the sign-in numbers — chose that over sharing the sign-in IP counter because the limiter lives inside the auth router; KAPSAM silent
 const DELETE_LIMIT = 10;
 const WINDOW_MS = 15 * 60 * 1000;
 
@@ -53,7 +53,13 @@ export function createProfileRouter({ now }: ProfileRouterDeps): Router {
   router.post(
     '/delete',
     ...guard,
-    createRateLimiter({ windowMs: WINDOW_MS, limit: DELETE_LIMIT, skipSuccessfulRequests: true }),
+    createRateLimiter({
+      windowMs: WINDOW_MS,
+      limit: DELETE_LIMIT,
+      skipSuccessfulRequests: true,
+      // Counted per signed-in user (the guard above already set authUser)
+      keyGenerator: (req) => `user:${req.authUser!.id}`,
+    }),
     validate({ body: deleteAccountBody }),
     async (req, res) => {
       const { password } = req.body as DeleteAccountBody;

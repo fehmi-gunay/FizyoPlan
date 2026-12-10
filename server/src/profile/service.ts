@@ -128,7 +128,7 @@ export async function getMyData(userId: number): Promise<GetMyDataResponse> {
       })
       .from(feedback)
       .innerJoin(planExercise, eq(planExercise.id, feedback.planExerciseId))
-      .innerJoin(
+      .leftJoin(
         exerciseVersion,
         and(eq(exerciseVersion.exerciseId, planExercise.exerciseId), eq(exerciseVersion.version, planExercise.exerciseVersion)),
       )
@@ -138,7 +138,7 @@ export async function getMyData(userId: number): Promise<GetMyDataResponse> {
     for (const row of markRows) {
       const day = istanbulDate(row.recordedAt);
       const items = byDay.get(day) ?? [];
-      items.push({ planExerciseId: row.planExerciseId, exerciseName: row.name, pain: row.pain, difficulty: row.difficulty, note: row.note });
+      items.push({ planExerciseId: row.planExerciseId, exerciseName: row.name ?? `#${row.planExerciseId}`, pain: row.pain, difficulty: row.difficulty, note: row.note });
       byDay.set(day, items);
     }
     marks = [...byDay.entries()].map(([date, items]) => ({ date, items }));
