@@ -1,0 +1,70 @@
+/* Detail page body: tasarim-dili.md § 7.27, read-only list § 7.26 */
+.shell {
+  container-type: inline-size;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space24);
+  align-items: start;
+}
+
+.main {
+  display: grid;
+  gap: var(--space24);
+  min-width: 0;
+}
+
+.aside {
+  display: grid;
+  gap: var(--space12);
+  min-width: 0;
+}
+
+@container (min-width: 56em) {
+  .body {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+.card {
+  padding: var(--space16);
+  background: var(--surface);
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusMedium);
+}
+
+.cardTitle {
+  margin: 0 0 var(--space8);
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}
+
+.list {
+  margin: 0;
+}
+
+.row {
+  padding: 10px 0;
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.term {
+  color: var(--textSecondary);
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.value {
+  margin: 0;
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,20 @@
+/* Back link: tasarim-dili.md § 7.3 (text button look, chevron_left) */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space4);
+  min-height: var(--targetSize);
+  padding: 0 var(--space8) 0 var(--space4);
+  margin-left: calc(-1 * var(--space4));
+  border-radius: var(--radiusSmall);
+  color: var(--primary);
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link[data-hovered] {
+  background: var(--primaryContainer);
+}
