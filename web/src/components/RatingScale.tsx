@@ -3,10 +3,13 @@ import { FieldError, Label, Radio, RadioGroup } from 'react-aria-components';
 import { Icon } from './Icon.tsx';
 import styles from './RatingScale.module.css';
 
-interface RatingScaleProps {
-  // Visible name of the scale ("Ağrı"). Without it, name the group with `labelledBy` (SUS item text).
-  label?: string;
-  labelledBy?: string;
+type ScaleName =
+  // Visible name of the scale ("Ağrı")
+  | { label: string; labelledBy?: undefined }
+  // Name from another element, e.g. the SUS item text
+  | { label?: undefined; labelledBy: string };
+
+type RatingScaleProps = ScaleName & {
   // First and last number: 0-10 (EX-2) or 1-5 (SU-1)
   min: number;
   max: number;
@@ -22,7 +25,7 @@ interface RatingScaleProps {
   error?: string;
   // Under the scale, in a polite live region: the threshold warning of EX-2 (§ 7.12)
   children?: ReactNode;
-}
+};
 
 // Number scale (tasarim-dili.md § 7.12 for 0-10, § 7.35 for 1-5): radio buttons side by side, every one at least
 // 48 high. A scale of more than six buttons breaks into two rows when its own width is under 35 em.
@@ -79,11 +82,9 @@ export function RatingScale({
           <span>{error}</span>
         </FieldError>
       </RadioGroup>
-      {children ? (
-        <div aria-live="polite" className={styles.live}>
-          {children}
-        </div>
-      ) : null}
+      <div aria-live="polite" className={styles.live}>
+        {children}
+      </div>
     </div>
   );
 }

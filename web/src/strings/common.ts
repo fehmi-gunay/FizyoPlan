@@ -97,8 +97,13 @@ export const commonStrings = {
   dayCard: {
     pending: 'Bekliyor',
     note: 'Not:',
-    // Hidden text of the "from → to" parts of a change list (§ 7.32)
+  },
+
+  // Change list (tasarim-dili.md § 7.32): hidden words so a row reads as one phrase
+  changeList: {
+    // "3 × 12 tekrar yerine 2 × 8 tekrar"
     insteadOf: 'yerine',
+    removed: 'Plandan çıkarıldı',
   },
 
   // Notification region (tasarim-dili.md § 7.16); DECISION: screen-reader name of the region

@@ -40,12 +40,10 @@ export function WeekSwitcher({ value, onChange, weeks = 4, range, progress }: We
           ))}
         </div>
       </RadioGroup>
-      {range || progress ? (
-        <div className={styles.summary} aria-live="polite">
-          {range ? <span className={styles.range}>{range}</span> : null}
-          {progress ? <span className={styles.progress}>{progress}</span> : null}
-        </div>
-      ) : null}
+      <div className={styles.summary} aria-live="polite">
+        {range ? <span className={styles.range}>{range}</span> : null}
+        {progress ? <span className={styles.progress}>{progress}</span> : null}
+      </div>
     </div>
   );
 }
