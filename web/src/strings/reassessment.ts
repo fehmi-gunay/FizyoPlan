@@ -173,6 +173,9 @@ export const reassessmentStrings = {
         alertTextOne: 'Güvenliğiniz için bir egzersizin dozunu azalttık. Ağrınız artarsa egzersizi durdurun ve bildirin.',
         // DECISION: more than one reduced exercise — plural wording; the design shows one change
         alertTextMany: 'Güvenliğiniz için bazı egzersizlerin dozunu azalttık. Ağrınız artarsa egzersizleri durdurun ve bildirin.',
+        // DECISION: at least one exercise was removed (not only reduced) — the design's "dozunu azalttık" would be
+        // wrong, so a sentence that covers both; the list below names each change (Prototype 3 trial, İP-26)
+        alertTextLightened: 'Güvenliğiniz için planınızı hafiflettik; değişiklikler aşağıda. Ağrınız artarsa egzersizi durdurun ve bildirin.',
         // DECISION: resumed with no change in the list (the answer allows it) — a sentence that claims no reduction
         alertTextNone: 'Planınız olduğu gibi sürüyor. Ağrınız artarsa egzersizi durdurun ve bildirin.',
         // DECISION: the plan was completed by the reassessment itself (K-14, K-15); the design has no frame for it
