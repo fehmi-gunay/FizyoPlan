@@ -1,0 +1,91 @@
+/* Step list: tasarim-dili.md § 7.31 */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  gap: var(--space16);
+  padding-bottom: var(--space20);
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+/* The 2 px vertical line between two circles */
+.step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: calc(1rem - 1px);
+  top: 2rem;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.circle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radiusFull);
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+  box-sizing: border-box;
+}
+
+.step[data-state='current'] .circle {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+.step[data-state='done'] .circle {
+  background: var(--successContainer);
+  color: var(--success);
+}
+
+:global(:root[data-theme='hc']) .step[data-state='done'] .circle {
+  border: 2px solid var(--success);
+}
+
+.step[data-state='locked'] .circle {
+  background: var(--surface);
+  border: var(--outlineWidth) solid var(--outline);
+  color: var(--textSecondary);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+  min-width: 0;
+  padding-top: 0.125rem;
+}
+
+.title {
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}
+
+.text {
+  max-width: 42.5rem;
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  color: var(--textSecondary);
+}
+
+.content {
+  margin-top: var(--space8);
+}
+
+.content:empty {
+  display: none;
+}
