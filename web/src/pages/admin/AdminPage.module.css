@@ -1,0 +1,171 @@
+/* Shared bits of the admin pages (AD-1 to AD-4, AU-5) */
+.page {
+  display: grid;
+  gap: var(--space16);
+  min-width: 0;
+}
+
+.narrow {
+  max-width: 42.5rem;
+}
+
+.stack {
+  display: grid;
+  gap: var(--space16);
+}
+
+/* Link at the bottom of a number box: chevron after the words, 48 high (tasarim-dili.md § 7.38) */
+.tileLink {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+}
+
+.tileLinkContent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space4);
+}
+
+/* Numbers and dates never wrap; digits have equal width (tasarim-dili.md § 7.18) */
+.nowrap {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardLine {
+  margin: 0;
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.cardBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space8);
+  align-items: center;
+}
+
+.cellStack {
+  display: grid;
+  gap: var(--space4);
+  justify-items: start;
+}
+
+.errorBlock {
+  margin-top: var(--space8);
+}
+
+.formStack {
+  display: grid;
+  gap: var(--space32);
+}
+
+.paragraph {
+  margin: 0;
+}
+
+/* AU-5: bar with the logo and "Çıkış yap", form card centred below (ekranlar.md § 27.1) */
+.firstBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space16);
+  min-height: 3.5rem;
+  padding: 0 var(--space16);
+  background: var(--surface);
+  border-bottom: var(--borderWidth) solid var(--border);
+}
+
+.firstLogo {
+  color: var(--textPrimary);
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}
+
+.firstMain {
+  display: flex;
+  justify-content: center;
+  padding: var(--space24) var(--space16) var(--space48);
+}
+
+.firstCard {
+  width: 100%;
+  max-width: 30rem;
+}
+
+.firstForm {
+  display: grid;
+  gap: var(--space20);
+}
+
+.firstTitle {
+  margin: 0;
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--headline-weight);
+}
+
+/* Date range fields (tasarim-dili.md § 7.39): two 11 rem fields with a dash between, labels above */
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rangeField {
+  display: grid;
+  gap: var(--space4);
+  width: 11rem;
+  max-width: 100%;
+}
+
+.rangeLabel {
+  color: var(--textPrimary);
+  font-size: var(--labelMedium-size);
+  line-height: var(--labelMedium-line);
+  font-weight: var(--labelMedium-weight);
+}
+
+.rangeInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--controlHeightSmall);
+  padding: 0 var(--space12);
+  background: var(--surface);
+  color: var(--textPrimary);
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+  font-family: inherit;
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.rangeInput[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.rangeBetween {
+  display: flex;
+  align-items: center;
+  min-height: var(--controlHeightSmall);
+  color: var(--textSecondary);
+}
+
+.rangeError {
+  display: flex;
+  flex-basis: 100%;
+  align-items: flex-start;
+  gap: var(--space4);
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--labelMedium-size);
+  line-height: var(--labelMedium-line);
+}
