@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "ccda47b8-df3c-4141-9c37-8c470571b28d",
+  "id": "6664375e-e90d-4ed7-adb7-e6a89cf593d9",
   "prevId": "fa76993f-4bd3-4c47-a566-ee7c7cc653a2",
   "tables": {
     "ClinicalListItem": {
@@ -1078,226 +1078,6 @@
         }
       }
     },
-    "Feedback": {
-      "name": "Feedback",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "plan_id": {
-          "name": "plan_id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "plan_exercise_id": {
-          "name": "plan_exercise_id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "recorded_at": {
-          "name": "recorded_at",
-          "type": "datetime(3)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "pain": {
-          "name": "pain",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "difficulty": {
-          "name": "difficulty",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "note": {
-          "name": "note",
-          "type": "varchar(500)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "feedback_plan_exercise_uq": {
-          "name": "feedback_plan_exercise_uq",
-          "columns": [
-            "plan_exercise_id"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "Feedback_plan_id_ExercisePlan_id_fk": {
-          "name": "Feedback_plan_id_ExercisePlan_id_fk",
-          "tableFrom": "Feedback",
-          "tableTo": "ExercisePlan",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "Feedback_plan_exercise_id_PlanExercise_id_fk": {
-          "name": "Feedback_plan_exercise_id_PlanExercise_id_fk",
-          "tableFrom": "Feedback",
-          "tableTo": "PlanExercise",
-          "columnsFrom": [
-            "plan_exercise_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "Feedback_id": {
-          "name": "Feedback_id",
-          "columns": [
-            "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraint": {
-        "feedback_pain_range": {
-          "name": "feedback_pain_range",
-          "value": "`Feedback`.`pain` between 0 and 10"
-        },
-        "feedback_difficulty_range": {
-          "name": "feedback_difficulty_range",
-          "value": "`Feedback`.`difficulty` between 0 and 10"
-        }
-      }
-    },
-    "ProgressRecord": {
-      "name": "ProgressRecord",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "plan_id": {
-          "name": "plan_id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "plan_exercise_id": {
-          "name": "plan_exercise_id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "recorded_at": {
-          "name": "recorded_at",
-          "type": "datetime(3)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "done": {
-          "name": "done",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "suspended_plan": {
-          "name": "suspended_plan",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "suspend_pain_threshold": {
-          "name": "suspend_pain_threshold",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "suspend_difficulty_threshold": {
-          "name": "suspend_difficulty_threshold",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "progress_record_plan_exercise_uq": {
-          "name": "progress_record_plan_exercise_uq",
-          "columns": [
-            "plan_exercise_id"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "ProgressRecord_plan_id_ExercisePlan_id_fk": {
-          "name": "ProgressRecord_plan_id_ExercisePlan_id_fk",
-          "tableFrom": "ProgressRecord",
-          "tableTo": "ExercisePlan",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "ProgressRecord_plan_exercise_id_PlanExercise_id_fk": {
-          "name": "ProgressRecord_plan_exercise_id_PlanExercise_id_fk",
-          "tableFrom": "ProgressRecord",
-          "tableTo": "PlanExercise",
-          "columnsFrom": [
-            "plan_exercise_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "ProgressRecord_id": {
-          "name": "ProgressRecord_id",
-          "columns": [
-            "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraint": {}
-    },
     "PasswordResetCode": {
       "name": "PasswordResetCode",
       "columns": {
@@ -1372,6 +1152,117 @@
       "compositePrimaryKeys": {
         "PasswordResetCode_id": {
           "name": "PasswordResetCode_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "PlanReview": {
+      "name": "PlanReview",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "plan_id": {
+          "name": "plan_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expert_id": {
+          "name": "expert_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "decision": {
+          "name": "decision",
+          "type": "enum('suitable','not_suitable')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "datetime(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "datetime(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "plan_review_plan_expert_uq": {
+          "name": "plan_review_plan_expert_uq",
+          "columns": [
+            "plan_id",
+            "expert_id"
+          ],
+          "isUnique": true
+        },
+        "plan_review_plan_updated_idx": {
+          "name": "plan_review_plan_updated_idx",
+          "columns": [
+            "plan_id",
+            "updated_at",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "PlanReview_plan_id_ExercisePlan_id_fk": {
+          "name": "PlanReview_plan_id_ExercisePlan_id_fk",
+          "tableFrom": "PlanReview",
+          "tableTo": "ExercisePlan",
+          "columnsFrom": [
+            "plan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "PlanReview_expert_id_User_id_fk": {
+          "name": "PlanReview_expert_id_User_id_fk",
+          "tableFrom": "PlanReview",
+          "tableTo": "User",
+          "columnsFrom": [
+            "expert_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "PlanReview_id": {
+          "name": "PlanReview_id",
           "columns": [
             "id"
           ]

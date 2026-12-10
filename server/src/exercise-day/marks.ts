@@ -1,7 +1,8 @@
-import { asc, desc, and, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { readLockedExerciseIds, readExerciseVersions } from '../clinical-data/index.js';
 import { db } from '../db/client.js';
 import { feedback, progressRecord } from '../db/schema/exercise-day.js';
+import { exercise } from '../db/schema/exercise.js';
 import { planExercise } from '../db/schema/plan.js';
 import type { PlanExercise } from '../domain/clinical/index.js';
 
@@ -40,6 +41,10 @@ export interface SuspensionRecord {
   recordedAt: Date;
   planExerciseId: number;
   exerciseName: string;
+  pain: number;
+  difficulty: number;
+  /** The thresholds in force when the plan was suspended; null when the rule could not be read (K-13). */
+  thresholds: { pain: number; difficulty: number } | null;
   reasons: { measure: 'pain' | 'difficulty'; value: number; threshold: number }[];
 }
 
@@ -74,5 +79,44 @@ export async function readSuspension(planId: number): Promise<SuspensionRecord |
   if (row.difficultyThreshold !== null && row.difficulty >= row.difficultyThreshold) {
     reasons.push({ measure: 'difficulty', value: row.difficulty, threshold: row.difficultyThreshold });
   }
-  return { recordedAt: row.recordedAt, planExerciseId: row.planExerciseId, exerciseName: version?.name ?? '', reasons };
+  const thresholds =
+    row.painThreshold !== null && row.difficultyThreshold !== null ? { pain: row.painThreshold, difficulty: row.difficultyThreshold } : null;
+  return {
+    recordedAt: row.recordedAt,
+    planExerciseId: row.planExerciseId,
+    exerciseName: version?.name ?? '',
+    pain: row.pain,
+    difficulty: row.difficulty,
+    thresholds,
+    reasons,
+  };
+}
+
+/** Done counts per plan id, locked exercises left out (K-17, K-20). */
+export async function countDonePerPlan(planIds: readonly number[]): Promise<Map<number, number>> {
+  if (planIds.length === 0) return new Map();
+  const rows = await db
+    .select({ planId: progressRecord.planId, done: sql<number>`count(*)` })
+    .from(progressRecord)
+    .innerJoin(planExercise, eq(planExercise.id, progressRecord.planExerciseId))
+    .innerJoin(exercise, eq(exercise.id, planExercise.exerciseId))
+    .where(and(inArray(progressRecord.planId, [...planIds]), eq(progressRecord.done, true), eq(exercise.approvalRemoved, false)))
+    .groupBy(progressRecord.planId);
+  return new Map(rows.map((row) => [row.planId, Number(row.done)]));
+}
+
+export interface FullMark {
+  pain: number;
+  difficulty: number;
+  note: string | null;
+  recordedAt: Date;
+}
+
+/** Feedback of every done exercise of a plan with its time and note (expert panel, K-19, K-20), by PlanExercise id. */
+export async function readFullMarks(planId: number): Promise<Map<number, FullMark>> {
+  const rows = await db
+    .select({ planExerciseId: feedback.planExerciseId, pain: feedback.pain, difficulty: feedback.difficulty, note: feedback.note, recordedAt: feedback.recordedAt })
+    .from(feedback)
+    .where(eq(feedback.planId, planId));
+  return new Map(rows.map((row) => [row.planExerciseId, row]));
 }

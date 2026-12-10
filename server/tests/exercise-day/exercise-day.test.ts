@@ -8,6 +8,7 @@ import { exercise } from '../../src/db/schema/exercise.js';
 import { clinicalRule } from '../../src/db/schema/clinical-rule.js';
 import { exercisePlan, planExercise } from '../../src/db/schema/plan.js';
 import { mountRouter } from '../../src/middleware/mount-router.js';
+import { createPanelReviewRouter } from '../../src/panel-review/router.js';
 import { createTodayRouter } from '../../src/today/router.js';
 import { buildTestApp } from '../helpers/test-app.js';
 import { closeTestDb, db } from '../helpers/test-db.js';
@@ -27,6 +28,7 @@ function appAt(now: Date = FIXED_NOW) {
     routes: (app: Express) => {
       mountRouter(app, '/api/exercise-day', createExerciseDayRouter({ now: () => now }));
       mountRouter(app, '/api/today', createTodayRouter({ now: () => now }));
+      mountRouter(app, '/api/panel/plans', createPanelReviewRouter({ now: () => now }));
     },
   });
 }
@@ -415,5 +417,37 @@ describe('today reflects the marks and the suspension', () => {
     const today = json(await appAt().agent.get("/api/today").set("Cookie", u.cookie));
     expect(today.state).toBe('completed');
     expect(await planStatus(planId)).toBe('completed');
+  });
+});
+
+describe('expert panel reads the marks (K-19, K-20)', () => {
+  it('shows progress, the mark times and the feedback that suspended the plan; locked items are not counted', async () => {
+    await seedClinicalData();
+    const u = await signUp();
+    const expert = await signUp('expert');
+    const a = await seedExercise({ name: 'Boyun yana esnetme' });
+    const b = await seedExercise();
+    const locked = await seedExercise({ approvalRemoved: true });
+    const { ids, planId } = await setup(u.id, [{ exerciseId: a, week: 1, day: 5 }, { exerciseId: b, week: 1, day: 6 }, { exerciseId: locked, week: 1, day: 6 }]);
+    const { agent } = appAt();
+    await complete(agent, u.cookie, ids[1]!, { pain: 2, difficulty: 3, note: 'iyiydi' });
+    const mid = (await agent.get(`/api/panel/plans/${planId}`).set('Cookie', expert.cookie)).body as {
+      progress: unknown;
+      lastMarkedAt: string;
+      suspension: unknown;
+      weeks: { days: { items: { planExerciseId: number; done: boolean; pain: number | null; note: string | null }[] }[] }[];
+    };
+    expect(mid.progress).toEqual({ done: 1, total: 2, percent: 50 });
+    expect(mid.lastMarkedAt).toBe(FIXED_NOW.toISOString());
+    expect(mid.suspension).toBeNull();
+    const item = mid.weeks.flatMap((w) => w.days).flatMap((d) => d.items).find((i) => i.planExerciseId === ids[1]);
+    expect(item).toMatchObject({ done: true, pain: 2, note: 'iyiydi' });
+
+    await complete(agent, u.cookie, ids[0]!, { pain: 8, difficulty: 4 });
+    const after = (await agent.get(`/api/panel/plans/${planId}`).set('Cookie', expert.cookie)).body as { suspension: unknown; progress: unknown };
+    expect(after.suspension).toEqual({ day: '2027-03-15', exerciseName: 'Boyun yana esnetme', pain: 8, difficulty: 4, painThreshold: 7, difficultyThreshold: 9 });
+    expect(after.progress).toEqual({ done: 2, total: 2, percent: 100 });
+    const list = (await agent.get('/api/panel/plans').set('Cookie', expert.cookie)).body as { items: { progress: unknown }[] };
+    expect(list.items[0]!.progress).toEqual({ done: 2, total: 2, percent: 100 });
   });
 });

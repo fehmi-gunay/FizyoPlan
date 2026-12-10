@@ -1,0 +1,12 @@
+/* "Nasıldı?" window content: tasarim-dili.md § 7.23 */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+}
+
+.description {
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}

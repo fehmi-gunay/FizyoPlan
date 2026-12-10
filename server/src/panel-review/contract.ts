@@ -38,7 +38,16 @@ export const listQuery = z.object({
 export const decisionBody = z.object({
   decision: z.enum(REVIEW_DECISIONS),
   // Optional; an empty text is stored as no note (KAPSAM § 6: at most 500 characters)
-  note: z.string().trim().max(500).optional(),
+  // Counted in characters (code points), not UTF-16 units: an emoji is one character, as in the database column
+  note: z
+    .string()
+    .trim()
+    .check((ctx) => {
+      if ([...ctx.value].length > 500) {
+        ctx.issues.push({ code: 'too_big', origin: 'string', maximum: 500, inclusive: true, input: ctx.value });
+      }
+    })
+    .optional(),
 });
 
 // ---------- responses ----------

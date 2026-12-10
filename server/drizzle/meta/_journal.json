@@ -54,8 +54,15 @@
     {
       "idx": 7,
       "version": "5",
-      "when": 1796923415910,
-      "tag": "0007_lovely_leper_queen",
+      "when": 1796922503649,
+      "tag": "0007_eager_maverick",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1796923777642,
+      "tag": "0008_tidy_gladiator",
       "breakpoints": true
     }
   ]
