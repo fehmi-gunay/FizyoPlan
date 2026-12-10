@@ -117,7 +117,7 @@ server too; otherwise the prototype trial does it.
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
-| İP-43a | Server foundation for parallel work: one router per area (`server/src/<area>/router.ts`, empty, all mounted in `routes.ts` with `mountRouter()`), one schema file per area re-exported from `db/schema/index.ts` (empty until its package adds a table), `ERR_` codes as one list per area composed in `errors/codes.ts` (existing codes keep their status); nodemailer mail service sending through Mailpit locally (KAPSAM § 5; templates come with their packages); `CLAUDE.md` › Gotchas: one migration per package, the later branch merges `main` and regenerates its own | — | any ready | ⬜ | |
+| İP-43a | Server foundation for parallel work: one router per area (`server/src/<area>/router.ts`, empty, all mounted in `routes.ts` with `mountRouter()`), one schema file per area re-exported from `db/schema/index.ts` (empty until its package adds a table), `ERR_` codes as one list per area composed in `errors/codes.ts` (existing codes keep their status); nodemailer mail service sending through Mailpit locally (KAPSAM § 5; templates come with their packages); `CLAUDE.md` › Gotchas: one migration per package, the later branch merges `main` and regenerates its own | — | any ready | ✅ | fehmi/parallel-server-foundation |
 | İP-43b | Web foundation for parallel work: `web/src/strings/tr.ts` split into one file per area (`tr.ts` only composes; `ERR_` messages per area), one route module per area (`web/src/pages/<area>/routes.tsx`, empty until its package fills it; `router.tsx` imports every module and keeps the guards and the admin-only "not found" rule), every page address from `design/ekranlar.md` in `routes.ts`; a dev-only mock switch: with `VITE_API_MOCK=1` `api/client.ts` answers from `api/mocks/<area>.ts` (registry per area, never in a production build, a test that the build leaves it out) | — | any ready | ✅ | fehmi/parallel-web-foundation |
 | İP-44 | Panel shared components from the design language (`design/tasarim-dili.md` § 7): the İP-03 pattern parts (BackLink, PageHeader, data table with the phone layout, filter bar, pagination, detail list) and every component two or more panel or admin pages use (status and approval badges, version-conflict alert…); a component one page uses stays in that page's package; tried on a temporary demo route at 375 px and desktop, removed before the commit | İP-43b | any ready | ⬜ | |
 | İP-45 | User-side shared components from the design language: every component two or more of TD-1, PL-1…PL-6, EX-1, EX-2, PR-1, ST-1…ST-3, SU-1, AU-3…AU-5 use (plan state badge, progress bar, week switcher, exercise card, chart, pain / difficulty scale…); a component one page uses stays in that page's package; tried on a temporary demo route, removed before the commit | İP-43b | any ready | ⬜ | |
@@ -251,8 +251,7 @@ same candidate list and never skips the clinical filter, KAPSAM § 2).
 
 ## Before release — cross-cutting packages
 
-**Before İP-33a:** record in `CLAUDE.md` where the Turkish email texts live (the server sends them; today the rule says
-Turkish text lives only in `web/src/strings/`).
+Turkish email texts live in `server/src/mail/texts/<area>.ts` (recorded in `CLAUDE.md` › Decisions by İP-43a).
 İP-33a … İP-36b no longer run in series (Phase 1b gives each its own files); "Önce" lists the tables they need.
 İP-35a comes last on the server: account deletion removes the user's rows from every table. They do not need the real
 AI; only İP-37b waits for İP-28 (the privacy text names the AI provider).
@@ -338,6 +337,7 @@ Autonomous mode (stage 7, Fehmi 2026-12-09): every open point found while buildi
 Already known:
 - Content: the specialist is known; their expert account is opened in the release packages (İP-34a / İP-41).
 - Videos: the video tool is chosen with Fehmi before release; Claude then produces the videos (İP-20, İP-21).
+- İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 
 ## Sonra (later)

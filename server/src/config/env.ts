@@ -19,6 +19,11 @@ const envSchema = z.object({
   DB_PASSWORD: z.string().min(1),
   // Signs the session token (KAPSAM § 4.3 K-2); a short secret is rejected
   JWT_SECRET: z.string().min(32),
+  // Outgoing email (KAPSAM § 5). The defaults reach Mailpit on the host (`docker compose up -d mailpit`);
+  // Docker Compose sets SMTP_HOST=mailpit for the server container.
+  SMTP_HOST: z.string().min(1).default('127.0.0.1'),
+  SMTP_PORT: z.coerce.number().int().positive().default(1025),
+  MAIL_FROM: z.string().min(1).default('FizyoPlan <noreply@fizyoplan.local>'),
 });
 
 const parsed = envSchema.safeParse(process.env);
