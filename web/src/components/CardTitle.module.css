@@ -1,0 +1,5 @@
+.title {
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}

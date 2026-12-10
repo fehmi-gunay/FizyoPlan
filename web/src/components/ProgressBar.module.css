@@ -1,0 +1,39 @@
+/* Progress bar: tasarim-dili.md § 7.14 */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space8);
+}
+
+.track {
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radiusFull);
+  background: var(--surfaceVariant);
+}
+
+/* High contrast: the surface variant is near white, so the track gets an edge */
+:global(:root[data-theme='hc']) .track {
+  border: var(--outlineWidth) solid var(--outline);
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--radiusFull);
+  background: var(--primary);
+}
+
+.text {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+@media (forced-colors: active) {
+  .track {
+    border: 1px solid CanvasText;
+  }
+
+  .fill {
+    background: Highlight;
+  }
+}
