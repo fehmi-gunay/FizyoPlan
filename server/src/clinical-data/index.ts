@@ -10,3 +10,15 @@ export {
   type Db,
   type ExerciseVersionDetail,
 } from './read.js';
+export {
+  approveExercise,
+  createExercise,
+  listExercises,
+  readExerciseDetail,
+  removeExerciseApproval,
+  saveExerciseVersion,
+  type ExerciseDetail,
+  type ExerciseInput,
+  type ExerciseListPage,
+  type ListFilters,
+} from './exercises.js';
