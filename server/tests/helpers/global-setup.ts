@@ -33,12 +33,16 @@ export default async function setup() {
     enableKeepAlive: true,
   });
 
+  // A dropped connection frees the lock and fails the run anyway; this only stops an unhandled 'error' event
+  lockConnection.on('error', () => undefined);
+
   const release = async () => {
     try {
       await lockConnection.query('SELECT RELEASE_LOCK(?)', [LOCK_NAME]);
-    } finally {
-      await lockConnection.end();
+    } catch {
+      // closing the connection below frees the lock too
     }
+    await lockConnection.end().catch(() => undefined);
   };
 
   try {
@@ -52,10 +56,14 @@ export default async function setup() {
       LOCK_NAME,
       LOCK_TIMEOUT_SECONDS,
     ]);
-    if (Number(got[0]?.got) !== 1) {
+    const result = got[0]?.got as unknown;
+    if (result === 0 || result === '0') {
       throw new Error(
         `Test setup failed: another test run held the database lock for ${LOCK_TIMEOUT_SECONDS} s.`,
       );
+    }
+    if (result !== 1 && result !== '1') {
+      throw new Error('Test setup failed: MySQL could not give the database lock (GET_LOCK returned an error).');
     }
     await runMigrations();
   } catch (error) {
