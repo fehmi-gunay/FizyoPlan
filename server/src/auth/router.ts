@@ -1,14 +1,15 @@
-import { eq, sql } from 'drizzle-orm';
-import { Router, type Request } from 'express';
+import { and, eq, sql } from 'drizzle-orm';
+import { Router, type RequestHandler } from 'express';
 import { db } from '../db/client.js';
-import { loginLog, type LoginEvent, type LoginSubject } from '../db/schema/login-log.js';
 import { user } from '../db/schema/user.js';
 import { AppError } from '../errors/app-error.js';
 import { validate } from '../middleware/validate.js';
 import { createRateLimiter } from '../middleware/rate-limit.js';
 import { ageOn, istanbulToday } from './age.js';
 import { hashSecret, spendCompareTime, verifySecret } from './credentials.js';
-import { loadSessionUser, requireAuth, toPublicUser } from './middleware.js';
+import { purgeOldLoginLogs, writeLoginLog } from './login-log.js';
+import { loadSessionUser, requireSession, toPublicUser } from './middleware.js';
+import { setPasswordBody, type SetPasswordBody } from '../admin/contract.js';
 import { signinBody, signupBody, type SigninBody, type SignupBody } from './schemas.js';
 import { clearSessionCookie, setSessionCookie, SESSION_COOKIE } from './session.js';
 import { defaultMailSender, sendWelcomeMail } from './welcome-mail.js';
@@ -42,20 +43,30 @@ function isDuplicateKey(err: unknown): boolean {
   return false;
 }
 
-/** What an insert can run on: the database itself or a transaction. */
-type Executor = Pick<typeof db, 'insert'>;
-
 /**
- * KAPSAM § 4.3 K-25: one row per event. Holds the user id (or `subject` unknown_email), the event, the result and
- * the IP only. The email that was typed is never stored (§ 4.1 `LoginLog`).
+ * K-25, K-27: a sign-in turned away by the rate limit is logged too. The limit runs before the body is read, so the
+ * account is not known: the row says `unknown_email`.
  */
-async function writeLoginLog(
-  executor: Executor,
-  req: Request,
-  now: Date,
-  entry: { userId: number | null; subject: LoginSubject; event: LoginEvent; result: 'success' | 'failure' },
-): Promise<void> {
-  await executor.insert(loginLog).values({ ...entry, ip: (req.ip ?? 'unknown').slice(0, 45), createdAt: now });
+// DECISION: a rate-limited sign-in row — chose subject unknown_email with no user over reading the body first because the limit must answer before any work is done; KAPSAM silent
+function logRateLimited(limiter: RequestHandler, now: () => Date): RequestHandler {
+  return (req, res, next) => {
+    limiter(req, res, (err?: unknown) => {
+      if (err instanceof AppError && err.code === 'ERR_RATE_LIMITED') {
+        writeLoginLog(db, req, now(), {
+          userId: null,
+          subject: 'unknown_email',
+          event: 'sign_in',
+          result: 'failure',
+          failureReason: 'rate_limited',
+        }).then(
+          () => next(err),
+          () => next(err),
+        );
+        return;
+      }
+      next(err);
+    });
+  };
 }
 
 export function createAuthRouter({ now, mail }: AuthRouterDeps): Router {
@@ -111,14 +122,14 @@ export function createAuthRouter({ now, mail }: AuthRouterDeps): Router {
       sendWelcomeMail(mail ?? defaultMailSender(), body.email, body.firstName);
       setSessionCookie(res, { userId, sessionVersion: 0 });
       res.status(201).json({
-        user: toPublicUser({ id: userId, firstName: body.firstName, lastName: body.lastName, email: body.email, role: 'user' }),
+        user: toPublicUser({ id: userId, firstName: body.firstName, lastName: body.lastName, email: body.email, role: 'user', title: null, mustChangePassword: false }),
       });
     },
   );
 
   router.post(
     '/signin',
-    createRateLimiter({ windowMs: WINDOW_MS, limit: SIGNIN_LIMIT, skipSuccessfulRequests: true }),
+    logRateLimited(createRateLimiter({ windowMs: WINDOW_MS, limit: SIGNIN_LIMIT, skipSuccessfulRequests: true }), now),
     validate({ body: signinBody }),
     async (req, res) => {
       const body = req.body as SigninBody;
@@ -135,16 +146,25 @@ export function createAuthRouter({ now, mail }: AuthRouterDeps): Router {
           subject: row ? 'user' : 'unknown_email',
           event: 'sign_in',
           result: 'failure',
+          failureReason: row ? 'wrong_password' : 'unknown_account',
         });
         throw new AppError('ERR_INVALID_CREDENTIALS');
       }
       // Only someone who knows the value learns that the account is deactivated
       if (row.status !== 'active') {
-        await writeLoginLog(db, req, current, { userId: row.id, subject: 'user', event: 'sign_in', result: 'failure' });
+        await writeLoginLog(db, req, current, {
+          userId: row.id,
+          subject: 'user',
+          event: 'sign_in',
+          result: 'failure',
+          failureReason: 'account_closed',
+        });
         throw new AppError('ERR_ACCOUNT_DEACTIVATED');
       }
 
       await writeLoginLog(db, req, current, { userId: row.id, subject: 'user', event: 'sign_in', result: 'success' });
+      // K-25: rows older than 1 year go
+      await purgeOldLoginLogs(current);
       setSessionCookie(res, { userId: row.id, sessionVersion: row.sessionVersion });
       res.json({ user: toPublicUser(row) });
     },
@@ -165,8 +185,42 @@ export function createAuthRouter({ now, mail }: AuthRouterDeps): Router {
     res.status(204).end();
   });
 
-  router.get('/me', requireAuth, (req, res) => {
+  router.get('/me', requireSession, (req, res) => {
     res.json({ user: req.authUser });
+  });
+
+  // KAPSAM § 4.3 K-24, AU-5: an expert (or the seeded admin) replaces the temporary password. The session proves the
+  // old one, so it is not asked; the new one must differ from it. Not behind the gate (requireSession).
+  router.post('/password', requireSession, validate({ body: setPasswordBody }), async (req, res) => {
+    const { newPassword } = req.body as SetPasswordBody;
+    const current = now();
+    const account = req.authUser!;
+    if (!account.mustChangePassword) throw new AppError('ERR_INVALID_STATE');
+
+    const [row] = await db.select({ passwordHash: user.passwordHash }).from(user).where(eq(user.id, account.id)).limit(1);
+    if (!row) throw new AppError('ERR_UNAUTHENTICATED');
+    if (await verifySecret(newPassword, row.passwordHash)) throw new AppError('ERR_PASSWORD_SAME_AS_TEMPORARY');
+
+    const passwordHash = await hashSecret(newPassword);
+    const sessionVersion = await db.transaction(async (tx) => {
+      // Only one request can flip the flag; older sessions end (session version + 1)
+      const [changed] = await tx
+        .update(user)
+        .set({
+          passwordHash,
+          mustChangePassword: false,
+          sessionVersion: sql`${user.sessionVersion} + 1`,
+          updatedAt: current,
+        })
+        .where(and(eq(user.id, account.id), eq(user.mustChangePassword, true)));
+      if (changed.affectedRows === 0) throw new AppError('ERR_INVALID_STATE');
+      await writeLoginLog(tx, req, current, { userId: account.id, subject: 'user', event: 'password_set', result: 'success' });
+      const [fresh] = await tx.select({ sessionVersion: user.sessionVersion }).from(user).where(eq(user.id, account.id)).limit(1);
+      return fresh!.sessionVersion;
+    });
+
+    setSessionCookie(res, { userId: account.id, sessionVersion });
+    res.json({ mustChangePassword: false });
   });
 
   return router;

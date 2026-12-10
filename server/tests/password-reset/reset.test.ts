@@ -187,7 +187,7 @@ describe('POST /api/password-reset/confirm', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
-      user: { id: expect.any(Number) as number, firstName: 'Ayşe', lastName: 'Yılmaz', email: EMAIL, role: 'user' },
+      user: { id: expect.any(Number) as number, firstName: 'Ayşe', lastName: 'Yılmaz', email: EMAIL, role: 'user', title: null, mustChangePassword: false },
     });
     // signed in with the new cookie; the older session is invalid
     await app.agent.get('/api/auth/me').set('Cookie', sessionCookie(res)).expect(200);
@@ -307,8 +307,9 @@ describe('POST /api/password-reset/confirm', () => {
     await confirm(app, '123456', undefined, 'nobody@example.com').expect(400);
 
     const logs = await db.select().from(loginLog);
-    expect(logs).toHaveLength(1);
-    expect(logs[0]).toMatchObject({ userId: null, subject: 'unknown_email', event: 'password_reset', result: 'failure' });
+    expect(logs.map((l) => l.event)).toEqual(['password_reset_requested', 'password_reset']);
+    expect(logs[0]).toMatchObject({ userId: null, subject: 'unknown_email', result: 'success' });
+    expect(logs[1]).toMatchObject({ userId: null, subject: 'unknown_email', result: 'failure', failureReason: 'wrong_code' });
     expect(JSON.stringify(logs)).not.toContain('nobody');
   });
 

@@ -28,7 +28,7 @@ describe('POST /api/auth/signin', () => {
 
     expect(res.status).toBe(200);
     expect(bodyOf(res).user).toMatchObject({ firstName: 'Ayşe', email: 'ayse@example.com', role: 'user' });
-    expect(Object.keys(bodyOf(res).user as object).sort()).toEqual(['email', 'firstName', 'id', 'lastName', 'role']);
+    expect(Object.keys(bodyOf(res).user as object).sort()).toEqual(['email', 'firstName', 'id', 'lastName', 'mustChangePassword', 'role', 'title']);
     expect((await agent.get('/api/auth/me').set('Cookie', sessionCookie(res))).status).toBe(200);
   });
 

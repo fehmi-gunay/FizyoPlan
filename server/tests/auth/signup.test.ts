@@ -23,6 +23,8 @@ describe('POST /api/auth/signup', () => {
         lastName: 'Yılmaz',
         email: 'ayse@example.com',
         role: 'user',
+        title: null,
+        mustChangePassword: false,
       },
     });
     const me = await agent.get('/api/auth/me').set('Cookie', sessionCookie(res));
