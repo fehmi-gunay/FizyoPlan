@@ -363,6 +363,7 @@ function startAnswer(kind: ResultKind): MockResponse {
   const reduced = {
     planExerciseId: 7 * 1000 + 16 * 10 + 1,
     exerciseName: bridge.name,
+    mode: bridge.mode,
     action: 'reduced' as const,
     before: { sets: 3, reps: 12, durationSeconds: 90 },
     after: { sets: 2, reps: 8, durationSeconds: 60 },

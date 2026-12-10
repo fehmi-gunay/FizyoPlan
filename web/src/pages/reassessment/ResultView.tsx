@@ -1,8 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query';
-import {
-  reassessmentQueryKeys,
+﻿import {
   type DoseValues,
-  type MyPlanAnswer,
   type PlanChange,
   type ReassessmentResult,
   type RiskReason,
@@ -21,30 +18,17 @@ import pageStyles from './Pages.module.css';
 
 const t = tr.reassessment.result;
 
-// The change list needs to know how an exercise is dosed; the answer of `start` has no mode (docs/api/reassessment.md),
-// so it is read from the plan the page showed before. Not found = repetitions.
-function modeOf(answer: MyPlanAnswer | undefined, planExerciseId: number): 'reps' | 'timed' {
-  for (const week of answer?.plan?.weeks ?? []) {
-    for (const day of week.days) {
-      const found = day.exercises.find((exercise) => exercise.id === planExerciseId);
-      if (found) return found.mode;
-    }
-  }
-  return 'reps';
-}
-
 function doseText(dose: DoseValues, mode: 'reps' | 'timed'): string {
   return mode === 'timed' ? t.dose.timed(dose.sets, dose.durationSeconds) : t.dose.reps(dose.sets, dose.reps);
 }
 
-function changeRows(changes: readonly PlanChange[], answer: MyPlanAnswer | undefined): ChangeRow[] {
+function changeRows(changes: readonly PlanChange[]): ChangeRow[] {
   return changes.map((change) => {
-    const mode = modeOf(answer, change.planExerciseId);
     return {
       id: String(change.planExerciseId),
       name: change.exerciseName,
-      from: doseText(change.before, mode),
-      to: change.after ? doseText(change.after, mode) : null,
+      from: doseText(change.before, change.mode),
+      to: change.after ? doseText(change.after, change.mode) : null,
       remaining: t.remainingDays(change.remainingDays),
     };
   });
@@ -62,15 +46,13 @@ interface ResultViewProps {
 
 // PL-6d / PL-6e and the other results of "Yeniden değerlendir" (ekranlar.md § 18.2, K-14).
 export function ResultView({ result }: ResultViewProps) {
-  const queryClient = useQueryClient();
-  const myPlan = queryClient.getQueryData<MyPlanAnswer>(reassessmentQueryKeys.myPlan);
   const { plan } = result;
   const range = plan.startDate && plan.endDate ? formatRange(plan.startDate, plan.endDate) : null;
 
   if (result.outcome === 'resumed') {
     const completed = plan.status === 'completed';
     const r = t.resumed;
-    const rows = changeRows(result.changes, myPlan);
+    const rows = changeRows(result.changes);
     const text =
       rows.length === 0 ? r.alertTextNone : rows.length === 1 ? r.alertTextOne : r.alertTextMany;
     return (
@@ -113,7 +95,7 @@ export function ResultView({ result }: ResultViewProps) {
         <Alert tone="warning" icon="info" title={e.alertTitle}>
           {e.alertText}
         </Alert>
-        {result.changes.length > 0 ? <ChangeList title={t.changesTitle} rows={changeRows(result.changes, myPlan)} /> : null}
+        {result.changes.length > 0 ? <ChangeList title={t.changesTitle} rows={changeRows(result.changes)} /> : null}
         <div className={pageStyles.actions}>
           <ButtonLink href={paths.planCreate}>{e.newPlan}</ButtonLink>
           <ButtonLink href={paths.today} variant="text">

@@ -123,6 +123,8 @@ export interface DoseValues {
 export interface PlanChange {
   planExerciseId: number;
   exerciseName: string;
+  // How the dose is shown: sets × reps, or sets × seconds
+  mode: 'reps' | 'timed';
   action: 'reduced' | 'removed';
   before: DoseValues;
   // null when the exercise was removed

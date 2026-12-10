@@ -128,6 +128,8 @@ export function PlanSuspendedPage() {
       void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== sessionQueryKey[0] });
     },
     onError: (error) => {
+      // 401: the session ended; the session flow (queryClient) sends the person to sign-in, no PL-6f box
+      if (isApiError(error) && error.status === 401) return;
       if (isApiError(error) && error.code === 'ERR_INVALID_STATE') {
         setChanged(true);
         void query.refetch();
