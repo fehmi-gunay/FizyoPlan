@@ -124,6 +124,13 @@ export function RuleDetailPage() {
   const queryKey = ruleQueryKeys.detail(ruleId, version);
   const rule = useQuery({ queryKey, queryFn: ({ signal }) => fetchRule(ruleId, version, signal) });
 
+  // An older version (`?version=`) can only be read: "Onayla" shows on the newest version alone
+  const newestRule = useQuery({
+    queryKey: ruleQueryKeys.detail(ruleId),
+    queryFn: ({ signal }) => fetchRule(ruleId, undefined, signal),
+    enabled: version !== undefined,
+  });
+
   const approve = useMutation({
     mutationFn: (current: Rule) => approveRule(current.ruleKey, current.version),
     onSuccess: (approved) => {
@@ -158,11 +165,13 @@ export function RuleDetailPage() {
 
   const data = rule.data;
   const isExpert = role === 'expert';
+  const isNewest = version === undefined || newestRule.data?.version === data.version;
+  const showApprove = isExpert && !data.approved && isNewest;
   const changes = !data.approved && !data.inForce.isDraft ? pendingChanges(data) : { rows: [], sameOthers: false };
 
   const actions = (
     <div className={styles.actions}>
-      {isExpert && !data.approved ? (
+      {showApprove ? (
         <Button
           icon="verified"
           isPending={approve.isPending}
@@ -174,7 +183,7 @@ export function RuleDetailPage() {
       ) : null}
       {/* DECISION: "Düzenle" is the main button when it is the only action — design § 23 names no style for it;
           KAPSAM silent; the page has one main action either way */}
-      <ButtonLink href={ruleEditHref(data.ruleKey)} variant={isExpert && !data.approved ? 'outline' : 'primary'} icon="edit">
+      <ButtonLink href={ruleEditHref(data.ruleKey)} variant={showApprove ? 'outline' : 'primary'} icon="edit">
         {t.edit}
       </ButtonLink>
     </div>

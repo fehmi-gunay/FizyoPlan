@@ -62,7 +62,7 @@ import {
 } from "./ruleFormSchema.ts";
 import {
   activityLevelName,
-  formatWhen,
+  formatWhenAt,
   isRuleNotFound,
   regionName,
   ruleDetailHref,
@@ -298,7 +298,7 @@ function RuleForm({ rule: loadedRule, chronicConditions }: RuleFormProps) {
         >
           {t.conflict.text(
             conflict.savedBy,
-            formatWhen(conflict.savedAt),
+            formatWhenAt(conflict.savedAt),
             conflict.version,
             nextVersion,
           )}

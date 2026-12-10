@@ -239,9 +239,10 @@ export const panelRulesStrings = {
       },
       conflict: {
         title: 'Bu kural siz düzenlerken değişti.',
+        // `when` already has its suffix ("bugün 09:41'de", "10:30'da")
         // "Kerem Aydın bugün 09:41'de 3. sürümü kaydetti. Yazdıklarınız duruyor. ..."
         text: (who: string, when: string, version: number, nextVersion: number) =>
-          `${who} ${when}'de ${version}. sürümü kaydetti. Yazdıklarınız duruyor. "Yine de kaydet"e basarsanız sizin hâliniz ${nextVersion}. sürüm olur ve onun değişikliklerinin yerine geçer; o da uzman onayı bekler.`,
+          `${who} ${when} ${version}. sürümü kaydetti. Yazdıklarınız duruyor. "Yine de kaydet"e basarsanız sizin hâliniz ${nextVersion}. sürüm olur ve onun değişikliklerinin yerine geçer; o da uzman onayı bekler.`,
         openVersion: (version: number) => `${version}. sürümü yeni sekmede aç`,
       },
       // Field messages (ekranlar.md § 24.1)

@@ -139,3 +139,21 @@ export function ruleDetailHref(ruleKey: string, version?: number): string {
 export function ruleEditHref(ruleKey: string): string {
   return paths.panel.clinicalRuleEdit.replace(':ruleId', encodeURIComponent(ruleKey));
 }
+
+// Locative suffix of a clock time by how it is spoken: the last spoken word decides ("09:41" ends in "bir" → de,
+// "10:30" in "otuz" → da, "10:15" in "beş" → te); on the hour the hour word decides
+const LOCATIVE_ONES = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'];
+const LOCATIVE_TENS: Record<number, string> = { 1: 'da', 2: 'de', 3: 'da', 4: 'ta', 5: 'de' };
+
+function locative(value: number): string {
+  if (value === 0) return 'da';
+  const ones = value % 10;
+  return ones !== 0 ? LOCATIVE_ONES[ones]! : (LOCATIVE_TENS[Math.floor(value / 10)] ?? 'da');
+}
+
+// "bugün 09:41'de", "6 Nisan 2027 10:30'da"
+export function formatWhenAt(iso: string, now: Date = new Date()): string {
+  const [hour = '0', minute = '0'] = formatTime(iso).split(':');
+  const spoken = Number(minute) === 0 ? Number(hour) : Number(minute);
+  return `${formatWhen(iso, now)}'${locative(spoken)}`;
+}
