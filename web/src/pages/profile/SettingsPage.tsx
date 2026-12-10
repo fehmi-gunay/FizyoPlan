@@ -30,6 +30,7 @@ export function SettingsPage({ panel }: { panel?: boolean }) {
         <ChoiceCards
           label={t.themeLabel}
           options={THEME_PREFERENCES.map((value) => ({ value, title: t.themes[value].title, text: t.themes[value].text }))}
+          columns={2}
           value={themePreference}
           onChange={(value) => {
             if (isThemePreference(value)) setThemePreference(value);
@@ -42,6 +43,8 @@ export function SettingsPage({ panel }: { panel?: boolean }) {
         </div>
         <Segmented
           label={t.textLabel}
+          hideLabel
+          fullWidth
           options={TEXT_SIZES.map((size) => ({ value: String(size), label: t.textSizes[size] }))}
           value={String(textSize)}
           onChange={(value) => {

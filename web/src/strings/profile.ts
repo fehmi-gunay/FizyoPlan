@@ -50,7 +50,8 @@ export const profileStrings = {
       title: 'Kullanılabilirlik anketi',
       offer: "FizyoPlan'ı geliştirmemize yardım edin: 10 kısa soru, yaklaşık 2 dakika.",
       start: 'Ankete başla',
-      answered: (date: string) => `${date} tarihinde cevapladınız. Teşekkür ederiz.`,
+      // `dateAt` already carries the suffix: "7 Nisan 2027'de"
+      answered: (dateAt: string) => `${dateAt} cevapladınız. Teşekkür ederiz.`,
     },
     account: {
       title: 'Hesap',
@@ -93,7 +94,7 @@ export const profileStrings = {
         title: 'Hesap',
         consent: 'Açık rıza',
         // "Verildi · 22 Mart 2027, 10:02"
-        consentGiven: (dateTime: string) => `Verildi · ${dateTime}`,
+        consentGiven: (dateTime: string, separator: string) => `Verildi${separator}${dateTime}`,
         lastSignIn: 'Son giriş',
         // DECISION: no sign-in recorded (lastSignInAt null) — chose a plain "Kayıt yok" over hiding the row
         // because the row is part of "everything stored" and a hidden row looks like a missing field; KAPSAM silent
@@ -127,7 +128,8 @@ export const profileStrings = {
         empty: 'Henüz işaretlediğiniz egzersiz yok.',
         mark: (count: number) => `${count} işaret`,
         done: 'Yapıldı',
-        detail: (pain: number, difficulty: number) => `Ağrı ${pain}, Zorluk ${difficulty}`,
+        // "Ağrı 2, Zorluk 3"
+        detail: (pain: number, difficulty: number, separator: string) => `Ağrı ${pain}${separator}Zorluk ${difficulty}`,
         note: 'Not:',
         showOlder: (days: number) => `Daha eski günleri göster (${days} gün)`,
         listLabel: 'İşaretlenen günler',
@@ -135,7 +137,7 @@ export const profileStrings = {
       sus: {
         title: 'Kullanılabilirlik anketi',
         none: 'Henüz cevaplanmadı.',
-        answeredAt: (dateTime: string) => `${dateTime} tarihinde cevaplandı`,
+        answeredAt: (dateAt: string) => `${dateAt} cevaplandı`,
         question: (n: number) => `Soru ${n}`,
       },
       remove: {
@@ -161,6 +163,8 @@ export const profileStrings = {
     painRegions: { neck: 'Boyun', shoulder: 'Omuz', lower_back: 'Bel', knee: 'Diz' },
     yes: 'Evet',
     no: 'Hayır',
+    // Separators of joined texts
+    separators: { dot: ' · ', list: ', ', slash: ' / ', range: ' – ' },
   },
 } as const;
 

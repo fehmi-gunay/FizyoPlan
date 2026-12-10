@@ -4,9 +4,10 @@ import { formatNumber } from './format.ts';
 import { tr } from '../../strings/tr.ts';
 
 const t = tr.profile;
+const sep = t.separators;
 
 function joinLabels(items: readonly { label: string }[]): string {
-  return items.length === 0 ? t.survey.none : items.map((item) => item.label).join(', ');
+  return items.length === 0 ? t.survey.none : items.map((item) => item.label).join(sep.list);
 }
 
 // The ST-1 survey card rows (ekranlar.md § 28.1 row 4). "Hiçbiri" is an empty list and is shown as "Yok" (K-3).
@@ -15,16 +16,16 @@ export function profileSurveyRows(survey: ProfileSurvey): InfoRow[] {
     {
       id: 'body',
       label: t.survey.heightWeight,
-      value: `${t.data.surveys.cm(formatNumber(survey.heightCm))} · ${t.data.surveys.kg(formatNumber(survey.weightKg))}`,
+      value: `${t.data.surveys.cm(formatNumber(survey.heightCm))}${sep.dot}${t.data.surveys.kg(formatNumber(survey.weightKg))}`,
     },
     { id: 'activity', label: t.survey.activity, value: t.activityLevels[survey.activityLevel] },
-    { id: 'regions', label: t.survey.regions, value: survey.painRegions.map((region) => t.painRegions[region]).join(', ') },
+    { id: 'regions', label: t.survey.regions, value: survey.painRegions.map((region) => t.painRegions[region]).join(sep.list) },
     { id: 'chronic', label: t.survey.chronic, value: joinLabels(survey.chronicConditions) },
     { id: 'symptoms', label: t.survey.symptoms, value: joinLabels(survey.redFlags) },
     {
       id: 'surgery',
       label: t.survey.surgeryTrauma,
-      value: `${survey.recentSurgery ? t.yes : t.no} / ${survey.traumaHistory ? t.yes : t.no}`,
+      value: `${survey.recentSurgery ? t.yes : t.no}${sep.slash}${survey.traumaHistory ? t.yes : t.no}`,
     },
   ];
 }
@@ -37,7 +38,7 @@ export function dataSurveyRows(survey: ProfileSurvey): InfoRow[] {
     { id: 'height', label: s.height, value: s.cm(formatNumber(survey.heightCm)) },
     { id: 'weight', label: s.weight, value: s.kg(formatNumber(survey.weightKg)) },
     { id: 'activity', label: t.survey.activity, value: t.activityLevels[survey.activityLevel] },
-    { id: 'regions', label: t.survey.regions, value: survey.painRegions.map((region) => t.painRegions[region]).join(', ') },
+    { id: 'regions', label: t.survey.regions, value: survey.painRegions.map((region) => t.painRegions[region]).join(sep.list) },
     { id: 'chronic', label: t.survey.chronic, value: joinLabels(survey.chronicConditions) },
     { id: 'symptoms', label: t.survey.symptoms, value: joinLabels(survey.redFlags) },
     { id: 'surgery', label: s.surgery, value: survey.recentSurgery ? t.yes : t.no },

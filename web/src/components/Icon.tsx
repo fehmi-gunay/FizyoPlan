@@ -76,7 +76,8 @@ export type IconName =
   | 'arrow_forward'
   | 'settings'
   | 'delete'
-  | 'rate_review';
+  | 'rate_review'
+  | 'edit_note';
 
 interface IconProps {
   name: IconName;

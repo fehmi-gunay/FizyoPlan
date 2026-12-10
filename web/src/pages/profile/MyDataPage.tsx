@@ -20,7 +20,7 @@ import { TextLink } from '../../components/TextLink.tsx';
 import { paths } from '../../routes.ts';
 import { tr } from '../../strings/tr.ts';
 import { DeleteAccountDialog } from './DeleteAccountDialog.tsx';
-import { formatDate, formatDateRange, formatDayTitle, formatInstant, formatInstantDate } from './format.ts';
+import { formatDate, formatDateRange, formatDayTitle, formatInstant, formatInstantDate, formatInstantDateAt } from './format.ts';
 import { InfoList } from './InfoList.tsx';
 import { dataSurveyRows } from './surveyRows.ts';
 import styles from './Profile.module.css';
@@ -63,7 +63,10 @@ function PlanRow({ plan }: { plan: DataPlan }) {
     <li className={styles.planRow}>
       <span className={styles.planName}>{range}</span>
       <Badge variant={badgeByStatus[plan.status]} />
-      <span className={styles.planCount}>{t.plans.progress(plan.doneCount, plan.totalCount, plan.percent)}</span>
+      {/* A plan that was never approved has no exercises to count */}
+      {plan.startDate ? (
+        <span className={styles.planCount}>{t.plans.progress(plan.doneCount, plan.totalCount, plan.percent)}</span>
+      ) : null}
       {plan.viewable ? (
         <TextLink href={planHref(plan)} aria-label={t.plans.viewLabel(range)}>
           {t.plans.view}
@@ -86,7 +89,9 @@ function MarkDay({ day, setRef }: { day: DataMarkDay; setRef: (node: HTMLLIEleme
             <li key={item.planExerciseId} className={styles.markRow}>
               <span className={styles.markName}>{item.exerciseName}</span>
               <span>
-                {t.marks.done} · {t.marks.detail(item.pain, item.difficulty)}
+                {t.marks.done}
+                {tr.profile.separators.dot}
+                {t.marks.detail(item.pain, item.difficulty, tr.profile.separators.list)}
               </span>
               {item.note ? (
                 <span className={styles.markNote}>
@@ -155,7 +160,7 @@ function SusSection({ data }: { data: MyData }) {
     <Card>
       <p className={styles.successLine}>
         <Icon name="check_circle" />
-        <span>{t.sus.answeredAt(formatInstantDate(data.susAnsweredAt))}</span>
+        <span>{t.sus.answeredAt(formatInstantDateAt(data.susAnsweredAt))}</span>
       </p>
       <div className={styles.cardAction}>
         {/* K-21: the ten answers only, never a score */}
@@ -180,7 +185,7 @@ function MyDataContent({ data }: { data: MyData }) {
               { id: 'email', label: tr.profile.personal.email, value: account.email },
               { id: 'birth', label: tr.profile.personal.birthDate, value: formatDate(account.birthDate) },
               { id: 'member', label: tr.profile.personal.member, value: formatInstantDate(account.createdAt) },
-              { id: 'consent', label: t.account.consent, value: tr.profile.data.account.consentGiven(formatInstant(account.kvkkConsentAt)) },
+              { id: 'consent', label: t.account.consent, value: t.account.consentGiven(formatInstant(account.kvkkConsentAt), tr.profile.separators.dot) },
               {
                 id: 'signin',
                 label: t.account.lastSignIn,

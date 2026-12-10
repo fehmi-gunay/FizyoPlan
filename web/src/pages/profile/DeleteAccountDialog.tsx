@@ -69,6 +69,7 @@ export function DeleteAccountDialog({ isOpen, onOpenChange }: DeleteAccountDialo
   const submit = () => {
     if (mutation.isPending) return;
     if (typed === '') {
+      mutation.reset();
       setFieldError(t.emptyField);
       setFocusField((n) => n + 1);
       return;
@@ -79,10 +80,9 @@ export function DeleteAccountDialog({ isOpen, onOpenChange }: DeleteAccountDialo
 
   const failure = mutation.error;
   const rateLimited = isApiError(failure) && failure.code === 'ERR_RATE_LIMITED';
-  const otherFailure =
-    mutation.isError && !fieldError && !rateLimited && !(isApiError(failure) && failure.code === 'ERR_INVALID_CREDENTIALS')
-      ? messageForError(failure)
-      : null;
+  // Field errors (wrong or empty value) are shown at the field, never as a box
+  const fieldFailure = isApiError(failure) && (failure.code === 'ERR_INVALID_CREDENTIALS' || failure.code === 'ERR_INVALID_INPUT');
+  const otherFailure = mutation.isError && !rateLimited && !fieldFailure ? messageForError(failure) : null;
 
   return (
     <Dialog
@@ -114,8 +114,8 @@ export function DeleteAccountDialog({ isOpen, onOpenChange }: DeleteAccountDialo
           description={t.help}
           value={typed}
           onChange={(value) => {
+            // The field error stays while the user types; the next submit clears it
             setTyped(value);
-            setFieldError(undefined);
           }}
           error={fieldError}
           inputRef={fieldRef}

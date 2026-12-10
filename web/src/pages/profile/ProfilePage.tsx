@@ -12,7 +12,7 @@ import { Loading, Skeleton } from '../../components/Skeleton.tsx';
 import { paths } from '../../routes.ts';
 import { useSignOut } from '../../session/useSignOut.ts';
 import { tr } from '../../strings/tr.ts';
-import { formatDate, formatInstantDate } from './format.ts';
+import { formatDate, formatInstantDate, formatInstantDateAt } from './format.ts';
 import { InfoList, type InfoRow } from './InfoList.tsx';
 import { NameEditor } from './NameEditor.tsx';
 import { profileSurveyRows } from './surveyRows.ts';
@@ -72,7 +72,7 @@ function SusCard({ sus }: { sus: Profile['sus'] }) {
       {sus.status === 'answered' && sus.answeredAt ? (
         <p className={styles.successLine}>
           <Icon name="check_circle" />
-          <span>{t.sus.answered(formatInstantDate(sus.answeredAt))}</span>
+          <span>{t.sus.answered(formatInstantDateAt(sus.answeredAt))}</span>
         </p>
       ) : (
         <>
