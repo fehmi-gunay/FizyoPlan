@@ -82,6 +82,18 @@ export interface RequestOptions {
 // `path` starts with "/" and has no "/api" prefix: apiRequest('/health') calls /api/health.
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, signal } = options;
+
+  // Dev only (`VITE_API_MOCK=1 npm run dev`): the answer comes from `api/mocks/`. `import.meta.env.DEV` is replaced
+  // by `false` in a production build, so this branch and the mock code are dropped from `dist/`
+  // (`scripts/check-no-mock.mjs` checks it).
+  if (import.meta.env.DEV && import.meta.env.VITE_API_MOCK === '1') {
+    const { answerFromMock } = await import('./mocks/index.ts');
+    const answer = await answerFromMock(method, path, body);
+    signal?.throwIfAborted();
+    if (answer.status >= 400) throw parseErrorBody(answer.status, answer.body);
+    return answer.body as T;
+  }
+
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
