@@ -1,0 +1,68 @@
+/* Video frame and controls: tasarim-dili.md § 7.22 */
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+  min-width: 0;
+}
+
+.frame {
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 16 / 9;
+  background: var(--surfaceVariant);
+  border-radius: var(--radiusMedium);
+  overflow: hidden;
+}
+
+.frameFailed {
+  aspect-ratio: auto;
+  min-height: 16rem;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space12);
+}
+
+.time {
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  font-variant-numeric: tabular-nums;
+}
+
+/* EX-1f: the frame keeps its shape, so the page does not jump */
+.failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space8);
+  width: 100%;
+  height: 100%;
+  padding: var(--space16);
+  text-align: center;
+  color: var(--textSecondary);
+}
+
+.failedTitle {
+  color: var(--textPrimary);
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}
+
+.failedText {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}

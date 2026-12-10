@@ -1,0 +1,73 @@
+/* Dose card and timer: tasarim-dili.md § 7.22, ekranlar.md § 10.2 */
+.dose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+}
+
+.value {
+  font-size: var(--display-size);
+  line-height: var(--display-line);
+  font-weight: var(--display-weight);
+}
+
+.unit {
+  font-size: var(--bodyLarge-size);
+  line-height: var(--bodyLarge-line);
+  color: var(--textSecondary);
+}
+
+.timer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space8);
+  margin-top: var(--space12);
+  padding-top: var(--space16);
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.setLabel {
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+  color: var(--textSecondary);
+}
+
+.clock {
+  font-size: var(--display-size);
+  line-height: var(--display-line);
+  font-weight: var(--display-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  color: var(--textSecondary);
+}
+
+.finished {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+}
+
+.finishedTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space8);
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}
+
+.finishedTitle svg {
+  color: var(--success);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space8);
+}

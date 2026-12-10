@@ -81,7 +81,9 @@ export type IconName =
   | 'videocam_off'
   | 'person_add'
   | 'table'
-  | 'edit_note';
+  | 'edit_note'
+  | 'play_arrow'
+  | 'pause';
 
 interface IconProps {
   name: IconName;
