@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './client.ts';
+import type { PlanStatus } from './today.ts';
 
 // Client of docs/api/plan.md (server İP-11a): request a plan (PL-1), the plan waiting for a decision (PL-4),
 // approve and reject (K-11). Plan shapes mirror `plan/contract.ts` on the server.
@@ -18,7 +19,7 @@ export interface PlanDayExercise {
   durationSeconds: number;
   done: boolean;
   locked: boolean;
-  feedback: unknown;
+  feedback: { pain: number; difficulty: number } | null;
 }
 
 export interface PlanDay {
@@ -37,7 +38,7 @@ export interface PlanWeek {
 
 export interface PlanDetail {
   id: number;
-  status: string;
+  status: PlanStatus;
   createdAt: string;
   startDate: string | null;
   endDate: string | null;
@@ -53,7 +54,7 @@ export type RiskReason =
 export type PlanRequestResult = { outcome: 'created'; plan: PlanDetail } | { outcome: 'risky'; reasons: RiskReason[] };
 
 export interface PlanDecision {
-  plan: { id: number; status: string; startDate: string | null; endDate: string | null };
+  plan: { id: number; status: PlanStatus; startDate: string | null; endDate: string | null };
 }
 
 export const planQueryKeys = {

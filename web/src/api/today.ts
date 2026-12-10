@@ -10,7 +10,6 @@ export type PlanStatus =
   | 'suspended'
   | 'under_review'
   | 'completed'
-  | 'rejected'
   | 'terminated';
 
 export interface PlanRef {
