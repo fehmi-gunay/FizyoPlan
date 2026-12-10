@@ -50,6 +50,13 @@
       "when": 1796921391084,
       "tag": "0006_sweet_purifiers",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1796923415910,
+      "tag": "0007_lovely_leper_queen",
+      "breakpoints": true
     }
   ]
 }

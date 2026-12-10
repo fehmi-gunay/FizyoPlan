@@ -1,0 +1,78 @@
+import { asc, desc, and, eq } from 'drizzle-orm';
+import { readLockedExerciseIds, readExerciseVersions } from '../clinical-data/index.js';
+import { db } from '../db/client.js';
+import { feedback, progressRecord } from '../db/schema/exercise-day.js';
+import { planExercise } from '../db/schema/plan.js';
+import type { PlanExercise } from '../domain/clinical/index.js';
+
+// Reads of the done marks of a plan (K-12, K-15, K-17), shared by the today page, the plan page and the marking service.
+
+/** Pain and difficulty of every done exercise of a plan, by PlanExercise id. */
+export async function readDoneMarks(planId: number): Promise<Map<number, { pain: number; difficulty: number }>> {
+  const rows = await db
+    .select({ planExerciseId: feedback.planExerciseId, pain: feedback.pain, difficulty: feedback.difficulty })
+    .from(feedback)
+    .innerJoin(progressRecord, eq(progressRecord.planExerciseId, feedback.planExerciseId))
+    .where(and(eq(feedback.planId, planId), eq(progressRecord.done, true)));
+  return new Map(rows.map((row) => [row.planExerciseId, { pain: row.pain, difficulty: row.difficulty }]));
+}
+
+/** Every exercise of a plan in the shape the clinical core wants (K-15), `locked` from the exercise's approval (K-17). */
+export async function readPlanExercisesForCompletion(planId: number): Promise<PlanExercise[]> {
+  const rows = await db.select().from(planExercise).where(eq(planExercise.planId, planId)).orderBy(asc(planExercise.id));
+  const locked = await readLockedExerciseIds(db, [...new Set(rows.map((row) => row.exerciseId))]);
+  const marks = await readDoneMarks(planId);
+  return rows.map((row) => ({
+    id: row.id,
+    exerciseId: row.exerciseId,
+    exerciseVersion: row.exerciseVersion,
+    week: row.week,
+    day: row.day,
+    sets: row.sets,
+    reps: row.reps,
+    durationSeconds: row.durationSeconds,
+    done: marks.has(row.id),
+    locked: locked.has(row.exerciseId),
+  }));
+}
+
+export interface SuspensionRecord {
+  recordedAt: Date;
+  planExerciseId: number;
+  exerciseName: string;
+  reasons: { measure: 'pain' | 'difficulty'; value: number; threshold: number }[];
+}
+
+/**
+ * The feedback that suspended the plan (K-13): the newest progress record flagged `suspendedPlan`. Null when there is
+ * none. `reasons` are the measures that reached the thresholds stored with the record; empty when the rule was unreadable.
+ */
+export async function readSuspension(planId: number): Promise<SuspensionRecord | null> {
+  const [row] = await db
+    .select({
+      recordedAt: progressRecord.recordedAt,
+      planExerciseId: progressRecord.planExerciseId,
+      exerciseId: planExercise.exerciseId,
+      exerciseVersion: planExercise.exerciseVersion,
+      painThreshold: progressRecord.suspendPainThreshold,
+      difficultyThreshold: progressRecord.suspendDifficultyThreshold,
+      pain: feedback.pain,
+      difficulty: feedback.difficulty,
+    })
+    .from(progressRecord)
+    .innerJoin(feedback, eq(feedback.planExerciseId, progressRecord.planExerciseId))
+    .innerJoin(planExercise, eq(planExercise.id, progressRecord.planExerciseId))
+    .where(and(eq(progressRecord.planId, planId), eq(progressRecord.suspendedPlan, true)))
+    .orderBy(desc(progressRecord.recordedAt), desc(progressRecord.id))
+    .limit(1);
+  if (!row) return null;
+  const [version] = await readExerciseVersions(db, [{ exerciseId: row.exerciseId, version: row.exerciseVersion }]);
+  const reasons: SuspensionRecord['reasons'] = [];
+  if (row.painThreshold !== null && row.pain >= row.painThreshold) {
+    reasons.push({ measure: 'pain', value: row.pain, threshold: row.painThreshold });
+  }
+  if (row.difficultyThreshold !== null && row.difficulty >= row.difficultyThreshold) {
+    reasons.push({ measure: 'difficulty', value: row.difficulty, threshold: row.difficultyThreshold });
+  }
+  return { recordedAt: row.recordedAt, planExerciseId: row.planExerciseId, exerciseName: version?.name ?? '', reasons };
+}
