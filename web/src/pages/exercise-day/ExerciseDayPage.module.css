@@ -1,0 +1,79 @@
+/* EX-1: ekranlar.md § 10.1. Breakpoint 56 em is a container query of the user shell (same as TD-1). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space24);
+}
+
+.skeletonStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+}
+
+.video,
+.dose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+  min-width: 0;
+}
+
+/* Second K-28 line under the video (tasarim-dili.md § 7.2): same strip look as the shell's */
+.notice {
+  display: flex;
+  align-items: center;
+  max-width: 720px;
+  padding: 0.625rem var(--space16);
+  border-radius: var(--radiusSmall);
+  background: var(--surfaceVariant);
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
+
+.stepsTitle {
+  font-size: var(--titleLarge-size);
+  line-height: var(--titleLarge-line);
+  font-weight: var(--titleLarge-weight);
+}
+
+.stepList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space8);
+  max-width: 680px;
+  margin: 0;
+  padding-left: var(--space24);
+  font-size: var(--bodyLarge-size);
+  line-height: var(--bodyLarge-line);
+}
+
+/* Phone: the main button is full width */
+.complete > * {
+  width: 100%;
+}
+
+@container (min-width: 56em) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+  }
+
+  .complete > * {
+    width: auto;
+  }
+}

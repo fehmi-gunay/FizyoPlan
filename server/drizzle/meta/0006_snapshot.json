@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "38082a3c-1682-4a03-9f90-aa41b49416e3",
+  "id": "fa76993f-4bd3-4c47-a566-ee7c7cc653a2",
   "prevId": "f52cfe9c-c96b-42c0-8bbe-a15867776fb4",
   "tables": {
     "ClinicalListItem": {
@@ -141,27 +141,6 @@
           "autoincrement": false,
           "default": "'draft'"
         },
-        "approved_by": {
-          "name": "approved_by",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "approved_at": {
-          "name": "approved_at",
-          "type": "datetime(3)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "datetime(3)",
@@ -180,34 +159,7 @@
           "isUnique": true
         }
       },
-      "foreignKeys": {
-        "ClinicalRule_approved_by_User_id_fk": {
-          "name": "ClinicalRule_approved_by_User_id_fk",
-          "tableFrom": "ClinicalRule",
-          "tableTo": "User",
-          "columnsFrom": [
-            "approved_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "ClinicalRule_created_by_User_id_fk": {
-          "name": "ClinicalRule_created_by_User_id_fk",
-          "tableFrom": "ClinicalRule",
-          "tableTo": "User",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {
         "ClinicalRule_id": {
           "name": "ClinicalRule_id",
@@ -1125,6 +1077,88 @@
           "value": "`PlanExercise`.`day` between 1 and 7"
         }
       }
+    },
+    "PasswordResetCode": {
+      "name": "PasswordResetCode",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "email_key": {
+          "name": "email_key",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "code_hash": {
+          "name": "code_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "previous_code_hashes": {
+          "name": "previous_code_hashes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "datetime(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "used_at": {
+          "name": "used_at",
+          "type": "datetime(3)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "datetime(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "PasswordResetCode_email_key_unique": {
+          "name": "PasswordResetCode_email_key_unique",
+          "columns": [
+            "email_key"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "PasswordResetCode_id": {
+          "name": "PasswordResetCode_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
     }
   },
   "views": {},

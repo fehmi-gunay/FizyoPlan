@@ -74,11 +74,16 @@ export type IconName =
   | 'mail'
   | 'chevron_right'
   | 'arrow_forward'
+  | 'settings'
+  | 'delete'
+  | 'rate_review'
   | 'add'
   | 'videocam_off'
   | 'person_add'
   | 'table'
-  | 'edit_note';
+  | 'edit_note'
+  | 'play_arrow'
+  | 'pause';
 
 interface IconProps {
   name: IconName;

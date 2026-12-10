@@ -1,0 +1,99 @@
+/* PL-5 and PL-6 page layout: tasarim-dili.md § 7.3, ekranlar.md § 1.2 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space20);
+  width: 100%;
+}
+
+/* PL-6: one column, at most 680 wide, centred */
+.narrow {
+  max-width: 42.5rem;
+  margin: 0 auto;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
+
+.skeletonDays {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space16);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space12);
+}
+
+.sectionTitle {
+  font-size: var(--titleLarge-size);
+  line-height: var(--titleLarge-line);
+  font-weight: var(--titleLarge-weight);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+}
+
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space4) var(--space12);
+  color: var(--success);
+  font-weight: var(--labelLarge-weight);
+}
+
+.doneText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space8);
+}
+
+.lockedText {
+  color: var(--textSecondary);
+}
+
+/* PL-6c: the waiting block */
+.waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space8);
+  padding: var(--space32) var(--space24);
+  background: var(--surface);
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusMedium);
+  text-align: center;
+  color: var(--textSecondary);
+}
+
+.waitingIcon {
+  color: var(--primary);
+  display: flex;
+}
+
+.reasons {
+  margin: var(--space8) 0 0;
+  padding-left: var(--space20);
+}
+
+.reasonsTitle {
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}
+
+.explanation {
+  max-width: 42.5rem;
+  font-size: var(--bodyLarge-size);
+  line-height: var(--bodyLarge-line);
+}

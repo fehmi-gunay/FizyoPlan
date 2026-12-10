@@ -31,6 +31,16 @@
   cursor: pointer;
 }
 
+.fullWidth {
+  display: flex;
+  align-self: stretch;
+}
+
+.fullWidth .segment {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .segment + .segment {
   border-left: var(--outlineWidth) solid var(--outline);
 }
