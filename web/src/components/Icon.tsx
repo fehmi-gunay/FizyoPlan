@@ -52,7 +52,24 @@ export type IconName =
   | 'check'
   | 'expand_more'
   | 'chevron_left'
-  | 'edit';
+  | 'edit'
+  | 'hourglass_top'
+  | 'play_circle'
+  | 'pause_circle'
+  | 'autorenew'
+  | 'task_alt'
+  | 'block'
+  | 'remove'
+  | 'lock'
+  | 'bedtime'
+  | 'radio_button_checked'
+  | 'verified'
+  | 'pending'
+  | 'thumb_up'
+  | 'thumb_down'
+  | 'mail'
+  | 'chevron_right'
+  | 'arrow_forward';
 
 interface IconProps {
   name: IconName;

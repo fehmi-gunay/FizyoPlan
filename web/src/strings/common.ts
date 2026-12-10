@@ -62,6 +62,45 @@ export const commonStrings = {
     ],
   },
 
+  // Badge labels (tasarim-dili.md § 2.3), used by user and panel pages
+  badge: {
+    pendingApproval: 'Onay bekliyor',
+    active: 'Aktif',
+    suspended: 'Askıda',
+    underReview: 'Yeniden değerlendiriliyor',
+    completed: 'Tamamlandı',
+    terminated: 'Sonlandırıldı',
+    risk: 'Size plan oluşturamıyoruz',
+    notCreated: 'Plan oluşturulamadı',
+    done: 'Yapıldı',
+    notDone: 'Yapılmadı',
+    locked: 'Uzman incelemesinde',
+    rest: 'Dinlenme',
+    today: 'Bugün',
+    verified: 'Onaylı',
+    expertPending: 'Uzman onayı bekliyor',
+    suitable: 'Uygun',
+    unsuitable: 'Uygun değil',
+    inactive: 'Pasif',
+    firstLoginPending: 'İlk giriş bekleniyor',
+    loginSuccess: 'Başarılı',
+    loginFailure: 'Başarısız',
+  },
+
+  // Week switcher (tasarim-dili.md § 7.29)
+  week: {
+    label: 'Hafta',
+    option: (n: number) => `${n}. hafta`,
+  },
+
+  // Plan day card rows (tasarim-dili.md § 7.25); the status word is the second line of a row
+  dayCard: {
+    pending: 'Bekliyor',
+    note: 'Not:',
+    // Hidden text of the "from → to" parts of a change list (§ 7.32)
+    insteadOf: 'yerine',
+  },
+
   // Notification region (tasarim-dili.md § 7.16); DECISION: screen-reader name of the region
   notifications: 'Bildirimler',
 } as const;
