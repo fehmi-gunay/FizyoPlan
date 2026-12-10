@@ -1,0 +1,52 @@
+/* Panel form page: tasarim-dili.md § 7.28 */
+.page {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space32);
+  max-width: 42.5rem;
+}
+
+.section {
+  min-width: 0;
+}
+
+.title {
+  margin: 0 0 var(--space8);
+  font-size: var(--titleLarge-size);
+  line-height: var(--titleLarge-line);
+  font-weight: var(--titleLarge-weight);
+}
+
+.description {
+  margin: 0 0 var(--space12);
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space20);
+}
+
+/* Phone: stacked, full width, main button on top */
+.actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space8);
+}
+
+.actions > * {
+  width: 100%;
+}
+
+@container (min-width: 44em) {
+  .actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .actions > * {
+    width: auto;
+  }
+}
