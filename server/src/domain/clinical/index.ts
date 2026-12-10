@@ -17,4 +17,16 @@ export {
 export { evaluateSuspension, type SuspensionInput, type SuspensionResult } from './k13-suspension.js';
 export { reassess, type ReassessmentInput, type ReassessmentResult } from './k14-reassessment.js';
 export { checkCompletion, type CompletionInput, type CompletionResult } from './k15-completion.js';
+export {
+  SUS_ALPHA,
+  SUS_BENCHMARK,
+  SUS_TARGET_N,
+  susDistribution,
+  susScore,
+  susStatistics,
+  tTestTwoSidedP,
+  type SusBin,
+  type SusResult,
+  type SusStatistics,
+} from './k21-sus.js';
 export type { IntensityLimitRule, Thresholds } from './rule-data.js';
