@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router';
+import { matchPath, Navigate, Outlet, useLocation } from 'react-router';
 import type { Role } from '../api/auth.ts';
 import { ErrorState } from '../components/ErrorState.tsx';
 import { PageSkeleton } from '../components/Skeleton.tsx';
@@ -119,7 +119,7 @@ export function SessionShell() {
   }
   const user = session.data.user;
   // AU-6 for an expert or admin: the signed-out bar with "Panele dön", no K-28 strip (tasarim-dili.md § 7.37)
-  if (user && user.role !== 'user' && pathname === paths.legal) return <UserShell signedIn={false} panelHome={homeFor(user)} />;
+  if (user && user.role !== 'user' && matchPath(paths.legal, pathname)) return <UserShell signedIn={false} panelHome={homeFor(user)} />;
   if (user && user.role !== 'user') return <PanelShell />;
   return <UserShell signedIn={Boolean(user)} />;
 }
