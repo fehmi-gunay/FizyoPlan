@@ -76,6 +76,8 @@ export type IconName =
   | 'arrow_forward'
   | 'add'
   | 'videocam_off'
+  | 'person_add'
+  | 'table'
   | 'edit_note';
 
 interface IconProps {

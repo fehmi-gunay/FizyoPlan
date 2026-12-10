@@ -1,0 +1,1 @@
+ALTER TABLE `ExerciseVersion` ADD `measure` enum('reps','duration') DEFAULT 'reps' NOT NULL;

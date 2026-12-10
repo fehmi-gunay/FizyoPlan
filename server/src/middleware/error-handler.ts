@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { ErrorRequestHandler, Request, RequestHandler, Response } from 'express';
-import { AppError, type FieldErrors } from '../errors/app-error.js';
+import { AppError, type FieldErrors, type VersionConflict } from '../errors/app-error.js';
 import type { ErrorCode } from '../errors/codes.js';
 import type { RecordError } from '../errors/error-log.js';
 import type { Logger } from '../logging/logger.js';
@@ -9,6 +9,8 @@ import type { Logger } from '../logging/logger.js';
 export interface ErrorBody {
   code: ErrorCode;
   fields?: FieldErrors;
+  /** Only with ERR_VERSION_CONFLICT (K-16). */
+  conflict?: VersionConflict;
 }
 
 /** Gives every request an id and a start time for the log line; the id also goes back as `X-Request-Id`. */
@@ -70,6 +72,7 @@ export function createErrorHandler({ logger, recordError }: ErrorHandlerDeps): E
     const appError = toAppError(err);
     const body: ErrorBody = { code: appError.code };
     if (appError.fields) body.fields = appError.fields;
+    if (appError.conflict) body.conflict = appError.conflict;
 
     const respond = () => {
       if (res.headersSent) {
