@@ -1,5 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STATUS, ERROR_CODES } from '../../src/errors/codes.js';
+import { adminCodes } from '../../src/errors/codes/admin.js';
+import { baseCodes } from '../../src/errors/codes/base.js';
+import { exerciseDayCodes } from '../../src/errors/codes/exercise-day.js';
+import { panelExercisesCodes } from '../../src/errors/codes/panel-exercises.js';
+import { panelReviewCodes } from '../../src/errors/codes/panel-review.js';
+import { panelRulesCodes } from '../../src/errors/codes/panel-rules.js';
+import { passwordResetCodes } from '../../src/errors/codes/password-reset.js';
+import { planCodes } from '../../src/errors/codes/plan.js';
+import { profileCodes } from '../../src/errors/codes/profile.js';
+import { progressCodes } from '../../src/errors/codes/progress.js';
+import { reassessmentCodes } from '../../src/errors/codes/reassessment.js';
+import { statisticsCodes } from '../../src/errors/codes/statistics.js';
+import { surveyCodes } from '../../src/errors/codes/survey.js';
+import { susCodes } from '../../src/errors/codes/sus.js';
+import { todayCodes } from '../../src/errors/codes/today.js';
+
+const ALL_LISTS: Record<string, number>[] = [
+  baseCodes, surveyCodes, planCodes, todayCodes, exerciseDayCodes, reassessmentCodes, progressCodes,
+  passwordResetCodes, profileCodes, susCodes, panelExercisesCodes, panelRulesCodes, panelReviewCodes,
+  adminCodes, statisticsCodes,
+];
 
 // Every code the API answered with before the codes were split into one list per area; none may change or vanish.
 const KNOWN: Record<string, number> = {
@@ -28,6 +49,11 @@ describe('error code composition', () => {
     for (const [code, status] of Object.entries(KNOWN)) {
       expect((DEFAULT_STATUS as Record<string, number>)[code], code).toBe(status);
     }
+  });
+
+  it('defines no code in two area lists (a duplicate would silently take the last status)', () => {
+    const total = ALL_LISTS.reduce((sum, list) => sum + Object.keys(list).length, 0);
+    expect(total).toBe(ERROR_CODES.length);
   });
 
   it('lists the codes of DEFAULT_STATUS, each once, all with an ERR_ prefix', () => {
