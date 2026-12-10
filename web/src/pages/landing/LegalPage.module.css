@@ -1,0 +1,155 @@
+/* AU-6 Yasal metinler: tasarim-dili.md § 7.37. Breakpoints are container queries on the user shell. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space24);
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+  max-width: 42.5rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+}
+
+.title {
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--headline-weight);
+}
+
+.description {
+  color: var(--textSecondary);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space24);
+}
+
+/* "Bu sayfada": a card under the title on a small screen, a sticky column from 56 em */
+.toc {
+  align-self: start;
+  padding: var(--space16);
+  background: var(--surface);
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusMedium);
+}
+
+.tocTitle {
+  font-size: var(--labelMedium-size);
+  line-height: var(--labelMedium-line);
+  font-weight: var(--labelMedium-weight);
+  color: var(--textSecondary);
+}
+
+.tocList {
+  margin: var(--space4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tocLink {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding-left: var(--space12);
+  border-left: 3px solid transparent;
+  color: var(--textPrimary);
+  text-decoration: none;
+}
+
+.tocLink[data-hovered] {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.tocLink[data-current] {
+  border-left-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.texts {
+  min-width: 0;
+  max-width: 42.5rem;
+}
+
+.section {
+  scroll-margin-top: var(--space16);
+}
+
+.section + .section {
+  margin-top: var(--space48);
+  padding-top: var(--space48);
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.sectionTitle {
+  scroll-margin-top: var(--space16);
+  font-size: var(--titleLarge-size);
+  line-height: var(--titleLarge-line);
+  font-weight: var(--titleLarge-weight);
+}
+
+.sectionTitle:focus-visible {
+  outline-offset: 4px;
+}
+
+.updated {
+  margin-bottom: var(--space16);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+.subTitle {
+  margin-top: var(--space24);
+  margin-bottom: var(--space8);
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}
+
+.text,
+.list {
+  font-size: var(--bodyLarge-size);
+  line-height: var(--bodyLarge-line);
+  overflow-wrap: anywhere;
+}
+
+.text + .text,
+.list {
+  margin-top: var(--space12);
+}
+
+.list {
+  margin-bottom: 0;
+  padding-left: var(--space24);
+}
+
+.list li + li {
+  margin-top: var(--space8);
+}
+
+@container (min-width: 56em) {
+  .layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--space48);
+  }
+
+  .toc {
+    position: sticky;
+    top: var(--space16);
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+}

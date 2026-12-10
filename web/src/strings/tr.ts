@@ -12,6 +12,7 @@ import { landingErrors, landingStrings } from './landing.ts';
 import { panelExercisesErrors, panelExercisesStrings } from './panel-exercises.ts';
 import { panelReviewErrors, panelReviewStrings } from './panel-review.ts';
 import { panelRulesErrors, panelRulesStrings } from './panel-rules.ts';
+import { panelCommonStrings } from './panelCommon.ts';
 import { panelShellStrings } from './panelShell.ts';
 import { resetErrors, resetStrings } from './password-reset.ts';
 import { planErrors, planStrings } from './plan.ts';
@@ -30,6 +31,7 @@ export const tr = {
   ...commonStrings,
   ...userShellStrings,
   ...panelShellStrings,
+  ...panelCommonStrings,
   ...authStrings,
   ...todayStrings,
   ...surveyStrings,

@@ -1,0 +1,115 @@
+/* Week switcher: tasarim-dili.md § 7.29 (segment of § 7.9 + summary line) */
+.root {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+/* Phone: full width, four equal parts */
+.segments {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  overflow: hidden;
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: calc(var(--controlHeight) - 2 * var(--outlineWidth));
+  padding: 0 var(--space8);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.segment + .segment {
+  border-left: var(--outlineWidth) solid var(--outline);
+}
+
+.segment[data-selected] {
+  background: var(--primaryContainer);
+  color: var(--onPrimaryContainer);
+}
+
+.segment[data-focus-visible] {
+  outline-offset: -3px;
+}
+
+/* Under 30 em (375 px at the 130 % step): 2 x 2 grid, every cell with its own edge */
+@container (max-width: 29.99em) {
+  .segments {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    overflow: visible;
+    border: 0;
+  }
+
+  .segment,
+  .segment + .segment {
+    border: var(--outlineWidth) solid var(--outline);
+    border-radius: var(--radiusSmall);
+  }
+
+  .segment[data-selected] {
+    border-color: var(--primary);
+  }
+
+  .segment[data-focus-visible] {
+    outline-offset: 2px;
+  }
+}
+
+/* From 44 em: own width, left aligned */
+@container (min-width: 44em) {
+  .segments {
+    display: inline-grid;
+    grid-template-columns: repeat(4, minmax(6rem, auto));
+    align-self: flex-start;
+  }
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space4) var(--space12);
+}
+
+.range {
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}
+
+.progress {
+  color: var(--textSecondary);
+}
+
+@media (forced-colors: active) {
+  .segment[data-selected] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+.summary:empty {
+  display: none;
+}
