@@ -78,15 +78,35 @@ describe('GET /api/progress states', () => {
     expect((await get(appAt().agent, u.cookie)).body).toEqual({ state: 'pending_approval', planId });
   });
 
-  it('shows the latest started plan, also when a newer one waits for approval', async () => {
+  it('the open plan comes first (K-9): a plan waiting for approval wins over an older finished plan', async () => {
+    const u = await signUp();
+    const surveyId = await seedSurvey(u.id);
+    await makePlan(u.id, surveyId, 'completed', '2027-02-01');
+    const pending = await makePlan(u.id, surveyId, 'pending_approval', null);
+    const res = await get(appAt().agent, u.cookie);
+    expect(res.body).toEqual({ state: 'pending_approval', planId: pending.planId });
+  });
+
+  it('an open started plan is shown; with none open the latest started plan, a rejected one skipped', async () => {
     const u = await signUp();
     const surveyId = await seedSurvey(u.id);
     await makePlan(u.id, surveyId, 'terminated', '2027-01-04');
     const finished = await makePlan(u.id, surveyId, 'completed', '2027-02-01');
-    await makePlan(u.id, surveyId, 'pending_approval', null);
+    await makePlan(u.id, surveyId, 'terminated', null); // rejected, never started
     const res = await get(appAt().agent, u.cookie);
-    expect(res.body.state).toBe('plan');
     expect(res.body.plan).toMatchObject({ id: finished.planId, status: 'completed', currentWeek: null });
+  });
+
+  it('a suspended plan is shown with the day that suspended it in the series', async () => {
+    const u = await signUp();
+    await seedClinicalData();
+    const a = await seedExercise();
+    const { planId, ids } = await makePlan(u.id, await seedSurvey(u.id), 'suspended', '2027-03-10', [{ exerciseId: a, week: 1, day: 3 }]);
+    await db.insert(progressRecord).values({ planId, planExerciseId: ids[0]!, recordedAt: FIXED_NOW, done: true, suspendedPlan: true, suspendPainThreshold: 7, suspendDifficultyThreshold: 9 });
+    await db.insert(feedback).values({ planId, planExerciseId: ids[0]!, recordedAt: FIXED_NOW, pain: 8, difficulty: 4 });
+    const res = await get(appAt().agent, u.cookie);
+    expect(res.body.plan).toMatchObject({ id: planId, status: 'suspended' });
+    expect(res.body.series).toEqual([{ date: '2027-03-12', pain: 8, difficulty: 4 }]);
   });
 });
 

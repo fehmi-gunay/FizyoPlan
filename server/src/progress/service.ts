@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, isNotNull, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 import { readClinicalRules, readLockedExerciseIds } from '../clinical-data/index.js';
 import { db } from '../db/client.js';
-import { exercisePlan, planExercise } from '../db/schema/plan.js';
+import { exercisePlan, OPEN_PLAN_STATUSES, planExercise } from '../db/schema/plan.js';
 import { healthSurvey } from '../db/schema/survey.js';
 import { istanbulDate } from '../domain/clinical/index.js';
 import { readThresholds } from '../domain/clinical/rule-data.js';
@@ -24,25 +24,27 @@ export async function resolveProgress(userId: number, now: Date): Promise<GetPro
 async function resolve(userId: number, now: Date): Promise<GetProgressResponse> {
   const today = istanbulDate(now);
 
-  // The shown plan is the latest one that was started (approved: it has a start date), whatever its status
-  const [started] = await db
+  // K-9 (KAPSAM § 9.2): the open plan comes first; with none open, the latest plan that was started (approved: it has a start date)
+  const [open] = await db
     .select()
     .from(exercisePlan)
-    .where(and(eq(exercisePlan.userId, userId), ne(exercisePlan.status, 'pending_approval'), isNotNull(exercisePlan.startDate)))
+    .where(and(eq(exercisePlan.userId, userId), inArray(exercisePlan.status, [...OPEN_PLAN_STATUSES])))
     .orderBy(desc(exercisePlan.id))
     .limit(1);
+  if (open?.status === 'pending_approval') return { state: 'pending_approval', planId: open.id };
+
+  const started =
+    open ??
+    (
+      await db
+        .select()
+        .from(exercisePlan)
+        .where(and(eq(exercisePlan.userId, userId), isNotNull(exercisePlan.startDate)))
+        .orderBy(desc(exercisePlan.id))
+        .limit(1)
+    )[0];
 
   if (!started) {
-    // DECISION: a user with a plan waiting for approval and an earlier finished plan sees the finished plan's numbers
-    // (the latest started plan, as the contract says) — chose that over the waiting card because the waiting plan has
-    // no numbers; KAPSAM silent. Here no plan was ever started, so a waiting plan is the answer.
-    const [pending] = await db
-      .select({ id: exercisePlan.id })
-      .from(exercisePlan)
-      .where(and(eq(exercisePlan.userId, userId), eq(exercisePlan.status, 'pending_approval')))
-      .orderBy(desc(exercisePlan.id))
-      .limit(1);
-    if (pending) return { state: 'pending_approval', planId: pending.id };
     const [survey] = await db.select({ id: healthSurvey.id }).from(healthSurvey).where(eq(healthSurvey.userId, userId)).limit(1);
     return { state: 'no_plan', hasSurvey: survey !== undefined };
   }
@@ -62,12 +64,8 @@ async function resolve(userId: number, now: Date): Promise<GetProgressResponse> 
   );
 }
 
-/** K-13 threshold values for the chart lines; null when the rule cannot be read (the page draws no line). */
+/** K-13 threshold values for the chart lines; null when there is no readable threshold rule. A database error is not swallowed (503). */
 async function readThresholdLines(): Promise<{ pain: number; difficulty: number } | null> {
-  try {
-    const thresholds = readThresholds(await readClinicalRules(db));
-    return thresholds ? { pain: thresholds.painThreshold, difficulty: thresholds.difficultyThreshold } : null;
-  } catch {
-    return null;
-  }
+  const thresholds = readThresholds(await readClinicalRules(db));
+  return thresholds ? { pain: thresholds.painThreshold, difficulty: thresholds.difficultyThreshold } : null;
 }

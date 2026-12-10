@@ -28,6 +28,16 @@ describe('buildProgress', () => {
     expect(late.plan).toMatchObject({ currentWeek: null, currentWeekDay: null });
   });
 
+  it('a plan finished before its end date has only past weeks and no current week', () => {
+    nextId = 1;
+    const list = [ex(1, 1), ex(3, 1)];
+    for (const status of ['completed', 'terminated'] as const) {
+      const view = buildProgress({ ...plan, status }, list, new Map(), '2027-03-30', null);
+      expect(view.weeks.map((w) => w.state)).toEqual(['past', 'past', 'past', 'past']);
+      expect(view.plan).toMatchObject({ currentWeek: null, currentWeekDay: null });
+    }
+  });
+
   it('does not count a locked item that was done before the lock', () => {
     nextId = 1;
     const list = [ex(1, 1, true), ex(1, 2)];

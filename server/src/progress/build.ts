@@ -69,7 +69,8 @@ export function buildProgress(
     const endDate = addDays(startDate, 6);
     const inWeek = counted.filter((exercise) => exercise.week === week);
     const weekDone = inWeek.filter(isDone).length;
-    const state: 'current' | 'past' | 'upcoming' = today > endDate ? 'past' : today < startDate ? 'upcoming' : 'current';
+    // A finished plan has only past weeks, even when it ended before its end date
+    const state: 'current' | 'past' | 'upcoming' = finished || today > endDate ? 'past' : today < startDate ? 'upcoming' : 'current';
     return { week, startDate, endDate, state, doneCount: weekDone, totalCount: inWeek.length, percent: percentOf(weekDone, inWeek.length) };
   });
   const current = weeks.find((week) => week.state === 'current');
