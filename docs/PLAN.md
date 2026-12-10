@@ -173,7 +173,7 @@ that picks deterministically from the candidate list, so the whole flow works be
 - The page lives at `/anket`; after a real server exists, try SV-1 end to end in the browser (İP-10b used a mock).
 | İP-11a | Plan request API: `ExercisePlan`, `PlanExercise`; `AiProvider` + fake provider; versioned prompt template and JSON-schema check, only the K-6 fields leave the server (K-6) 🧪; strict order and one transaction (K-5) 🧪; risk and clinical filter from İP-08 (K-4, K-7, K-8) 🧪; one open plan (K-9) 🧪; approve / reject (K-11) 🧪; plan-request rate limit (K-27) | İP-08, İP-10a, İP-46 | any ready | ✅ | fehmi/plan-api |
 | İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-45, İP-46 | any ready | ⬜ | |
-| İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | any ready | ⬜ | |
+| İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | any ready | ✅ | fehmi/today-api |
 | İP-12b | **TD-1 Today** (no survey / no plan / pending / active / suspended), user menu (Bugün, Planım, İlerleme, Profil) | İP-45, İP-46 | any ready | ✅ | fehmi/today-page |
 | İP-13 | Prototype 1 trial in the browser (375 px and desktop) + seam review (sign-up → survey → risk → plan → approval → Today, SV-1 against the real server; every `ERR_` code has a Turkish message) | İP-07b, İP-10a, İP-11a, İP-11b, İP-12a, İP-12b | any ready | ⬜ | |
 
@@ -226,6 +226,8 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 **Notes from İP-12b (Today page):** İP-36b fills `web/src/pages/today/SusOfferSlot.tsx`. İP-23b: after EX-2 saves, focus goes to the next card's "Başla" (TD-1f) — leave a history-state flag the Today page reads (the shell's RouteFocus moves focus to h1 today); toasts like "Kaydedildi." are shown by the sending page.
 
 **Notes from İP-24b:** İP-24a — every `changes[]` item of `POST /api/reassessment/start` carries `mode` (reps | timed), required by the contract.
+
+**Notes from İP-12a:** İP-23a — `server/src/today/service.ts` has three TODOs to connect: the done-marks reader, the real suspension record (the `suspended` state uses a placeholder until then: now, first exercise, no reasons) and the K-15 "all done" branch. İP-36a — fill `readSusOffer`. A finished plan is closed on GET /api/today (conditional UPDATE, idempotent).
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
