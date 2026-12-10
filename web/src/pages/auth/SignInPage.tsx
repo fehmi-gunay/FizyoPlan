@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useLocation } from 'react-router';
-import { signIn } from '../../api/auth.ts';
+import { fetchMe, signIn } from '../../api/auth.ts';
 import { isApiError } from '../../api/client.ts';
 import { iconForError, messageForError } from '../../api/errorMessages.ts';
 import { Alert, type AlertTone } from '../../components/Alert.tsx';
@@ -87,7 +87,17 @@ export function SignInPage() {
     try {
       const user = await mutation.mutateAsync(values);
       // The guest guard sends the user to the remembered page or their home (ekranlar.md § 3.1)
-      startSession(queryClient, user);
+      // K-24: an expert or admin may still hold a temporary password; the session answer says so, so ask it before
+      // any panel page renders (İP-34b)
+      let sessionUser = user;
+      if (user.role !== 'user') {
+        try {
+          sessionUser = (await fetchMe()) ?? user;
+        } catch {
+          // The sign-in worked; a failed re-read falls back to the sign-in answer (the first API call says the rest)
+        }
+      }
+      startSession(queryClient, sessionUser);
     } catch (error) {
       if (isApiError(error) && error.code === 'ERR_INVALID_INPUT') {
         let placed = 0;

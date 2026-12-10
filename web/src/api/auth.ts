@@ -9,6 +9,11 @@ export interface SessionUser {
   lastName: string;
   email: string;
   role: Role;
+  // Unvan of an expert ("Fzt."), shown in the AU-5 greeting; absent for users
+  title?: string | null;
+  // K-24: an expert (or the seeded admin) who signed in with a temporary password; every route answers
+  // ERR_PASSWORD_CHANGE_REQUIRED until AU-5 is done (İP-34b)
+  mustChangePassword?: boolean;
 }
 
 export interface SignUpInput {

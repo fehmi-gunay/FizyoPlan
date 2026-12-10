@@ -4,10 +4,33 @@
 // Parallel worktrees share one test database, so whole `npm test` runs are serialized with a MySQL named lock
 // (GET_LOCK): a run holds it on a dedicated connection from before the migration until teardown. MySQL frees a
 // named lock when its connection closes, so a crashed or killed run never keeps it.
-import type { RowDataPacket } from 'mysql2/promise';
+import type { Connection, RowDataPacket } from 'mysql2/promise';
 
 const LOCK_NAME = 'fizyoplan_test_suite';
 const LOCK_TIMEOUT_SECONDS = 1200;
+
+// Drizzle's migrator only applies migrations newer than the newest row in __drizzle_migrations, so rows left by
+// another branch's unmerged migrations would make it skip ours. Every run therefore starts from an empty database:
+// all tables (including __drizzle_migrations) are dropped, then the migrations rebuild everything.
+// Only ever a `_test` database, checked here again right before the drops.
+async function emptyTestDatabase(connection: Connection, database: string) {
+  if (!database.endsWith('_test')) {
+    throw new Error('Test setup refused: will not empty a database that is not a _test database.');
+  }
+  const [rows] = await connection.query<RowDataPacket[]>(
+    'SELECT TABLE_NAME AS name FROM information_schema.tables WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = ?',
+    [database, 'BASE TABLE'],
+  );
+  if (rows.length === 0) return;
+  await connection.query('SET FOREIGN_KEY_CHECKS = 0');
+  try {
+    for (const row of rows) {
+      await connection.query('DROP TABLE IF EXISTS ??.??', [database, String(row.name)]);
+    }
+  } finally {
+    await connection.query('SET FOREIGN_KEY_CHECKS = 1');
+  }
+}
 
 export default async function setup() {
   // This process does not get `test.env` from vitest.config.ts; the env module must see the test mode first
@@ -65,6 +88,7 @@ export default async function setup() {
     if (result !== 1 && result !== '1') {
       throw new Error('Test setup failed: MySQL could not give the database lock (GET_LOCK returned an error).');
     }
+    await emptyTestDatabase(lockConnection, env.DB_DATABASE);
     await runMigrations();
   } catch (error) {
     // vitest registers a teardown only when setup returns, so a failed setup must let go itself

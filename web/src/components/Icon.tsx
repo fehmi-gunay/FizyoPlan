@@ -75,6 +75,9 @@ export type IconName =
   | 'chevron_right'
   | 'arrow_forward'
   | 'add'
+  | 'videocam_off'
+  | 'person_add'
+  | 'table'
   | 'edit_note';
 
 interface IconProps {

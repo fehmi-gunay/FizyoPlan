@@ -1,0 +1,176 @@
+/* PR-1 layout (ekranlar.md § 19.1): one column; from 56 em two columns (1fr + 20 rem): chart left, weeks right */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space20);
+  width: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space20);
+  align-items: start;
+}
+
+@media (min-width: 56em) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
+
+/* Summary card: four numbers; a value never breaks, the tiles wrap instead */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space16);
+  margin: 0;
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space4);
+}
+
+.summaryValue {
+  margin: 0;
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--headline-weight);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.summaryLabel {
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+/* Chart card */
+.cardTitle {
+  font-size: var(--titleLarge-size);
+  line-height: var(--titleLarge-line);
+  font-weight: var(--titleLarge-weight);
+}
+
+.cardText {
+  margin-top: var(--space4);
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space4) var(--space16);
+  margin: var(--space12) 0 var(--space16);
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space8);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  font-weight: 600;
+}
+
+.legendSvg {
+  flex: none;
+  overflow: visible;
+}
+
+.painText {
+  color: var(--chartPain);
+}
+
+.difficultyText {
+  color: var(--chartDifficulty);
+}
+
+.secondaryText {
+  color: var(--textSecondary);
+}
+
+.legendPain,
+.legendDifficulty,
+.legendThreshold {
+  stroke-width: 2;
+}
+
+.legendPain {
+  stroke: var(--chartPain);
+}
+
+.legendDifficulty {
+  stroke: var(--chartDifficulty);
+}
+
+.legendThreshold {
+  stroke: var(--textSecondary);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.legendPainFill {
+  fill: var(--chartPain);
+}
+
+.legendDifficultyFill {
+  fill: var(--chartDifficulty);
+}
+
+.toggle {
+  display: flex;
+  margin-top: var(--space12);
+}
+
+/* Weeks card */
+.weeks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+  margin: var(--space12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+}
+
+.weekName {
+  margin: 0;
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.weekRange {
+  margin: 0;
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.weekValue {
+  margin: 0;
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  font-variant-numeric: tabular-nums;
+}
