@@ -100,6 +100,8 @@ export const router = createBrowserRouter([
         children: [
           {
             element: <GuestOnly />,
+            // A guest page that crashes (or whose chunk fails to load) shows the server-error box inside the shell
+            errorElement: <RouteErrorPage />,
             children: collect('guest'),
           },
         ],

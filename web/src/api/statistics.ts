@@ -1,4 +1,5 @@
 import { api } from './client.ts';
+import { PLAN_STATUSES, type PlanStatus } from './planStatus.ts';
 
 // API of the statistics area (docs/api/statistics.md): AD-5, admin only (K-2). The answer holds totals only, never a
 // person's score or answers (K-19, K-21). The server sends plain numbers; the page formats them.
@@ -23,15 +24,8 @@ export interface SusBin {
   count: number;
 }
 
-export const PLAN_STATUSES = [
-  'pending_approval',
-  'active',
-  'suspended',
-  'under_review',
-  'completed',
-  'terminated',
-] as const;
-export type PlanStatus = (typeof PLAN_STATUSES)[number];
+export { PLAN_STATUSES };
+export type { PlanStatus };
 
 export interface Statistics {
   // ISO time (UTC)

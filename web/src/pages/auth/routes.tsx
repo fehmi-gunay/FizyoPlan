@@ -1,7 +1,9 @@
 import { paths } from '../../routes.ts';
 import type { AreaRoutes } from '../areaRoutes.ts';
-import { SignInPage } from './SignInPage.tsx';
-import { SignUpPage } from './SignUpPage.tsx';
+import { lazyPage } from '../lazyPage.tsx';
+
+const SignInPage = lazyPage(() => import('./SignInPage.tsx'), 'SignInPage');
+const SignUpPage = lazyPage(() => import('./SignUpPage.tsx'), 'SignUpPage');
 
 // AU-1, AU-2
 export const routes: AreaRoutes = {
