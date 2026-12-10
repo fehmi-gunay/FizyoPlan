@@ -126,6 +126,8 @@ describe('GET /api/auth/me', () => {
         lastName: 'Yılmaz',
         email: 'ayse@example.com',
         role: 'user',
+        title: null,
+        mustChangePassword: false,
       },
     });
   });

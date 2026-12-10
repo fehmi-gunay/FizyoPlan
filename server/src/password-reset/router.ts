@@ -1,11 +1,11 @@
 import { and, eq, gt, isNull, lt, sql } from 'drizzle-orm';
-import { Router, type Request } from 'express';
+import { Router } from 'express';
 import { defaultMailSender, logMailFailure } from '../auth/welcome-mail.js';
 import { hashSecret } from '../auth/credentials.js';
+import { writeLoginLog } from '../auth/login-log.js';
 import { toPublicUser } from '../auth/middleware.js';
 import { setSessionCookie } from '../auth/session.js';
 import { db } from '../db/client.js';
-import { loginLog } from '../db/schema/login-log.js';
 import { passwordResetCode } from '../db/schema/password-reset.js';
 import { user } from '../db/schema/user.js';
 import { AppError } from '../errors/app-error.js';
@@ -50,10 +50,6 @@ function splitHashes(joined: string | null): string[] {
   return joined ? joined.split(' ').filter((hash) => hash.length > 0) : [];
 }
 
-function clientIp(req: Request): string {
-  return (req.ip ?? 'unknown').slice(0, 45);
-}
-
 export function createPasswordResetRouter({ now, mail }: PasswordResetRouterDeps): Router {
   const router = Router();
   const sender = (): MailSender => mail ?? defaultMailSender();
@@ -70,7 +66,7 @@ export function createPasswordResetRouter({ now, mail }: PasswordResetRouterDeps
 
       await db.delete(passwordResetCode).where(lt(passwordResetCode.expiresAt, new Date(current.getTime() - PURGE_AFTER_MS)));
 
-      const [account] = await db.select({ status: user.status }).from(user).where(eq(user.email, email)).limit(1);
+      const [account] = await db.select({ id: user.id, status: user.status }).from(user).where(eq(user.email, email)).limit(1);
       const [existing] = await db
         .select({ createdAt: passwordResetCode.createdAt, codeHash: passwordResetCode.codeHash, previousCodeHashes: passwordResetCode.previousCodeHashes })
         .from(passwordResetCode)
@@ -109,6 +105,14 @@ export function createPasswordResetRouter({ now, mail }: PasswordResetRouterDeps
         }
       }
 
+      // K-25: the request is logged, for an unknown address too (by `subject`; the address is never stored)
+      await writeLoginLog(db, req, current, {
+        userId: account?.id ?? null,
+        subject: account ? 'user' : 'unknown_email',
+        event: 'password_reset_requested',
+        result: 'success',
+      });
+
       res.json({ resendAfterSeconds: RESEND_AFTER_SECONDS });
     },
   );
@@ -127,13 +131,12 @@ export function createPasswordResetRouter({ now, mail }: PasswordResetRouterDeps
 
       // K-25: a failed reset is logged too; an unknown address is told by `subject`, the address is never stored
       const fail = async (errorCode: 'ERR_RESET_CODE_WRONG' | 'ERR_RESET_CODE_INVALID'): Promise<never> => {
-        await db.insert(loginLog).values({
+        await writeLoginLog(db, req, current, {
           userId: account?.id ?? null,
           subject: account ? 'user' : 'unknown_email',
           event: 'password_reset',
           result: 'failure',
-          ip: clientIp(req),
-          createdAt: current,
+          failureReason: errorCode === 'ERR_RESET_CODE_WRONG' ? 'wrong_code' : 'code_expired',
         });
         throw new AppError(errorCode);
       };
@@ -198,14 +201,7 @@ export function createPasswordResetRouter({ now, mail }: PasswordResetRouterDeps
             updatedAt: current,
           })
           .where(eq(user.id, account.id));
-        await tx.insert(loginLog).values({
-          userId: account.id,
-          subject: 'user',
-          event: 'password_reset',
-          result: 'success',
-          ip: clientIp(req),
-          createdAt: current,
-        });
+        await writeLoginLog(tx, req, current, { userId: account.id, subject: 'user', event: 'password_reset', result: 'success' });
         const [fresh] = await tx.select({ sessionVersion: user.sessionVersion }).from(user).where(eq(user.id, account.id)).limit(1);
         return fresh!.sessionVersion;
       });
@@ -214,7 +210,8 @@ export function createPasswordResetRouter({ now, mail }: PasswordResetRouterDeps
       if (sessionVersion === null) return fail('ERR_RESET_CODE_INVALID');
 
       setSessionCookie(res, { userId: account.id, sessionVersion });
-      res.json({ user: toPublicUser(account) });
+      // The flag was cleared in the transaction above; `account` was read before it
+      res.json({ user: toPublicUser({ ...account, mustChangePassword: false }) });
     },
   );
 
