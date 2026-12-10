@@ -6,10 +6,20 @@ export type FieldErrorKind = 'required' | 'invalid' | 'too_small' | 'too_big';
 /** Keyed by the dot path of the field, e.g. `pain.lowerBack` or `conditions.0`. */
 export type FieldErrors = Record<string, FieldErrorKind>;
 
+/** ERR_VERSION_CONFLICT (K-16): who saved the current version and when. Staff names only; no health data. */
+export interface VersionConflict {
+  currentVersion: number;
+  savedBy: { displayName: string } | null;
+  /** ISO-8601 UTC */
+  savedAt: string;
+}
+
 export interface AppErrorOptions {
   /** Overrides the default HTTP status of the code. */
   status?: number;
   fields?: FieldErrors;
+  /** Only for ERR_VERSION_CONFLICT. */
+  conflict?: VersionConflict;
 }
 
 /**
@@ -21,6 +31,7 @@ export class AppError extends Error {
   readonly code: ErrorCode;
   readonly status: number;
   readonly fields: FieldErrors | undefined;
+  readonly conflict: VersionConflict | undefined;
 
   constructor(code: ErrorCode, options: AppErrorOptions = {}) {
     super(code);
@@ -28,5 +39,6 @@ export class AppError extends Error {
     this.code = code;
     this.status = options.status ?? DEFAULT_STATUS[code];
     this.fields = options.fields;
+    this.conflict = options.conflict;
   }
 }

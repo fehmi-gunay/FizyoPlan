@@ -21,6 +21,7 @@ const versionRow = {
   repsMax: 15,
   durationMin: 10,
   durationMax: 30,
+  measure: 'reps' as const,
   approved: true,
   approvedBy: 1,
   approvedAt: new Date('2027-01-01T00:00:00Z'),

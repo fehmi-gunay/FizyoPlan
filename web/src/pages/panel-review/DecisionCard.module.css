@@ -1,0 +1,218 @@
+/* Uzman kararı kartı: tasarim-dili.md § 7.34 */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
+
+.card h2:focus {
+  outline: none;
+}
+
+.card h2:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.secondary {
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.question {
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+/* Two equal parts over the card's full width; a long word wraps inside its part (130 % text) */
+.segments {
+  display: flex;
+  overflow: hidden;
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+}
+
+.segment {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: calc(var(--controlHeight) - 2 * var(--outlineWidth));
+  padding: var(--space4) var(--space12);
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segment + .segment {
+  border-left: var(--outlineWidth) solid var(--outline);
+}
+
+.segment[data-selected] {
+  background: var(--primaryContainer);
+  color: var(--onPrimaryContainer);
+}
+
+.segment[data-focus-visible] {
+  outline-offset: -3px;
+}
+
+.group[data-invalid] .segments {
+  border: 2px solid var(--danger);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  color: var(--danger);
+}
+
+.error:empty {
+  display: none;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.noteFieldLabel {
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--textSecondary);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: var(--space8) var(--space12);
+  background: var(--surface);
+  color: var(--textPrimary);
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+  font-family: inherit;
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  resize: vertical;
+}
+
+.textarea[data-invalid] {
+  border: 2px solid var(--danger);
+}
+
+.helpRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space12);
+}
+
+.help,
+.counter,
+.caption {
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+.counter {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+}
+
+/* "Vazgeç" (text) and "Kaydet" (main) side by side, right-aligned; stacked with the main one on top when too narrow */
+.actionsEdit {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space8);
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space4);
+}
+
+.meta {
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.noteBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+}
+
+.noteLabel {
+  color: var(--textSecondary);
+  font-size: var(--labelMedium-size);
+  line-height: var(--labelMedium-line);
+  font-weight: var(--labelMedium-weight);
+}
+
+/* A note keeps the user's line breaks and breaks a long word instead of overflowing */
+.noteText {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.others {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space8);
+  padding-top: var(--space12);
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.othersTitle {
+  color: var(--textSecondary);
+  font-size: var(--labelMedium-size);
+  line-height: var(--labelMedium-line);
+  font-weight: var(--labelMedium-weight);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
+
+@media (forced-colors: active) {
+  .segment[data-selected] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
