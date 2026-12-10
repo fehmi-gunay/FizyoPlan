@@ -3,6 +3,7 @@ import { readExerciseVersions, readLockedExerciseIds } from '../clinical-data/in
 import { db } from '../db/client.js';
 import { exercisePlan, planExercise } from '../db/schema/plan.js';
 import { addDays, istanbulDate } from '../domain/clinical/index.js';
+import { AppError } from '../errors/app-error.js';
 import type { PlanDayExercise, PlanDetail } from './contract.js';
 
 type PlanRow = typeof exercisePlan.$inferSelect;
@@ -36,13 +37,15 @@ export async function loadPlanDetail(plan: PlanRow, now: Date): Promise<PlanDeta
         .filter((row) => row.week === week && row.day === day)
         .map((row): PlanDayExercise => {
           const version = byKey.get(`${row.exerciseId}:${row.exerciseVersion}`);
+          // A plan row always points at a stored version; a missing one is broken data, never shown with defaults
+          if (!version) throw new AppError('ERR_INTERNAL');
           return {
             id: row.id,
             exerciseId: row.exerciseId,
-            name: version?.name ?? '',
-            region: version?.region ?? 'lower_back',
-            difficulty: version?.difficulty ?? 'easy',
-            mode: version !== undefined && version.repsMax <= TIMED_MAX_REPS ? 'timed' : 'reps',
+            name: version.name,
+            region: version.region,
+            difficulty: version.difficulty,
+            mode: version.repsMax <= TIMED_MAX_REPS ? 'timed' : 'reps',
             sets: row.sets,
             reps: row.reps,
             durationSeconds: row.durationSeconds,

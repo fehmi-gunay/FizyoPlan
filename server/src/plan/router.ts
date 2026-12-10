@@ -19,15 +19,15 @@ export interface PlanRouterDeps {
   ai?: AiProvider;
   /** The AI time limit in milliseconds (K-6: 30 seconds); a parameter so a test need not wait. */
   aiTimeoutMs?: number;
-  /** Plan requests one IP address may make per window (K-27). */
+  /** Plan requests one user may make per window (K-27). */
   requestLimit?: number;
   /** Test seam, see `CreatePlanDeps.beforeCommit`. */
   beforeCommit?: () => Promise<void>;
 }
 
-// DECISION: the K-27 plan-request limit — chose 10 requests per IP address in 15 minutes (the sign-in numbers) over a
-// stricter one because KAPSAM gives no number for plan requests, K-9 already allows one open plan, and a SUS test group
-// shares one network; each request may cost an AI call, so failures count too.
+// DECISION: the K-27 plan-request limit — chose 10 requests per signed-in user in 15 minutes over a per-IP count (a SUS
+// test group shares one network) because KAPSAM gives no number for plan requests; K-9 already allows one open plan, and
+// each request may cost an AI call, so failures count too.
 const REQUEST_WINDOW_MS = 15 * 60 * 1000;
 const REQUEST_LIMIT = 10;
 
@@ -44,7 +44,9 @@ export function createPlanRouter(deps: PlanRouterDeps): Router {
     '/',
     requireAuth,
     requireRole('user'),
-    createRateLimiter({ windowMs: REQUEST_WINDOW_MS, limit: deps.requestLimit ?? REQUEST_LIMIT }),
+    createRateLimiter({ windowMs: REQUEST_WINDOW_MS, limit: deps.requestLimit ?? REQUEST_LIMIT,
+      keyGenerator: (req) => `user:${req.authUser!.id}`,
+    }),
     async (req, res) => {
       const result = await createPlan(req.authUser!.id, {
         now: deps.now,

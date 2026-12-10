@@ -129,4 +129,13 @@ describe('K-27 plan requests are rate-limited', () => {
     expect(res.status).toBe(429);
     expect(res.body).toEqual({ code: 'ERR_RATE_LIMITED' });
   });
+
+  it('counts per signed-in user, not per IP address (a shared network is not stopped)', async () => {
+    const limited = buildPlanApp({ requestLimit: 1 });
+    const a = await signUp();
+    const b = await signUp();
+    expect((await limited.agent.post('/api/plans').set('Cookie', a.cookie)).status).toBe(400);
+    expect((await limited.agent.post('/api/plans').set('Cookie', a.cookie)).status).toBe(429);
+    expect((await limited.agent.post('/api/plans').set('Cookie', b.cookie)).status).toBe(400);
+  });
 });

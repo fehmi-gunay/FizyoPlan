@@ -14,12 +14,12 @@ import {
   assessRisk,
   buildCandidateList,
   filterSuggestions,
+  normalizeKey,
   type ClinicalRule,
   type Exercise,
   type RiskReason as ClinicalRiskReason,
   type SurveyValues,
 } from '../domain/clinical/index.js';
-import { normalizeKey } from '../domain/clinical/normalize.js';
 import { AppError } from '../errors/app-error.js';
 import type { CreatePlanResponse, RiskReason } from './contract.js';
 import { loadPlanDetail } from './detail.js';
@@ -60,7 +60,12 @@ async function hasOpenPlan(userId: number): Promise<boolean> {
 
 /** `risky` reasons as the API shows them: a red flag with its list key and specialist label (K-4). */
 async function toRiskReasons(reasons: readonly ClinicalRiskReason[], survey: SurveyValues): Promise<RiskReason[]> {
-  const items = await readListItems(db, 'red_flag');
+  let items;
+  try {
+    items = await readListItems(db, 'red_flag');
+  } catch {
+    throw new AppError('ERR_DB_CONNECTION');
+  }
   return reasons.map((reason): RiskReason => {
     if (reason.type !== 'red_flag') return { kind: reason.type };
     const wanted = normalizeKey(reason.symptom);
