@@ -67,9 +67,11 @@ export function VideoPlayer({ url, name }: VideoPlayerProps) {
           <Icon name="videocam_off" size={3} />
           <p className={styles.failedTitle}>{t.failed.title}</p>
           <p className={styles.failedText}>{t.failed.text}</p>
-          <Button variant="outline" icon="refresh" onPress={retry}>
-            {t.failed.retry}
-          </Button>
+          {isSecureUrl(url) ? (
+            <Button variant="outline" icon="refresh" onPress={retry}>
+              {t.failed.retry}
+            </Button>
+          ) : null}
         </div>
       </div>
     );

@@ -8,6 +8,7 @@ import {
   type PlanExerciseDetail,
 } from '../../api/exercise-day.ts';
 import { isApiError } from '../../api/client.ts';
+import { reassessmentQueryKeys } from '../../api/reassessment.ts';
 import { progressQueryKeys } from '../../api/progress.ts';
 import { todayQueryKeys } from '../../api/today.ts';
 import { Alert } from '../../components/Alert.tsx';
@@ -189,7 +190,7 @@ export function ExerciseDayPage() {
   const saved = (result: CompleteResponse) => {
     queryClient.removeQueries({ queryKey: todayQueryKeys.today });
     void queryClient.invalidateQueries({ queryKey: progressQueryKeys.current });
-    void queryClient.invalidateQueries({ queryKey: ['plan'] });
+    void queryClient.invalidateQueries({ queryKey: reassessmentQueryKeys.all });
     void queryClient.invalidateQueries({ queryKey: exerciseDayQueryKeys.detail(detail.id) });
     const suspended = result.plan.status === 'suspended';
     if (!suspended) toast(t.saved);

@@ -52,22 +52,18 @@ export function useSetTimer(sets: number, durationSeconds: number): SetTimer {
   }, [state.phase, sets]);
 
   const start = useCallback(() => {
-    setState((previous) => {
-      if (previous.phase === 'running' || previous.phase === 'finished') return previous;
-      // From "N. set bitti": the next set at full length; from idle or paused: what is left
-      const nextSet = previous.phase === 'setDone' ? previous.set + 1 : previous.set;
-      const left = previous.phase === 'setDone' ? durationMs : previous.remainingMs;
-      endAt.current = Date.now() + left;
-      return { phase: 'running', set: nextSet, remainingMs: left };
-    });
-  }, [durationMs]);
+    if (state.phase === 'running' || state.phase === 'finished') return;
+    // From "N. set bitti": the next set at full length; from idle or paused: what is left
+    const fromSetDone = state.phase === 'setDone';
+    const left = fromSetDone ? durationMs : state.remainingMs;
+    endAt.current = Date.now() + left;
+    setState({ phase: 'running', set: fromSetDone ? state.set + 1 : state.set, remainingMs: left });
+  }, [durationMs, state]);
 
   const pause = useCallback(() => {
-    setState((previous) => {
-      if (previous.phase !== 'running') return previous;
-      return { phase: 'paused', set: previous.set, remainingMs: Math.max(0, endAt.current - Date.now()) };
-    });
-  }, []);
+    if (state.phase !== 'running') return;
+    setState({ phase: 'paused', set: state.set, remainingMs: Math.max(0, endAt.current - Date.now()) });
+  }, [state]);
 
   const reset = useCallback(() => {
     setState({ phase: 'idle', set: 1, remainingMs: durationMs });
