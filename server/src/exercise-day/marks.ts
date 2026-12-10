@@ -1,16 +1,19 @@
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
-import { readLockedExerciseIds, readExerciseVersions } from '../clinical-data/index.js';
+import { readExerciseVersions } from '../clinical-data/index.js';
 import { db } from '../db/client.js';
 import { feedback, progressRecord } from '../db/schema/exercise-day.js';
 import { exercise } from '../db/schema/exercise.js';
 import { planExercise } from '../db/schema/plan.js';
 import type { PlanExercise } from '../domain/clinical/index.js';
 
+/** The pool or an open transaction: inside a transaction the reads must use it (own snapshot, no second connection). */
+export type Executor = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 // Reads of the done marks of a plan (K-12, K-15, K-17), shared by the today page, the plan page and the marking service.
 
 /** Pain and difficulty of every done exercise of a plan, by PlanExercise id. */
-export async function readDoneMarks(planId: number): Promise<Map<number, { pain: number; difficulty: number }>> {
-  const rows = await db
+export async function readDoneMarks(planId: number, executor: Executor = db): Promise<Map<number, { pain: number; difficulty: number }>> {
+  const rows = await executor
     .select({ planExerciseId: feedback.planExerciseId, pain: feedback.pain, difficulty: feedback.difficulty })
     .from(feedback)
     .innerJoin(progressRecord, eq(progressRecord.planExerciseId, feedback.planExerciseId))
@@ -19,10 +22,18 @@ export async function readDoneMarks(planId: number): Promise<Map<number, { pain:
 }
 
 /** Every exercise of a plan in the shape the clinical core wants (K-15), `locked` from the exercise's approval (K-17). */
-export async function readPlanExercisesForCompletion(planId: number): Promise<PlanExercise[]> {
-  const rows = await db.select().from(planExercise).where(eq(planExercise.planId, planId)).orderBy(asc(planExercise.id));
-  const locked = await readLockedExerciseIds(db, [...new Set(rows.map((row) => row.exerciseId))]);
-  const marks = await readDoneMarks(planId);
+export async function readPlanExercisesForCompletion(planId: number, executor: Executor = db): Promise<PlanExercise[]> {
+  const rows = await executor.select().from(planExercise).where(eq(planExercise.planId, planId)).orderBy(asc(planExercise.id));
+  const exerciseIds = [...new Set(rows.map((row) => row.exerciseId))];
+  const lockedRows =
+    exerciseIds.length === 0
+      ? []
+      : await executor
+          .select({ id: exercise.id })
+          .from(exercise)
+          .where(and(inArray(exercise.id, exerciseIds), eq(exercise.approvalRemoved, true)));
+  const locked = new Set(lockedRows.map((r) => r.id));
+  const marks = await readDoneMarks(planId, executor);
   return rows.map((row) => ({
     id: row.id,
     exerciseId: row.exerciseId,

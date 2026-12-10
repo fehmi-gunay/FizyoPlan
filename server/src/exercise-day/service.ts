@@ -138,6 +138,12 @@ async function readExerciseDay(userId: number, planExerciseId: number, now: Date
  * Marks one exercise done (K-12) and runs the suspension (K-13) and completion (K-15) checks in the same transaction.
  * The user comes from the session; thresholds come from the rule, never from the request (K-2, K-13).
  */
+function isDuplicateEntry(error: unknown): boolean {
+  const code = (value: unknown): unknown => (typeof value === 'object' && value !== null ? (value as { code?: unknown }).code : undefined);
+  const cause = typeof error === 'object' && error !== null ? (error as { cause?: unknown }).cause : undefined;
+  return code(error) === 'ER_DUP_ENTRY' || code(cause) === 'ER_DUP_ENTRY';
+}
+
 export async function completeExercise(
   userId: number,
   planExerciseId: number,
@@ -148,6 +154,8 @@ export async function completeExercise(
     return await save(userId, planExerciseId, body, now);
   } catch (error) {
     if (error instanceof AppError) throw error;
+    // K-12 "only once": the unique index caught a second concurrent mark of the same exercise
+    if (isDuplicateEntry(error)) throw new AppError('ERR_INVALID_STATE');
     throw new AppError('ERR_DB_CONNECTION'); // nothing was saved; never the original message (K-26)
   }
 }
@@ -222,7 +230,7 @@ async function save(userId: number, planExerciseId: number, body: CompleteExerci
     }
 
     // K-15: every unlocked exercise done completes the plan (this one counts as done); locked ones do not count (K-17)
-    const all = (await readPlanExercisesForCompletion(plan.id)).map((item) => (item.id === row.id ? { ...item, done: true } : item));
+    const all = await readPlanExercisesForCompletion(plan.id, tx); // the transaction sees the mark just inserted
     const completion = checkCompletion({ status: 'active', planExercises: all, endDate: plan.endDate!, now });
     if (completion.kind === 'completed') {
       await tx.update(exercisePlan).set({ status: 'completed' }).where(and(eq(exercisePlan.id, plan.id), eq(exercisePlan.status, 'active')));

@@ -184,6 +184,20 @@ describe('POST complete: K-12 rules', () => {
     expect(rows.progress).toHaveLength(1);
   });
 
+  it('two concurrent marks of one exercise: one saved, the other 409 (K-12 only once)', async () => {
+    await seedClinicalData();
+    const u = await signUp();
+    const ex = await seedExercise();
+    const { ids } = await setup(u.id, [{ exerciseId: ex, week: 1, day: 6 }, { exerciseId: ex, week: 1, day: 5 }]);
+    const { agent } = appAt();
+    const results = await Promise.all([1, 2, 3].map(() => complete(agent, u.cookie, ids[0]!, { pain: 1, difficulty: 1 })));
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409, 409]);
+    for (const r of results.filter((x) => x.status === 409)) expect(json(r).code).toBe('ERR_INVALID_STATE');
+    const rows = await savedRows(ids[0]!);
+    expect(rows.progress).toHaveLength(1);
+    expect(rows.feedback).toHaveLength(1);
+  });
+
   it('only the owner, only role user, only an active plan', async () => {
     await seedClinicalData();
     const u = await signUp();
