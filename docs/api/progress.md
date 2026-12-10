@@ -14,7 +14,7 @@ block the page draws.
 - **Who:** user, own data.
 - **Request:** none.
 - **Response:** `200`, one of three shapes by `state`:
-  - `no_plan`: no plan, or the only plans were never approved (PR-1d "Henüz planınız yok."). Field `hasSurvey` tells "Anketi doldur" from "Plan oluştur".
+  - `no_plan`: no plan, or the only plans were never approved (PR-1d "Henüz planınız yok."). Field `hasSurvey` is true when the user has a survey (page: "Plan oluştur"), false when not (page: "Anketi doldur").
   - `pending_approval`: a plan waits for approval (PR-1d "Planınız onayınızı bekliyor."). Field `planId`.
   - `plan`: the numbers below.
 
@@ -48,7 +48,7 @@ block the page draws.
 ```
 
 Fields of `plan`-state:
-- `plan.status`: any of `active`, `suspended`, `under_review`, `completed`, `terminated` (a terminated plan that had started). The badge follows it ("Aktif", "Askıda", "Tamamlandı"). `currentWeek` / `currentWeekDay` are `null` after the plan's last day.
+- `plan.status`: any of `active`, `suspended`, `under_review`, `completed`, `terminated` (never `pending_approval`, that is its own state) (a terminated plan that had started). The badge follows it ("Aktif", "Askıda", "Tamamlandı"). `currentWeek` / `currentWeekDay` are `null` after the plan's last day.
 - `summary.percent`: done / all plan exercises, locked ones left out (K-17), rounded; `doneCount` / `totalCount` the same counts ("41 / 80").
   `plannedUntilTodayCount`: exercises planned up to and including today (all of them on a finished plan) ("41 / 52"). `exerciseDayCount`: days with at least one marked exercise ("13").
 - `weeks`: always four. `state`: `current` (today is in it, page adds " · bu hafta"), `past`, `upcoming` ("Henüz başlamadı", no bar). `percent` is 0 when `totalCount` is 0.

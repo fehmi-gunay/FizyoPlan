@@ -53,7 +53,7 @@ Fields:
   `pending_approval` plan is returned too (dates are a preview, `startDate` / `endDate` null); the page shows the "Planı incele" box instead of the week view.
 - `plan.weeks[].days[].exercises[]`: `id`, `exerciseId`, `name`, `region`, `difficulty`, `mode`, `sets`, `reps`, `durationSeconds`,
   `done`, `locked`, `feedback` (`{pain, difficulty}` or null). The page derives each row's state: done / "Yapılmadı" (not done and the day is before `today`) /
-  "Bekliyor" / "Uzman incelemesinde" (`locked`); a row is a link (→ EX-1) only for a today-or-past day of an `active` plan, never for a locked row, a future day or a plan that is not `active`.
+  "Bekliyor" / "Uzman incelemesinde" (`locked`); a row is a link (→ EX-1) only for a today-or-past day of an `active` plan: a locked row of such a day is a link too (EX-1h shows its locked state, PL-5d); a future day and a plan that is not `active` have no links.
 - `currentWeek` / `currentWeekDay`: where today is inside the plan (1-4, 1-7); `null` before the start or after the end. Default selected week: `currentWeek`, else week 4.
 - `weekSummaries`: always 4 entries; locked exercises left out of the counts (K-17); `percent` is 0 when `totalCount` is 0.
 - `doneCount` / `totalCount` / `percent`: whole plan, locked left out.
@@ -72,7 +72,7 @@ A finished plan, read-only (PL-5f).
 
 - **Who:** user, the plan's owner only.
 - **Request:** path `planId` (positive whole number).
-- **Response:** `200` `{ "plan": <same shape as `plan` above> }` with `status` `completed` or `terminated`, `currentWeek` and
+- **Response:** `200` `{ "plan": <same shape as `plan` above> }` with `status` `completed` or `terminated` (the schema accepts no other), `currentWeek` and
   `currentWeekDay` `null` (the page selects week 4), all rows not links.
 
 ```json
@@ -117,7 +117,7 @@ PL-6 data: why the plan stopped and whether "Yeniden değerlendir" may be presse
 - `surveyUpdatedAt`: time of the newest survey **only if** it was saved after `suspension.suspendedAt` (K-14), else `null`
   (PL-6a vs PL-6b: "Bugün 10:12'de güncellendi.").
 - `canReassess`: true only when `plan.status` is `suspended` and `surveyUpdatedAt` is set. The page shows "Yeniden değerlendir" exactly then.
-- When `plan.status` is not `suspended` / `under_review` the page opens PL-5; `under_review` shows PL-6c (waiting; poll again).
+- When `plan.status` is not `suspended` / `under_review` the page opens PL-5; `under_review` shows PL-6c (waiting).
 - No plan: `{ "plan": null, "suspension": null, "surveyUpdatedAt": null, "canReassess": false }`.
 
 - **Errors:** ERR_UNAUTHENTICATED 401, ERR_FORBIDDEN 403, ERR_DB_CONNECTION 503.
@@ -152,7 +152,7 @@ call returns when the result is known (a few seconds).
 
 `outcome`: `resumed` (plan `active` again, PL-6d), `terminated_no_exercises` (nothing left, plan `terminated`, PL-6 "Planınızda
 egzersiz kalmadı"; every change is `removed`, `after` null), `terminated_risky` (K-4 risky: `reasons` as in
-`docs/api/plan.md`, plan `terminated`, PL-6e), `terminated_unassessable` (K-4 unassessable, `reasons` empty, plan `terminated`).
+`docs/api/plan.md`, plan `terminated`, PL-6e), `terminated_unassessable` (K-4 unassessable on the new survey, e.g. a selected red-flag symptom that matches no rule or an invalid survey; `reasons` empty, plan `terminated`; this is an outcome, not an error, KAPSAM K-14).
 `changes` lists exercises reduced or removed for the remaining days (empty on a risky or unassessable end).
 If the plan becomes `completed` right away (every remaining unlocked exercise was done, K-14, K-15), `outcome` is `resumed` and `plan.status` is `completed`.
 
@@ -163,7 +163,7 @@ If the plan becomes `completed` right away (every remaining unlocked exercise wa
 | ERR_UNAUTHENTICATED | 401 | No valid session |
 | ERR_FORBIDDEN | 403 | The role is not `user` |
 | ERR_INVALID_STATE | 409 | The plan is not `suspended`, or no survey was saved after it was suspended (K-14) |
-| ERR_RULE_NOT_FOUND | 500 | Threshold or other rules cannot be read: the plan stays `suspended` (PL-6f) |
+| ERR_RULE_NOT_FOUND | 500 | The threshold rule or the other rule data cannot be read at all (a technical failure): the plan stays `suspended` (PL-6f). A red flag with no rule is not this error: it ends as `terminated_unassessable` |
 | ERR_DB_CONNECTION | 503 | Rules or exercises cannot be read: the plan stays `suspended` (PL-6f) |
 
 - **Rules:**
@@ -179,5 +179,5 @@ If the plan becomes `completed` right away (every remaining unlocked exercise wa
 - DECISION: `my-plan` returns all four weeks at once (≤ 28 days × a few exercises) so the week switcher needs no request; a week is not a query parameter.
 - DECISION: a plan that was rejected (never approved) is not listed in `pastPlans`; it has no dates and never ran. ST-3 lists every plan.
 - DECISION: row state ("Yapılmadı", "Bekliyor", link or not) is derived by the page from `done`, `locked`, `date`, `today` and the plan status; the server sends no per-row state.
-- DECISION: the result of a finished reassessment is only in the `start` answer; opening PL-6 later on an `active` plan shows PL-5 (no stored result). If the page is reloaded during `under_review`, `status` shows the waiting state.
+- DECISION: the result of a finished reassessment is only in the `start` answer; opening PL-6 later on an `active` plan shows PL-5 (no stored result).
 - No `ERR_` code is new in this area.

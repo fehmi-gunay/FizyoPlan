@@ -50,4 +50,11 @@ describe('exercise-day contract', () => {
     expect(locked.exercise.videoUrl).toBeNull();
     expect(locked.exercise.steps).toBeNull();
   });
+
+  it('never answers completed together with a suspension, nor suspended without one (K-13 before K-15)', () => {
+    const both = { ...examples.completeExerciseSuspended, plan: { id: 7, status: 'completed' } };
+    expect(completeExerciseResponse.safeParse(both).success).toBe(false);
+    const missing = { ...examples.completeExerciseSuspended, suspension: null };
+    expect(completeExerciseResponse.safeParse(missing).success).toBe(false);
+  });
 });

@@ -94,7 +94,7 @@ export const completeExerciseResponse = z.object({
   }),
   plan: z.object({ id: idNumber, status: z.enum(['active', 'suspended', 'completed']) }),
   suspension: suspensionInfo.nullable(),
-});
+}).refine((value) => (value.plan.status === 'suspended') === (value.suspension !== null));
 export type CompleteExerciseResponse = z.infer<typeof completeExerciseResponse>;
 
 // ---- Examples (design ekranlar.md § 10-11) ---------------------------------------------------------------------

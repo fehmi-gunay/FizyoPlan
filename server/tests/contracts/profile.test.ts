@@ -47,4 +47,9 @@ describe('profile contract', () => {
   it('carries no SUS score in the data view (K-21)', () => {
     expect(JSON.stringify(examples.getMyData)).not.toMatch(/score|puan/i);
   });
+
+  it('marks a never-started plan as not viewable', () => {
+    const plans = getMyDataResponse.parse(examples.getMyData).plans;
+    expect(plans.find((plan) => plan.startDate === null)?.viewable).toBe(false);
+  });
 });

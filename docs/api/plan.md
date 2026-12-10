@@ -166,7 +166,7 @@ Rejects the pending plan: it becomes `terminated`; the user can ask for a new pl
 - DECISION: a risky result is `200` with `outcome: "risky"`, not an error code — KAPSAM names no `ERR_` code for it; an
   answer the page shows as its own screen (PL-2) is data, not a failure.
 - DECISION: `unassessable` because the survey is missing or invalid → `400 ERR_INVALID_INPUT` without `fields` (design PL-3a
-  names that code); `unassessable` because a selected red flag has no rule, or rules cannot be read → `ERR_RULE_NOT_FOUND` (PL-3c).
+  names that code); `unassessable` because a selected red flag matches no rule, or the rules cannot be read → `ERR_RULE_NOT_FOUND` (PL-3c). This is the plan *request* (K-5). In a *reassessment* (K-14) the same red-flag-without-rule case is not an error but the outcome `terminated_unassessable` (see reassessment.md).
 - DECISION: another user's plan and an unknown plan id both answer `ERR_FORBIDDEN`, so ids cannot be probed (K-2 names `ERR_FORBIDDEN` for foreign data).
 - DECISION: `mode` (`reps` / `timed`) is sent by the server; KAPSAM and the schema have no field that says which one an
   exercise is. İP-11a decides how it is derived (the sample data suggests: hold exercises, repetition limit ≤ 5, are `timed`).

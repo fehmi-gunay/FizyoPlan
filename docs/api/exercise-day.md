@@ -121,7 +121,7 @@ Any other key (`userId`, `done`, `planId`, …) is dropped (K-2). The note is he
 ```
 
 `plan.status` is the status after the save: `active` (`suspension` is `null`; page → TD-1f), `suspended` (a threshold was
-reached, K-13; `suspension` set; page → TD-1e) or `completed` (this was the last open exercise, K-15). `suspension` is set
+reached, K-13; `suspension` set; page → TD-1e) or `completed` (this was the last open exercise, K-15). If the last open exercise also reaches a threshold, the plan is `suspended` first (K-13) and is not completed: completion can follow only after a reassessment (K-14, K-15), so `plan.status` is never `completed` together with a `suspension`. `suspension` is set
 exactly when `plan.status` is `suspended`; its `reasons` is empty when the threshold rule could not be read (the plan is
 suspended anyway, K-13).
 

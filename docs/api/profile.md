@@ -122,7 +122,8 @@ ST-3: everything stored about the user (İG-09), in sections. No file download.
     }
   ],
   "plans": [
-    { "id": 7, "status": "active", "startDate": "2027-03-22", "endDate": "2027-04-18", "doneCount": 41, "totalCount": 80, "percent": 51 }
+    { "id": 7, "status": "active", "startDate": "2027-03-22", "endDate": "2027-04-18", "doneCount": 41, "totalCount": 80, "percent": 51, "viewable": true },
+    { "id": 6, "status": "terminated", "startDate": null, "endDate": null, "doneCount": 0, "totalCount": 0, "percent": 0, "viewable": false }
   ],
   "marks": [
     { "date": "2027-04-07", "items": [{ "planExerciseId": 7048, "exerciseName": "Kedi-deve esnetmesi", "pain": 2, "difficulty": 3, "note": null }] },
@@ -135,7 +136,7 @@ ST-3: everything stored about the user (İG-09), in sections. No file download.
 
 - `account`: "Açık rıza" = `kvkkConsentAt` (always set: sign-up needs consent); "Son giriş" = `lastSignInAt` (`null` when none is recorded).
 - `surveys`: every survey, newest first, each with all answers and the age at that time (same shape as `survey` above).
-- `plans`: every plan, newest first, with counts (locked exercises left out, K-17). `startDate` / `endDate` are `null` for a plan that was never approved. "Planı gör" goes to PL-5a for an open plan, PL-5f for a finished one.
+- `plans`: every plan, newest first, with counts (locked exercises left out, K-17). `startDate` / `endDate` are `null` for a plan that was never approved (rejected). `viewable` is true when the plan can be opened read-only (`GET /api/reassessment/my-plan` for an open plan, `GET /api/reassessment/plans/:planId` for a finished one: PL-5a / PL-5f) and false for a never-started plan: the page shows no "Planı gör" link then.
 - `marks`: marked exercises grouped by day, newest day first; the note is as typed (`null` when none).
 - `susAnswers`: the ten answers in item order, or `null` while not answered; `susAnsweredAt` the time. **Never a score** (K-21).
 

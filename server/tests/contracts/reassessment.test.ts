@@ -46,4 +46,9 @@ describe('reassessment contract', () => {
     expect(getPastPlanParams.safeParse({ planId: '5' }).success).toBe(true);
     expect(getPastPlanParams.safeParse({ planId: '-1' }).success).toBe(false);
   });
+
+  it('accepts only a finished plan as a past plan', () => {
+    const active = { plan: { ...examples.getPastPlan.plan, status: 'active' } };
+    expect(getPastPlanResponse.safeParse(active).success).toBe(false);
+  });
 });

@@ -20,4 +20,13 @@ describe('progress contract', () => {
     expect(getProgressResponse.safeParse(high).success).toBe(false);
     expect(getProgressResponse.safeParse({ state: 'later' }).success).toBe(false);
   });
+
+  it('rejects a daily average with two decimals and a plan state that waits for approval', () => {
+    const fine = { ...examples.getProgress, series: [{ date: '2027-04-07', pain: 3.8, difficulty: 5 }] };
+    expect(getProgressResponse.safeParse(fine).success).toBe(true);
+    const long = { ...examples.getProgress, series: [{ date: '2027-04-07', pain: 3.84, difficulty: 5 }] };
+    expect(getProgressResponse.safeParse(long).success).toBe(false);
+    const pending = { ...examples.getProgress, plan: { ...examples.getProgress.plan, status: 'pending_approval' } };
+    expect(getProgressResponse.safeParse(pending).success).toBe(false);
+  });
 });

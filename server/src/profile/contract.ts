@@ -87,6 +87,8 @@ export const getMyDataResponse = z.object({
       doneCount: z.number().int().min(0),
       totalCount: z.number().int().min(0),
       percent,
+      /** False for a plan that never started (rejected): no "Planı gör" link */
+      viewable: z.boolean(),
     }),
   ),
   /** Marked exercises with their feedback, one entry per day, newest day first (the page folds the old days) */
@@ -166,7 +168,9 @@ export const examples = {
       lastSignInAt: '2027-04-07T06:28:00.000Z',
     },
     surveys: [{ ...survey, chronicConditions: [{ key: 'osteoporosis', label: 'Osteoporoz' }] }],
-    plans: [{ id: 7, status: 'active', startDate: '2027-03-22', endDate: '2027-04-18', doneCount: 41, totalCount: 80, percent: 51 }],
+    plans: [{ id: 7, status: 'active', startDate: '2027-03-22', endDate: '2027-04-18', doneCount: 41, totalCount: 80, percent: 51, viewable: true },
+      { id: 6, status: 'terminated', startDate: null, endDate: null, doneCount: 0, totalCount: 0, percent: 0, viewable: false },
+    ],
     marks: [
       { date: '2027-04-07', items: [{ planExerciseId: 7048, exerciseName: 'Kedi-deve esnetmesi', pain: 2, difficulty: 3, note: null }] },
       {

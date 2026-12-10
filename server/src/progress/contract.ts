@@ -6,7 +6,11 @@ import { calendarDay, percent, planStatus, scale010 } from '../plan/contract.js'
 
 const count = z.number().int().min(0);
 /** A daily average, 0-10 with at most one decimal place */
-const average010 = z.number().min(0).max(10);
+const average010 = z
+  .number()
+  .min(0)
+  .max(10)
+  .refine((value) => Math.abs(value * 10 - Math.round(value * 10)) < 1e-9);
 
 export const getProgressQuery = z.object({});
 
@@ -26,7 +30,7 @@ export const getProgressResponse = z.discriminatedUnion('state', [
   z.object({
     /** No plan at all, or the only plan was never approved (PR-1d "Henüz planınız yok.") */
     state: z.literal('no_plan'),
-    /** True when the user has no survey either */
+    /** True when the user has a survey (the page then offers "Plan oluştur"), false when not ("Anketi doldur") */
     hasSurvey: z.boolean(),
   }),
   z.object({
@@ -40,7 +44,8 @@ export const getProgressResponse = z.discriminatedUnion('state', [
     today: calendarDay,
     plan: z.object({
       id: z.number().int().positive(),
-      status: planStatus,
+      // A plan waiting for approval has its own state, so it is not valid here
+      status: planStatus.exclude(['pending_approval']),
       startDate: calendarDay,
       endDate: calendarDay,
       /** Week 1-4 and day 1-7 of today; null when today is after the end of the plan */

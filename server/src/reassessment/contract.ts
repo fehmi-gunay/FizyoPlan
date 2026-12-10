@@ -61,7 +61,9 @@ export type GetMyPlanResponse = z.infer<typeof getMyPlanResponse>;
 export const getPastPlanParams = planIdParams;
 
 /** A finished plan, read-only (PL-5f). Same shape as `myPlan`; `currentWeek` / `currentWeekDay` are null. */
-export const getPastPlanResponse = z.object({ plan: myPlan });
+export const getPastPlanResponse = z.object({
+  plan: myPlan.extend({ status: z.enum(['completed', 'terminated']) }),
+});
 
 // ---- GET /api/reassessment/status ------------------------------------------------------------------------------
 

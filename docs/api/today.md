@@ -97,7 +97,7 @@ Everything TD-1 shows, in one answer. The `state` field says which block the pag
 - `doneCount` / `totalCount`: today's counts, locked exercises left out ("4 egzersizden 1'i yapıldı").
 - `missedThisWeek`: not done, not locked exercises of the past days of this week, newest day first.
 - `tomorrowExerciseCount`: number of exercises tomorrow (0 = rest day); `null` on the last plan day.
-- `thisWeek.days`: seven days, Monday-based plan week; `total` 0 is a rest day; the page derives "yapıldı / kısmen / bugün /
+- `thisWeek.days`: seven days; plan week n = plan days (n−1)×7+1 … n×7, starting on the approval day (K-10); `total` 0 is a rest day; the page derives "yapıldı / kısmen / bugün /
   gelecek / dinlenme" from `date`, `total`, `done` and `isToday`.
 
 `suspended` example:

@@ -116,6 +116,8 @@ const stripDays = ['2027-04-05', '2027-04-06', '2027-04-07', '2027-04-08', '2027
     return { date, total: list.length, done: list.filter((e) => e.done).length, isToday: date === '2027-04-07' };
   },
 );
+// After the Köprü kurma mark that suspended the plan, two of today's four exercises are done
+const suspendedStripDays = stripDays.map((day) => (day.isToday ? { ...day, done: 2 } : day));
 const week3 = { week: 3, startDate: '2027-04-05', endDate: '2027-04-11', doneCount: 8, totalCount: 20, percent: 40 };
 
 // Display order: next (Köprü kurma) first, pending in plan order, done last
@@ -159,7 +161,7 @@ export const examples = {
       reasons: [{ measure: 'pain', value: 7, threshold: 7 }],
     },
     surveyUpdated: false,
-    thisWeek: { ...week3, doneCount: 9, percent: 45, days: stripDays },
+    thisWeek: { ...week3, doneCount: 9, percent: 45, days: suspendedStripDays },
   },
   underReview: {
     state: 'under_review',
