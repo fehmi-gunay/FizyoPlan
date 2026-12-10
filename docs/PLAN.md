@@ -280,7 +280,7 @@ edit; `LoginLog` events and failure reasons as in `design/ekranlar.md` § 37 (wr
 closed, rate limited, wrong code, code expired); user list with role and account filters, newest sign-up first.
 İP-34b — experts are opened from Users (AD-2 → AD-3), no own menu item. İP-36a — U uses each plan's latest decision;
 D counts only items whose day has come (`Europe/Istanbul`); the t-test is two-sided (K-20, K-21); SUS score ranges in
-10-point bins. İP-37a — LA-1 and AU-6 (one page, three sections) as designed; after account deletion LA-1c replaces AU-2e
+10-point bins. İP-37a done: İP-35b shows LA-1c with `navigate(paths.landing, { replace: true, state: accountDeletedState })` (`web/src/pages/landing/state.ts`) after ending the session in the session cache first. İP-37a — LA-1 and AU-6 (one page, three sections) as designed; after account deletion LA-1c replaces AU-2e
 (whichever of İP-35b and İP-37a finishes second wires it); the signed-out wordmark goes to LA-1; a signed-in visitor to
 LA-1 goes to their start page.
 **Before İP-37b:** decide KAPSAM § 11 "Final KVKK disclosure and privacy texts" with the advisor and record it in KAPSAM.
@@ -298,7 +298,7 @@ The design files cite "İP-37" for the final texts, the logo and the name: that 
 | İP-35b | **ST-1 Profile**, **ST-2 Settings** (theme, font size), **ST-3 My data and account deletion** | İP-45, İP-46 | any ready | ⬜ | |
 | İP-36a | SUS and statistics API: `SusResponse`, offered after 7 active days or at the end, answered once, "Sonra"; score Denklem 5 and n, mean, s, t, p Denklem 6 (K-21) 🧪; U and D (K-20); plans by status | İP-17a, İP-25a | any ready | ⬜ | |
 | İP-36b | **SU-1 SUS survey** (with the offer card on TD-1), **AD-5 Statistics** | İP-23b, İP-44, İP-45, İP-47 | any ready | ⬜ | |
-| İP-37a | **LA-1 Landing** and **AU-6 Legal texts** with the draft texts of `design/ekranlar.md` (split 2026-12-10) | İP-43b | any ready | ⬜ | |
+| İP-37a | **LA-1 Landing** and **AU-6 Legal texts** with the draft texts of `design/ekranlar.md` (split 2026-12-10) | İP-43b | any ready | ✅ | fehmi/landing-legal-pages |
 | İP-37b | Final texts (KVKK disclosure, explicit consent, privacy policy naming the AI provider) in AU-6 and the AU-1 dialog; the real logo and name in LA-1, the shells and the favicon | İP-28, İP-37a | any ready | ⬜ | |
 | İP-38 | Polish before release: Chrome, Firefox and Edge here, Safari on a teammate's device or reported "not tested" (no Mac); light, dark and high-contrast themes and font sizes on every page; keyboard only; 375 px; WCAG contrast check (İG-16); loading, empty and error states on every page; K-28 notice on every user page; the fix packages of the trials | İP-11b, İP-12b, İP-15b, İP-16b, İP-17b, İP-23b, İP-24b, İP-25b, İP-33b, İP-34b, İP-35a, İP-35b, İP-36b, İP-37a | — | ⬜ | |
 | İP-39 | MVP seam review + end-to-end trial on the test server (user: sign-up → survey → plan → days → suspension → reassessment → completion → SUS → account deletion; expert: exercise → approval → plan review; admin: expert account → logs → statistics) | İP-29, İP-30, İP-37b, İP-38 | — | ⬜ | |
