@@ -11,6 +11,18 @@ export const planStrings = {
       long: 'Bu 30 saniyeye kadar sürebilir. Sayfayı kapatmayın.',
     },
 
+    // PL-1 entry state: the address was opened without the "Plan oluştur" navigation (reload, bookmark, back button)
+    entry: {
+      // DECISION: a plan request is sent only by the "Plan oluştur" navigation or this button, never by a reload,
+      // back/forward or bookmark of the address — chose an entry frame (title, one sentence, the button) over sending
+      // the request again because a repeated request costs an AI call and may show a rate limit; the design has no
+      // such frame and KAPSAM is silent. A pending plan sends the user to PL-4 instead.
+      title: 'Yeni plan',
+      text: 'Anketinize göre size özel 4 haftalık bir plan hazırlanır. Bu 30 saniyeye kadar sürebilir.',
+      start: 'Plan oluştur',
+      backToToday: "Bugün'e dön",
+    },
+
     // PL-2 risk warning
     risk: {
       title: 'Size plan oluşturamıyoruz',
@@ -49,15 +61,11 @@ export const planStrings = {
       // "Onaylarsanız bugün (22 Mart Pazartesi) başlar, 18 Nisan Pazar biter."
       description: (start: string, end: string) => `Onaylarsanız bugün (${start}) başlar, ${end} biter.`,
       summaryLabel: 'Plan özeti',
-      // DECISION: the design gives "4 hafta" · "Haftada 5 gün" · "Günde 4 egzersiz" with "number" and "label" styles but
-      // not where the number ends — chose the number alone big and the rest as its label ("5" + "gün haftada") over
-      // one phrase in one style because the design says the number uses `number`; KAPSAM silent. A range shows
-      // "4-5" when the weeks differ.
-      weeksValue: '4',
-      weeksLabel: 'hafta',
-      perWeekLabel: 'gün haftada',
-      perDayLabel: 'egzersiz günde',
-      regionsLabel: 'Ağrı bölgeleri',
+      // Summary facts (ekranlar.md § 9.1): text before + number (drawn big) + text after. A range shows "4-5" when
+      // the weeks differ.
+      weeks: { before: '', value: '4', after: ' hafta' },
+      perWeek: { before: 'Haftada ', after: ' gün' },
+      perDay: { before: 'Günde ', after: ' egzersiz' },
       infoTitle: 'Egzersizler uzman onaylı kütüphaneden seçildi ve klinik kurallarla denetlendi.',
       infoText: 'Bir egzersiz ağrınızı artırırsa durun ve egzersizden sonra bildirin.',
       // Day card (tasarim-dili.md § 7.25): a plan not started yet has no done counts

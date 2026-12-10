@@ -1,11 +1,14 @@
-import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { isApiError } from '../../api/client.ts';
-import { useRequestPlan } from '../../api/plan.ts';
+import { usePendingPlan, useRequestPlan } from '../../api/plan.ts';
+import { Button, ButtonLink } from '../../components/Button.tsx';
+import { PageHeader } from '../../components/PageHeader.tsx';
 import { useDelayedVisible } from '../../lib/useDelayedVisible.ts';
 import { paths } from '../../routes.ts';
 import { tr } from '../../strings/tr.ts';
 import styles from './Plan.module.css';
+import { markEntryUsed, mayStartByItself } from './planEntry.ts';
 import { FailedResult, RiskResult } from './PlanResults.tsx';
 import { useFocusHeading } from './usePlanFocus.ts';
 
@@ -28,27 +31,59 @@ function Waiting({ isPending }: { isPending: boolean }) {
   );
 }
 
+// PL-1 entry frame: the address was opened by a reload, a back step or a typed address, so no request is sent by itself.
+// If a plan already waits for approval, PL-4 is the right page.
+function Entry({ onStart }: { onStart: () => void }) {
+  const navigate = useNavigate();
+  const pending = usePendingPlan();
+  const waits = Boolean(pending.data?.plan);
+  useEffect(() => {
+    if (waits) void navigate(paths.planPreview, { replace: true });
+  }, [waits, navigate]);
+  const e = tr.newPlan.entry;
+  return (
+    <div className={styles.narrow}>
+      <PageHeader title={e.title} description={e.text} />
+      <div className={`${styles.actions} ${styles.actionsStart}`}>
+        <Button onPress={onStart}>{e.start}</Button>
+        <ButtonLink variant="text" href={paths.today}>
+          {e.backToToday}
+        </ButtonLink>
+      </div>
+    </div>
+  );
+}
+
 // PL-1 "Plan hazırlanıyor" and, in place, its results PL-2 (risk) and PL-3 (could not be made).
-// Opening the page IS the plan request (K-5, it may take 30 s); there is no cancel button, the server work is not cut.
-// A created plan goes on to PL-4. The result states live on this address on purpose: a reload asks again, which is safe
-// (a risky or failed answer repeats; a plan that was saved answers ERR_INVALID_STATE and goes to PL-4).
+// The request (K-5, up to 30 s) is sent when the page is entered by navigating inside the app ("Plan oluştur" buttons)
+// or by the entry frame's button; a reload, back/forward or bookmark never sends it again (see planEntry.ts).
+// There is no cancel button: the server work is not cut. A created plan goes on to PL-4.
 export function PlanCreatePage() {
   const request = useRequestPlan();
   const navigate = useNavigate();
+  const entryKey = useLocation().key;
   const started = useRef(false);
   const root = useRef<HTMLDivElement>(null);
-  const { mutate, reset, data, error, isPending } = request;
+  const { mutate, reset, data, error, isPending, isIdle } = request;
+  // Read once at entry: marking the entry as used must not flip the view
+  const [byItself] = useState(() => mayStartByItself(entryKey));
 
-  useEffect(() => {
+  const start = () => {
     if (started.current) return;
     started.current = true;
+    markEntryUsed(entryKey);
     mutate();
-  }, [mutate]);
+  };
+
+  useEffect(() => {
+    if (byItself) start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once at entry; `start` is guarded by a ref
+  }, []);
 
   const created = data?.outcome === 'created';
-  // DECISION: ERR_INVALID_STATE (K-9: an open plan exists, e.g. the request was sent from another tab or the page was
-  // reloaded after the plan was saved) — chose sending the user to PL-4 over an error block because PL-4 shows the
-  // waiting plan, or its own "Bu plan artık onay beklemiyor." box with a way back to Today; KAPSAM silent.
+  // DECISION: ERR_INVALID_STATE (K-9: an open plan exists, e.g. the request was sent from another tab) — chose
+  // sending the user to PL-4 over an error block because PL-4 shows the waiting plan, or its own "Bu plan artık onay
+  // beklemiyor." box with a way back to Today; KAPSAM silent.
   const openPlanExists = isApiError(error) && error.code === 'ERR_INVALID_STATE';
   useEffect(() => {
     if (created || openPlanExists) void navigate(paths.planPreview, { replace: true });
@@ -76,6 +111,7 @@ export function PlanCreatePage() {
       </div>
     );
   }
+  if (isIdle && !byItself) return <Entry onStart={start} />;
 
   return <Waiting isPending={isPending} />;
 }

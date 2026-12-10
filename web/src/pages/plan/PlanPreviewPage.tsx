@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router';
 import { isApiError } from '../../api/client.ts';
 import { messageForError } from '../../api/errorMessages.ts';
-import { useApprovePlan, usePendingPlan, useRejectPlan, type PlanDetail } from '../../api/plan.ts';
+import { planQueryKeys, useApprovePlan, usePendingPlan, useRejectPlan, type PlanDetail } from '../../api/plan.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Badge } from '../../components/Badge.tsx';
 import { Button, ButtonLink } from '../../components/Button.tsx';
@@ -64,11 +65,16 @@ export function PlanPreviewPage() {
   return <PlanPreview plan={pending.data.plan} />;
 }
 
-// "Bu plan artık onay beklemiyor." (ekranlar.md § 9.1)
-function PlanGone() {
+// "Bu plan artık onay beklemiyor." (ekranlar.md § 9.1). `moveFocus`: the box replaced the plan after a decision failed,
+// so it is announced and takes focus; on a page that opens this way the shell already handles focus.
+function PlanGone({ moveFocus }: { moveFocus?: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (moveFocus) box.current?.focus();
+  }, [moveFocus]);
   return (
     <div className={styles.narrow}>
-      <Alert tone="warning" title={t.gone.title}>
+      <Alert tone="warning" title={t.gone.title} announce={moveFocus} focusRef={box}>
         {t.gone.text}
       </Alert>
       <div className={`${styles.actions} ${styles.actionsStart}`}>
@@ -85,6 +91,7 @@ function weekFromParam(value: string | null): number {
 
 function PlanPreview({ plan }: { plan: PlanDetail }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const week = weekFromParam(params.get(WEEK_PARAM));
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -101,12 +108,18 @@ function PlanPreview({ plan }: { plan: PlanDetail }) {
     if (isApiError(error) && error.code === 'ERR_INVALID_STATE') setGone(true);
   };
 
+  // The decided plan leaves the cache with the page, so the next visit asks the server again
+  const leave = () => {
+    void navigate(paths.today, { replace: true });
+    queryClient.removeQueries({ queryKey: planQueryKeys.pending });
+  };
+
   const onApprove = () => {
     approve.mutate(plan.id, {
       onSuccess: () => {
         // TD-1j: "Planınız başladı." on the start page
         toast(t.approved);
-        void navigate(paths.today);
+        leave();
       },
       onError: handleError,
     });
@@ -118,21 +131,21 @@ function PlanPreview({ plan }: { plan: PlanDetail }) {
         // TD-1c: "Plan reddedildi."
         setRejectOpen(false);
         toast(t.rejected);
-        void navigate(paths.today);
+        leave();
       },
       onError: handleError,
     });
   };
 
-  if (gone) return <PlanGone />;
+  if (gone) return <PlanGone moveFocus />;
 
   const { first, last } = planSpan(plan);
   const selected = plan.weeks.find((w) => w.week === week) ?? plan.weeks[0];
   const facts = [
-    { value: t.weeksValue, label: t.weeksLabel },
-    { value: trainingDaysPerWeek(plan), label: t.perWeekLabel },
-    { value: exercisesPerDay(plan), label: t.perDayLabel },
-    { value: formatRegions(plan), label: t.regionsLabel },
+    { id: 'weeks', before: t.weeks.before, value: t.weeks.value, after: t.weeks.after },
+    { id: 'perWeek', before: t.perWeek.before, value: trainingDaysPerWeek(plan), after: t.perWeek.after },
+    { id: 'perDay', before: t.perDay.before, value: exercisesPerDay(plan), after: t.perDay.after },
+    { id: 'regions', before: '', value: formatRegions(plan), after: '' },
   ];
 
   return (
@@ -145,9 +158,10 @@ function PlanPreview({ plan }: { plan: PlanDetail }) {
       <Card>
         <ul className={styles.summary} aria-label={t.summaryLabel}>
           {facts.map((fact) => (
-            <li key={fact.label} className={styles.fact}>
+            <li key={fact.id} className={styles.fact}>
+              {fact.before}
               <span className={styles.factValue}>{fact.value}</span>
-              <span className={styles.factLabel}>{fact.label}</span>
+              {fact.after}
             </li>
           ))}
         </ul>
