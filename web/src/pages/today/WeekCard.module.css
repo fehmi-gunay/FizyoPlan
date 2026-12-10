@@ -1,0 +1,82 @@
+/* "Bu hafta" card and week strip: tasarim-dili.md § 7.14 */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 4.5rem;
+  max-width: 2.75rem;
+  width: 100%;
+  justify-self: center;
+  padding: var(--space4) 0;
+  border-radius: var(--radiusSmall);
+  background: var(--surface);
+  border: var(--outlineWidth) solid var(--outline);
+  color: var(--textPrimary);
+  font-variant-numeric: tabular-nums;
+}
+
+.number {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  font-weight: 700;
+}
+
+.name,
+.caption {
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: inherit;
+}
+
+.done {
+  background: var(--successContainer);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.today {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--onPrimary);
+}
+
+.rest {
+  background: var(--surfaceVariant);
+  border-style: dashed;
+  color: var(--textSecondary);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space4) var(--space12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--textSecondary);
+  font-size: var(--labelMedium-size);
+  line-height: 1.25rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space4);
+}
