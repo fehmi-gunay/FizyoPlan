@@ -32,7 +32,17 @@ const items: readonly MenuItem[] = [
 // Signed-out visitors get the short bar (logo and one link) instead of the menu; the strip stays on both.
 // `signedIn` is decided by the route (sign-in and sign-up pages are always the signed-out bar); `children` replaces
 // the routed page, e.g. for the GE-2 block a guard draws.
-export function UserShell({ signedIn, children }: { signedIn: boolean; children?: ReactNode }) {
+// `panelHome`: an expert or admin reading a public page (AU-6) gets the signed-out bar with "Panele dön" and no K-28
+// strip (tasarim-dili.md § 7.37).
+export function UserShell({
+  signedIn,
+  children,
+  panelHome: panelHomePath,
+}: {
+  signedIn: boolean;
+  children?: ReactNode;
+  panelHome?: string;
+}) {
   const session = useSession();
   const { pathname } = useLocation();
   const user = session.data?.user;
@@ -80,9 +90,15 @@ export function UserShell({ signedIn, children }: { signedIn: boolean; children?
             </>
           ) : (
             <div className={styles.signedOutAction}>
-              <ButtonLink variant="outline" href={onSignIn ? paths.signUp : paths.signIn}>
-                {onSignIn ? tr.userShell.signUp : tr.userShell.signIn}
-              </ButtonLink>
+              {panelHomePath ? (
+                <ButtonLink variant="outline" href={panelHomePath}>
+                  {tr.ge2.backToPanel}
+                </ButtonLink>
+              ) : (
+                <ButtonLink variant="outline" href={onSignIn ? paths.signUp : paths.signIn}>
+                  {onSignIn ? tr.userShell.signUp : tr.userShell.signIn}
+                </ButtonLink>
+              )}
             </div>
           )}
         </header>
@@ -99,7 +115,7 @@ export function UserShell({ signedIn, children }: { signedIn: boolean; children?
           </MenuPanel>
         ) : null}
       </div>
-      <DiagnosisNotice />
+      {panelHomePath ? null : <DiagnosisNotice />}
       <main id="main-content" tabIndex={-1} className={styles.main}>
         {children ?? <Outlet />}
       </main>
