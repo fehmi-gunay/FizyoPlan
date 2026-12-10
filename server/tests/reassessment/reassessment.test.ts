@@ -229,6 +229,22 @@ describe('POST /start: K-14 outcomes', () => {
   });
 });
 
+describe('POST /start: concurrency', () => {
+  it('two presses at once: one 200, one 409, the plan is reassessed once', async () => {
+    await seedClinicalData();
+    const u = await signUp();
+    const a = await seedExercise();
+    const made = await suspendedPlan(u.id, u.cookie, [{ exerciseId: a, week: 1, day: 6 }, { exerciseId: a, week: 1, day: 7 }, { exerciseId: a, week: 2, day: 1 }]);
+    await updatedSurvey(u.id);
+    const { agent } = appAt();
+    const results = await Promise.all([start(agent, u.cookie), start(agent, u.cookie)]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(json(results.find((r) => r.status === 409)!).code).toBe('ERR_INVALID_STATE');
+    expect(await planStatus(made.planId)).toBe('active');
+    expect((await rowsOf(made.planId)).map((r) => r.reps)).toEqual([10, 5, 5]);
+  });
+});
+
 describe('POST /start: K-14 failure rolls back (one transaction)', () => {
   it('an unreadable threshold rule -> ERR_RULE_NOT_FOUND 500 and the plan stays suspended', async () => {
     await seedClinicalData();
