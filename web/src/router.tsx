@@ -13,6 +13,7 @@ import { routes as plan } from './pages/plan/routes.tsx';
 import { routes as profile } from './pages/profile/routes.tsx';
 import { routes as progress } from './pages/progress/routes.tsx';
 import { routes as reassessment } from './pages/reassessment/routes.tsx';
+import { UserComponentsDemo } from './pages/demo/UserComponentsDemo.tsx';
 import { RootErrorPage, RouteErrorPage } from './pages/RouteErrorPage.tsx';
 import { routes as statistics } from './pages/statistics/routes.tsx';
 import { routes as survey } from './pages/survey/routes.tsx';
@@ -152,7 +153,7 @@ export const router = createBrowserRouter([
         children: [
           {
             errorElement: <RouteErrorPage />,
-            children: [...collect('public'), { path: '*', element: <NotFoundPage /> }],
+            children: [...collect('public'), { path: '/_demo/user', element: <UserComponentsDemo /> }, { path: '*', element: <NotFoundPage /> }],
           },
         ],
       },
