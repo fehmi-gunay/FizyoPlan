@@ -25,18 +25,12 @@
   gap: var(--space12);
 }
 
-/* Summary card: four numbers, two by two on a phone */
+/* Summary card: four numbers; a value never breaks, the tiles wrap instead */
 .summary {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
   gap: var(--space16);
   margin: 0;
-}
-
-@media (min-width: 40em) {
-  .summary {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 .summaryItem {
@@ -52,6 +46,7 @@
   line-height: var(--headline-line);
   font-weight: var(--headline-weight);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .summaryLabel {
