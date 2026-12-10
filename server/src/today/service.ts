@@ -5,17 +5,13 @@ import { healthSurvey } from '../db/schema/survey.js';
 import { checkCompletion, istanbulDate } from '../domain/clinical/index.js';
 import { AppError } from '../errors/app-error.js';
 import { loadPlanDetail } from '../plan/detail.js';
-import { buildActive, buildSuspendedWeek, buildSummary, type DoneMarks } from './build.js';
+import { readDoneMarks, readPlanExercisesForCompletion, readSuspension } from '../exercise-day/marks.js';
+import { buildActive, buildSuspendedWeek, buildSummary } from './build.js';
 import type { GetTodayResponse } from './contract.js';
 
 type PlanRow = typeof exercisePlan.$inferSelect;
 
 const planRef = (plan: PlanRow) => ({ id: plan.id, status: plan.status, startDate: plan.startDate, endDate: plan.endDate });
-
-/** TODO(İP-23a): read the done marks (ProgressRecord + Feedback) of the plan. No such table yet, so nothing is done. */
-function readDoneMarks(): Promise<DoneMarks> {
-  return Promise.resolve(new Map());
-}
 
 /** TODO(İP-36a): true while the SUS status is `offered` (K-21). SusResponse does not exist yet: never offered. */
 function readSusOffer(): Promise<boolean> {
@@ -25,8 +21,8 @@ function readSusOffer(): Promise<boolean> {
 /** K-15: an `active` plan whose end date has passed becomes `completed` (checked whenever the plan is opened). */
 async function closeIfOver(plan: PlanRow, now: Date): Promise<PlanRow> {
   if (plan.status !== 'active' || !plan.endDate) return plan;
-  // TODO(İP-23a): pass the real plan exercises so "all done" also completes the plan; the end date alone is checked here
-  const result = checkCompletion({ status: 'active', planExercises: [], endDate: plan.endDate, now });
+  // K-15: every unlocked exercise done, or the end date passed (locked ones do not count, K-17)
+  const result = checkCompletion({ status: 'active', planExercises: await readPlanExercisesForCompletion(plan.id), endDate: plan.endDate, now });
   if (result.kind !== 'completed') return plan;
   await db
     .update(exercisePlan)
@@ -79,21 +75,25 @@ async function resolve(userId: number, now: Date): Promise<GetTodayResponse> {
       return { state: 'under_review', ...base, plan: planRef(plan) };
     case 'active': {
       const detail = await loadPlanDetail(plan, now);
-      const view = buildActive(detail, await readDoneMarks(), today);
+      const view = buildActive(detail, await readDoneMarks(plan.id), today);
       // An active plan always has a start date and today inside it (an earlier day than day 1 cannot exist, K-10)
       if (!view) throw new AppError('ERR_INTERNAL');
       return { ...view, susOffer };
     }
     case 'suspended': {
       const detail = await loadPlanDetail(plan, now);
-      const marks = await readDoneMarks();
+      const marks = await readDoneMarks(plan.id);
       const flat = detail.weeks.flatMap((week) => week.days.flatMap((day) => day.exercises));
-      // TODO(İP-23a): the suspension (time, exercise, crossed measures) comes from the progress record that suspended the plan
-      // DECISION: the suspension record does not exist yet — chose "now, the first exercise of the plan, no reasons"
-      // over failing the page because KAPSAM is silent; the safe side is `surveyUpdated: false`.
+      // The suspension comes from the progress record that suspended the plan (K-13)
+      const record = await readSuspension(plan.id);
+      // DECISION: a suspended plan with no suspending record (data written outside the API) — chose "now, the first
+      // exercise of the plan, no reasons" over failing the page because KAPSAM is silent; the safe side is `surveyUpdated: false`.
       const first = flat[0];
-      if (!first) throw new AppError('ERR_INTERNAL');
-      const suspendedAt = now;
+      if (!record && !first) throw new AppError('ERR_INTERNAL');
+      const suspendedAt = record ? record.recordedAt : now;
+      const suspension = record
+        ? { suspendedAt: suspendedAt.toISOString(), planExerciseId: record.planExerciseId, exerciseName: record.exerciseName, reasons: record.reasons }
+        : { suspendedAt: suspendedAt.toISOString(), planExerciseId: first!.id, exerciseName: first!.name, reasons: [] };
       const [newer] = await db
         .select({ createdAt: healthSurvey.createdAt })
         .from(healthSurvey)
@@ -104,7 +104,7 @@ async function resolve(userId: number, now: Date): Promise<GetTodayResponse> {
         state: 'suspended',
         ...base,
         plan: planRef(plan),
-        suspension: { suspendedAt: suspendedAt.toISOString(), planExerciseId: first.id, exerciseName: first.name, reasons: [] },
+        suspension,
         surveyUpdated: newer !== undefined && newer.createdAt.getTime() > suspendedAt.getTime(), // K-14
         thisWeek: buildSuspendedWeek(detail, marks, today),
       };
@@ -116,5 +116,5 @@ async function resolve(userId: number, now: Date): Promise<GetTodayResponse> {
 
 async function completedView(plan: PlanRow, now: Date, base: { date: string; susOffer: boolean }): Promise<GetTodayResponse> {
   const detail = await loadPlanDetail(plan, now);
-  return { state: 'completed', ...base, plan: planRef(plan), summary: buildSummary(detail, await readDoneMarks()) };
+  return { state: 'completed', ...base, plan: planRef(plan), summary: buildSummary(detail, await readDoneMarks(plan.id)) };
 }

@@ -177,7 +177,8 @@ that picks deterministically from the candidate list, so the whole flow works be
 | İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-45, İP-46 | any ready | ⬜ | |
 | İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | any ready | ✅ | fehmi/today-api |
 | İP-12b | **TD-1 Today** (no survey / no plan / pending / active / suspended), user menu (Bugün, Planım, İlerleme, Profil) | İP-45, İP-46 | any ready | ✅ | fehmi/today-page |
-| İP-13 | Prototype 1 trial in the browser (375 px and desktop) + seam review (sign-up → survey → risk → plan → approval → Today, SV-1 against the real server; every `ERR_` code has a Turkish message) | İP-07b, İP-10a, İP-11a, İP-11b, İP-12a, İP-12b | any ready | ⬜ | |
+| İP-13 | Prototype 1 trial in the browser (375 px and desktop) + seam review (sign-up → survey → risk → plan → approval → Today, SV-1 against the real server; every `ERR_` code has a Turkish message) | İP-07b, İP-10a, İP-11a, İP-11b, İP-12a, İP-12b | any ready | ✅ | fe| İP-50 | Prototype 1 trial fixes (from İP-13): plan and today web types match the server, "Plan oluştur" with an active plan goes to Today, admin log label for `expert_password_resent`, panel-review doc threshold sentence | İP-13 | any ready | ✅ | fehmi/p1-fixes |
+hmi/p1-fixes |
 
 ## Prototype 2 — The expert manages exercises and clinical rules and reviews plans
 
@@ -231,10 +232,12 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 
 **Notes from İP-12a:** İP-23a — `server/src/today/service.ts` has three TODOs to connect: the done-marks reader, the real suspension record (the `suspended` state uses a placeholder until then: now, first exercise, no reasons) and the K-15 "all done" branch. İP-36a — fill `readSusOffer`. A finished plan is closed on GET /api/today (conditional UPDATE, idempotent).
 
+**Notes from İP-23a:** İP-24a — the feedback that suspended a plan is the `ProgressRecord` with `suspendedPlan = true`, read with `readSuspension(planId)` (`server/src/exercise-day/marks.ts`); pass its pain and difficulty to K-14.
+
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
 | İP-22 | Page designs: **PL-5 My plan**, **PL-6 Plan suspended / reassessment**, **PR-1 Progress**, the locked-exercise state on TD-1 and EX-1 (K-17) | İP-02 | İP-15a…İP-18 | ✅ | fehmi/remaining-page-designs |
-| İP-23a | Marking done API: `ProgressRecord`, `Feedback`; owner only, `active` only, day 1 … today, once, pain and difficulty required (K-12) 🧪; suspension in the same transaction (K-13) 🧪; locked exercises cannot be marked and do not count (K-17) 🧪 | İP-12a | any ready | ⬜ | |
+| İP-23a | Marking done API: `ProgressRecord`, `Feedback`; owner only, `active` only, day 1 … today, once, pain and difficulty required (K-12) 🧪; suspension in the same transaction (K-13) 🧪; locked exercises cannot be marked and do not count (K-17) 🧪 | İP-12a | any ready | ✅ | fehmi/marking-api |
 | İP-23b | **EX-1 Exercise detail and video** (timer, "hareketiniz otomatik kontrol edilmez" notice, locked state), **EX-2 Done + feedback**, done marks on TD-1 | İP-12b, İP-45, İP-46 | any ready | ✅ | fehmi/exercise-day-pages |
 | İP-24a | Reassessment and completion API: `suspended` → `under_review` → adjusted `active` or `terminated` + referral (K-14) 🧪; completion when all done or at the end date, daily and when opened (K-15) | İP-23a | any ready | ⬜ | |
 | İP-24b | **PL-6 Plan suspended / reassessment**, **PL-5 My plan** (week switcher, status, dates, past plans) | İP-45, İP-46 | any ready | ✅ | fehmi/my-plan-pages |
@@ -348,6 +351,7 @@ KAPSAM. The public release is 3–4 weeks before the SUS test (June 2027).
 | 2026-12-10 | Rebuilt for the most parallel work: new Phase 1b (per-area files İP-43a/b, shared components İP-44/45, API contracts İP-46/47); page packages wait only for components and contracts, server packages only for the tables they need; trials hold no chain; İP-37 split into 37a (pages, draft texts) and 37b (final texts, logo); "Paralel" = any ready; Phases 0 and 1 compressed | Stage 7 orchestra with no cap (Fehmi) | İP-10a…İP-39, İP-43a…İP-47 |
 | 2026-12-10 | New İP-48: test-run lock for parallel worktrees | Parallel `npm test` runs on the shared `fizyoplan_test` broke each other (lead) | İP-48 |
 | 2026-12-10 | New İP-49: empty the test database on every run | Stale migration rows from unmerged branches made drizzle skip migrations in `fizyoplan_test` (lead) | İP-49 |
+| 2026-12-10 | Prototype 1 trial done (İP-13, browser on the real server: sign-up → survey → plan → approve → Today); new fix package İP-50 | Trial findings become fix packages | İP-13, İP-50 |
 
 ## Sona kalanlar (end list)
 
@@ -384,6 +388,7 @@ Already known:
 - İP-16a (Klinik kurallar): an empty list counts as not approved; the approved flag is `ClinicalRule.status` (no separate column). Before release the specialist approves the seeded draft rules (until then drafts are in force, K-18). Safe choices taken.
 - İP-34a (Giriş kayıtları): a rate-limited sign-in is logged as "unknown account" with reason rate_limited (the limiter answers before reading the body); resending a temporary password is logged as `expert_password_resent` with the acting admin; a new expert gets a placeholder birth date 1980-01-01 (no birth date is asked for experts). Safe choices taken.
 - İP-36b (Kullanılabilirlik anketi / İstatistik): after sending or "Sonra" the survey returns to the previous page (Today when opened by address); with p < 0,001 the sentence reads "p < 0,001"; when all SUS scores are equal (s = 0) the t / p tiles and the result box are hidden without a note (design has no frame; recommended to keep). Safe choices taken.
+- İP-23a (Plan inceleme, askı kutusu): a plan suspended because the threshold rule could not be read shows no suspension box in the panel (the contract requires threshold numbers). Recommended A: show the exercise and pain/difficulty with "eşik okunamadı" (contract field nullable). Other choices: a suspended plan without a record falls back to now / first exercise; a note of only spaces is stored as no note; marking after the end date is refused. Safe choices taken.
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 
@@ -397,6 +402,7 @@ Goes here, not into code. Items from KAPSAM § 10 are not repeated; this list ho
 
 ### Technical debt
 
+- `PlanStatus` is declared in four web API files (today, reassessment, panel-review, profile); move it to one shared module (İP-50 review).
 - The web has no unit-test runner: `pageItems` (pagination) and `shouldBlock` (unsaved-changes guard) were proven with a temporary script in İP-44 and have no permanent test; add vitest to `web/` if more pure web logic appears (İP-44, 2026-12-10).
 - The web build warns that the main chunk is over 500 kB (zod, react-hook-form, react-aria); split routes with lazy
   loading before release (İP-07b, 2026-12-07).

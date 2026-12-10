@@ -6,7 +6,7 @@ import { buildTestApp } from '../helpers/test-app.js';
 const PREFIXES = [
   '/api/plans',
   '/api/today',
-  '/api/exercise-day',
+  '/api/exercise-day/1', // the area has a GET /:id, so the unknown route is one level deeper
   '/api/reassessment',
   '/api/progress',
   '/api/password-reset',
