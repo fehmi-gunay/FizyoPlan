@@ -1,9 +1,10 @@
 import { api } from './client.ts';
+import type { PlanStatus } from './planStatus.ts';
 import type { PainRegion } from './survey.ts';
 
 // Contract: docs/api/reassessment.md (server İP-24a). Dates are `YYYY-MM-DD` (Europe/Istanbul, K-10), times ISO-8601 UTC.
 
-export type PlanStatus = 'pending_approval' | 'active' | 'suspended' | 'under_review' | 'completed' | 'terminated';
+export type { PlanStatus };
 
 export interface PlanExercise {
   // The plan-exercise row id (the EX-1 address)

@@ -1,4 +1,5 @@
 import { api } from './client.ts';
+import type { PlanStatus } from './planStatus.ts';
 import type { ActivityLevel, ListOption, PainRegion } from './survey.ts';
 
 // docs/api/profile.md (server: İP-35a). Dates "YYYY-MM-DD" (Europe/Istanbul), times ISO-8601 UTC.
@@ -41,7 +42,7 @@ export interface Profile {
   sus: ProfileSus;
 }
 
-export type DataPlanStatus = 'pending_approval' | 'active' | 'suspended' | 'under_review' | 'completed' | 'terminated';
+export type DataPlanStatus = PlanStatus;
 
 export interface DataPlan {
   id: number;

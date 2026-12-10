@@ -1,8 +1,9 @@
 import { api } from './client.ts';
+import { PLAN_STATUSES, type PlanStatus } from './planStatus.ts';
 
 // docs/api/panel-review.md (server contract: server/src/panel-review/contract.ts). K-19: a plan is named by its user
 // code only; no name, email or birth date exists in these shapes.
-export type PlanStatus = 'pending_approval' | 'active' | 'suspended' | 'under_review' | 'completed' | 'terminated';
+export type { PlanStatus };
 export type PlanRegion = 'lower_back' | 'neck' | 'shoulder' | 'knee';
 export type ActivityLevel = 'low' | 'medium' | 'high';
 export type DecisionValue = 'suitable' | 'not_suitable';
@@ -10,14 +11,7 @@ export type ReviewFilter = 'all' | 'unreviewed' | 'not_suitable' | 'suitable';
 export type PlanSort = 'createdAt' | 'userCode';
 export type SortOrder = 'asc' | 'desc';
 
-export const PLAN_STATUSES: readonly PlanStatus[] = [
-  'pending_approval',
-  'active',
-  'suspended',
-  'under_review',
-  'completed',
-  'terminated',
-];
+export { PLAN_STATUSES };
 export const PLAN_REGIONS: readonly PlanRegion[] = ['lower_back', 'neck', 'shoulder', 'knee'];
 export const REVIEW_FILTERS: readonly ReviewFilter[] = ['all', 'unreviewed', 'not_suitable', 'suitable'];
 // KAPSAM § 6: a decision note has at most 500 characters
