@@ -132,7 +132,7 @@ describe('POST /api/password-reset/request', () => {
     spy.mockRestore();
 
     await vi.waitFor(() => expect(app.mail.sent).toHaveLength(2));
-    expect(app.mail.sent.map((m) => /(\d{6})/.exec(m.text)![1])).toEqual(['111111', '222222']);
+    expect(app.mail.sent.map((m) => /\b(\d{6})\b/.exec(m.text)![1])).toEqual(['111111', '222222']);
   });
 
   it('answers a second confirm at the same moment as invalid and logs it', async () => {
