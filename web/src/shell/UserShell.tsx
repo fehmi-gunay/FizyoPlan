@@ -51,7 +51,7 @@ export function UserShell({ signedIn, children }: { signedIn: boolean; children?
       </a>
       <div ref={areaRef}>
         <header className={styles.bar}>
-          <Link href={paths.today} className={styles.logo}>
+          <Link href={signedIn ? paths.today : paths.landing} className={styles.logo}>
             {tr.appName}
           </Link>
           {signedIn ? (

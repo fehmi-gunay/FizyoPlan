@@ -1,0 +1,267 @@
+/* LA-1 Tanıtım: tasarim-dili.md § 7.36. Breakpoints are container queries (in em) on the user shell, so the
+   font-size setting moves them (§ 8.2). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space48);
+}
+
+.hero {
+  display: grid;
+  gap: var(--space24);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+  align-items: flex-start;
+}
+
+.display,
+.headline {
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--headline-weight);
+}
+
+.lead {
+  max-width: 42.5rem;
+  font-size: var(--bodyLarge-size);
+  line-height: var(--bodyLarge-line);
+}
+
+.facts {
+  color: var(--textSecondary);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+  align-self: stretch;
+}
+
+/* Sample "Bugün" card: decoration only (hidden from screen readers, not clickable) */
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space8);
+  padding: var(--space20);
+  background: var(--surface);
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusLarge);
+}
+
+.previewCaption {
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+.previewWeek {
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}
+
+.previewRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space12);
+  padding: var(--space12) 0;
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.previewName {
+  font-weight: 600;
+}
+
+.previewDose {
+  font-size: var(--number-size);
+  line-height: var(--number-line);
+  font-weight: var(--number-weight);
+}
+
+.bar {
+  height: 0.75rem;
+  border-radius: var(--radiusFull);
+  background: var(--surfaceVariant);
+  overflow: hidden;
+}
+
+.barFill {
+  width: 40%;
+  height: 100%;
+  background: var(--primary);
+}
+
+.previewProgress {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Steps */
+.steps,
+.safety {
+  list-style: none;
+  margin: var(--space16) 0 0;
+  padding: 0;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space12);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space8);
+  padding: var(--space20);
+  background: var(--surface);
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusMedium);
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radiusFull);
+  background: var(--primary);
+  color: var(--onPrimary);
+  font-size: var(--labelLarge-size);
+  font-weight: 700;
+}
+
+.itemTitle {
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}
+
+.itemText {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  color: var(--textSecondary);
+}
+
+/* Safety points: no card, icon circle on the left */
+.safety {
+  display: grid;
+  gap: var(--space24);
+}
+
+.safetyItem {
+  display: flex;
+  gap: var(--space16);
+  align-items: flex-start;
+}
+
+.itemIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radiusFull);
+  background: var(--primaryContainer);
+  color: var(--onPrimaryContainer);
+}
+
+.itemIconSvg {
+  display: block;
+}
+
+.notice {
+  max-width: 42.5rem;
+}
+
+.closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space12);
+  padding: var(--space24);
+  text-align: center;
+  background: var(--surface);
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusMedium);
+}
+
+.closingTitle {
+  font-size: var(--titleLarge-size);
+  line-height: var(--titleLarge-line);
+  font-weight: var(--titleLarge-weight);
+}
+
+/* Footer band: full width of the shell (the shell is the container), over the padding of <main> */
+.footer {
+  --pad: var(--space16);
+  margin-inline: calc(50% - 50cqw);
+  margin-bottom: calc(-1 * var(--space24));
+  padding: var(--space24) max(var(--pad), calc(50cqw - 35rem + var(--pad)));
+  background: var(--surfaceVariant);
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.footerText {
+  color: var(--textSecondary);
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+@container (min-width: 44em) {
+  .footer {
+    --pad: var(--space24);
+  }
+
+  .display {
+    font-size: var(--display-size);
+    line-height: var(--display-line);
+    font-weight: var(--display-weight);
+  }
+
+  .actions {
+    flex-direction: row;
+    align-self: flex-start;
+  }
+
+  .safety {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space24);
+  }
+}
+
+@container (min-width: 56em) {
+  .hero {
+    grid-template-columns: 1fr 26rem;
+    gap: var(--space48);
+    align-items: center;
+  }
+
+  .footer {
+    --pad: var(--space32);
+    margin-bottom: calc(-1 * var(--space32));
+  }
+}
