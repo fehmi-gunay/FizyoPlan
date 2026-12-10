@@ -1,0 +1,112 @@
+/* SU-1 (ekranlar.md § 31) and the offer card of TD-1 (§ 4 TD-1n). The user shell is a size container; 44 em is where
+   the actions sit on one line (in em so the text size setting moves it too). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space24);
+  width: 100%;
+  max-width: 42.5rem;
+  margin: 0 auto;
+}
+
+.intro {
+  margin: 0;
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.summaryList {
+  margin: 0;
+  padding-left: var(--space20);
+}
+
+.summaryLink {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Item card (tasarim-dili.md § 7.35): 16 x 20 padding; a missing answer gets a 2 px danger border */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+  padding: var(--space16) var(--space20);
+  background: var(--surface);
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusMedium);
+}
+
+.itemInvalid {
+  border: 2px solid var(--danger);
+}
+
+.itemText {
+  margin: 0;
+  font-size: var(--bodyLarge-size);
+  line-height: var(--bodyLarge-line);
+  font-weight: 600;
+}
+
+/* Primary action on top when stacked, "Sonra" left of "Gönder" from 44 em */
+.actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space8);
+}
+
+.actions > * {
+  width: 100%;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+}
+
+.back {
+  display: flex;
+}
+
+@container (min-width: 44em) {
+  .actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .actions > * {
+    width: auto;
+  }
+}
+
+/* The offer card on Today */
+.offer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
+
+.offerText {
+  margin: 0;
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.offerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space8);
+}
