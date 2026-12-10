@@ -296,13 +296,15 @@ export function ExerciseForm({ exercise, contraindicationOptions }: ExerciseForm
               control={control}
               name="difficulty"
               render={({ field }) => (
-                <Segmented
-                  label={f.fields.difficulty}
-                  options={difficultyOptions}
-                  value={field.value}
-                  onChange={field.onChange}
-                  error={errors.difficulty?.message}
-                />
+                <div className={styles.segments}>
+                  <Segmented
+                    label={f.fields.difficulty}
+                    options={difficultyOptions}
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={errors.difficulty?.message}
+                  />
+                </div>
               )}
             />
           </div>
@@ -372,7 +374,9 @@ export function ExerciseForm({ exercise, contraindicationOptions }: ExerciseForm
             control={control}
             name="measure"
             render={({ field }) => (
-              <Segmented label={f.fields.measure} options={measureOptions} value={field.value} onChange={field.onChange} />
+              <div className={styles.segments}>
+                <Segmented label={f.fields.measure} options={measureOptions} value={field.value} onChange={field.onChange} />
+              </div>
             )}
           />
           {/* DECISION: all three ranges show whatever "Ölçü" says — chose the contract over the design (which hides the
