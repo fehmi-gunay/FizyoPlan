@@ -106,6 +106,8 @@ export const startReassessmentResponse = z.object({
     z.object({
       planExerciseId: idNumber,
       exerciseName: z.string(),
+      /** How the dose is shown: `reps` = sets × reps, `timed` = sets × seconds (same as the plan's exercise `mode`) */
+      mode: z.enum(['reps', 'timed']),
       action: z.enum(['reduced', 'removed']),
       before: dose,
       /** null when removed */
@@ -207,6 +209,7 @@ export const examples = {
       {
         planExerciseId: 7049,
         exerciseName: 'Köprü kurma',
+        mode: 'reps',
         action: 'reduced',
         before: { sets: 3, reps: 12, durationSeconds: 90 },
         after: { sets: 2, reps: 8, durationSeconds: 60 },
