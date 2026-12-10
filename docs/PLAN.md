@@ -159,7 +159,7 @@ that picks deterministically from the candidate list, so the whole flow works be
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
 | İP-09 | Data model slice 1: `Exercise`, `ClinicalRule` (types `red_flag`, `threshold`, `intensity_limit`, versioned), chronic-condition and red-flag lists; draft seed: lists and θa = 7, θz = 9 marked "uzman onayı bekliyor" (K-18), about 20 sample exercises over the four regions, approved by the seeded expert so the candidate list is not empty, marked as test content and never moved to the live database (İP-41) 🧪 | İP-07a | İP-07b | ✅ | fehmi/data-model-1 |
-| İP-10a | Survey API: `HealthSurvey` (each update a new row), list endpoints, field rules of KAPSAM § 6 and K-3 🧪, own data only (K-2) 🧪 | İP-07a, İP-09, İP-43a | any ready | ⬜ | |
+| İP-10a | Survey API: `HealthSurvey` (each update a new row), list endpoints, field rules of KAPSAM § 6 and K-3 🧪, own data only (K-2) 🧪 | İP-07a, İP-09, İP-43a | any ready | ✅ | fehmi/survey-api |
 | İP-10b | **SV-1 Health survey** (steps, body-region picker, age from the birth date, per-field errors, summary) | İP-07b | İP-10a | ✅ | fehmi/survey-page |
 
 **Notes for İP-10a (from İP-10b, the contract the page is built against, `web/src/api/survey.ts`):**
@@ -352,6 +352,7 @@ Already known:
 - İP-47 (Egzersiz ayrıntısı, Onayı kaldır): the API also allows removing approval while a newer version awaits approval (locks the exercise at once); the design shows the button only in the approved state. Safe choice taken.
 - İP-47 (Uzman hesabı): if the temporary-password email fails, the account stays and `POST /api/admin/experts/:id/resend-password` sends a new one; the design has no button for it. Recommended: add "Geçici şifreyi yeniden gönder" to the "İlk giriş bekleniyor" box (design change), else only the expert's "Şifremi unuttum".
 - İP-47: AU-5 set new password is `POST /api/auth/password` (built by İP-34a); `ExerciseVersion.measure` (reps / duration) is a new column added by İP-15a (existing rows `reps`); caps: sets and reps ≤ 999, duration ≤ 3600 s, steps ≤ 10 000 characters (KAPSAM § 6 sets none); the user code is "K-" + the user id padded to 4.
+- İP-10a: the survey offers and accepts the draft chronic-condition and red-flag list items still awaiting specialist approval (KAPSAM § 7: drafts are the only content until approval); handled by the specialist approval before release (İP-19, İP-41).
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 

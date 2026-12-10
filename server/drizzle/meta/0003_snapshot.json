@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "49161b4d-b4a3-407d-924a-e85a6e2b2f05",
+  "id": "1866d31f-e9cf-4404-b4c1-38fddf6b1f4b",
   "prevId": "99bd1713-ac23-44bb-9d28-15117ff7c719",
   "tables": {
     "ClinicalListItem": {
@@ -383,14 +383,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "measure": {
-          "name": "measure",
-          "type": "enum('reps','duration')",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'reps'"
-        },
         "approved": {
           "name": "approved",
           "type": "boolean",
@@ -699,6 +691,131 @@
           ]
         }
       },
+      "checkConstraint": {}
+    },
+    "HealthSurvey": {
+      "name": "HealthSurvey",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "age": {
+          "name": "age",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "height_cm": {
+          "name": "height_cm",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "weight_kg": {
+          "name": "weight_kg",
+          "type": "decimal(4,1)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "activity_level": {
+          "name": "activity_level",
+          "type": "enum('low','medium','high')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pain_regions": {
+          "name": "pain_regions",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "chronic_conditions": {
+          "name": "chronic_conditions",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "red_flags": {
+          "name": "red_flags",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recent_surgery": {
+          "name": "recent_surgery",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "trauma_history": {
+          "name": "trauma_history",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "datetime(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "health_survey_user_created_idx": {
+          "name": "health_survey_user_created_idx",
+          "columns": [
+            "user_id",
+            "created_at",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "HealthSurvey_user_id_User_id_fk": {
+          "name": "HealthSurvey_user_id_User_id_fk",
+          "tableFrom": "HealthSurvey",
+          "tableTo": "User",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "HealthSurvey_id": {
+          "name": "HealthSurvey_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
       "checkConstraint": {}
     }
   },
