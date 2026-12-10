@@ -97,7 +97,7 @@ export function DecisionCard({ planId, decisions, canDecide, onSaved }: Decision
   function submit() {
     const next: { decision?: string; note?: string } = {};
     if (decision === '') next.decision = t.errors.required;
-    if (note.length > NOTE_MAX) next.note = t.errors.tooLong;
+    if ([...note].length > NOTE_MAX) next.note = t.errors.tooLong;
     setErrors(next);
     if (next.decision) {
       groupRef.current?.querySelector<HTMLInputElement>('input')?.focus();
@@ -220,7 +220,7 @@ export function DecisionCard({ planId, decisions, canDecide, onSaved }: Decision
                   {t.noteHelp}
                 </Text>
                 <span className={styles.counter} aria-hidden="true">
-                  {t.noteCounter(note.length)}
+                  {t.noteCounter([...note].length)}
                 </span>
               </div>
               <FieldError className={styles.error}>

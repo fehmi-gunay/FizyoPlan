@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import type { SortDescriptor } from 'react-aria-components';
@@ -85,6 +86,15 @@ export function PlansPage() {
     if (!options?.keepPage) next.delete('page');
     setParams(next, { replace: options?.replace ?? false });
   }
+
+  // A page number beyond the last page (an old or typed address) goes back to page 1
+  const beyondLastPage = data !== undefined && !plans.isPlaceholderData && data.total > 0 && data.items.length === 0;
+  useEffect(() => {
+    if (!beyondLastPage) return;
+    const next = new URLSearchParams(params);
+    next.delete('page');
+    setParams(next, { replace: true });
+  }, [beyondLastPage, params, setParams]);
 
   function clearFilters() {
     update({ q: null, region: null, status: null, review: null });

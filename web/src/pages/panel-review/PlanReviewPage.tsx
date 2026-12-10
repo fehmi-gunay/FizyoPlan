@@ -138,15 +138,15 @@ export function PlanReviewPage() {
   });
 
   // The page opens with focus on its h1: it exists only after the plan arrived
-  const focused = useRef(false);
+  const focusedPlan = useRef<number | null>(null);
   useEffect(() => {
-    if (!plan.data || focused.current) return;
-    focused.current = true;
+    if (!plan.data || focusedPlan.current === planId) return;
+    focusedPlan.current = planId;
     const heading = document.querySelector<HTMLElement>('main h1');
     if (!heading) return;
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
-  }, [plan.data]);
+  }, [plan.data, planId]);
 
   const back = { label: t.back, href: backHref(searchParams.get('geri')) };
 
