@@ -92,6 +92,7 @@ export const LOG_EVENTS = [
   'expert_created',
   'expert_deactivated',
   'expert_reactivated',
+  'expert_password_resent',
 ] as const;
 export type LogEvent = (typeof LOG_EVENTS)[number];
 export type LogEventFilter = 'all' | LogEvent;

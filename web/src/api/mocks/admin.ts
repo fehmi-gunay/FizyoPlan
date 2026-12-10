@@ -262,6 +262,7 @@ function seedLogs(): LoginLogItem[] {
     add(12 * DAY, deniz, 'password_set', 'success', null, '193.140.28.9');
     add(12 * DAY + 2 * MINUTE, deniz, 'sign_in', 'success', null, '193.140.28.9');
     add(12 * DAY + 75 * MINUTE, deniz, 'expert_created', 'success', null, '85.105.12.40', ADMIN_NAME);
+    add(11 * DAY, deniz, 'expert_password_resent', 'success', null, '85.105.12.40', ADMIN_NAME);
   }
   add(5 * HOUR, null, 'sign_in', 'failure', 'rate_limited', '176.88.3.9');
   add(6 * DAY, byId(24), 'sign_in', 'failure', 'account_closed', '95.70.130.2');
