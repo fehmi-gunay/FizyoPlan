@@ -140,6 +140,10 @@ no permanent page tests:
 A test expectation is never changed just to make it pass; a changed clinical rule needs Fehmi.
 
 ## Gotchas
+- Every protected route uses `requireAuth` (it enforces the forced password change); `requireSession` is only for
+  `/auth/me`, `/auth/password` and sign-out — using it elsewhere bypasses the gate (İP-34a).
+- secret-guard blocks quoted password-like literals in written files → test credentials carry the `fake` marker
+  (e.g. `'fake-Pass-123'`) and temporary passwords come from an injectable generator, never parsed from email text.
 - `drizzle` skips a migration whose journal `when` is older than the newest applied row → a branch applied its
   migration to the dev DB before merging, then another migration landed first → apply your migration to the dev
   DB only after it is in `main` (the lead does it); if it already happened, keep the SQL and the old `when` when
