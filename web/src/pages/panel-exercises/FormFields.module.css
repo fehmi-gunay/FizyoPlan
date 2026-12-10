@@ -1,0 +1,135 @@
+/* Multi-line field and number range of the panel form: tasarim-dili.md § 7.8 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  padding: 0;
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: var(--space12);
+  resize: vertical;
+  background: var(--surface);
+  color: var(--textPrimary);
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+  font-family: inherit;
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.textarea[data-invalid] {
+  border: 2px solid var(--danger);
+}
+
+.under {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space12);
+}
+
+.help,
+.counter {
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+.counter {
+  flex: none;
+  margin-left: auto;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.error:empty {
+  display: none;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space8);
+}
+
+.rangeBox {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 7rem;
+}
+
+.rangeLabel {
+  color: var(--textSecondary);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+}
+
+.dash {
+  min-height: var(--controlHeight);
+  display: flex;
+  align-items: center;
+  color: var(--textSecondary);
+}
+
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--controlHeight);
+  padding: 0 var(--space12);
+  background: var(--surface);
+  color: var(--textPrimary);
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+  font-family: inherit;
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.withUnit {
+  padding-right: 2.5rem;
+}
+
+.unit {
+  position: absolute;
+  right: var(--space12);
+  color: var(--textSecondary);
+  pointer-events: none;
+}
+
+.input[data-invalid] {
+  border: 2px solid var(--danger);
+}

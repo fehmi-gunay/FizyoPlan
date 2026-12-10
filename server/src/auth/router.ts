@@ -11,10 +11,14 @@ import { hashSecret, spendCompareTime, verifySecret } from './credentials.js';
 import { loadSessionUser, requireAuth, toPublicUser } from './middleware.js';
 import { signinBody, signupBody, type SigninBody, type SignupBody } from './schemas.js';
 import { clearSessionCookie, setSessionCookie, SESSION_COOKIE } from './session.js';
+import { defaultMailSender, sendWelcomeMail } from './welcome-mail.js';
+import type { MailSender } from '../mail/index.js';
 
 export interface AuthRouterDeps {
   /** The current time; a parameter so the age boundary and the consent time can be tested. */
   now: () => Date;
+  /** Sends the welcome email (KAPSAM § 5); the real server uses SMTP, tests inject the fake. */
+  mail?: MailSender;
 }
 
 // KAPSAM § 4.3 K-27: sign-in allows 10 failed attempts per IP address in 15 minutes (successful ones are not
@@ -54,7 +58,7 @@ async function writeLoginLog(
   await executor.insert(loginLog).values({ ...entry, ip: (req.ip ?? 'unknown').slice(0, 45), createdAt: now });
 }
 
-export function createAuthRouter({ now }: AuthRouterDeps): Router {
+export function createAuthRouter({ now, mail }: AuthRouterDeps): Router {
   const router = Router();
 
   // KAPSAM § 4.3 K-27: sign-up has its own counter and limit
@@ -103,6 +107,8 @@ export function createAuthRouter({ now }: AuthRouterDeps): Router {
         throw err;
       }
 
+      // KAPSAM § 5: the welcome mail never fails the sign-up
+      sendWelcomeMail(mail ?? defaultMailSender(), body.email, body.firstName);
       setSessionCookie(res, { userId, sessionVersion: 0 });
       res.status(201).json({
         user: toPublicUser({ id: userId, firstName: body.firstName, lastName: body.lastName, email: body.email, role: 'user' }),
