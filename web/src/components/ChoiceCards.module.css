@@ -10,6 +10,12 @@
   gap: var(--space8);
 }
 
+@container (min-width: 44em) {
+  .twoColumns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .card {
   display: grid;
   grid-template-columns: 1fr auto;

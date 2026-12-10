@@ -1,0 +1,63 @@
+/* Summary list: tasarim-dili.md § 7.26 */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space4) var(--space12);
+  align-items: center;
+  padding: var(--space12) 0;
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.row:last-child {
+  padding-bottom: 0;
+}
+
+.label {
+  grid-column: 1;
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+.value {
+  grid-column: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+@container (min-width: 44em) {
+  .row {
+    grid-template-columns: 12rem 1fr auto;
+  }
+
+  .label {
+    grid-column: 1;
+    font-size: var(--bodyMedium-size);
+    line-height: var(--bodyMedium-line);
+  }
+
+  .value {
+    grid-column: 2;
+  }
+
+  .action {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
