@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Input, Label, SearchField, ToggleButton } from 'react-aria-components';
 import { tr } from '../../strings/tr.ts';
 import { Button } from '../Button.tsx';
@@ -40,28 +40,54 @@ interface FilterSearchProps {
   delayMs?: number;
 }
 
-// Search box ("Egzersiz ara"): keeps the typed text itself and tells the page after a short pause.
+// Search box ("Egzersiz ara"): keeps the typed text itself and tells the page after a short pause; Enter tells it at once.
 export function FilterSearch({ label, value, onChange, delayMs = 300 }: FilterSearchProps) {
   const [text, setText] = useState(value);
   const [seenValue, setSeenValue] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The last value this box reported itself: a different `value` coming in is a change from outside
+  const emitted = useRef(value);
   // The page changed the value (e.g. "Filtreleri temizle"): follow it
   if (value !== seenValue) {
     setSeenValue(value);
     setText(value);
   }
 
+  function cancelPending() {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }
+
+  // A pending report of old text must not overwrite a value that came from outside; none survives unmount
+  useEffect(() => {
+    if (value !== emitted.current) {
+      cancelPending();
+      emitted.current = value;
+    }
+  }, [value]);
+  useEffect(() => cancelPending, []);
+
+  function report(next: string) {
+    cancelPending();
+    emitted.current = next;
+    setSeenValue(next);
+    onChange(next);
+  }
+
   function handleChange(next: string) {
     setText(next);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      setSeenValue(next);
-      onChange(next);
-    }, delayMs);
+    cancelPending();
+    timer.current = setTimeout(() => report(next), delayMs);
   }
 
   return (
-    <SearchField value={text} onChange={handleChange} aria-label={label} className={styles.search}>
+    <SearchField
+      value={text}
+      onChange={handleChange}
+      onSubmit={report}
+      aria-label={label}
+      className={styles.search}
+    >
       <Label className="visually-hidden">{label}</Label>
       <span className={styles.searchIcon}>
         <Icon name="search" size={1.25} />

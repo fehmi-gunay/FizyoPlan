@@ -16,7 +16,7 @@ interface SelectFieldProps {
   placeholder?: string;
   error?: string;
   // "filter": compact box in a filter bar that reads "Bölge: Tümü" (label and value in the button, § 7.19).
-  // "field": label above the box, for a form (§ 7.8, § 7.9).
+  // "field": label above the box, for a form (§ 7.8, § 7.9). A filter has no error line: `error` is ignored there.
   variant?: 'field' | 'filter';
 }
 
@@ -28,7 +28,7 @@ export function SelectField({ label, options, value, onChange, placeholder, erro
     <Select
       selectedKey={value === '' ? null : value}
       onSelectionChange={(key) => onChange(key === null ? '' : String(key))}
-      isInvalid={Boolean(error)}
+      isInvalid={!isFilter && Boolean(error)}
       validationBehavior="aria"
       placeholder={placeholder}
       aria-label={isFilter ? label : undefined}

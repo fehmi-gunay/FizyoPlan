@@ -12,7 +12,7 @@ import { FormActions, FormPage, FormSection } from '../components/panel/FormPage
 import { Pagination } from '../components/panel/Pagination.tsx';
 import { SelectField } from '../components/panel/SelectField.tsx';
 import { StatTile, StatTileGrid } from '../components/panel/StatTile.tsx';
-import { UnsavedChangesGuard } from '../components/panel/UnsavedChangesGuard.tsx';
+import { useUnsavedChangesGuard } from '../components/panel/useUnsavedChangesGuard.tsx';
 import { VersionConflictAlert } from '../components/panel/VersionConflictAlert.tsx';
 
 interface Item {
@@ -46,6 +46,7 @@ export function PanelDemo() {
   const [dirty, setDirty] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [formRegion, setFormRegion] = useState('');
+  const guard = useUnsavedChangesGuard(dirty);
 
   const filtered = all
     .filter((item) => item.name.toLowerCase().includes(search.toLowerCase()))
@@ -69,7 +70,7 @@ export function PanelDemo() {
 
   return (
     <div style={{ display: 'grid', gap: '2rem' }}>
-      <UnsavedChangesGuard dirty={dirty} />
+      {guard.dialog}
       <h1>Panel components demo</h1>
 
       <section>

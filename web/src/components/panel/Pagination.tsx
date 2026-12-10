@@ -17,52 +17,53 @@ interface PaginationProps {
 // the summary text. Below 44 em: "Önceki" / "Sonraki" and "Sayfa 1 / 7" instead of the numbers.
 export function Pagination({ summary, page, pageCount, onPageChange }: PaginationProps) {
   const p = tr.panelCommon.pagination;
-  const first = page <= 1;
-  const last = page >= pageCount;
+  const current = Math.min(Math.max(page, 1), Math.max(pageCount, 1));
+  const first = current <= 1;
+  const last = current >= pageCount;
   return (
     <div className={styles.container}>
-    <div className={styles.root}>
-      <p className={styles.summary}>{summary}</p>
-      {pageCount > 1 ? (
-        <nav aria-label={p.navLabel} className={styles.nav}>
-          <AriaButton
-            className={styles.arrow}
-            isDisabled={first}
-            onPress={() => onPageChange(page - 1)}
-            aria-label={p.previous}
-          >
-            <Icon name="chevron_left" />
-            <span className={styles.arrowText}>{p.previous}</span>
-          </AriaButton>
-          <span className={styles.pageOf}>{p.pageOf(page, pageCount)}</span>
-          <ul className={styles.numbers}>
-            {pageItems(page, pageCount).map((item, index) => (
-              <li key={`${item}-${index}`}>
-                {item === 'gap' ? (
-                  <span className={styles.gap} aria-hidden="true">
-                    …
-                  </span>
-                ) : (
-                  <AriaButton
-                    className={styles.number}
-                    onPress={() => onPageChange(item)}
-                    aria-label={p.pageLabel(item)}
-                    aria-current={item === page ? 'page' : undefined}
-                    data-current={item === page ? '' : undefined}
-                  >
-                    {item}
-                  </AriaButton>
-                )}
-              </li>
-            ))}
-          </ul>
-          <AriaButton className={styles.arrow} isDisabled={last} onPress={() => onPageChange(page + 1)} aria-label={p.next}>
-            <span className={styles.arrowText}>{p.next}</span>
-            <Icon name="chevron_right" />
-          </AriaButton>
-        </nav>
-      ) : null}
-    </div>
+      <div className={styles.root}>
+        <p className={styles.summary}>{summary}</p>
+        {pageCount > 1 ? (
+          <nav aria-label={p.navLabel} className={styles.nav}>
+            <AriaButton
+              className={styles.arrow}
+              isDisabled={first}
+              onPress={() => onPageChange(current - 1)}
+              aria-label={p.previous}
+            >
+              <Icon name="chevron_left" />
+              <span className={styles.arrowText}>{p.previous}</span>
+            </AriaButton>
+            <span className={styles.pageOf}>{p.pageOf(current, pageCount)}</span>
+            <ul className={styles.numbers}>
+              {pageItems(current, pageCount).map((item, index) => (
+                <li key={`${item}-${index}`}>
+                  {item === 'gap' ? (
+                    <span className={styles.gap} aria-hidden="true">
+                      …
+                    </span>
+                  ) : (
+                    <AriaButton
+                      className={styles.number}
+                      onPress={() => onPageChange(item)}
+                      aria-label={p.pageLabel(item)}
+                      aria-current={item === current ? 'page' : undefined}
+                      data-current={item === current ? '' : undefined}
+                    >
+                      {item}
+                    </AriaButton>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <AriaButton className={styles.arrow} isDisabled={last} onPress={() => onPageChange(current + 1)} aria-label={p.next}>
+              <span className={styles.arrowText}>{p.next}</span>
+              <Icon name="chevron_right" />
+            </AriaButton>
+          </nav>
+        ) : null}
+      </div>
     </div>
   );
 }

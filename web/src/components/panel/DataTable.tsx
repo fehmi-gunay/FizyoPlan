@@ -10,6 +10,7 @@ import {
   type LinkProps,
   type SortDescriptor,
 } from 'react-aria-components';
+import { tr } from '../../strings/tr.ts';
 import { Skeleton } from '../Skeleton.tsx';
 import { Icon } from '../Icon.tsx';
 import styles from './DataTable.module.css';
@@ -56,14 +57,15 @@ export function DataTable<Row>({
 }: DataTableProps<Row>) {
   if (loading) {
     return (
-      <div className={styles.root} aria-hidden="true">
-        <div className={styles.skeletonTable}>
+      <div className={styles.root} aria-busy="true" role="status">
+        <span className="visually-hidden">{tr.common.loading}</span>
+        <div className={styles.skeletonTable} aria-hidden="true">
           <Skeleton height="2.5rem" />
           {Array.from({ length: skeletonRows }, (_, index) => (
             <Skeleton key={index} height="3rem" />
           ))}
         </div>
-        <div className={styles.skeletonCards}>
+        <div className={styles.skeletonCards} aria-hidden="true">
           {Array.from({ length: 4 }, (_, index) => (
             <Skeleton key={index} height="5.5rem" card />
           ))}
