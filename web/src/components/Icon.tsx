@@ -73,7 +73,8 @@ export type IconName =
   | 'thumb_down'
   | 'mail'
   | 'chevron_right'
-  | 'arrow_forward';
+  | 'arrow_forward'
+  | 'edit_note';
 
 interface IconProps {
   name: IconName;
