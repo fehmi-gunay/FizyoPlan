@@ -4,6 +4,7 @@ import { db } from '../db/client.js';
 import { exerciseVersion } from '../db/schema/exercise.js';
 import { exercisePlan, planExercise } from '../db/schema/plan.js';
 import { addDays, istanbulDate } from '../domain/clinical/index.js';
+import { readDoneMarks } from '../exercise-day/marks.js';
 import { AppError } from '../errors/app-error.js';
 import type { PlanDayExercise, PlanDetail } from './contract.js';
 
@@ -30,6 +31,8 @@ export async function loadPlanDetail(plan: PlanRow, now: Date): Promise<PlanDeta
   // K-17: a locked exercise stays in the plan but cannot be marked
   const locked = await readLockedExerciseIds(db, [...new Set(rows.map((row) => row.exerciseId))]);
 
+  const marks = await readDoneMarks(plan.id);
+
   // While the plan waits for approval, the dates are a preview: day 1 = today (K-10)
   const firstDay = plan.startDate ?? istanbulDate(now);
   const weeks = [1, 2, 3, 4].map((week) => ({
@@ -53,9 +56,9 @@ export async function loadPlanDetail(plan: PlanRow, now: Date): Promise<PlanDeta
             sets: row.sets,
             reps: row.reps,
             durationSeconds: row.durationSeconds,
-            done: false, // progress records arrive with İP-23a
+            done: marks.has(row.id),
             locked: locked.has(row.exerciseId),
-            feedback: null,
+            feedback: marks.get(row.id) ?? null,
           };
         }),
     })),

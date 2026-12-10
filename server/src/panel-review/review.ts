@@ -6,8 +6,9 @@ import { planReview } from '../db/schema/panel-review.js';
 import { exercisePlan, planExercise } from '../db/schema/plan.js';
 import { healthSurvey } from '../db/schema/survey.js';
 import { user } from '../db/schema/user.js';
-import { addDays } from '../domain/clinical/index.js';
+import { addDays, istanbulDate } from '../domain/clinical/index.js';
 import { AppError } from '../errors/app-error.js';
+import { countDonePerPlan, readFullMarks, readSuspension } from '../exercise-day/marks.js';
 import type { DecisionBody, ListQuery, ListResponse, PlanResponse } from './contract.js';
 
 type Progress = NonNullable<PlanResponse['progress']>;
@@ -28,9 +29,7 @@ function userIdOfSearch(q: string): number | null {
 const latestDecisionSql = sql<string | null>`(select r.decision from PlanReview r where r.plan_id = ${exercisePlan.id} order by r.updated_at desc, r.id desc limit 1)`;
 
 /** Plan items done / planned, locked items left out (K-17). */
-function progressOf(total: number): Progress {
-  // TODO(İP-23a): `done` comes from the progress records; until then nothing is done
-  const done = 0;
+function progressOf(done: number, total: number): Progress {
   return { done, total, percent: total === 0 ? 0 : Math.round((done / total) * 100) };
 }
 
@@ -96,6 +95,7 @@ export async function listPlans(query: ListQuery): Promise<ListResponse> {
 
   const planIds = rows.map((row) => row.id);
   const counts = await plannedCounts(planIds);
+  const doneCounts = await countDonePerPlan(planIds);
   const latest = await latestReviews(planIds);
 
   return {
@@ -105,7 +105,7 @@ export async function listPlans(query: ListQuery): Promise<ListResponse> {
       regions: row.regions,
       status: row.status,
       createdAt: row.createdAt.toISOString(),
-      progress: row.status === 'pending_approval' ? null : progressOf(counts.get(row.id) ?? 0),
+      progress: row.status === 'pending_approval' ? null : progressOf(doneCounts.get(row.id) ?? 0, counts.get(row.id) ?? 0),
       latestDecision: latest.get(row.id) ?? null,
     })),
     page: query.page,
@@ -175,6 +175,7 @@ export async function readPlanForReview(planId: number, callerId: number | null)
   );
   const byKey = new Map(versions.map((v) => [`${v.id}:${v.version}`, v]));
 
+  const marks = await readFullMarks(plan.id);
   const chronic = await listLabels('chronic_condition', survey.chronicConditions);
   const flags = await listLabels('red_flag', survey.redFlags);
 
@@ -197,17 +198,34 @@ export async function readPlanForReview(planId: number, callerId: number | null)
             reps: row.reps,
             durationSeconds: row.durationSeconds,
             locked: version.locked,
-            // TODO(İP-23a): progress records and feedback
-            done: false,
-            markedAt: null,
-            pain: null,
-            difficulty: null,
-            note: null,
+            done: marks.has(row.id),
+            markedAt: marks.get(row.id)?.recordedAt.toISOString() ?? null,
+            pain: marks.get(row.id)?.pain ?? null,
+            difficulty: marks.get(row.id)?.difficulty ?? null,
+            note: marks.get(row.id)?.note ?? null,
           };
         }),
     })),
   }));
-  const total = weeks.flatMap((w) => w.days).flatMap((d) => d.items).filter((item) => !item.locked).length;
+  const counted = weeks.flatMap((w) => w.days).flatMap((d) => d.items).filter((item) => !item.locked);
+  const total = counted.length;
+  const done = counted.filter((item) => item.done).length;
+  const lastMarked = [...marks.values()].reduce<Date | null>((newest, mark) => (newest === null || mark.recordedAt > newest ? mark.recordedAt : newest), null);
+  // Only a suspended plan shows what stopped it (K-13)
+  const suspended = plan.status === 'suspended' ? await readSuspension(plan.id) : null;
+  // DECISION: a suspension whose threshold rule could not be read has no thresholds to show — chose no suspension box
+  // over inventing numbers because KAPSAM is silent; the plan status still says `suspended`.
+  const suspension =
+    suspended && suspended.thresholds
+      ? {
+          day: istanbulDate(suspended.recordedAt),
+          exerciseName: suspended.exerciseName,
+          pain: suspended.pain,
+          difficulty: suspended.difficulty,
+          painThreshold: suspended.thresholds.pain,
+          difficultyThreshold: suspended.thresholds.difficulty,
+        }
+      : null;
 
   return {
     planId: plan.id,
@@ -217,11 +235,11 @@ export async function readPlanForReview(planId: number, callerId: number | null)
     createdAt: plan.createdAt.toISOString(),
     startDate: plan.startDate,
     endDate: plan.endDate,
-    progress: plan.status === 'pending_approval' ? null : progressOf(total),
-    // TODO(İP-23a): the newest marked time
-    lastMarkedAt: null,
-    // TODO(İP-23a): the feedback that suspended the plan, with the thresholds of the rule version stored on the plan
-    suspension: null,
+    progress: plan.status === 'pending_approval' ? null : progressOf(done, total),
+    lastMarkedAt: lastMarked?.toISOString() ?? null,
+    // DECISION: the thresholds are the ones in force when the plan was suspended (stored with the progress record), not
+    // `ExercisePlan.ruleVersion` (the rule version of the plan's filter) — chose them because they are what really suspended it.
+    suspension,
     weeks,
     survey: {
       savedAt: survey.createdAt.toISOString(),
