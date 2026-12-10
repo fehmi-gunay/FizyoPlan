@@ -156,7 +156,7 @@ a.link { color:var(--primary); text-decoration:underline; text-underline-offset:
 [data-theme="hc"] .a-success { box-shadow:inset 0 0 0 2px var(--success); }
 
 /* ---------- 7.8 Fields ---------- */
-.field { display:grid; gap:.375rem; width:min(100%, 22rem); }
+.field { display:grid; grid-template-columns:minmax(0, 1fr); gap:.375rem; width:min(100%, 22rem); }
 .field label, .field .lab { font:600 1rem/1.5rem var(--font); }
 .field .opt { font-weight:400; color:var(--textSecondary); }
 .input { min-height:3rem; display:flex; align-items:center; gap:.5rem; background:var(--surface); border-radius:var(--radiusSmall);
@@ -285,7 +285,7 @@ legend { font:600 1rem/1.5rem var(--font); padding:0; margin-bottom:.25rem; }
 .side .wordmark { display:block; padding:.4rem .5rem 1rem; }
 .side .grp { font-size:.8125rem; font-weight:600; color:var(--textSecondary); padding:.75rem .75rem .25rem; }
 .side .who { margin-top:1rem; padding:.5rem .75rem; font-size:.875rem; color:var(--textSecondary); border-top:var(--borderWidth) solid var(--border); }
-.pmain { padding:1.25rem 1rem; display:grid; gap:1rem; align-content:start; min-width:0; }
+.pmain { padding:1.25rem 1rem; display:grid; grid-template-columns:minmax(0, 1fr); gap:1rem; align-content:start; min-width:0; }
 .phead { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
 .phead h4 { margin:0 auto 0 0; font:700 1.75rem/2.25rem var(--font); }
 .filters { display:flex; flex-wrap:wrap; gap:.5rem .75rem; align-items:center; }
@@ -381,8 +381,8 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .answers.ro { padding:0; }
 .answers.ro > div { grid-template-columns:minmax(0, 1fr); padding:.625rem 0; min-height:0; }
 .answers.ro dd { font-size:1rem; line-height:1.5rem; }
-.fpage { display:grid; gap:2rem; width:100%; max-width:42.5rem; }
-.fsec { display:grid; gap:1.25rem; }
+.fpage { display:grid; grid-template-columns:minmax(0, 1fr); gap:2rem; width:100%; max-width:42.5rem; }
+.fsec { display:grid; grid-template-columns:minmax(0, 1fr); gap:1.25rem; }
 .fsec h5 { margin:0; font:700 1.375rem/1.875rem var(--font); }
 .fpage .field { width:100%; }
 .fpage .acts { display:flex; flex-direction:column-reverse; gap:.75rem; }
@@ -478,6 +478,37 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .chartcard .btn { justify-self:start; }
 table.tbl.keep { display:table; }
 .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* ---------- 7.34 Review card · 7.9 Disabled choice card · 7.18 Cell without a value · 7.25 Panel rows · 7.5 New-tab link (İP-14) ---------- */
+.review { padding:1rem; display:grid; gap:.75rem; align-content:start; min-width:0; }
+.review h5 { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.review .q { margin:0; font-weight:600; }
+.review .segm { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); width:100%; }
+.review .segm button { justify-content:center; text-align:center; }
+.review .segm.is-invalid { box-shadow:inset 0 0 0 2px var(--danger); }
+.review .by, .review .hint, .review .none { margin:0; color:var(--textSecondary); }
+.review .hint { font-size:.8125rem; line-height:1.125rem; }
+.review .nl { margin:0; font:600 .875rem/1.25rem var(--font); color:var(--textSecondary); }
+.review .nt { margin:0; }
+.review .full { width:100%; }
+.review .racts { display:flex; flex-wrap:wrap-reverse; justify-content:flex-end; gap:.5rem; }
+.review .others { border-top:var(--borderWidth) solid var(--border); padding-top:.75rem; display:grid; gap:.75rem; }
+.review .others h6 { margin:0; font:600 .875rem/1.25rem var(--font); color:var(--textSecondary); }
+.review .od { display:grid; gap:.25rem; justify-items:start; }
+.review .od p { margin:0; }
+.choice.off { background:var(--surfaceVariant); box-shadow:inset 0 0 0 var(--borderWidth) var(--border); cursor:default; }
+.choice.off b, .choice.off > span { color:var(--textDisabled); }
+.choice .why { grid-column:1 / -1; display:flex; gap:.4rem; align-items:flex-start; margin-top:.35rem; color:var(--textSecondary); }
+.choice .why .mi { font-size:1.25rem; color:var(--textSecondary); }
+.choice .why span { color:var(--textSecondary); }
+.muted { color:var(--textSecondary); }
+.tbl td .badge { white-space:normal; }
+@container (max-width: 19em) { .user .avatar { display:none; } .user .menubtn { margin-left:auto; } }
+.daycard .srow.has-note { grid-template-areas:"si nm dose" "si st st" ". nt nt"; }
+.srow .nt { grid-area:nt; margin-top:.25rem; }
+.srow .nt b { font-weight:600; color:var(--textSecondary); }
+.newtab { color:var(--primary); font-weight:600; text-decoration:underline; overflow-wrap:anywhere; }
+.newtab .mi { font-size:1.25rem; vertical-align:-.25em; margin-left:.25rem; }
 </style>
 </head>
 <body>
@@ -939,6 +970,39 @@ table.tbl.keep { display:table; }
       </div>
     </div>
   </div>
+
+  <h3 id="uzman">7.34 Uzman kararı kartı · 7.9 Pasif seçim kartı · 7.18 Değeri olmayan hücre · 7.25 Panel hâli · 7.5 Yeni sekme bağlantısı</h3>
+  <p class="note">Karar kartı: karar yokken soru + segment + not; kayıttan sonra rozet, kim ve ne zaman, "Kararı değiştir". Pasif kartın nedeni okunur kalır. Değeri olmayan hücrede "—" değil, söz. Panelde gün kartı satırları bağlantı değildir; not satırın altında.</p>
+  <div class="frames">
+    <div class="frame">
+      <div class="pagebody">
+        <section class="card review" aria-labelledby="rv1"><h5 id="rv1">Uzman kararı</h5>
+          <p class="q">Bu plan bu kullanıcı için uygun mu?</p>
+          <div class="segm" role="radiogroup" aria-label="Karar"><button type="button" role="radio" aria-checked="true"><span class="mi" aria-hidden="true">check</span>Uygun</button><button type="button" role="radio" aria-checked="false">Uygun değil</button></div>
+          <div class="field"><label>Not <span class="opt">(isteğe bağlı)</span></label><div class="input area"></div><span class="counter num">0 / 500</span><span class="help">Kullanıcı bu notu görmez.</span></div>
+          <p class="hint">Karar planı değiştirmez.</p>
+          <button class="btn primary full" type="button">Kararı kaydet</button></section>
+        <section class="card review" aria-labelledby="rv2"><h5 id="rv2">Uzman kararı</h5>
+          <div class="od"><span class="badge t-success"><span class="mi" aria-hidden="true">thumb_up</span>Uygun</span><p class="by">Dr. Fzt. Elif Kara · 7 Nisan 2027, 09:40</p></div>
+          <p class="nl">Not</p><p class="nt">Dozlar kademeli artıyor; bel ve boyun dengeli.</p>
+          <button class="btn outline full" type="button"><span class="mi" aria-hidden="true">edit</span>Kararı değiştir</button>
+          <div class="others"><h6>Diğer uzmanların kararları</h6>
+            <div class="od"><span class="badge t-danger"><span class="mi" aria-hidden="true">thumb_down</span>Uygun değil</span><p class="by">Fzt. Deniz Uçar · 6 Nisan 2027, 16:05</p></div></div></section>
+        <div role="radiogroup" aria-label="Kuralın türü" style="display:grid; gap:.5rem">
+          <div class="choice off" role="radio" aria-checked="false" aria-disabled="true" aria-describedby="why1"><b>Eşik</b><span>Ağrı ya da zorluk bu değere ulaşınca plan durur.</span>
+            <div class="why" id="why1"><span class="mi" aria-hidden="true">info</span><span>Eşik kuralı zaten var; değiştirmek için onu düzenleyin.</span></div></div>
+          <div class="choice on" role="radio" aria-checked="true"><b>Yoğunluk sınırı</b><span>Bir rahatsızlıkta, bölgede ya da aktivite düzeyinde daha sıkı doz sınırı.</span><span class="mi" aria-hidden="true">check_circle</span></div></div>
+        <p style="margin:0">Uzman kararı hücresi: <span class="muted">İncelenmedi</span> · İlerleme hücresi: <span class="muted">Başlamadı</span></p>
+        <ol class="daycards">
+          <li class="card daycard"><div class="dh"><h3>Salı · 6 Nisan</h3><span class="cnt">3 / 4 yapıldı</span></div>
+            <div class="srow s-ok has-note"><span class="mi si" aria-hidden="true">check</span><span class="nm">Köprü kurma</span><span class="st">Bel · <b>Yapıldı</b> · Ağrı 3, Zorluk 4</span><span class="dose">3 × 12</span>
+              <span class="nt"><b>Not:</b> "Son setlerde belimde hafif çekilme oldu."</span></div>
+            <div class="srow s-no"><span class="mi si" aria-hidden="true">remove</span><span class="nm">Çene içe çekme</span><span class="st">Boyun · <b>Yapılmadı</b></span><span class="dose">2 × 30 sn</span></div></li>
+        </ol>
+        <p style="margin:0"><a class="newtab" href="#uzman" target="_blank" rel="noopener">3. sürümü yeni sekmede aç<span class="mi" aria-hidden="true">open_in_new</span><span class="vh">(yeni sekmede açılır)</span></a></p>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1004,7 +1068,7 @@ const ICONS = ["today", "calendar_month", "show_chart", "person", "menu", "close
   "monitoring", "play_arrow", "pause", "timer", "check", "search", "expand_more", "chevron_left", "chevron_right", "add", "edit", "visibility",
   "visibility_off", "info", "warning", "error", "report", "hourglass_top", "play_circle", "pause_circle", "autorenew", "task_alt", "block",
   "remove", "lock", "bedtime", "verified", "pending", "thumb_up", "thumb_down", "person_off", "logout", "check_circle", "radio_button_checked",
-  "wifi_off", "refresh", "event_note", "edit_note", "search_off", "lock_person", "videocam_off", "arrow_upward", "arrow_downward", "arrow_forward", "table"];
+  "wifi_off", "refresh", "event_note", "edit_note", "search_off", "lock_person", "videocam_off", "arrow_upward", "arrow_downward", "arrow_forward", "table", "open_in_new"];
 document.getElementById("icons").innerHTML = ICONS.map(n => `<div><span class="mi" aria-hidden="true">${n}</span>${n}</div>`).join("");
 
 // 0-10 scales.

@@ -124,7 +124,7 @@ a.link { color:var(--primary); text-decoration:underline; text-underline-offset:
 [data-theme="hc"] .a-success { box-shadow:inset 0 0 0 2px var(--success); }
 
 /* ---------- 7.8 Fields ---------- */
-.field { display:grid; gap:.375rem; width:min(100%, 22rem); }
+.field { display:grid; grid-template-columns:minmax(0, 1fr); gap:.375rem; width:min(100%, 22rem); }
 .field label, .field .lab { font:600 1rem/1.5rem var(--font); }
 .field .opt { font-weight:400; color:var(--textSecondary); }
 .input { min-height:3rem; display:flex; align-items:center; gap:.5rem; background:var(--surface); border-radius:var(--radiusSmall);
@@ -253,7 +253,7 @@ legend { font:600 1rem/1.5rem var(--font); padding:0; margin-bottom:.25rem; }
 .side .wordmark { display:block; padding:.4rem .5rem 1rem; }
 .side .grp { font-size:.8125rem; font-weight:600; color:var(--textSecondary); padding:.75rem .75rem .25rem; }
 .side .who { margin-top:1rem; padding:.5rem .75rem; font-size:.875rem; color:var(--textSecondary); border-top:var(--borderWidth) solid var(--border); }
-.pmain { padding:1.25rem 1rem; display:grid; gap:1rem; align-content:start; min-width:0; }
+.pmain { padding:1.25rem 1rem; display:grid; grid-template-columns:minmax(0, 1fr); gap:1rem; align-content:start; min-width:0; }
 .phead { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
 .phead h4 { margin:0 auto 0 0; font:700 1.75rem/2.25rem var(--font); }
 .filters { display:flex; flex-wrap:wrap; gap:.5rem .75rem; align-items:center; }
@@ -349,8 +349,8 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .answers.ro { padding:0; }
 .answers.ro > div { grid-template-columns:minmax(0, 1fr); padding:.625rem 0; min-height:0; }
 .answers.ro dd { font-size:1rem; line-height:1.5rem; }
-.fpage { display:grid; gap:2rem; width:100%; max-width:42.5rem; }
-.fsec { display:grid; gap:1.25rem; }
+.fpage { display:grid; grid-template-columns:minmax(0, 1fr); gap:2rem; width:100%; max-width:42.5rem; }
+.fsec { display:grid; grid-template-columns:minmax(0, 1fr); gap:1.25rem; }
 .fsec h5 { margin:0; font:700 1.375rem/1.875rem var(--font); }
 .fpage .field { width:100%; }
 .fpage .acts { display:flex; flex-direction:column-reverse; gap:.75rem; }
@@ -446,6 +446,37 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .chartcard .btn { justify-self:start; }
 table.tbl.keep { display:table; }
 .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* ---------- 7.34 Review card · 7.9 Disabled choice card · 7.18 Cell without a value · 7.25 Panel rows · 7.5 New-tab link (İP-14) ---------- */
+.review { padding:1rem; display:grid; gap:.75rem; align-content:start; min-width:0; }
+.review h5 { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.review .q { margin:0; font-weight:600; }
+.review .segm { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); width:100%; }
+.review .segm button { justify-content:center; text-align:center; }
+.review .segm.is-invalid { box-shadow:inset 0 0 0 2px var(--danger); }
+.review .by, .review .hint, .review .none { margin:0; color:var(--textSecondary); }
+.review .hint { font-size:.8125rem; line-height:1.125rem; }
+.review .nl { margin:0; font:600 .875rem/1.25rem var(--font); color:var(--textSecondary); }
+.review .nt { margin:0; }
+.review .full { width:100%; }
+.review .racts { display:flex; flex-wrap:wrap-reverse; justify-content:flex-end; gap:.5rem; }
+.review .others { border-top:var(--borderWidth) solid var(--border); padding-top:.75rem; display:grid; gap:.75rem; }
+.review .others h6 { margin:0; font:600 .875rem/1.25rem var(--font); color:var(--textSecondary); }
+.review .od { display:grid; gap:.25rem; justify-items:start; }
+.review .od p { margin:0; }
+.choice.off { background:var(--surfaceVariant); box-shadow:inset 0 0 0 var(--borderWidth) var(--border); cursor:default; }
+.choice.off b, .choice.off > span { color:var(--textDisabled); }
+.choice .why { grid-column:1 / -1; display:flex; gap:.4rem; align-items:flex-start; margin-top:.35rem; color:var(--textSecondary); }
+.choice .why .mi { font-size:1.25rem; color:var(--textSecondary); }
+.choice .why span { color:var(--textSecondary); }
+.muted { color:var(--textSecondary); }
+.tbl td .badge { white-space:normal; }
+@container (max-width: 19em) { .user .avatar { display:none; } .user .menubtn { margin-left:auto; } }
+.daycard .srow.has-note { grid-template-areas:"si nm dose" "si st st" ". nt nt"; }
+.srow .nt { grid-area:nt; margin-top:.25rem; }
+.srow .nt b { font-weight:600; color:var(--textSecondary); }
+.newtab { color:var(--primary); font-weight:600; text-decoration:underline; overflow-wrap:anywhere; }
+.newtab .mi { font-size:1.25rem; vertical-align:-.25em; margin-left:.25rem; }
 /* ===== End of the copy ===== */
 
 /* ---------- Page layouts of ekranlar.md (tasarim-dili.md § 4.1, § 7.3, § 7.15, § 7.16) ---------- */
@@ -489,7 +520,7 @@ main.pagebody { max-width:70rem; margin-inline:auto; width:100%; align-content:s
 .exdetail { display:grid; gap:1rem; grid-template-columns:minmax(0, 1fr); align-items:start; }
 @container (min-width: 56em) { .exdetail { grid-template-columns:minmax(0, 1fr) 20rem; } }
 .exdetail .video { width:100%; }
-.vbox { display:grid; gap:.5rem; }
+.vbox { display:grid; grid-template-columns:minmax(0, 1fr); gap:.5rem; }
 .vctl { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; color:var(--textSecondary); }
 .vbox .notice { border-radius:var(--radiusSmall); }
 .dose { display:grid; gap:.5rem; justify-items:start; }
@@ -582,7 +613,7 @@ body.pg-tap .pg-screen [data-git^="sonra"], body.pg-tap .pg-screen [data-git="no
 <div class="pg-doc">
   <div class="pg-intro">
     <h1>FizyoPlan — Sayfalar</h1>
-    <p class="pg-lead">İP-02 çekirdek sayfalar · İP-03 panel kalıpları (Egzersizler listesi, Egzersiz ayrıntısı, Egzersiz formu; panel ana anı aynı gün, uzman Dr. Fzt. Elif Kara) · İP-22 Planım, Plan askıda / yeniden değerlendirme, İlerleme ve kilitli egzersiz (Bugün ve Egzersiz detayı). Metinlerin ve kuralların tek kaynağı <code>design/ekranlar.md</code>; bu sayfa onun tıklanabilir örneğidir ve çelişirse <code>.md</code> kazanır. Renk, yazı ve bileşenler <code>tasarim-dili.md</code>'den. Ana an: 7 Nisan 2027 Çarşamba, 09:30 (planın 17. günü). Her çerçeve seçilen genişlikte bir tarayıcı penceresidir; içi kayar. Bir sayfanın adına ya da içindeki bir öğeye tıklayınca Tek sayfa görünümünde açılır.</p>
+    <p class="pg-lead">İP-02 çekirdek sayfalar · İP-03 panel kalıpları (Egzersizler listesi, Egzersiz ayrıntısı, Egzersiz formu; panel ana anı aynı gün, uzman Dr. Fzt. Elif Kara) · İP-22 Planım, Plan askıda / yeniden değerlendirme, İlerleme ve kilitli egzersiz (Bugün ve Egzersiz detayı) · İP-14 uzman paneli: Planlar, Plan inceleme, Klinik kurallar, Klinik kural ayrıntısı, Klinik kural formu ve egzersiz formunda sürüm çakışması. Metinlerin ve kuralların tek kaynağı <code>design/ekranlar.md</code>; bu sayfa onun tıklanabilir örneğidir ve çelişirse <code>.md</code> kazanır. Renk, yazı ve bileşenler <code>tasarim-dili.md</code>'den. Ana an: 7 Nisan 2027 Çarşamba, 09:30 (planın 17. günü). Her çerçeve seçilen genişlikte bir tarayıcı penceresidir; içi kayar. Bir sayfanın adına ya da içindeki bir öğeye tıklayınca Tek sayfa görünümünde açılır.</p>
     <p class="pg-legend">Tıklanabilirler: mavi kesikli çizgi bir sayfaya gider; gri kesikli çizgi henüz tasarlanmamış bir sayfaya ya da bir açıklamaya gider. Dar pencerede "Menü" düğmesi paneli açar.</p>
   </div>
   <div id="pgGroups"></div>
@@ -598,7 +629,7 @@ const git = (to, note) => to ? ` data-git="${to}"${note ? ` data-not="${note}"` 
 const LATER = {
   prof: "sonra:İP-31 (ST-1 Profil)", forgot: "sonra:İP-31 (AU-3 Şifremi unuttum)",
   land: "sonra:İP-37 (LA-1 Tanıtım)",
-  xp1: "sonra:İP-14 (XP-1 Planlar)", xp5: "sonra:İP-14 (XP-5 Klinik kurallar)", ad1: "sonra:İP-32 (AD-1 Genel bakış)",
+  ad1: "sonra:İP-32 (AD-1 Genel bakış)",
   ad2: "sonra:İP-32 (AD-2 Kullanıcılar)", ad4: "sonra:İP-32 (AD-4 Giriş kayıtları)", ad5: "sonra:İP-32 (AD-5 İstatistik)",
 };
 // § 7.5 button; § 7.6 badge; § 7.7 alert
@@ -750,14 +781,14 @@ const SKEL_TD = `<div class="skel" aria-busy="true" aria-label="Yükleniyor" sty
 const GE1B = alert("danger", "wifi_off", "Bağlantı kurulamadı.", "İnternet bağlantınızı kontrol edip tekrar deneyin.", btn("outline", "Tekrar dene", "refresh", "not", "Sayfa yeniden yüklenmeyi dener."));
 
 // ---------- Panel (İP-03): § 7.17 shell, § 7.18-7.20 list, § 7.27 detail, § 7.28 form ----------
-const PNAV_E = [["assignment", "Planlar", LATER.xp1], ["directions_run", "Egzersizler", "XP-3a"], ["rule", "Klinik kurallar", LATER.xp5]];
+const PNAV_E = [["assignment", "Planlar", "XP-1a"], ["directions_run", "Egzersizler", "XP-3a"], ["rule", "Klinik kurallar", "XP-5a"]];
 const PNAV_A = [["dashboard", "Genel bakış", LATER.ad1], ["group", "Kullanıcılar", LATER.ad2], ["history", "Giriş kayıtları", LATER.ad4], ["monitoring", "İstatistik", LATER.ad5]];
-const pItems = list => list.map(([i, t, g]) => `<a class="navlink" href="#"${t === "Egzersizler" ? ' aria-current="page"' : ""}${git(g)}>${ic(i)}${t}</a>`).join("");
-const pMenu = admin => admin ? `<span class="grp">Yönetim</span>${pItems(PNAV_A)}<span class="grp">İçerik</span>${pItems(PNAV_E)}` : pItems(PNAV_E);
+const pItems = (list, cur) => list.map(([i, t, g]) => `<a class="navlink" href="#"${t === cur ? ' aria-current="page"' : ""}${git(g)}>${ic(i)}${t}</a>`).join("");
+const pMenu = (admin, cur) => admin ? `<span class="grp">Yönetim</span>${pItems(PNAV_A, cur)}<span class="grp">İçerik</span>${pItems(PNAV_E, cur)}` : pItems(PNAV_E, cur);
 const pOut = admin => `<div class="who">${admin ? "Yönetici · Kerem Aydın" : "Uzman · Dr. Fzt. Elif Kara"}</div><a class="navlink" href="#"${git("AU-2a")}>${ic("logout")}Çıkış yap</a>`;
-const panel = o => `<div class="pg-scroll"><div class="panel" style="flex:1"><nav class="side" aria-label="Panel menüsü"><a class="wordmark" href="#"${git(o.admin ? LATER.ad1 : LATER.xp1)}>FizyoPlan</a>${pMenu(o.admin)}${pOut(o.admin)}</nav>
-  <div style="min-width:0"><header class="topbar ptop"><a class="wordmark" href="#"${git(o.admin ? LATER.ad1 : LATER.xp1)}>FizyoPlan</a><button class="btn text menubtn" type="button" aria-expanded="false" style="margin-left:auto">${ic("menu")}<span>Menü</span></button></header>
-  <nav class="menupanel" aria-label="Panel menüsü" hidden>${pMenu(o.admin)}${pOut(o.admin)}</nav><main class="pmain">${o.body}</main></div></div></div>${o.over || ""}${o.toast ? toast(o.toast) : ""}`;
+const panel = o => `<div class="pg-scroll"><div class="panel" style="flex:1"><nav class="side" aria-label="Panel menüsü"><a class="wordmark" href="#"${git(o.admin ? LATER.ad1 : "XP-1a")}>FizyoPlan</a>${pMenu(o.admin, o.cur || "Egzersizler")}${pOut(o.admin)}</nav>
+  <div style="min-width:0"><header class="topbar ptop"><a class="wordmark" href="#"${git(o.admin ? LATER.ad1 : "XP-1a")}>FizyoPlan</a><button class="btn text menubtn" type="button" aria-expanded="false" style="margin-left:auto">${ic("menu")}<span>Menü</span></button></header>
+  <nav class="menupanel" aria-label="Panel menüsü" hidden>${pMenu(o.admin, o.cur || "Egzersizler")}${pOut(o.admin)}</nav><main class="pmain">${o.body}</main></div></div></div>${o.over || ""}${o.toast ? toast(o.toast) : ""}`;
 // § 7.27 header (also the list header: title, one line, the page's actions on the right)
 const dhead = (name, bdg, meta, acts) => `<div class="dhead"><div class="t"><h4>${name}</h4>${bdg || ""}${meta ? `<p>${meta}</p>` : ""}</div><div class="acts">${acts || ""}</div></div>`;
 const APPR = { ok: badge("t-success", "verified", "Onaylı"), wait: badge("t-warning", "pending", "Uzman onayı bekliyor") };
@@ -819,9 +850,10 @@ const XFORM = (o = {}) => {
   const f = o.fill;   // 1 = Köprü kurma (edit), "err" = new exercise with three errors, 0 = empty
   const dirtyNote = "Form değiştiyse Değişiklikler kaydedilmedi penceresi açılır (Kaydetmeden çık penceresindeki kalıp).";
   const backTo = o.isNew ? (f ? ["not", dirtyNote] : ["XP-3a"]) : ["XP-7a"];
-  const acts = o.busy ? `<button class="btn text" type="button" disabled>Vazgeç</button><button class="btn primary" type="button" aria-disabled="true"><span class="spinner" aria-hidden="true"></span>Kaydediliyor…</button>`
+  const acts = o.conflict ? btn("text", "Vazgeç", "", "not", "Form değiştiği için Değişiklikler kaydedilmedi penceresi açılır (Kaydetmeden çık penceresindeki kalıp).") + btn("primary", "Yine de kaydet", "", "XP-4e")
+    : o.busy ? `<button class="btn text" type="button" disabled>Vazgeç</button><button class="btn primary" type="button" aria-disabled="true"><span class="spinner" aria-hidden="true"></span>Kaydediliyor…</button>`
     : btn("text", "Vazgeç", "", ...backTo) + btn("primary", "Kaydet", "", ...(o.save || ["not", "Hatalar düzeltilene kadar kaydedilmez."]));
-  const box = o.isNew ? alert("info", "info", "Kaydedince egzersiz uzman onayı bekler.", "Onaylanana kadar hiçbir plana girmez.")
+  const box = o.conflict ? CONFLICT : o.isNew ? alert("info", "info", "Kaydedince egzersiz uzman onayı bekler.", "Onaylanana kadar hiçbir plana girmez.")
     : alert("warning", "info", "Kaydedince 3. sürüm oluşur ve uzman onayı bekler.", "Onaylanana kadar bu egzersiz yeni planlara girmez; 14 aktif plan şimdiki 2. sürümle devam eder.");
   const k = f === 1, e = f === "err";
   return panel({ over: o.over, body: `<a class="btn text backlink" href="#"${git(...backTo)}>${ic("chevron_left")}${o.isNew ? "Egzersizler" : "Köprü kurma"}</a>
@@ -917,6 +949,141 @@ const weeksCard = rows => `<div class="card weeks"><h5>Haftalar</h5>${rows}</div
 const PR1 = o => user({ cur:"İlerleme", body: `${head("İlerleme", o.badge, o.desc)}${o.body}` });
 const BACK_PLAN = to => `<a class="btn text backlink" href="#"${git(to)}>${ic("chevron_left")}Planım</a>`;
 
+// ---------- İP-14: XP-1 plans, XP-2 plan review (§ 7.34), XP-5 rules, XP-8 rule detail, XP-6 rule form ----------
+// User codes are built as KC + number, so the page check does not read "K-…" as a frame code.
+const KC = "K-";
+const DEC = { ok: badge("t-success", "thumb_up", "Uygun"), no: badge("t-danger", "thumb_down", "Uygun değil") };
+const MUTED = t => `<span class="muted">${t}</span>`;
+const PSTAT = { wait: B.pending, act: B.active, susp: B.susp, done: B.done, term: B.term };
+// Plans (ekranlar.md § 1.1 İP-14): code, regions, status, created, progress ("" = not started), last decision ("" = none)
+const PROWS = [[KC + "0057", "Omuz, Diz", "wait", "7 Nisan 2027", "", ""], [KC + "0056", "Bel", "act", "5 Nisan 2027", "7 / 60 · %12", ""],
+  [KC + "0055", "Boyun", "susp", "1 Nisan 2027", "13 / 60 · %22", ""], [KC + "0054", "Diz", "term", "31 Mart 2027", "", ""],
+  [KC + "0051", "Bel, Diz", "act", "28 Mart 2027", "30 / 80 · %38", ""], [KC + "0042", "Bel, Boyun", "act", "22 Mart 2027", "41 / 80 · %51", ""]];
+const PROWS_NO = [[KC + "0048", "Omuz", "act", "17 Mart 2027", "38 / 80 · %48", "no"], [KC + "0045", "Bel", "term", "12 Mart 2027", "20 / 80 · %25", "no"],
+  [KC + "0039", "Diz", "done", "1 Mart 2027", "56 / 60 · %93", "no"]];
+const planGit = c => ({ "0042": git("XP-2a"), "0055": git("XP-2d"), "0057": git("XP-2e") })[c.slice(2)] || git("not", "Bu planın inceleme sayfasını açar (K-0042 örneğindeki kalıp).");
+const pTable = rows => `<table class="tbl"><caption class="pg-sr">Planlar, oluşturulma tarihine göre yeniden eskiye</caption><thead><tr><th scope="col">Kullanıcı</th><th scope="col">Bölgeler</th><th scope="col">Durum</th>
+  <th scope="col" aria-sort="descending"><button type="button"${git("not", "Yeniden basınca en eski plan en üstte sıralanır.")}>Oluşturuldu${ic("arrow_downward")}</button></th><th scope="col" class="r">İlerleme</th><th scope="col">Uzman kararı</th></tr></thead>
+  <tbody>${rows.map(r => `<tr><td class="num"><a href="#"${planGit(r[0])}>${r[0]}</a></td><td>${r[1]}</td><td>${PSTAT[r[2]]}</td><td class="num">${r[3]}</td><td class="r num">${r[4] ? `<span class="vh">${r[4].split(" · ")[0]} egzersiz, </span>${r[4].split(" · ")[1]}` : MUTED("Başlamadı")}</td><td>${r[5] ? DEC[r[5]] : MUTED("İncelenmedi")}</td></tr>`).join("")}</tbody></table>
+  <div class="cardlist">${rows.map(r => `<div class="card rc"><a href="#"${planGit(r[0])}>${r[0]}</a><span class="meta">${r[1]} · ${r[3]} · ${r[4] || "Başlamadı"}</span><span style="display:flex; flex-wrap:wrap; gap:.5rem; align-items:center">${PSTAT[r[2]]}${r[5] ? DEC[r[5]] : MUTED("İncelenmedi")}</span></div>`).join("")}</div>`;
+const pFilters = (o = {}) => `<div class="filters"><div class="input"${git("not", "Yazdıkça (0,3 sn sonra) tablo koda göre süzülür.")}>${ic("search")}${o.q ? `<span>${o.q}</span>` : `<span class="ph">Kullanıcı kodu ara</span>`}</div>
+  <div class="input sel" style="min-width:10rem"${git("not", "Açılır liste: Tümü, Bel, Boyun, Omuz, Diz.")}><span>Bölge: Tümü</span>${ic("expand_more")}</div>
+  <div class="input sel" style="min-width:10rem"${git("not", "Açılır liste: Tümü, Onay bekliyor, Aktif, Askıda, Yeniden değerlendiriliyor, Tamamlandı, Sonlandırıldı.")}><span>Durum: Tümü</span>${ic("expand_more")}</div>
+  <div class="chips" role="group" aria-label="Uzman kararı">${chip(`İncelenmedi · ${o.zero ? 0 : 6}`, o.f !== "no", o.f === "no" ? "XP-1a" : "")}${chip("Uygun değil · 3", o.f === "no", o.f === "no" ? "" : "XP-1b")}${chip("Uygun", 0, "not", "Yalnız uygun bulunan planlar kalır.")}${chip("Tümü", 0, "not", "Bütün planlar görünür (37 plan).")}</div>
+  ${o.clear ? btn("text", "Filtreleri temizle", "", "XP-1a") : ""}</div>`;
+const infoPager = t => `<div class="pager" aria-live="polite"><span class="info num">${t}</span></div>`;
+const PLIST = (inner, o = {}) => panel({ cur:"Planlar", body: `${dhead("Planlar", "", o.empty ? "" : o.desc || "37 plan · 6'sı incelenmedi")}${o.empty ? "" : pFilters(o)}${inner}` });
+const SKEL_TBL = `<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.5, 100, 1)}${[1, 2, 3, 4, 5, 6].map(() => sk(3)).join("")}</div>`;
+
+// § 7.25 panel rows: not links, the user's note under the row
+const prow = (n, reg, dose, st, val, note) => `<div class="srow${ST[st] ? " s-" + st : ""}${note ? " has-note" : ""}">${ST[st] ? `<span class="mi si" aria-hidden="true">${ST[st][0]}</span>` : `<span class="si"></span>`}<span class="nm">${n}</span>
+  <span class="st">${st === "fut" ? reg : st === "wait" ? `${reg} · Bekliyor` : `${reg} · <b>${ST[st][1]}</b>${val ? ` · ${val}` : ""}`}</span><span class="dose">${dose}</span>${note ? `<span class="nt"><span class="vh">Kullanıcının notu: </span><b aria-hidden="true">Not:</b> “${note}”</span>` : ""}</div>`;
+const P = (k, dose, st, val, note) => prow(EXS[k][0], EXS[k][1].split(" · ")[0], dose, st, val, note);
+const pday = (d, rows, o = {}) => o.rest ? dayCard(d, 1)
+  : `<li class="card daycard${o.today ? " today" : ""}"><div class="dh"><h3>${d}</h3>${o.today ? badge("t-active", "radio_button_checked", "Bugün") : ""}<span class="cnt">${o.cnt}</span></div>${rows.join("")}</li>`;
+const F4 = [P("kedi", "2 × 10", "fut"), P("kopru", "3 × 12", "fut"), P("cene", "2 × 30 sn", "fut"), P("yana", "2 × 20 sn", "fut")];
+const K42_DAYS = pday("Pazartesi · 5 Nisan", [P("kedi", "2 × 10", "ok", "Ağrı 2, Zorluk 3"), P("kopru", "3 × 12", "ok", "Ağrı 3, Zorluk 4"), P("cene", "2 × 30 sn", "ok", "Ağrı 2, Zorluk 3"), P("yana", "2 × 20 sn", "ok", "Ağrı 2, Zorluk 4")], { cnt:"4 / 4 yapıldı" })
+  + pday("Salı · 6 Nisan", [P("kedi", "2 × 10", "ok", "Ağrı 2, Zorluk 3"), P("kopru", "3 × 12", "ok", "Ağrı 3, Zorluk 4", "Son setlerde belimde hafif çekilme oldu."), P("cene", "2 × 30 sn", "no"), P("yana", "2 × 20 sn", "ok", "Ağrı 2, Zorluk 3")], { cnt:"3 / 4 yapıldı" })
+  + pday("Çarşamba · 7 Nisan", [P("kedi", "2 × 10", "ok", "Ağrı 2, Zorluk 3"), P("kopru", "3 × 12", "wait"), P("cene", "2 × 30 sn", "wait"), P("yana", "2 × 20 sn", "wait")], { today:1, cnt:"1 / 4 yapıldı" })
+  + pday("Perşembe · 8 Nisan", F4, { cnt:"4 egzersiz" }) + pday("Cuma · 9 Nisan", [], { rest:1 }) + pday("Cumartesi · 10 Nisan", F4, { cnt:"4 egzersiz" }) + pday("Pazar · 11 Nisan", [], { rest:1 });
+const K55 = (a, b, c) => [prow("Çene içe çekme", "Boyun", "2 × 20 sn", ...a), prow("Boyun yana esnetme", "Boyun", "2 × 15 sn", ...b), prow("Boyun döndürme", "Boyun", "2 × 10", ...c)];
+const OK3 = K55(["ok", "Ağrı 3, Zorluk 3"], ["ok", "Ağrı 3, Zorluk 2"], ["ok", "Ağrı 2, Zorluk 2"]);
+const K55_DAYS = pday("Perşembe · 1 Nisan", OK3, { cnt:"3 / 3 yapıldı" }) + pday("Cuma · 2 Nisan", OK3, { cnt:"3 / 3 yapıldı" })
+  + pday("Cumartesi · 3 Nisan", K55(["ok", "Ağrı 2, Zorluk 3"], ["ok", "Ağrı 3, Zorluk 3"], ["no"]), { cnt:"2 / 3 yapıldı" }) + pday("Pazar · 4 Nisan", [], { rest:1 })
+  + pday("Pazartesi · 5 Nisan", OK3, { cnt:"3 / 3 yapıldı" })
+  + pday("Salı · 6 Nisan", K55(["ok", "Ağrı 3, Zorluk 2"], ["ok", "Ağrı 8, Zorluk 5", "Sağa eğilince boynumda keskin bir ağrı oldu."], ["no"]), { cnt:"2 / 3 yapıldı" }) + pday("Çarşamba · 7 Nisan", [], { rest:1 });
+const K57R = [prow("Kol çevirme, küçük daireler", "Omuz", "2 × 10", "fut"), prow("Kürek kemiği sıkıştırma", "Omuz", "2 × 10", "fut"), prow("Düz bacak kaldırma", "Diz", "2 × 10", "fut"), prow("Ayak bileği pompalama", "Diz", "2 × 15", "fut")];
+const K57_DAYS = [1, 2, 3, 4, 5, 6, 7].map(n => n === 5 || n === 7 ? pday(`${n}. gün`, [], { rest:1 }) : pday(`${n}. gün`, K57R, { cnt:"4 egzersiz" })).join("");
+// § 7.34 review card
+const DEC_NOTE = "Dozlar kademeli artıyor; bel ve boyun dengeli.";
+const BY_ELIF = "Dr. Fzt. Elif Kara · 7 Nisan 2027, 09:40";
+const decSeg = (on, bad) => `<div class="segm${bad ? " is-invalid" : ""}" role="radiogroup" aria-label="Karar"${bad ? ' aria-invalid="true"' : ""}>${["Uygun", "Uygun değil"].map(t =>
+  `<button type="button" role="radio" aria-checked="${t === on}"${t === on ? "" : git("not", `${t} seçilir; sonra Kararı kaydet ya da Kaydet ile kaydedilir.`)}>${t === on ? ic("check") : ""}${t}</button>`).join("")}</div>`;
+const review = (o = {}) => {
+  const h = `<h5>Uzman kararı</h5>`;
+  if (o.admin) return `<section class="card review">${h}<p class="none">Karar vermeyi yalnız uzman yapabilir.</p><div class="others"><h6>Uzman kararları</h6><div class="od">${DEC.ok}<p class="by">${BY_ELIF}</p><p>${DEC_NOTE}</p></div></div></section>`;
+  if (o.saved) return `<section class="card review">${h}<div class="od">${DEC.ok}<p class="by">${BY_ELIF}</p></div><p class="nl">Not</p><p class="nt">${DEC_NOTE}</p>${btn("outline full", "Kararı değiştir", "edit", "XP-2c")}</section>`;
+  const note = o.edit ? DEC_NOTE : "";
+  return `<section class="card review">${h}<p class="q">Bu plan bu kullanıcı için uygun mu?</p>${decSeg(o.edit ? "Uygun" : "", o.bad)}${o.bad ? errLine("Uygun ya da Uygun değil seçin.") : ""}
+    <div class="field"><label>Not <span class="opt">(isteğe bağlı)</span></label>${area(note, `${note.length} / 500`)}<span class="help">Kullanıcı bu notu görmez.</span></div><p class="hint">Karar planı değiştirmez.</p>
+    ${o.edit ? `<div class="racts">${btn("text", "Vazgeç", "", "XP-2b")}${btn("primary", "Kaydet", "", "XP-2b")}</div>` : btn("primary full", "Kararı kaydet", "", "XP-2g")}</section>`;
+};
+const surveyInfo = (date, v) => `<div class="card infocard"><h5>Kullanılan anket</h5><p class="muted" style="margin:0">${date}'de kaydedildi</p><dl class="answers ro">${[["Yaş", v[0]], ["Boy", v[1] + " cm"], ["Kilo", v[2] + " kg"], ["Aktivite düzeyi", v[3]], ["Ağrı bölgeleri", v[4]],
+  ["Kronik rahatsızlıklar", v[5]], ["Belirtiler", "Yok"], ["Yakın zamanda ameliyat", "Hayır"], ["Travma geçmişi", "Hayır"]].map(([k, x]) => `<div><dt>${k}</dt><dd class="num">${x}</dd></div>`).join("")}</dl></div>`;
+const S42 = surveyInfo("22 Mart 2027", ["52", "165", "72", "Az hareketli", "Bel, Boyun", "Yok"]);
+const BACK_P = `<a class="btn text backlink" href="#"${git("XP-1a")}>${ic("chevron_left")}Planlar</a>`;
+const PLAN42 = [["Durum", "Aktif"], ["Tarihler", "22 Mart – 18 Nisan 2027"], ["İlerleme", "41 / 80 (%51)"], ["Son işaret", "7 Nisan 2027"]];
+const XP2 = o => panel({ admin:o.admin, cur:"Planlar", toast:o.toast, body: `${BACK_P}${dhead(o.code || KC + "0042", o.badge || B.active, o.meta || "Bel, Boyun · 22 Mart – 18 Nisan 2027")}${o.box || ""}
+  <div class="dpage"><div class="main"><h4 class="sectitle" style="margin:0">Plan ve ilerleme</h4>${o.wk || weekSw(3, "5 – 11 Nisan", "20 egzersizden 8'i yapıldı")}<ol class="daycards">${o.days || K42_DAYS}</ol></div>
+  <div class="aside">${o.review}${info("Plan", o.plan || PLAN42)}${o.survey || S42}</div></div>` });
+
+// XP-5 rules: description, approved, version, version in use, updated
+const REDS = ["Açıklanamayan kilo kaybı", "Ağrıyla birlikte ateş", "Bacaklarda giderek artan güçsüzlük", "Geceleri geçmeyen ağrı", "İdrar ya da dışkı kontrolünü kaybetme", "Kasık bölgesinde uyuşma"];
+const RRED = REDS.map(n => [n, 1, 1, 1, "1 Mart 2027"]);
+const RTHR = [["Planı durduran ağrı ve zorluk eşiği", 0, 2, 1, "6 Nisan 2027"]];
+const RINT = [["Kemik erimesi olanlarda set sayısı en çok 2", 0, 1, "1 (taslak)", "29 Mart 2027"]];
+const ruleGit = n => n === "Geceleri geçmeyen ağrı" ? git("XP-8c") : n === RTHR[0][0] ? git("XP-8a") : n === RINT[0][0] ? git("XP-8d") : git("not", "Bu kuralın ayrıntı sayfasını açar (Geceleri geçmeyen ağrı örneğindeki kalıp).");
+const rTable = (cap, rows) => `<table class="tbl"><caption class="pg-sr">${cap}</caption><thead><tr><th scope="col">Kural</th><th scope="col">Durum</th><th scope="col" class="r">Sürüm</th><th scope="col" class="r">Kullanılan sürüm</th><th scope="col">Güncellendi</th></tr></thead>
+  <tbody>${rows.map(r => `<tr><td><a href="#"${ruleGit(r[0])}>${r[0]}</a></td><td>${r[1] ? APPR.ok : APPR.wait}</td><td class="r num">${r[2]}</td><td class="r num">${r[3]}</td><td class="num">${r[4]}</td></tr>`).join("")}</tbody></table>
+  <div class="cardlist">${rows.map(r => `<div class="card rc"><a href="#"${ruleGit(r[0])}>${r[0]}</a><span class="meta">Sürüm ${r[2]} · kullanılan ${r[3]}</span><span>${r[1] ? APPR.ok : APPR.wait}</span></div>`).join("")}</div>`;
+const rsec = (title, rows) => `<h4 class="sectitle" style="margin:0">${title} <span class="muted" style="font-weight:400">· ${rows.length}</span></h4>${rTable(title, rows)}`;
+const LISTS = `<h4 class="sectitle" style="margin:0">Listeler</h4><p class="muted" style="margin:0">Kullanıcının ankette seçtiği listeler. Panelden değiştirilmez; bir değişiklik için proje ekibine yazın.</p>
+  <div style="display:grid; gap:.75rem; grid-template-columns:repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); align-items:start">${[["Kronik rahatsızlıklar", ["Bel fıtığı", "Boyun fıtığı", "Kemik erimesi (osteoporoz)", "Romatoid artrit"]], ["Belirtiler (kırmızı bayrak)", REDS]].map(([t, l]) =>
+  `<div class="card infocard"><h5>${t}</h5><div style="display:flex; flex-wrap:wrap; gap:.5rem; align-items:center">${APPR.ok}<span class="muted">${l.length} seçenek</span></div><ul class="reasons" style="font-size:1rem; line-height:1.5rem">${l.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>`;
+const rFilters = (o = {}) => `<div class="filters"><div class="input"${git("not", "Yazdıkça kurallar açıklamaya göre süzülür.")}>${ic("search")}<span class="ph">Kural ara</span></div>
+  <div class="chips" role="group" aria-label="Onay durumu">${chip("Tümü", !o.pend, o.pend ? "XP-5a" : "")}${chip("Onay bekleyen · 2", o.pend, o.pend ? "" : "XP-5b")}${chip("Onaylı", 0, "not", "Yalnız onaylı kurallar kalır.")}</div>
+  ${o.pend ? btn("text", "Filtreleri temizle", "", "XP-5a") : ""}</div>`;
+const XP5 = (inner, o = {}) => panel({ cur:"Klinik kurallar", body: `${dhead("Klinik kurallar", "", "8 kural · 2'si onay bekliyor", btn("primary", "Yeni kural", "add", "XP-6b"))}${rFilters(o)}${inner}` });
+
+// XP-8 rule detail (§ 7.27, § 7.32 in the panel)
+const BACK_R = `<a class="btn text backlink" href="#"${git("XP-5a")}>${ic("chevron_left")}Klinik kurallar</a>`;
+const THR_TXT = "Kullanıcı bir egzersizi işaretlerken ağrıyı ya da zorluğu bu değerde ya da üstünde bildirirse plan askıya alınır.";
+const RED_TXT = "Bu belirtiyi seçen kullanıcıya plan verilmez; bir uzmana başvurması söylenir.";
+const INT_TXT = "Koşula uyan kullanıcının planında doz bu sınırları aşamaz; egzersizin kendi sınırı daha sıkıysa o geçerlidir.";
+const DIFF = `<div class="card" style="display:grid; gap:.25rem"><h4 class="sectitle" style="margin:0; font-size:1.125rem; line-height:1.625rem">Onay bekleyen değişiklik</h4>
+  <ul class="changes"><li><span class="nm">Zorluk eşiği</span><span class="dz"><span class="old">9</span>${ic("arrow_forward")}<span class="vh">yerine</span><span class="new">8</span></span></li></ul><span class="help">Diğer değerler aynı.</span></div>`;
+const THR_BOX = extra => alert("warning", "pending", "Bu sürüm uzman onayı bekliyor.", `Onaylanana kadar 1. sürüm geçerli: ağrı 7, zorluk 9.${extra || ""}`);
+const THR_WAIT = [["Onay durumu", "Uzman onayı bekliyor"], ["Geçerli sürüm", "1 · Dr. Fzt. Elif Kara · 1 Mart 2027"], ["Sürüm", "2"], ["Düzenleyen", "Fzt. Deniz Uçar · 6 Nisan 2027"]];
+const THR_VALS = [["Ağrı eşiği", "7"], ["Zorluk eşiği", "8"]];
+const THR_NAME = RTHR[0][0];
+const ruleDetail = o => panel({ admin:o.admin, cur:"Klinik kurallar", toast:o.toast, body: `${BACK_R}${dhead(o.name, o.badge, o.meta, o.acts)}${o.box || ""}
+  <div class="dpage"><div class="main">${o.diff || ""}${info("Değerler", o.vals)}<p class="prose">${o.txt}</p></div><div class="aside">${info("Onay ve sürüm", o.appr)}</div></div>` });
+const EDIT_R = "Kuralın düzenleme formu açılır (Eşiği düzenle kalıbı; tür salt okunur).";
+
+// XP-6 rule form (§ 7.28, § 7.9 disabled choice card)
+const offCard = (t, s, why) => `<div class="choice off" role="radio" aria-checked="false" aria-disabled="true"${git("not", "Pasif: seçilemez; nedeni kartın altında yazıyor.")}><b>${t}</b><span>${s}</span><div class="why">${ic("info")}<span>${why}</span></div></div>`;
+const RFORM = (o = {}) => {
+  const k = o.kind;   // "thr" = edit the threshold, "" = new without a type, "int" = new intensity limit, "err" = new with errors
+  const isNew = k !== "thr", e = k === "err";
+  const dirty = "Form değiştiyse Değişiklikler kaydedilmedi penceresi açılır (Kaydetmeden çık penceresindeki kalıp).";
+  const backTo = !isNew ? ["XP-8a"] : k ? ["not", dirty] : ["XP-5a"];
+  const box = isNew ? alert("info", "info", "Kaydedince kural uzman onayı bekler.", "Onaylı sürümü olmadığı için kaydettiğiniz anda taslak olarak planlarda kullanılır.")
+    : alert("warning", "info", "Kaydedince 3. sürüm oluşur ve uzman onayı bekler.", "Onaylanana kadar 1. sürüm geçerli kalır (ağrı 7, zorluk 9).");
+  const desc = k === "thr" ? THR_NAME : k === "int" ? "Diz ağrısında süreli egzersizler en çok 30 sn" : "";
+  const type = !isNew ? `<div class="field"><span class="lab">Tür</span><span>Eşik</span><span class="help">Tür kayıttan sonra değişmez.</span></div>`
+    : `<fieldset class="field"><legend>Tür</legend><div role="radiogroup" aria-label="Kuralın türü" style="display:grid; gap:.5rem">
+      ${offCard("Kırmızı bayrak", "Bu belirtiyi seçen kullanıcıya plan verilmez.", "Listedeki her belirtinin kuralı var. Yeni belirti önce belirti listesine eklenmeli.")}
+      ${offCard("Eşik", "Ağrı ya da zorluk bu değere ulaşınca plan durur.", "Eşik kuralı zaten var; değiştirmek için onu düzenleyin.")}
+      <div class="choice${k ? " on" : ""}" role="radio" aria-checked="${!!k}"${k ? "" : git("XP-6c")}><b>Yoğunluk sınırı</b><span>Bir rahatsızlıkta, bölgede ya da aktivite düzeyinde daha sıkı doz sınırı.</span>${k ? ic("check_circle") : ""}</div></div></fieldset>`;
+  const lim = (label, v, unit) => field(label, input(v, { unit, bad: e }));
+  const byType = k === "thr" ? fsec("Eşik değerleri", `<span class="help">Kullanıcı bu değeri ya da üstünü bildirirse plan askıya alınır.</span><div class="range">${field("Ağrı eşiği", input("7"))}${field("Zorluk eşiği", input("8"))}</div>`)
+    : !k ? `<p class="help" style="margin:0">Türü seçince kuralın alanları açılır.</p>`
+    : fsec("Koşul", `${field("Neye uygulanır?", sel(e ? "Kronik rahatsızlık" : "Ağrı bölgesi"))}${field(e ? "Rahatsızlık" : "Bölge", sel(e ? "" : "Diz", e), { err: e && "Kuralın neye uygulanacağını seçin." })}`)
+      + fsec("Sınırlar", `<span class="help">En az birini yazın; boş bıraktığınız sınırda egzersizin kendi sınırı geçerli kalır.</span><fieldset class="field"><legend class="pg-sr">Sınırlar</legend><div class="range">${lim("Set sayısı en çok", "")}${lim("Tekrar en çok", "")}${lim("Süre en çok", e ? "" : "30", "sn")}</div>${e ? errLine("En az bir sınır yazın.") : ""}</fieldset>`);
+  const save = !isNew ? ["not", "Kaydedilir (Kaydediliyor kalıbı); kuralın ayrıntısı onay bekleyen 3. sürümle açılır, bildirim: Kaydedildi. Yeni sürüm uzman onayı bekliyor."]
+    : k === "int" ? ["not", "Kaydedilir; kuralın ayrıntısı onay bekleyen taslakla açılır (Taslak yoğunluk sınırı kalıbı), bildirim: Kural eklendi. Uzman onayı bekliyor."]
+    : k === "err" ? ["not", "Hatalar düzeltilene kadar kaydedilmez."] : ["not", "Tür seçilmediği için hata özeti çıkar: Kuralın türünü seçin. (Hata özeti kalıbı)"];
+  return panel({ cur:"Klinik kurallar", body: `<a class="btn text backlink" href="#"${git(...backTo)}>${ic("chevron_left")}${isNew ? "Klinik kurallar" : THR_NAME}</a>
+  ${head(isNew ? "Yeni kural" : "Kuralı düzenle", "", isNew ? "" : "Eşik · Sürüm 2")}
+  <div class="fpage">${box}${e ? errSummary(3, ["Açıklama", "Koşul", "Sınırlar"]) : ""}
+  ${fsec("Kural", `${type}${field("Açıklama", area(desc, `${desc.length} / 500`), { help: "Listede ve sayfa başlığında görünür; kısa yazın.", err: e && "Kuralı kısaca açıklayın." })}`)}
+  ${byType}
+  <div class="acts">${btn("text", "Vazgeç", "", ...backTo)}${btn("primary", "Kaydet", "", ...save)}</div></div>` });
+};
+// XP-4f version conflict box (§ 7.7 + § 7.5 new-tab link)
+const CONFLICT = alert("warning", "warning", "Bu egzersiz siz düzenlerken değişti.", "Kerem Aydın bugün 09:41'de 3. sürümü kaydetti. Yazdıklarınız duruyor. “Yine de kaydet”e basarsanız sizin hâliniz 4. sürüm olur ve onun değişikliklerinin yerine geçer; o da uzman onayı bekler.",
+  `<a class="newtab" href="#" target="_blank" rel="noopener"${git("not", "3. sürümün ayrıntı sayfası yeni sekmede açılır; bu form ve yazdıklarınız yerinde kalır.")}>3. sürümü yeni sekmede aç${ic("open_in_new")}<span class="vh">(yeni sekmede açılır)</span></a>`, ' role="alert" tabindex="-1"');
+
 // ---------- Pages: groups follow ekranlar.md; one entry per frame ----------
 const GROUPS = [
  { id:"AU-1", title:"AU-1 · Kayıt ol", md:"ekranlar.md § 2 · Giriş yapılmamış üst çubuk; tek kart en çok 480. Doğum tarihi üç açılır liste (telefonda sistemin seçicisi). Rıza kutusu boş açılır.", screens:[
@@ -929,7 +1096,7 @@ const GROUPS = [
     <p>Uzmanlar planları adınızı görmeden, bir kullanıcı koduyla inceler.</p>
     <p>Hesabınızı istediğiniz zaman Profil sayfasından silebilirsiniz; bütün verileriniz birlikte silinir.</p></div>`, btn("outline", "Kapat", "", "geri"), 40) }) },
   { no:"AU-1d", name:"Gönderiliyor", html: AU1({ f:1, busy:1 }) } ]},
- { id:"AU-2", title:"AU-2 · Giriş yap", md:"ekranlar.md § 3 · Yanlış bilgide hangi alanın yanlış olduğu söylenmez. Giriş sonrası kullanıcı Bugün'e, uzman Planlar'a (İP-14), yönetici Genel bakış'a (İP-32) gider.", screens:[
+ { id:"AU-2", title:"AU-2 · Giriş yap", md:"ekranlar.md § 3 · Yanlış bilgide hangi alanın yanlış olduğu söylenmez. Giriş sonrası kullanıcı Bugün'e, uzman Planlar'a, yönetici Genel bakış'a (İP-32) gider.", screens:[
   { no:"AU-2a", name:"Normal", html: AU2() },
   { no:"AU-2b", name:"Bilgiler yanlış", html: AU2(alert("danger", "error", "E-posta ya da şifre yanlış.", "Bilgilerinizi kontrol edip tekrar deneyin. Şifrenizi unuttuysanız sıfırlayabilirsiniz.", "", ' role="alert"'), "ayse.yilmaz@ornek.com") },
   { no:"AU-2c", name:"Çok deneme", html: AU2(alert("warning", "warning", "Çok fazla deneme yaptınız.", "Güvenliğiniz için girişi kısa bir süre durdurduk. Birkaç dakika sonra tekrar deneyin."), "ayse.yilmaz@ornek.com") },
@@ -1040,7 +1207,8 @@ const GROUPS = [
   { no:"XP-4b", name:"Yeni egzersiz", html: XFORM({ isNew:1, fill:0, save:["XP-4c"] }) },
   { no:"XP-4c", name:"Hata özeti", html: XFORM({ isNew:1, fill:"err" }) },
   { no:"XP-4d", name:"Kaydetmeden çık penceresi", html: XFORM({ fill:1, save:["XP-4e"], over: dialog("Değişiklikler kaydedilmedi", `<p style="margin:0">Çıkarsanız bu sayfada yazdıklarınız silinir.</p>`, btn("outline", "Sayfada kal", "", "geri") + btn("danger", "Kaydetmeden çık", "", "XP-7a")) }) },
-  { no:"XP-4e", name:"Kaydediliyor", html: XFORM({ fill:1, busy:1 }) } ]},
+  { no:"XP-4e", name:"Kaydediliyor", html: XFORM({ fill:1, busy:1 }) },
+  { no:"XP-4f", name:"Sürüm çakışması", html: XFORM({ fill:1, conflict:1 }) } ]},
  { id:"PL-5", title:"PL-5 · Planım", md:"ekranlar.md § 17 · Hafta değiştirici + seçili haftanın 7 gün kartı. Bugün ve geçmiş günlerin satırları egzersiz detayını açar, gelecek günler açılmaz (K-12). Geçmiş plan yalnız görüntülenir.", screens:[
   { no:"PL-5a", name:"Aktif plan, 3. hafta", html: PL5({ badge: B.active, desc:"22 Mart – 18 Nisan · 3. hafta, 3. gün", wk: weekSw(3, "5 – 11 Nisan", "20 egzersizden 8'i yapıldı"),
       days: dayS("Pazartesi · 5 Nisan", W3_MON, { cnt:"4 / 4 yapıldı", link:1 }) + dayS("Salı · 6 Nisan", W3_TUE, { cnt:"3 / 4 yapıldı", link:1 })
@@ -1092,6 +1260,58 @@ const GROUPS = [
   { no:"PR-1d", name:"Plan yok", html: PR1({ body: empty("show_chart", "Henüz planınız yok.", "Planınız başlayınca yaptığınız egzersizler ve ağrı ve zorluk değerleriniz burada görünür.", btn("primary", "Plan oluştur", "", "PL-1a")) }) },
   { no:"PR-1e", name:"Yükleniyor", html: user({ cur:"İlerleme", body: `<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 30)}${sk(1, 45)}${sk(5, 100, 1)}</div>
       <div class="cols"><div class="exlist">${sk(22, 100, 1)}</div>${sk(16, 100, 1)}</div>` }) } ]},
+ { id:"XP-1", title:"XP-1 · Planlar", md:"ekranlar.md § 20 · Liste kalıbı. Uzmanın açılış sayfası; İncelenmedi süzgeciyle açılır, en yeni plan üstte. Yalnız kullanıcı kodu görünür (K-19). Karar sütunu son kararı gösterir.", screens:[
+  { no:"XP-1a", name:"İncelenmemiş planlar", html: PLIST(`${pTable(PROWS)}${infoPager("1–6 / 6 plan")}`) },
+  { no:"XP-1b", name:"Uygun değil", html: PLIST(`${pTable(PROWS_NO)}${infoPager("1–3 / 3 plan")}`, { f:"no", clear:1 }) },
+  { no:"XP-1c", name:"Sonuç yok", html: PLIST(empty("search_off", "Bu filtrelere uyan plan yok.", "Kodu ya da filtreleri değiştirip tekrar deneyin.", btn("outline", "Filtreleri temizle", "", "XP-1a")), { q:KC + "0100", clear:1 }) },
+  { no:"XP-1d", name:"Hiç plan yok", html: PLIST(empty("assignment", "Henüz plan yok.", "Kullanıcılar plan oluşturdukça burada görünür."), { empty:1 }) },
+  { no:"XP-1e", name:"Hepsi incelendi", html: PLIST(empty("task_alt", "İncelenmemiş plan yok.", "Bütün planlara karar verildi.", btn("outline", "Bütün planları göster", "", "not", "Tümü çipi seçilir; 37 plan listelenir.")), { zero:1, desc:"37 plan · hepsi incelendi" }) },
+  { no:"XP-1f", name:"Yükleniyor", html: PLIST(SKEL_TBL) },
+  { no:"XP-1g", name:"Bağlantı hatası", html: PLIST(GE1B) } ]},
+ { id:"XP-2", title:"XP-2 · Plan inceleme", md:"ekranlar.md § 21 · Ayrıntı kalıbı. Solda plan ve ilerleme (gün kartlarının panel hâli: satırlar bağlantı değil, kullanıcının notu satırın altında), sağda Uzman kararı kartı, Plan ve Kullanılan anket. Karar planı değiştirmez.", screens:[
+  { no:"XP-2a", name:"İncelenmedi", html: XP2({ review: review() }) },
+  { no:"XP-2b", name:"Karar kaydedildi", html: XP2({ toast:"Karar kaydedildi.", review: review({ saved:1 }) }) },
+  { no:"XP-2c", name:"Kararı değiştir", html: XP2({ review: review({ edit:1 }) }) },
+  { no:"XP-2d", name:"Askıda plan", html: XP2({ code:KC + "0055", badge: B.susp, meta:"Boyun · 1 – 28 Nisan 2027",
+      box: alert("danger", "pause_circle", "Plan askıda.", "6 Nisan'da Boyun yana esnetme için ağrı 8 bildirildi (eşik 7). Kullanıcı anketini güncelleyip yeniden değerlendirme isteyebilir."),
+      wk: weekSw(1, "1 – 7 Nisan", "15 egzersizden 13'ü yapıldı"), days: K55_DAYS, review: review(),
+      plan: [["Durum", "Askıda"], ["Tarihler", "1 – 28 Nisan 2027"], ["İlerleme", "13 / 60 (%22)"], ["Son işaret", "6 Nisan 2027"]],
+      survey: surveyInfo("1 Nisan 2027", ["34", "178", "81", "Orta", "Boyun", "Yok"]) }) },
+  { no:"XP-2e", name:"Onay bekleyen plan", html: XP2({ code:KC + "0057", badge: B.pending, meta:"Omuz, Diz · onaylanınca başlar",
+      box: alert("info", "info", "Kullanıcı planı henüz onaylamadı.", "Onaylarsa 1. gün onay günü olur. Planı şimdiden inceleyebilirsiniz."),
+      wk: weekSw(1, "1. hafta", "Henüz başlamadı"), days: K57_DAYS, review: review(),
+      plan: [["Durum", "Onay bekliyor"], ["Tarihler", "Onaylanınca belli olur"], ["İlerleme", "Başlamadı"]],
+      survey: surveyInfo("7 Nisan 2027", ["61", "160", "68", "Az hareketli", "Omuz, Diz", "Kemik erimesi (osteoporoz)"]) }) },
+  { no:"XP-2f", name:"Yönetici görünümü", html: XP2({ admin:1, review: review({ admin:1 }) }) },
+  { no:"XP-2g", name:"Karar seçilmeden kaydet", html: XP2({ review: review({ bad:1 }) }) },
+  { no:"XP-2h", name:"Yükleniyor", html: panel({ cur:"Planlar", body: `${BACK_P}<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 30)}${sk(1, 45)}</div>
+      <div class="dpage"><div class="main">${sk(3, 100, 1)}<div class="daycards">${sk(14, 100, 1)}${sk(14, 100, 1)}${sk(14, 100, 1)}</div></div><div class="aside">${sk(16, 100, 1)}${sk(10, 100, 1)}${sk(16, 100, 1)}</div></div>` }) } ]},
+ { id:"XP-5", title:"XP-5 · Klinik kurallar", md:"ekranlar.md § 22 · Liste kalıbı, tür başına bir tablo (kırmızı bayraklar, eşik, yoğunluk sınırları). Kullanılan sürüm: son onaylı, hiç onaylı yoksa taslak (K-18). Silme yok. Listeler salt okunur.", screens:[
+  { no:"XP-5a", name:"Liste", html: XP5(`${rsec("Kırmızı bayraklar", RRED)}${rsec("Eşik", RTHR)}${rsec("Yoğunluk sınırları", RINT)}${LISTS}`) },
+  { no:"XP-5b", name:"Onay bekleyenler", html: XP5(`${rsec("Eşik", RTHR)}${rsec("Yoğunluk sınırları", RINT)}${LISTS}`, { pend:1 }) },
+  { no:"XP-5c", name:"Yükleniyor", html: XP5(`<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(1.5, 35)}${sk(2.5, 100, 1)}${[1, 2, 3, 4].map(() => sk(3)).join("")}${sk(1.5, 20)}${sk(5.5, 100, 1)}</div>`) },
+  { no:"XP-5d", name:"Bağlantı hatası", html: XP5(GE1B) } ]},
+ { id:"XP-8", title:"XP-8 · Klinik kural ayrıntısı", md:"ekranlar.md § 23 · Ayrıntı kalıbı, salt okunur. Onay bekleyen sürümün geçerli sürümden farkı solda; onay yalnız uzmanda, pencere yok; onaylı kuralda Onayı kaldır yok (K-18).", screens:[
+  { no:"XP-8a", name:"Onay bekleyen eşik", html: ruleDetail({ name: THR_NAME, badge: APPR.wait, meta:"Eşik · Sürüm 2", acts: btn("primary", "Onayla", "verified", "XP-8b") + btn("outline", "Düzenle", "edit", "XP-6a"),
+      box: THR_BOX(), diff: DIFF, vals: THR_VALS, txt: THR_TXT, appr: THR_WAIT }) },
+  { no:"XP-8b", name:"Onaylandıktan sonra", html: ruleDetail({ toast:"Kural onaylandı.", name: THR_NAME, badge: APPR.ok, meta:"Eşik · Sürüm 2", acts: btn("outline", "Düzenle", "edit", "not", EDIT_R), vals: THR_VALS, txt: THR_TXT,
+      appr: [["Onay durumu", "Onaylı"], ["Onaylayan", "Dr. Fzt. Elif Kara"], ["Onay tarihi", "7 Nisan 2027"], ["Sürüm", "2"], ["Düzenleyen", "Fzt. Deniz Uçar · 6 Nisan 2027"]] }) },
+  { no:"XP-8c", name:"Kırmızı bayrak", html: ruleDetail({ name:"Geceleri geçmeyen ağrı", badge: APPR.ok, meta:"Kırmızı bayrak · Sürüm 1", acts: btn("outline", "Düzenle", "edit", "not", EDIT_R), vals: [["Belirti", "Geceleri geçmeyen ağrı"]], txt: RED_TXT,
+      appr: [["Onay durumu", "Onaylı"], ["Onaylayan", "Dr. Fzt. Elif Kara"], ["Onay tarihi", "1 Mart 2027"], ["Sürüm", "1"], ["Düzenleyen", "Dr. Fzt. Elif Kara · 1 Mart 2027"]] }) },
+  { no:"XP-8d", name:"Taslak yoğunluk sınırı", html: ruleDetail({ name: RINT[0][0], badge: APPR.wait, meta:"Yoğunluk sınırı · Sürüm 1",
+      acts: btn("primary", "Onayla", "verified", "not", "Onaylanır: rozet Onaylı olur, bildirim Kural onaylandı (onaylandıktan sonraki kalıp).") + btn("outline", "Düzenle", "edit", "not", EDIT_R),
+      box: alert("warning", "pending", "Bu kural henüz onaylanmadı.", "Onaylı sürümü olmadığı için bu taslak şimdiden kullanılıyor: kemik erimesi seçen kullanıcıların planında set sayısı en çok 2."),
+      vals: [["Koşul", "Kronik rahatsızlık · Kemik erimesi (osteoporoz)"], ["Set sayısı en çok", "2"], ["Tekrar en çok", "Sınır yok"], ["Süre en çok", "Sınır yok"]], txt: INT_TXT,
+      appr: [["Onay durumu", "Uzman onayı bekliyor"], ["Geçerli sürüm", "1 (taslak)"], ["Sürüm", "1"], ["Düzenleyen", "Kerem Aydın · 29 Mart 2027"]] }) },
+  { no:"XP-8e", name:"Yönetici görünümü", html: ruleDetail({ admin:1, name: THR_NAME, badge: APPR.wait, meta:"Eşik · Sürüm 2", acts: btn("outline", "Düzenle", "edit", "not", "Eşiği düzenleme formu açılır (Eşiği düzenle kalıbı, yönetici menüsüyle)."),
+      box: THR_BOX(" Onaylamayı yalnız uzman yapabilir."), diff: DIFF, vals: THR_VALS, txt: THR_TXT, appr: THR_WAIT }) },
+  { no:"XP-8f", name:"Yükleniyor", html: panel({ cur:"Klinik kurallar", body: `${BACK_R}<div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 55)}${sk(1, 25)}</div>
+      <div class="dpage"><div class="main">${sk(8, 100, 1)}${sk(8, 100, 1)}</div><div class="aside">${sk(14, 100, 1)}</div></div>` }) } ]},
+ { id:"XP-6", title:"XP-6 · Klinik kural formu", md:"ekranlar.md § 24 · Form kalıbı. Alanlar türe göre değişir (JSON yok); tür kayıttan sonra değişmez; yeni kural yalnız yoğunluk sınırı olabilir, diğer kartlar nedeniyle pasif (K-18).", screens:[
+  { no:"XP-6a", name:"Eşiği düzenle", html: RFORM({ kind:"thr" }) },
+  { no:"XP-6b", name:"Yeni kural", html: RFORM({ kind:"" }) },
+  { no:"XP-6c", name:"Yeni yoğunluk sınırı", html: RFORM({ kind:"int" }) },
+  { no:"XP-6d", name:"Hata özeti", html: RFORM({ kind:"err" }) } ]},
 ];
 
 // ---------- Render ----------

@@ -61,8 +61,8 @@ referral, the AI never sees identity data, and nothing reaches the user without 
 | Role | Code name | What they do |
 |------|-----------|--------------|
 | User (KULLANICI) | `user` | Signs up (18+), fills in the survey, requests a plan, approves or rejects it, does the exercises, marks them done with pain/difficulty, starts a reassessment when suspended, fills in the SUS survey, deletes their account. |
-| Expert (UZMAN) | `expert` | Adds and edits exercises and clinical rules, **approves** exercises, reviews generated plans (suitable / not suitable) and reads their progress — without the user's name or email. |
-| Admin (YONETICI) | `admin` | Adds and edits exercises and clinical rules (cannot approve exercises), creates and deactivates expert accounts, sees the user list, sign-in logs and the statistics screen (U, D, SUS). |
+| Expert (UZMAN) | `expert` | Adds and edits exercises and clinical rules, **approves** exercises and clinical rules (K-18), reviews generated plans (suitable / not suitable) and reads their progress — without the user's name or email. |
+| Admin (YONETICI) | `admin` | Adds and edits exercises and clinical rules (cannot approve exercises or rules), creates and deactivates expert accounts, sees the user list, sign-in logs and the statistics screen (U, D, SUS). |
 
 - Self sign-up always creates `user`. The role is never taken from a request body (K-2).
 - Admin accounts are created only by a server seed command [default]; there is no screen to create an admin.
@@ -107,7 +107,7 @@ User                                   System                                  E
 | Plan exercise (PlanEgzersizi) | `PlanExercise` | Plan, exercise, exercise version, week 1–4, day 1–7, sets, reps, duration seconds |
 | Suggestion (Oneri) | — (in memory only) | Exercise id, week, day, sets, reps, duration — never saved before the clinical filter |
 | Exercise (Egzersiz) | `Exercise` | Name, description, step-by-step text, video URL, target region, difficulty, contraindications, set/rep/duration limits, approved flag, approved by, approved at, version |
-| Clinical rule (KlinikKural) | `ClinicalRule` | Type (`red_flag` / `threshold` / `intensity_limit`), description, condition (JSON), constraint (JSON), version |
+| Clinical rule (KlinikKural) | `ClinicalRule` | Type (`red_flag` / `threshold` / `intensity_limit`), description, condition (JSON), constraint (JSON), version, approved flag, approved by, approved at (2026-12-10) |
 | Feedback (GeriBildirim) | `Feedback` | Plan, plan exercise, date, pain 0–10, difficulty 0–10, note |
 | Progress record (IlerlemeKaydi) | `ProgressRecord` | Plan, plan exercise, recorded at, done flag |
 | Expert review | `PlanReview` | Plan, expert, decision (`suitable` / `not_suitable`), note, date |
@@ -239,6 +239,10 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   and time are stored. Plans keep the exercise version they were built with. Editing an approved exercise saves a new
   version awaiting approval: until an expert approves it the exercise enters no new plan, while existing plans keep
   their version and are not locked; only "Onayı kaldır" (remove approval) locks (K-17) (2026-12-06).
+  Version conflict (2026-12-10): if someone saved a newer version of an exercise or clinical rule after the form was
+  opened, saving is refused (`ERR_VERSION_CONFLICT`); the form keeps what was typed and says who saved which version
+  and when, with a link that opens that version in a new tab. "Yine de kaydet" (save anyway) then saves the typed
+  values as the next version, awaiting approval like any edit.
 - **K-17** 🧪 If an exercise loses approval, it never enters a new plan and is **locked** in existing plans: shown with
   "Bu egzersiz uzman incelemesinde, şimdilik yapmayın." ("This exercise is under specialist review; do not do it for
   now."), cannot be marked, and does not count in D (K-20) or completion (K-15). Approval again unlocks it. On TD-1 the
@@ -247,6 +251,13 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
 - **K-18** Clinical rules have three types: `red_flag` (a symptom that makes the user risky), `threshold` (θa, θz)
   and `intensity_limit` (stricter set/rep/duration limits for a region, condition or activity level). The draft lists
   are seeded and marked "awaiting specialist approval" until approved (§ 7).
+  Approval (2026-12-10): only an `expert` approves a rule version, on the read-only rule detail page (XP-8); approver
+  and time are stored, and there is no "remove approval" for rules. Editing a rule saves a new version awaiting
+  approval (K-16). The version in force is the **latest approved** one; a rule with no approved version uses its
+  latest draft until one is approved. A rule's type never changes after it is first saved. Rules are never
+  deleted, only edited. There is one `threshold` rule and one `red_flag` rule per item of the red-flag list, so a
+  new rule made on XP-6 is an `intensity_limit`. The chronic-condition and red-flag lists are read-only in the panel
+  (XP-5 "Listeler"); they change as data with the specialist (İP-19).
 - **K-19** 🧪 Experts and admins see plans anonymised: a user code ("K-0042"), the survey values used, the plan, its
   status and progress (done / not done, pain, difficulty, notes). Never name, email or birth date. An expert gives one
   decision per plan (`suitable` / `not_suitable` + note) and can change their own decision. A decision never changes
@@ -303,6 +314,9 @@ No reminders, no plan or health content in any email, no browser notifications.
 | Exercise name, description | `name`, `description` | Required; name ≤ 100, description ≤ 2000 characters [default] |
 | Exercise video URL | `videoUrl` | Required, an `https://` address; an exercise without a video cannot be saved, so it never reaches a user (2026-12-06). If plan B (images + text, § 2) is taken, this rule is changed first. |
 | Expert review note | `note` | Optional, at most 500 characters |
+| Clinical rule description | `description` | Required, at most 500 characters (2026-12-10) |
+| Threshold values (θa, θz) | `pain`, `difficulty` | Required, whole numbers 0–10 (2026-12-10) |
+| Intensity limit | `maxSets`, `maxReps`, `maxDurationSeconds` | At least one of them; each a positive whole number (2026-12-10) |
 
 ## 7. Content and seed data
 
@@ -380,13 +394,14 @@ unsaved changes (2026-12-06).
 
 | # | Screen | Content |
 |---|--------|---------|
-| XP-1 | Plans | Anonymised plans with status, review state, filters (region, status, reviewed) |
-| XP-2 | Plan review | Survey values used, plan, progress and feedback; "Uygun" / "Uygun değil" + note (expert only) |
+| XP-1 | Plans | Anonymised plans with status, review state, filters (region, status, reviewed); opens filtered to "İncelenmedi" (not reviewed), newest first (2026-12-10) |
+| XP-2 | Plan review | Survey values used, plan, progress and feedback; "Uygun" / "Uygun değil" + note (expert only) in an "Uzman kararı" card on the right; other experts' decisions are shown too (2026-12-10) |
 | XP-3 | Exercises | List with region, difficulty, approval state, version; filter "onay bekleyen" (awaiting approval); a name opens XP-7 |
 | XP-4 | Exercise form | All exercise fields, required video URL + preview (§ 6), limits, contraindications; saving an approved exercise starts a new version awaiting approval (K-16) |
-| XP-5 | Clinical rules | Rules by type with version and draft/approved state |
-| XP-6 | Clinical rule form | Type, description, condition, constraint |
+| XP-5 | Clinical rules | Rules by type with version and draft/approved state; a read-only "Listeler" section with the chronic-condition and red-flag lists (K-18, 2026-12-10) |
+| XP-6 | Clinical rule form | Type, description, and fields by type (threshold values, red-flag symptom, intensity condition and limits; no JSON); the type is fixed after the first save (K-18, 2026-12-10) |
 | XP-7 | Exercise detail | Read-only: video, steps, limits, contraindications, approval state, version, approver and date; "Düzenle" (edit) → XP-4; "Onayla" / "Onayı kaldır" (expert only) (2026-12-06) |
+| XP-8 | Clinical rule detail | Read-only: rule values, a pending version's change against the version in force, approval state, version, approver and date; "Düzenle" → XP-6; "Onayla" (expert only) (K-18, 2026-12-10) |
 
 ### 9.4 Admin panel (admin only)
 

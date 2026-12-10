@@ -3,7 +3,9 @@
 > İP-02 çıktısı: çekirdek sayfalar (AU-1, AU-2, TD-1, SV-1, PL-1, PL-2, PL-3, PL-4, EX-1, EX-2), kullanıcı kabuğu ve
 > genel durumlar (GE-1, GE-2). İP-03 ekledi: panel kabuğu ve panel kalıpları (liste XP-3, ayrıntı XP-7, form XP-4;
 > bu belge § 13-16). İP-22 ekledi: PL-5 Planım, PL-6 Plan askıda / yeniden değerlendirme, PR-1 İlerleme (bu belge
-> § 17-19), kilitli egzersiz TD-1m ve EX-1h (K-17). Görsel örnek: `design/ekranlar.html` (tıklanabilir, genişlik 375 / 768 / 1280; `.md` ile
+> § 17-19), kilitli egzersiz TD-1m ve EX-1h (K-17). İP-14 ekledi: uzman paneli XP-1 Planlar, XP-2 Plan inceleme,
+> XP-5 Klinik kurallar, XP-8 Klinik kural ayrıntısı, XP-6 Klinik kural formu (bu belge § 20-24) ve egzersiz formunda
+> sürüm çakışması XP-4f. Görsel örnek: `design/ekranlar.html` (tıklanabilir, genişlik 375 / 768 / 1280; `.md` ile
 > çelişirse `.md` kazanır).
 > Bu belgede "§ 7.x" tasarım dilinin (`design/tasarim-dili.md`) bölüm numarasıdır; bu belgenin kendi bölümü "bu belge § x"
 > diye yazılır. Bütün renk, yazı, ölçü ve bileşenler tasarım dilinden gelir. Bu belgede olmayan bir sayfa ya da durum
@@ -108,6 +110,55 @@ planlanan 52 egzersizin 41'i. 13 egzersiz günü: 22, 23, 24, 25, 27, 29, 30, 31
   sayılmaz).
 - **Bitiş kolu (19 Nisan):** plan 72 / 80 (%90) ile tamamlandı (TD-1i): 1. hafta 17, 2. hafta 16, 3. hafta 19, 4. hafta
   20 (4. haftanın her günü Kedi-deve 1 / 2, Köprü 2 / 3, Çene 1 / 2, Boyun yana 1 / 2).
+
+**İP-14 ekleri (uzman paneli).** Aynı an: 7 Nisan 2027 Çarşamba 09:30, uzman Dr. Fzt. Elif Kara, yönetici Kerem Aydın;
+ikinci uzman **Fzt. Deniz Uçar**. Ayşe'nin planı panelde **K-0042** kodudur (ad, e-posta, doğum tarihi yok; K-19).
+Sistemde **37 plan**: 2 onay bekliyor, 18 aktif, 1 askıda, 9 tamamlandı, 7 sonlandırıldı. Son uzman kararına göre 28 uygun,
+3 uygun değil, 6 incelenmedi. Planlar oluşturulma tarihine göre yeniden eskiye sıralanır.
+
+| Kod | Bölgeler | Durum | Oluşturuldu | İlerleme | Uzman kararı |
+|-----|----------|-------|-------------|----------|--------------|
+| K-0057 | Omuz, Diz | Onay bekliyor | 7 Nisan 2027 | Başlamadı | İncelenmedi |
+| K-0056 | Bel | Aktif | 5 Nisan 2027 | 7 / 60 · %12 | İncelenmedi |
+| K-0055 | Boyun | Askıda | 1 Nisan 2027 | 13 / 60 · %22 | İncelenmedi |
+| K-0054 | Diz | Sonlandırıldı (kullanıcı reddetti) | 31 Mart 2027 | Başlamadı | İncelenmedi |
+| K-0051 | Bel, Diz | Aktif | 28 Mart 2027 | 30 / 80 · %38 | İncelenmedi |
+| K-0042 | Bel, Boyun | Aktif | 22 Mart 2027 | 41 / 80 · %51 | İncelenmedi |
+| K-0048 | Omuz | Aktif | 17 Mart 2027 | 38 / 80 · %48 | Uygun değil (Elif Kara, 2 Nisan; önce Deniz Uçar "Uygun", 30 Mart) |
+| K-0045 | Bel | Sonlandırıldı | 12 Mart 2027 | 20 / 80 · %25 | Uygun değil (Deniz Uçar, 20 Mart) |
+| K-0039 | Diz | Tamamlandı | 1 Mart 2027 | 56 / 60 · %93 | Uygun değil (Elif Kara, 29 Mart) |
+
+- **K-0042** (Ayşe, örnek inceleme): anket 22 Mart 2027 — yaş 52, boy 165 cm, kilo 72 kg, Az hareketli, Bel ve Boyun,
+  kronik rahatsızlık ve belirti yok, ameliyat ve travma "Hayır". Plan ve işaretler § 1.1 ve İP-22 ekleri; 6 Nisan Köprü
+  kurmanın notu: "Son setlerde belimde hafif çekilme oldu." Elif Kara'nın kararı (XP-2b): **Uygun**, 7 Nisan 2027 09:40,
+  not "Dozlar kademeli artıyor; bel ve boyun dengeli."
+- **K-0055** (askıda): anket 1 Nisan — yaş 34, boy 178, kilo 81, Orta, Boyun, kronik ve belirti yok. Plan 1 – 28 Nisan;
+  günler 1. günden (1 Nisan Perşembe) sayılır. Egzersiz günleri 1, 2, 3, 5, 6. gün (4. ve 7. gün dinlenme); her gün Çene
+  içe çekme 2 × 20 sn, Boyun yana esnetme 2 × 15 sn, Boyun döndürme 2 × 10 tekrar; haftada 15, planda 60. 1. hafta (1 – 7
+  Nisan): 1 Nis 3/3, 2 Nis 3/3, 3 Nis 2/3 (Boyun döndürme yapılmadı), 5 Nis 3/3, 6 Nis 2/3 → 13. 6 Nisan Boyun yana
+  esnetme ağrı 8, zorluk 5, not "Sağa eğilince boynumda keskin bir ağrı oldu." → plan askıda (K-13; eşik 7); Boyun
+  döndürme o gün yapılmadı. Diğer işaretler ağrı 2-3, zorluk 2-3.
+- **K-0057** (onay bekliyor, bugün 09:12 oluşturuldu): anket — yaş 61, boy 160, kilo 68, Az hareketli, Omuz ve Diz,
+  kronik "Kemik erimesi (osteoporoz)", belirti yok. Her egzersiz gününde Kol çevirme, küçük daireler 2 × 10 tekrar ·
+  Kürek kemiği sıkıştırma 2 × 10 tekrar · Düz bacak kaldırma 2 × 10 tekrar · Ayak bileği pompalama 2 × 15 tekrar (set 2:
+  yoğunluk sınırı taslağı); egzersiz günleri 1-4 ve 6, dinlenme 5 ve 7.
+
+**Klinik kurallar (8):**
+
+| Kural (açıklama) | Tür | Durum | Sürüm | Kullanılan sürüm | Güncellendi |
+|------------------|-----|-------|-------|------------------|-------------|
+| Açıklanamayan kilo kaybı · Ağrıyla birlikte ateş · Bacaklarda giderek artan güçsüzlük · Geceleri geçmeyen ağrı · İdrar ya da dışkı kontrolünü kaybetme · Kasık bölgesinde uyuşma (6 kural) | Kırmızı bayrak | Onaylı (Elif Kara, 1 Mart 2027) | 1 | 1 | 1 Mart 2027 |
+| Planı durduran ağrı ve zorluk eşiği | Eşik | Uzman onayı bekliyor | 2 | 1 (ağrı 7, zorluk 9) | 6 Nisan 2027 |
+| Kemik erimesi olanlarda set sayısı en çok 2 | Yoğunluk sınırı | Uzman onayı bekliyor (hiç onaylanmadı) | 1 | 1 (taslak) | 29 Mart 2027 |
+
+- Eşik 2. sürümü Deniz Uçar 6 Nisan'da kaydetti: zorluk 9 → 8, ağrı 7 aynı. 1. sürümü Elif Kara 1 Mart'ta onayladı.
+  Elif Kara 7 Nisan'da 2. sürümü onaylar (XP-8b): eşikler ağrı 7, zorluk 8 olur.
+- Yoğunluk sınırını Kerem Aydın 29 Mart'ta ekledi (koşul: kronik rahatsızlık "Kemik erimesi (osteoporoz)", set en çok
+  2); onaylı sürümü olmadığı için taslak kullanılıyor (K-18).
+- Listeler onaylı (Elif Kara, 1 Mart 2027): kronik rahatsızlıklar 4 (Bel fıtığı, Boyun fıtığı, Kemik erimesi
+  (osteoporoz), Romatoid artrit), belirtiler 6 (kırmızı bayrak kurallarıyla aynı).
+- Sürüm çakışması (XP-4f): Elif Kara Köprü kurmanın formunu 09:30'da açtı; Kerem Aydın 09:41'de 3. sürümü kaydetti
+  (açıklamayı değiştirdi); Elif Kara 09:45'te "Kaydet"e bastı.
 
 ### 1.2 Kabuk: üst çubuk ve "tanı koymaz" şeridi (§ 7.1, § 7.2)
 
@@ -677,13 +728,14 @@ oturum). Kurallar: K-2 (rol kontrolü), K-19 (panelde kullanıcı adı, e-posta,
 - **56 em altında:** üstte 64 çubuk, solda "FizyoPlan", sağda "Menü"; panel aynı öğeleri alt alta, en altta ayırıcı,
   ad ve rol, "Çıkış yap".
 - Seçili öğe sayfanın bölümüdür: Egzersizler, egzersiz ayrıntısı ve formunda "Egzersizler".
-- **Açılış:** uzman Planlar (XP-1, İP-14), yönetici Genel bakış (AD-1, İP-32); bunlar menünün ilk öğesidir.
+- **Açılış:** uzman Planlar (XP-1a), yönetici Genel bakış (AD-1, İP-32); bunlar menünün ilk öğesidir.
 - K-28 şeridi panelde yok. Yazı-logo rolün açılış sayfasına gider.
 - **Her sayfada (bu belge § 1.4 gibi):** yükleniyor iskeleti, bağlantı / sunucu hatası kutusu (GE-1b, GE-1c) içeriğin
   yerinde, kabuk durur; oturum dolunca AU-2d; yetkisiz sayfada (uzman bir yönetici sayfasını açarsa) GE-2b bloğu panel
   kabuğunda, düğmesi "Panele dön". Panel sayfaları da 375'te yatay kaymaz (tablo kart listesine döner).
-- **Dokununca:** "Çıkış yap" → oturum kapanır, AU-2a (bildirim "Çıkış yaptınız."). Henüz tasarlanmamış öğeler:
-  Planlar, Klinik kurallar (İP-14); yönetim sayfaları (İP-32).
+- **Dokununca:** "Çıkış yap" → oturum kapanır, AU-2a (bildirim "Çıkış yaptınız."). Planlar → XP-1a, Egzersizler →
+  XP-3a, Klinik kurallar → XP-5a. Henüz tasarlanmamış öğeler: yönetim sayfaları (İP-32).
+- Seçili öğe: Planlar, Plan inceleme'de "Planlar"; Klinik kurallar, kural ayrıntısı ve formunda "Klinik kurallar".
 - Metin kuralı (panel): tarih yılla birlikte "26 Şubat 2027"; sürüm "Sürüm 2" (tabloda "Sürüm" sütununda yalnız sayı).
 
 ## 14. XP-3 · Egzersizler (liste kalıbı)
@@ -873,6 +925,15 @@ büyük olamaz." (iki kutu da kırmızı); Tekrar 10 – 15; "Hiçbiri" seçili.
 odaklanır) · "Kaydetmeden çık" (tehlikeli) → XP-7a.
 
 **XP-4e · Kaydediliyor** — XP-4a; "Kaydet" yerinde gösterge + "Kaydediliyor…", ikinci basış engelli, "Vazgeç" pasif.
+
+**XP-4f · Sürüm çakışması** (İP-14; KAPSAM K-16, Fehmi, 10 Ara 2026) — XP-4a'da adımlar değiştirilmiş, "Kaydet"e
+basılmış, ama form açıldıktan sonra başkası yeni sürüm kaydetmiş (§ 1.1). Sunucu kaydetmez; yazılanlar durur. Durum
+kutusunun yerinde `warning` kutusu (`warning`, `role="alert"`, odak kutuda): **"Bu egzersiz siz düzenlerken
+değişti."** "Kerem Aydın bugün 09:41'de 3. sürümü kaydetti. Yazdıklarınız duruyor. "Yine de kaydet"e basarsanız sizin
+hâliniz 4. sürüm olur ve onun değişikliklerinin yerine geçer; o da uzman onayı bekler." Kutunun içinde bağlantı (§ 7.5
+yeni sekme) "3. sürümü yeni sekmede aç". Başlığın açıklaması "Köprü kurma · Sürüm 2" kalır. Eylemler "Vazgeç" (metin) ·
+"Yine de kaydet" (ana) → XP-4e → ayrıntı sayfası (onay bekleyen sürüm, bildirim "Kaydedildi. Yeni sürüm uzman onayı
+bekliyor."). Klinik kural formunda (XP-6) aynı kutu, "egzersiz" yerine "kural".
 
 
 ## 17. PL-5 · Planım
@@ -1089,7 +1150,305 @@ burada görünür." · "Plan oluştur" (ana) → PL-1a. Plan onay bekliyorsa ayn
 **PR-1e · Yükleniyor** — Başlık iki iskelet çizgisi, özet kartı, grafik kartı (yükseklik 15 rem) ve haftalar kartı
 şeklinde iskelet.
 
-## 20. Geçişler
+## 20. XP-1 · Planlar
+
+**Görev:** Uzmanın henüz incelemediği planları bulup açması; gerekirse bütün planlara durum, bölge ve karara göre bakması
+(an: uzman paneli, masaüstü; girişten sonra açılan ilk sayfa). Kurallar: K-19 (anonim: yalnız kullanıcı kodu; ad,
+e-posta, doğum tarihi yok), KAPSAM § 9.3. Liste kalıbı (bu belge § 14) ile çizilir.
+
+### 20.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | bu belge § 13 | Planlar seçili |
+| 2 | Başlık | § 7.27 başlığı | "Planlar"; açıklama "37 plan · 6'sı incelenmedi"; eylem yok (planı kullanıcı oluşturur) |
+| 3 | Filtre çubuğu | § 7.19 | arama "Kullanıcı kodu ara" · "Bölge: Tümü" (Tümü, Bel, Boyun, Omuz, Diz) · "Durum: Tümü" (Tümü, Onay bekliyor, Aktif, Askıda, Yeniden değerlendiriliyor, Tamamlandı, Sonlandırıldı) · çipler (etiket "Uzman kararı") "İncelenmedi · 6" / "Uygun değil · 3" / "Uygun" / "Tümü" · "Filtreleri temizle" (yalnız varsayılandan farklıyken) |
+| 4 | Tablo | § 7.18 | sütunlar Kullanıcı · Bölgeler · Durum · Oluşturuldu · İlerleme (sağa yaslı) · Uzman kararı; varsayılan sıra Oluşturuldu yeniden eskiye (sütun başlığı sıralanabilir) |
+| 5 | Sayfalama | § 7.20 | "1–6 / 6 plan" (tek sayfa: yalnız yazı) |
+
+- **Açılış:** "İncelenmedi" çipi seçili (Fehmi, 10 Ara 2026). "Filtreleri temizle" de bu varsayılana döner (bütün
+  planlar için "Tümü" çipi).
+- Durum sütunu plan durumu rozeti (§ 2.3). İlerleme tabloda yalnız yüzde "%51" (sütunlar %130 yazıda da sığsın diye; ekran
+  okuyucu "41 / 80 egzersiz, %51" okur, kart listesinde ve XP-2'de "41 / 80 · %51"); plan başlamadıysa § 7.18 değeri
+  olmayan hücre "Başlamadı". Kullanıcı kodu satır atlamaz ("K-0042" bölünmez).
+- Uzman kararı sütunu **son kararı** gösterir (birden çok uzman karar verdiyse en yenisi): "Uygun" / "Uygun değil"
+  rozeti; karar yoksa değersiz hücre "İncelenmedi".
+- 44 em altında kart listesi: kod bağlantısı, "Bel, Boyun · 22 Mart 2027 · 41 / 80 · %51", altında iki rozet (durum ve
+  karar; karar yoksa "İncelenmedi" sözü).
+- **Dokununca:** kullanıcı kodu → o planın incelemesi (XP-2) · çip, liste, arama → tablo süzülür, sayfa 1 · sütun başlığı
+  → sıralama.
+- **Erişilebilirlik:** `<caption>` gizli "Planlar, oluşturulma tarihine göre yeniden eskiye"; süzülünce "6 plan"
+  `aria-live` ile okunur.
+
+### 20.2 Çerçeveler
+
+**XP-1a · İncelenmemiş planlar** (uzman, açılış) — "İncelenmedi · 6" seçili; tablo § 1.1'deki ilk altı satır (K-0057 …
+K-0042); "Filtreleri temizle" yok; sayfalama "1–6 / 6 plan".
+
+**XP-1b · Uygun değil** — "Uygun değil · 3" seçili; tablo K-0048, K-0045, K-0039 (karar sütununda "Uygun değil"
+rozeti); "Filtreleri temizle" görünür; "1–3 / 3 plan".
+
+**XP-1c · Sonuç yok** — Arama "K-0100", "İncelenmedi" seçili. Boş blok `search_off`: "Bu filtrelere uyan plan yok." ·
+"Kodu ya da filtreleri değiştirip tekrar deneyin." · "Filtreleri temizle" (çerçeveli).
+
+**XP-1d · Hiç plan yok** (ilk kurulum) — Açıklama satırı ve filtre çubuğu yok. Boş blok `assignment`: "Henüz plan
+yok." · "Kullanıcılar plan oluşturdukça burada görünür." Eylem yok.
+
+**XP-1e · Hepsi incelendi** — "İncelenmedi · 0" seçili; açıklama "37 plan · hepsi incelendi". Boş blok `task_alt`:
+"İncelenmemiş plan yok." · "Bütün planlara karar verildi." · "Bütün planları göster" (çerçeveli; "Tümü" çipini seçer).
+
+**XP-1f · Yükleniyor** — Başlık ve filtre çubuğu hazır; tablo yerinde başlık satırı ve 6 satır iskelet.
+
+**XP-1g · Bağlantı hatası** — Başlık ve filtre çubuğu durur; tablo yerinde GE-1b kutusu.
+
+Yönetici aynı sayfayı aynı varsayılanla görür (ayrı çerçeve yok); farkı XP-2'de.
+
+## 21. XP-2 · Plan inceleme
+
+**Görev:** Bir planı kullanıcıyı tanımadan okuyup (anket değerleri, plan, işaretler ve notlar) "Uygun" ya da "Uygun
+değil" demek; kararını sonra değiştirebilmek (an: uzman paneli, masaüstü, dikkatli okuma). Kurallar: K-19 (anonim; uzman
+başına bir karar, değiştirilebilir; karar planı değiştirmez), KAPSAM § 6 (not ≤ 500). Ayrıntı kalıbı (bu belge § 15).
+
+### 21.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | bu belge § 13 | Planlar seçili |
+| 2 | Geri bağlantısı | § 7.3 | "Planlar" → XP-1 (filtreler adresten geri gelir) |
+| 3 | Ayrıntı başlığı | § 7.27 | kod "K-0042" (`h1`) + plan durumu rozeti; açıklama "Bel, Boyun · 22 Mart – 18 Nisan 2027"; başlıkta eylem yok |
+| 4 | Durum kutusu (varsa) | § 7.7 | askıdaki ya da onay bekleyen planda (aşağıda) |
+| 5 | Sol sütun | § 7.29 + § 7.25 panel hâli | `h2` "Plan ve ilerleme"; hafta değiştirici (özet satırıyla); seçili haftanın gün kartları: satırlar bağlantı değil, notlu satırın altında "Not:" |
+| 6 | Sağ sütun: "Uzman kararı" | § 7.34 | ilk kart |
+| 7 | Sağ sütun: "Plan" | § 7.26 salt okunur | Durum · Tarihler · İlerleme "41 / 80 (%51)" · Son işaret "7 Nisan 2027" |
+| 8 | Sağ sütun: "Kullanılan anket" | § 7.26 salt okunur | açıklama satırı "22 Mart 2027'de kaydedildi"; Yaş · Boy · Kilo · Aktivite düzeyi · Ağrı bölgeleri · Kronik rahatsızlıklar · Belirtiler · Yakın zamanda ameliyat · Travma geçmişi (yoksa "Yok") |
+
+- 56 em altında tek sütun: başlık, durum kutusu, plan, sonra üç kart (§ 7.27, § 7.34).
+- Varsayılan hafta: aktif ve askıdaki planda bu hafta, onay bekleyende 1. hafta, bitmiş planda son hafta (§ 7.29).
+- Plan, kullanılan anket ve işaretler kullanıcının o planı oluşturduğu andaki hâliyle gösterilir; anket sonradan
+  güncellendiyse "Kullanılan anket" yine planın anketidir.
+- **Durum kutuları:**
+  - Askıda (`danger`, `pause_circle`): **"Plan askıda."** "6 Nisan'da Boyun yana esnetme için ağrı 8 bildirildi (eşik
+    7). Kullanıcı anketini güncelleyip yeniden değerlendirme isteyebilir."
+  - Onay bekliyor (bilgi, `info`): **"Kullanıcı planı henüz onaylamadı."** "Onaylarsa 1. gün onay günü olur. Planı
+    şimdiden inceleyebilirsiniz."
+  - Aktif, tamamlanmış ve sonlandırılmış planda kutu yok (rozet yeter).
+- **Uzman kararı kartı (§ 7.34) metinleri:** soru "Bu plan bu kullanıcı için uygun mu?"; seçenekler "Uygun" / "Uygun
+  değil"; not etiketi "Not (isteğe bağlı)", yardım "Kullanıcı bu notu görmez.", sayaç "0 / 500"; "Karar planı
+  değiştirmez."; düğme "Kararı kaydet"; kayıttan sonra "Dr. Fzt. Elif Kara · 7 Nisan 2027, 09:40", "Kararı değiştir";
+  değiştirirken "Vazgeç" / "Kaydet". Başka uzmanların kararları kartın altında "Diğer uzmanların kararları" (§ 1.1'de
+  K-0048: Deniz Uçar "Uygun", 30 Mart 2027).
+- **Hata metinleri:** karar seçilmedi "Uygun ya da Uygun değil seçin." · not 500'den uzun "Not en çok 500 karakter
+  olabilir." · bağlantı / sunucu: kartın içinde GE-1b / GE-1c kutusu, seçim ve not durur.
+- **Dokununca:** "Kararı kaydet" → doğrular; hata yoksa kaydedilir (bildirim "Karar kaydedildi.", XP-2b) · "Kararı
+  değiştir" → XP-2c · "Vazgeç" → önceki karar (XP-2b) · hafta seçici → o haftanın gün kartları · "Planlar" → XP-1.
+- **Olmayan plan** (silinmiş hesap, K-22): GE-2a bloğu panel kabuğunda, düğme "Planlara dön".
+- **Erişilebilirlik:** odak açılışta `h1`'de; gün kartlarındaki not satırı "Kullanıcının notu: …" diye okunur (gizli
+  metin).
+
+### 21.2 Çerçeveler
+
+**XP-2a · İncelenmedi** (uzman, K-0042) — Rozet "Aktif"; açıklama "Bel, Boyun · 22 Mart – 18 Nisan 2027". Hafta "3.
+hafta", özet "5 – 11 Nisan · 20 egzersizden 8'i yapıldı"; gün kartları PL-5a'daki 3. hafta (bugün 7 Nisan kartı "Bugün"
+rozetli), satırlarda ok yok; Salı · 6 Nisan kartında Köprü kurma satırının altında **Not:** "Son setlerde belimde hafif
+çekilme oldu." Karar kartı boş (seçim yok, not boş). Plan: Aktif · 22 Mart – 18 Nisan 2027 · 41 / 80 (%51) · 7 Nisan 2027.
+Kullanılan anket: 52 · 165 cm · 72 kg · Az hareketli · Bel, Boyun · Yok · Yok · Hayır · Hayır.
+
+**XP-2b · Karar kaydedildi** — XP-2a; bildirim "Karar kaydedildi."; kartta "Uygun" rozeti, "Dr. Fzt. Elif Kara · 7 Nisan
+2027, 09:40", Not "Dozlar kademeli artıyor; bel ve boyun dengeli.", "Kararı değiştir".
+
+**XP-2c · Kararı değiştir** — XP-2b'de "Kararı değiştir": segment "Uygun" seçili, not dolu ("46 / 500"); "Vazgeç",
+"Kaydet".
+
+**XP-2d · Askıda** (uzman, K-0055) — Rozet "Askıda"; açıklama "Boyun · 1 – 28 Nisan 2027"; askı kutusu. Hafta "1. hafta",
+özet "1 – 7 Nisan · 15 egzersizden 13'ü yapıldı"; gün kartları Perşembe · 1 Nisan … Çarşamba · 7 Nisan (§ 1.1;
+Pazar 4 Nisan ve Çarşamba 7 Nisan dinlenme); Salı · 6 Nisan kartında Boyun yana esnetme "Yapıldı · Ağrı 8, Zorluk 5" ve
+**Not:** "Sağa eğilince boynumda keskin bir ağrı oldu.", Boyun döndürme "Yapılmadı". Karar kartı boş. Plan: Askıda · 1 –
+28 Nisan 2027 · 13 / 60 (%22) · 6 Nisan 2027. Anket: 34 · 178 cm · 81 kg · Orta · Boyun · Yok · Yok · Hayır · Hayır.
+
+**XP-2e · Onay bekleyen plan** (uzman, K-0057) — Rozet "Onay bekliyor"; açıklama "Omuz, Diz · onaylanınca başlar";
+bilgi kutusu. Hafta "1. hafta", özet "Henüz başlamadı"; gün kartları "1. gün" … "7. gün" (5. ve 7. gün dinlenme),
+satırlar gelecek görünümünde (§ 1.1 dört egzersiz). Plan: Onay bekliyor · Tarihler "Onaylanınca belli olur" · İlerleme
+"Başlamadı". Anket: 61 · 160 cm · 68 kg · Az hareketli · Omuz, Diz · Kemik erimesi (osteoporoz) · Yok · Hayır · Hayır.
+
+**XP-2f · Yönetici görünümü** (Kerem Aydın, K-0042, Elif Kara'nın kararından sonra) — Yönetici menüsü (Planlar seçili).
+Kart başlığı "Uzman kararı"; soru ve segment yerine "Karar vermeyi yalnız uzman yapabilir."; altında "Uzman kararları":
+"Uygun" · "Dr. Fzt. Elif Kara · 7 Nisan 2027, 09:40" ve notu.
+
+**XP-2g · Karar seçilmeden kaydet** — XP-2a'da "Kararı kaydet": segment 2 px `danger` kenar, altında "Uygun ya da Uygun
+değil seçin."; odak segmentin ilk seçeneğinde.
+
+**XP-2h · Yükleniyor** — Geri bağlantısı hazır; başlık iki çizgi; solda hafta seçici ve üç gün kartı, sağda üç kart
+şeklinde iskelet.
+
+## 22. XP-5 · Klinik kurallar
+
+**Görev:** Planı güvenli tutan kuralları (kırmızı bayraklar, eşik, yoğunluk sınırları) türlerine göre görmek, onay
+bekleyenleri bulmak ve bir kuralı açmak; anketteki listeleri okumak (an: uzman paneli). Kurallar: K-16, K-18 (onay yalnız
+uzmanda, son onaylı sürüm geçerli, onaylısı yoksa taslak; silme yok; listeler salt okunur), K-4, K-8, K-13. Liste kalıbı
+(bu belge § 14), tür başına bir tablo.
+
+### 22.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | bu belge § 13 | Klinik kurallar seçili |
+| 2 | Başlık | § 7.27 başlığı | "Klinik kurallar"; açıklama "8 kural · 2'si onay bekliyor"; ana düğme "Yeni kural" (`add`) |
+| 3 | Filtre çubuğu | § 7.19 | arama "Kural ara" · çipler (etiket "Onay durumu") "Tümü" / "Onay bekleyen · 2" / "Onaylı" · "Filtreleri temizle" |
+| 4 | Tür başına bölüm | `h2` + § 7.18 | sırayla "Kırmızı bayraklar" (6), "Eşik" (1), "Yoğunluk sınırları" (1); başlığın yanında sayı; her bölümde tablo: Kural · Durum · Sürüm (sağa yaslı) · Kullanılan sürüm (sağa yaslı) · Güncellendi; bölüm içinde açıklamaya göre A → Z |
+| 5 | "Listeler" | `h2` + § 7.4 kart | açıklama "Kullanıcının ankette seçtiği listeler. Panelden değiştirilmez; bir değişiklik için proje ekibine yazın."; iki kart yan yana (44 em altında alt alta): "Kronik rahatsızlıklar" ve "Belirtiler (kırmızı bayrak)", her birinde onay rozeti, "4 seçenek" / "6 seçenek" ve madde listesi |
+
+- Durum sütunu: "Onaylı" ya da "Uzman onayı bekliyor" rozeti. Kullanılan sürüm sütunu planlarda şu an uygulanan
+  sürümdür (K-18): onaylı son sürüm; hiç onaylı yoksa "1 (taslak)".
+- Sayfalama yok (kural sayısı az); süzülünce boş kalan bölüm gizlenir.
+- 44 em altında her tablo kart listesine döner: kural bağlantısı, "Sürüm 2 · kullanılan 1", altında rozet.
+- **Dokununca:** kural → o kuralın ayrıntısı (XP-8) · "Yeni kural" → XP-6b · çip ve arama → süzülür.
+- Silme düğmesi yok (K-18). Aramada sonuç yoksa XP-3c kalıbı ("Bu filtrelere uyan kural yok."). Boş kural listesi
+  çerçevesi yok: kurallar tohum veriyle gelir; kuralı okunamayan sistemde plan oluşmaz (K-4).
+
+### 22.2 Çerçeveler
+
+**XP-5a · Liste** (uzman) — "Tümü" seçili; üç bölüm § 1.1'deki sekiz kuralla; Listeler bölümü.
+
+**XP-5b · Onay bekleyenler** — "Onay bekleyen · 2" seçili; "Kırmızı bayraklar" bölümü gizli; Eşik ve Yoğunluk sınırları
+birer satır; "Filtreleri temizle" görünür; Listeler bölümü durur.
+
+**XP-5c · Yükleniyor** — Başlık ve filtre çubuğu hazır; üç tablo yerinde iskelet.
+
+**XP-5d · Bağlantı hatası** — Başlık ve filtre çubuğu durur; bölümlerin yerinde GE-1b kutusu.
+
+## 23. XP-8 · Klinik kural ayrıntısı
+
+**Görev:** Uzmanın bir kuralı değiştirmeden okuması, onay bekleyen sürümün geçerli sürümden farkını görüp onaylaması;
+düzenlemeye geçmek (an: uzman paneli). Kurallar: K-18 (onay yalnız uzman, sayfa salt okunur, onay penceresi yok; onaylı
+kuralda "Onayı kaldır" yok), K-16 (sürüm). Ayrıntı kalıbı (bu belge § 15). Sayfa KAPSAM § 9.3'e İP-14'te eklendi
+(Fehmi, 10 Ara 2026).
+
+### 23.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | bu belge § 13 | Klinik kurallar seçili |
+| 2 | Geri bağlantısı | § 7.3 | "Klinik kurallar" → XP-5 |
+| 3 | Ayrıntı başlığı | § 7.27 | açıklama (`h1`) + onay rozeti; açıklama satırı "Eşik · Sürüm 2"; eylemler (aşağıda) |
+| 4 | Durum kutusu (varsa) | § 7.7 | onay bekleyen sürümde `warning` kutusu |
+| 5 | Sol sütun | § 7.32 panelde + § 7.26 salt okunur | onay bekleyen değişiklik (varsa) · "Değerler" kartı (türe göre) · ne işe yaradığını söyleyen bir cümle (`bodyLarge`, satır en çok 680) |
+| 6 | Sağ sütun: "Onay ve sürüm" | § 7.26 salt okunur | Onay durumu · Geçerli sürüm (onay bekliyorsa) · Onaylayan · Onay tarihi · Sürüm · Düzenleyen |
+
+- **Değerler kartı türe göre:** Eşik → "Ağrı eşiği 7" · "Zorluk eşiği 8"; Kırmızı bayrak → "Belirti: Geceleri geçmeyen
+  ağrı"; Yoğunluk sınırı → "Koşul: Kronik rahatsızlık · Kemik erimesi (osteoporoz)" · "Set sayısı en çok 2" · "Tekrar en
+  çok: Sınır yok" · "Süre en çok: Sınır yok".
+- **Cümleler:** Eşik "Kullanıcı bir egzersizi işaretlerken ağrıyı ya da zorluğu bu değerde ya da üstünde bildirirse
+  plan askıya alınır." · Kırmızı bayrak "Bu belirtiyi seçen kullanıcıya plan verilmez; bir uzmana başvurması söylenir."
+  · Yoğunluk sınırı "Koşula uyan kullanıcının planında doz bu sınırları aşamaz; egzersizin kendi sınırı daha sıkıysa o
+  geçerlidir."
+- **Eylemler:** uzman, onay bekleyen sürüm → "Onayla" (ana, `verified`) · "Düzenle" (çerçeveli, `edit`); uzman, onaylı →
+  "Düzenle"; yönetici → yalnız "Düzenle", kutuda ek cümle "Onaylamayı yalnız uzman yapabilir." Pencere yok: onay
+  geri alınamayan ya da kullanıcıyı hemen kötü etkileyen bir eylem değildir (Fehmi, 10 Ara 2026).
+- **Durum kutuları:**
+  - Onay bekleyen sürüm, onaylı eski sürüm var (`warning`, `pending`): **"Bu sürüm uzman onayı bekliyor."**
+    "Onaylanana kadar 1. sürüm geçerli: ağrı 7, zorluk 9."
+  - Hiç onaylanmamış kural (`warning`, `pending`): **"Bu kural henüz onaylanmadı."** "Onaylı sürümü olmadığı için bu
+    taslak şimdiden kullanılıyor: kemik erimesi seçen kullanıcıların planında set sayısı en çok 2."
+- **Dokununca:** "Onayla" → onaylanır, XP-8b (bildirim "Kural onaylandı."; odak `h1`'e) · "Düzenle" → XP-6a (eşik
+  örneği) · "Klinik kurallar" → XP-5a.
+- **Olmayan kural:** GE-2a bloğu panel kabuğunda, düğme "Klinik kurallara dön".
+
+### 23.2 Çerçeveler
+
+**XP-8a · Onay bekleyen eşik** (uzman) — Başlık "Planı durduran ağrı ve zorluk eşiği", rozet "Uzman onayı bekliyor",
+açıklama "Eşik · Sürüm 2"; eylemler "Onayla", "Düzenle"; kutu "Bu sürüm uzman onayı bekliyor." Solda § 7.32 kartı "Onay
+bekleyen değişiklik": "Zorluk eşiği" 9 → 8, altında "Diğer değerler aynı."; "Değerler" kartı (bu sürüm): Ağrı eşiği 7 ·
+Zorluk eşiği 8; eşik cümlesi. Onay ve sürüm: Onay durumu "Uzman onayı bekliyor" · Geçerli sürüm "1 · Dr. Fzt. Elif Kara
+· 1 Mart 2027" · Sürüm 2 · Düzenleyen "Fzt. Deniz Uçar · 6 Nisan 2027".
+
+**XP-8b · Onaylandıktan sonra** — Bildirim "Kural onaylandı."; rozet "Onaylı"; kutu ve fark kartı yok; eylem "Düzenle".
+Değerler: Ağrı eşiği 7 · Zorluk eşiği 8. Onay ve sürüm: Onaylı · Dr. Fzt. Elif Kara · 7 Nisan 2027 · Sürüm 2 · Fzt. Deniz
+Uçar · 6 Nisan 2027.
+
+**XP-8c · Kırmızı bayrak** (uzman, onaylı) — Başlık "Geceleri geçmeyen ağrı", rozet "Onaylı", açıklama "Kırmızı bayrak ·
+Sürüm 1"; eylem "Düzenle". Değerler: Belirti "Geceleri geçmeyen ağrı"; kırmızı bayrak cümlesi. Onay ve sürüm: Onaylı · Dr.
+Fzt. Elif Kara · 1 Mart 2027 · Sürüm 1 · Düzenleyen "Dr. Fzt. Elif Kara · 1 Mart 2027".
+
+**XP-8d · Taslak yoğunluk sınırı** (uzman) — Başlık "Kemik erimesi olanlarda set sayısı en çok 2", rozet "Uzman onayı
+bekliyor", açıklama "Yoğunluk sınırı · Sürüm 1"; eylemler "Onayla", "Düzenle"; kutu "Bu kural henüz onaylanmadı."
+Değerler: Koşul, Set sayısı en çok 2, Tekrar ve Süre "Sınır yok"; yoğunluk cümlesi. Onay ve sürüm: Onay durumu "Uzman
+onayı bekliyor" · Geçerli sürüm "1 (taslak)" · Sürüm 1 · Düzenleyen "Kerem Aydın · 29 Mart 2027".
+
+**XP-8e · Yönetici görünümü** (Kerem Aydın, eşik) — Yönetici menüsü (Klinik kurallar seçili); XP-8a gibi, tek eylem
+"Düzenle"; kutunun sonunda "Onaylamayı yalnız uzman yapabilir."
+
+**XP-8f · Yükleniyor** — Geri bağlantısı hazır; başlık iki çizgi; solda iki kart, sağda bir kart şeklinde iskelet.
+
+## 24. XP-6 · Klinik kural formu
+
+**Görev:** Bir kuralı düzenlemek ya da yeni yoğunluk sınırı eklemek; kaydetmenin onayı ve planları nasıl etkilediğini
+önceden söylemek (an: uzman paneli). Kurallar: K-18 (tür kayıttan sonra değişmez; tek eşik kuralı, belirti başına bir
+kırmızı bayrak, yeni kural yoğunluk sınırı; onaylısı yoksa taslak hemen kullanılır), K-16 (her kayıt sürümü 1 artırır,
+onay bekler; sürüm çakışması), KAPSAM § 6 (açıklama ≤ 500, eşik 0-10, en az bir sınır). Form kalıbı (bu belge § 16).
+Koşul ve sınır JSON olarak yazılmaz: alanlar türe göre değişir (Fehmi, 10 Ara 2026).
+
+### 24.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | bu belge § 13 | Klinik kurallar seçili |
+| 2 | Geri bağlantısı | § 7.3 | düzenlemede kuralın açıklaması → XP-8; eklemede "Klinik kurallar" → XP-5a |
+| 3 | Başlık | § 7.3 | "Kuralı düzenle" + açıklama "Eşik · Sürüm 2" / "Yeni kural" |
+| 4 | Durum kutusu | § 7.7 | aşağıda |
+| 5 | Hata özeti (hatada) | § 7.8 | "N alanı düzeltin:" + bağlantılar |
+| 6 | Bölüm "Kural" | § 7.28 | **Tür:** eklemede üç seçim kartı (§ 7.9) "Kırmızı bayrak" — "Bu belirtiyi seçen kullanıcıya plan verilmez." · "Eşik" — "Ağrı ya da zorluk bu değere ulaşınca plan durur." · "Yoğunluk sınırı" — "Bir rahatsızlıkta, bölgede ya da aktivite düzeyinde daha sıkı doz sınırı."; düzenlemede salt okunur satır "Tür: Eşik" + yardım "Tür kayıttan sonra değişmez." · **Açıklama** (çok satırlı, sayaç "0 / 500"; yardım "Listede ve sayfa başlığında görünür; kısa yazın.") |
+| 7 | Türe göre bölüm | § 7.28 | Eşik → "Eşik değerleri": "Ağrı eşiği", "Zorluk eşiği" (kısa sayı kutuları, 0-10), yardım "Kullanıcı bu değeri ya da üstünü bildirirse plan askıya alınır." · Kırmızı bayrak → "Belirti": açılır liste (belirti listesinden) · Yoğunluk sınırı → "Koşul": "Neye uygulanır?" açılır liste (Kronik rahatsızlık, Ağrı bölgesi, Aktivite düzeyi) + ikinci açılır liste, etiketi seçime göre "Rahatsızlık" / "Bölge" / "Aktivite düzeyi"; "Sınırlar": yardım "En az birini yazın; boş bıraktığınız sınırda egzersizin kendi sınırı geçerli kalır.", "Set sayısı en çok", "Tekrar en çok", "Süre en çok" (birim "sn") |
+| 8 | Eylemler | § 7.28 | "Vazgeç" (metin) · "Kaydet" (ana) |
+
+- **Yeni kuralda pasif kartlar (§ 7.9):** "Eşik" nedeni "Eşik kuralı zaten var; değiştirmek için onu düzenleyin." ·
+  "Kırmızı bayrak" nedeni "Listedeki her belirtinin kuralı var. Yeni belirti önce belirti listesine eklenmeli." Tür
+  seçilene kadar türe göre bölüm görünmez; yerinde yardım "Türü seçince kuralın alanları açılır."
+- **Durum kutusu metinleri:**
+  - Düzenleme (`warning`, `info`): **"Kaydedince 3. sürüm oluşur ve uzman onayı bekler."** "Onaylanana kadar 1. sürüm
+    geçerli kalır (ağrı 7, zorluk 9)." Hiç onaylanmamış kuralda ikinci cümle "Onaylı sürümü olmadığı için kaydettiğiniz
+    hâli hemen kullanılır."
+  - Yeni kural (bilgi, `info`): **"Kaydedince kural uzman onayı bekler."** "Onaylı sürümü olmadığı için kaydettiğiniz
+    anda taslak olarak planlarda kullanılır."
+- "Neye uygulanır?" değişince ikinci açılır liste o listenin seçeneklerini alır ve seçimi boşalır (Ağrı bölgesi: Bel, Boyun,
+  Omuz, Diz; Aktivite düzeyi: Az hareketli, Orta, Çok hareketli; Kronik rahatsızlık: § 1.1 listesi).
+- **Dokununca:** "Kaydet" → doğrular; hata yoksa XP-4e kalıbıyla kaydedilir, sonra kuralın ayrıntısı (XP-8) onay
+  bekleyen sürümle: düzenlemede bildirim "Kaydedildi. Yeni sürüm uzman onayı bekliyor.", yenide "Kural eklendi. Uzman
+  onayı bekliyor." · "Vazgeç", geri bağlantısı, menü → form değiştiyse XP-4d penceresi, değişmediyse doğrudan geri ·
+  sürüm çakışmasında XP-4f kutusu ("Bu kural siz düzenlerken değişti.").
+- **Hata metinleri** (alanın altında ve özette aynı):
+
+| Alan | Durum | Metin |
+|------|-------|-------|
+| Tür | seçilmedi | "Kuralın türünü seçin." |
+| Açıklama | boş / 500'den uzun | "Kuralı kısaca açıklayın." / "Açıklama en çok 500 karakter olabilir." |
+| Ağrı eşiği, Zorluk eşiği | boş / aralık dışı ya da tam sayı değil | "Eşiği yazın." / "0 ile 10 arasında bir tam sayı yazın." |
+| Belirti | seçilmedi | "Bir belirti seçin." |
+| Koşul | liste seçilmedi | "Kuralın neye uygulanacağını seçin." |
+| Sınırlar | hiçbiri yazılmadı | "En az bir sınır yazın." |
+| Bir sınır | tam sayı değil ya da 0 | "0'dan büyük bir tam sayı yazın." |
+| — | bağlantı / sunucu | özetin yerinde GE-1b / GE-1c metni; yazılanlar durur |
+
+- **Erişilebilirlik:** tür kartları `RadioGroup` "Kuralın türü" (pasif kart atlanır, nedeni okunur); eşik ve sınır
+  kutuları `<fieldset>` içinde.
+
+### 24.2 Çerçeveler
+
+**XP-6a · Eşiği düzenle** (XP-8a'da "Düzenle") — Geri "Planı durduran ağrı ve zorluk eşiği"; başlık "Kuralı düzenle",
+açıklama "Eşik · Sürüm 2"; düzenleme kutusu; Tür "Eşik" (salt okunur); Açıklama "Planı durduran ağrı ve zorluk eşiği"
+("35 / 500"); Ağrı eşiği 7, Zorluk eşiği 8.
+
+**XP-6b · Yeni kural** — Geri "Klinik kurallar"; başlık "Yeni kural"; bilgi kutusu; üç tür kartı: Kırmızı bayrak ve Eşik
+pasif, nedenleriyle; Yoğunluk sınırı seçilebilir, seçili değil; Açıklama boş ("0 / 500"); türe göre bölümün yerinde
+yardım cümlesi.
+
+**XP-6c · Yeni yoğunluk sınırı** — XP-6b'de "Yoğunluk sınırı" seçili; Açıklama "Diz ağrısında süreli egzersizler en çok
+30 sn" ("45 / 500"); Neye uygulanır? "Ağrı bölgesi", Bölge "Diz"; Sınırlar: Set ve Tekrar boş, Süre en çok 30 sn.
+
+**XP-6d · Hata özeti** (yeni yoğunluk sınırı, "Kaydet"e basılmış; odak özette) — Özet "3 alanı düzeltin:" · "Açıklama" ·
+"Koşul" · "Sınırlar". Açıklama boş → "Kuralı kısaca açıklayın."; Neye uygulanır? "Kronik rahatsızlık", Rahatsızlık "Seçin" → "Kuralın
+neye uygulanacağını seçin."; üç sınır boş → "En az bir sınır yazın."
+
+## 25. Geçişler
 
 | Nereden | Ne | Nereye |
 |---------|----|--------|
@@ -1097,7 +1456,7 @@ burada görünür." · "Plan oluştur" (ana) → PL-1a. Plan onay bekliyorsa ayn
 | AU-1 | "Aydınlatma metnini okuyun" | AU-1c |
 | AU-1 ↔ AU-2 | "Giriş yap" / "Kayıt ol" | AU-2a / AU-1a |
 | AU-2 | "Giriş yap" (doğru, kullanıcı) | TD-1 (ya da oturumu düşen sayfa) |
-| AU-2 | "Giriş yap" (doğru, uzman / yönetici) | XP-1 Planlar (İP-14) / AD-1 Genel bakış (İP-32) |
+| AU-2 | "Giriş yap" (doğru, uzman / yönetici) | XP-1a / AD-1 Genel bakış (İP-32) |
 | TD-1b | "Anketi doldur" | SV-1a |
 | SV-1 | "İleri" … "Kaydet" | SV-1a → … → SV-1g → TD-1c (plan askıdaysa PL-6b) |
 | TD-1c, TD-1i, PL-5e, PL-5g, PR-1d | "Plan oluştur" / "Yeni plan oluştur" | PL-1a |
@@ -1122,27 +1481,44 @@ burada görünür." · "Plan oluştur" (ana) → PL-1a. Plan onay bekliyorsa ayn
 | PR-1a ↔ PR-1b | "Tablo olarak göster" / "Grafik olarak göster" | PR-1b / PR-1a |
 | Herhangi bir sayfa | oturum doldu | AU-2d |
 | Panel | "Çıkış yap" | AU-2a |
+| Panel menüsü | Planlar / Egzersizler / Klinik kurallar | XP-1a / XP-3a / XP-5a |
+| XP-1 | kullanıcı kodu | XP-2a (K-0042) · XP-2d (K-0055) · XP-2e (K-0057) |
+| XP-1a | "Uygun değil" çipi | XP-1b |
+| XP-1b, XP-1c | "Filtreleri temizle" | XP-1a |
+| XP-2 | "Planlar" geri bağlantısı | XP-1a |
+| XP-2a | "Kararı kaydet" | XP-2b (seçim var) · XP-2g (seçim yok) |
+| XP-2b | "Kararı değiştir" | XP-2c → "Kaydet" / "Vazgeç" → XP-2b |
 | XP-3 | egzersiz adı | XP-7a (Köprü kurma) · XP-7b (Duvarda omuz kaydırma) |
 | XP-3a | "Onay bekleyen" çipi | XP-3b |
 | XP-3, XP-3d | "Yeni egzersiz" | XP-4b |
 | XP-7a | "Düzenle" / "Onayı kaldır" | XP-4a / XP-7c → XP-7a (onay kaldırılmış hâli, § 15.1) |
 | XP-7b | "Onayla" | XP-7d |
 | XP-7 | "Egzersizler" geri bağlantısı | XP-3a |
-| XP-4 | "Kaydet" (doğru) | XP-4e → XP-7 onay bekleyen sürüm (XP-7b kalıbı) |
+| XP-4 | "Kaydet" (doğru) | XP-4e → XP-7 onay bekleyen sürüm (XP-7b kalıbı); başkası yeni sürüm kaydettiyse XP-4f |
+| XP-4f | "Yine de kaydet" | XP-4e |
 | XP-4 (değişiklik var) | "Vazgeç", geri bağlantısı, menü | XP-4d → "Kaydetmeden çık" → XP-7a / XP-3a |
-| Henüz tasarlanmamış hedefler | Dokun | Profil, profil dairesi, "Şifremi unuttum", yeni şifre (İP-31) · tanıtım sayfası (İP-37) · panelde Planlar, Klinik kurallar (İP-14) · yönetim sayfaları (İP-32) |
+| XP-5 | kural | XP-8a (eşik) · XP-8c (Geceleri geçmeyen ağrı) · XP-8d (yoğunluk sınırı) |
+| XP-5a | "Onay bekleyen" çipi | XP-5b |
+| XP-5 | "Yeni kural" | XP-6b |
+| XP-8 | "Klinik kurallar" geri bağlantısı | XP-5a |
+| XP-8a | "Onayla" / "Düzenle" | XP-8b / XP-6a |
+| XP-6b | "Yoğunluk sınırı" kartı | XP-6c |
+| XP-6a | "Kaydet" (doğru) | XP-4e kalıbı → XP-8 onay bekleyen 3. sürüm (XP-8a kalıbı) |
+| XP-6b | "Kaydet" (tür seçilmeden) | hata özeti "Kuralın türünü seçin." (XP-6d kalıbı) |
+| XP-6c | "Kaydet" (doğru) | XP-4e kalıbı → XP-8 taslak (XP-8d kalıbı) |
+| XP-6 (değişiklik var) | "Vazgeç", geri bağlantısı, menü | XP-4d kalıbı → XP-8a / XP-5a |
+| Henüz tasarlanmamış hedefler | Dokun | Profil, profil dairesi, "Şifremi unuttum", yeni şifre (İP-31) · tanıtım sayfası (İP-37) · yönetim sayfaları (İP-32) |
 
-## 21. Sonraya kalanlar
+## 26. Sonraya kalanlar
 
 - ST-1 Profil (Çıkış yap burada), ST-2 Ayarlar (tema, yazı boyutu), AU-3/4/5 şifre sayfaları, TD-1i'ye SUS teklifi → İP-31.
 - LA-1 Tanıtım (giriş yapılmamış üst çubuğun yazı-logosu buraya gider), aydınlatma metninin son hâli (AU-1c) → İP-37.
-- Panel sayfaları bu kalıplarla: XP-1 Planlar, XP-2 Plan inceleme, XP-5 / XP-6 Klinik kurallar; egzersiz sayfalarının
-  son hâli bu örnekten başlar → İP-14. Yönetim sayfaları AD-1 … AD-5 (AD-5 grafikleri § 7.33 ile) → İP-32.
-- Aynı egzersizi iki kişi aynı anda düzenlerse (sürüm çakışması) ne olacağı → İP-15a (sunucu sürümü karşılaştırır;
-  metin İP-14'te).
+- Yönetim sayfaları AD-1 … AD-5 (liste kalıbı § 14, ayrıntı § 15, form § 16; AD-5 grafikleri § 7.33 ile) → İP-32.
 - B planına geçilirse (KAPSAM § 2: video yerine resim + metin) video alanı, egzersiz formu ve EX-1 yeniden tasarlanır;
   önce KAPSAM § 6'daki "video zorunlu" kuralı değişir → İP-20.
 - "Yakın zamanda ameliyat" sorusunun süresi (ör. son 6 ay) uzmanla belirlenir; belirlenince soru metnine ve KAPSAM
   § 6'ya yazılır → İP-19.
-- Kronik rahatsızlık ve belirti listeleri taslaktır (KAPSAM § 7); son hâlleri → İP-19.
-- PL-5, PL-6 ve PR-1'in kodu: PL-6 ve PL-5 → İP-24b, PR-1 → İP-25b; kilitli kart ve EX-1h → İP-23b.
+- Kronik rahatsızlık ve belirti listeleri taslaktır (KAPSAM § 7); son hâlleri veri olarak → İP-19. Listelerin panelden
+  değiştirilmesi bu sürümde yok (K-18); istenirse sonraki sürüm.
+- Kodlar: PL-6 ve PL-5 → İP-24b, PR-1 → İP-25b, kilitli kart ve EX-1h → İP-23b; XP-3, XP-7, XP-4 (XP-4f dahil) →
+  İP-15b; XP-5, XP-8, XP-6 → İP-16b; XP-1, XP-2 → İP-17b.

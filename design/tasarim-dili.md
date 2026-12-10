@@ -1,7 +1,8 @@
 # FizyoPlan — Tasarım dili
 
-> İP-01 çıktısı; İP-02, İP-03 (panel kalıpları: § 7.17, § 7.27, § 7.28) ve İP-22 (plan ve ilerleme: § 2.5, § 7.25,
-> § 7.29-7.33) ekledi. Sayfa tasarımları (`ekranlar.md`) ve web temeli (İP-06) bu belgeye göre
+> İP-01 çıktısı; İP-02, İP-03 (panel kalıpları: § 7.17, § 7.27, § 7.28), İP-22 (plan ve ilerleme: § 2.5, § 7.25,
+> § 7.29-7.33) ve İP-14 (uzman paneli: § 7.5 yeni sekme bağlantısı, § 7.9 pasif seçim kartı, § 7.18 değeri olmayan
+> hücre, § 7.25 panel hâli, § 7.32 panelde, § 7.34 Uzman kararı kartı) ekledi. Sayfa tasarımları (`ekranlar.md`) ve web temeli (İP-06) bu belgeye göre
 > yapılır. Görsel örnek: `design/tasarim-dili.html` (yerel sunucuyla aç; `.md` ile çelişirse `.md` kazanır). Değerler
 > yalnız Fehmi'nin onayıyla değişir. Sayfada bu belgede olmayan renk, punto, boşluk veya bileşen kullanılmaz; gerekirse
 > önce buraya eklenir.
@@ -308,6 +309,7 @@ Simge her zaman metinle birlikte kullanılır; metnin yanındaki simge süstür 
 | Durumlar | § 2.3 tablosunda |
 | Form ve gezinme | Ara `search` · Açılır liste `expand_more` · Önceki / sonraki `chevron_left` / `chevron_right` · Ekle `add` · Düzenle `edit` · Şifreyi göster / gizle `visibility` / `visibility_off` · Bilgi `info` · Uyarı `warning` · Hata `error` · Çıkış yap `logout` · Sıralama (tablo başlığı) `arrow_upward` / `arrow_downward` |
 | Plan ve ilerleme (İP-22) | Değişiklik (eski → yeni) `arrow_forward` · Tablo olarak göster `table` · Grafik olarak göster `show_chart` · Satır bağlantısı `chevron_right` |
+| Uzman paneli (İP-14) | Yeni sekmede aç `open_in_new` · Yeni kural `add` · Kararı değiştir `edit` (karar rozetleri `thumb_up` / `thumb_down` § 2.3'te) |
 | Sonuç ve sayfa durumları | Başarı `check_circle` · Bugün (hafta şeridi) `radio_button_checked` · Bağlantı yok `wifi_off` · Tekrar dene `refresh` · Plan yok `event_note` · Anket `edit_note` · Sayfa bulunamadı `search_off` · Yetki yok `lock_person` · Video yüklenemedi `videocam_off` |
 
 ## 7. Bileşenler
@@ -387,6 +389,9 @@ içindeki düğme ya da bağlantı tıklanır (klavye ve ekran okuyucu için tek
 - Telefonda formun ana düğmesi tam genişlik.
 - Bağlantı (`<a>`) metin içinde `primary`, altı çizili; "düğme gibi görünen bağlantı" yalnız sayfa değiştiren ana
   eylemde ("Planımın tamamı").
+- **Yeni sekmede açılan bağlantı (İP-14):** yalnız açık formdaki yazılanlar kaybolmasın diye (sürüm çakışması, XP-4f):
+  metnin sonunda 20 `open_in_new` ve ekran okuyucu için gizli "(yeni sekmede açılır)"; `target="_blank"` +
+  `rel="noopener"`. Başka yerde bağlantı aynı sekmede açılır.
 
 ### 7.6 Rozet
 
@@ -439,6 +444,10 @@ hizmetine başvurun." Kapatılamaz. `role="alert"` yalnız sonradan çıkan uyar
 - **Seçim düğmesi (radio):** 24 daire, aynı kurallar; seçili: `primary` halka + iç nokta.
 - **Seçim kartı:** büyük seçenek (aktivite düzeyi "Az hareketli" + bir satır açıklama): kart görünümü, seçili olanda
   `primary` 2 px kenar + `primaryContainer` zemin + sağda `check_circle`. Bir grup radio gibi çalışır (ok tuşları).
+- **Pasif seçim kartı + neden (İP-14, XP-6):** seçilemeyen seçenek gizlenmez, nedeniyle görünür: zemin `surfaceVariant`,
+  1 px `border` kenar, başlık ve açıklama `textDisabled`; altında `textSecondary` satır: 20 `info` + neden ("Eşik kuralı
+  zaten var; değiştirmek için onu düzenleyin."). Neden okunur kalır (kontrast `textSecondary` / `surfaceVariant`).
+  Kart `aria-disabled="true"`, neden `aria-describedby` ile bağlı; ok tuşları onu atlar. %130'da neden alt satırlara iner.
 - **Açılır liste (select):** metin kutusu görünümü + sağda `expand_more`; açılan liste `surface`, `shadowOverlay`,
   satır 48, seçili satırda `check`.
 - **Segment (seçenek grubu):** 2-4 eşit seçenek yan yana (ST-2 tema ve yazı boyutu; "Evet / Hayır"): ortak
@@ -536,6 +545,9 @@ söylenmez: uyarı kutusu kullanılır (§ 7.7). `role="status"`.
   yükseklik 40. Satır 48, hücre yatay 16, satırlar arası 1 px `border`. Üzerine gelince satır `surfaceVariant`.
 - İlk sütun kaydın adı ve bağlantısıdır (`primary`, 600): satırın tamamı tıklanmaz. Sayılar ve tarihler eşit genişlikte,
   sayılar sağa yaslı; sayı ve tarih hücresi satır atlamaz (dar tabloda ad sütunu alt satıra iner). Durum sütunu rozettir.
+- **Değeri olmayan hücre (İP-14):** boş bırakılmaz, "—" yazılmaz: ne olduğunu söyleyen kısa söz `textSecondary` ile
+  ("Başlamadı", "İncelenmedi"). Rozet değildir (ayrılmış durum rengi yok); kart listesinde de aynı söz.
+- Dar tabloda (ör. %130 yazıda kenar menüyle) hücredeki rozetin metni iki satıra inebilir; tablo panelin dışına taşmaz.
 - Sıralanabilir sütunda başlık düğmedir; yanında `arrow_upward` / `arrow_downward`, `aria-sort`.
 - Dar ekranda (< `bpTablet`) tablo kart listesine döner: her satır bir kart (ad bağlantısı, ikinci satırda diğer
   sütunlar "Bel · Kolay · Sürüm 3", altta rozet).
@@ -623,6 +635,10 @@ olunca iki satıra iner, § 7.12): başlık "Köprü kurma nasıldı?", "Ağrı"
   kilitli egzersiz sayılmaz ("3 / 3 yapıldı", K-17).
 - **Bugün kartı:** kenar 2 px `primary`; başlığın yanında "Bugün" rozeti (§ 2.3, `radio_button_checked`). Rozet asıl
   işarettir (yüksek kontrastta bütün kenarlar zaten 2 px).
+- **Panel hâli (XP-2, İP-14):** uzman kullanıcının planını aynı kart ve satır durumlarıyla okur, ama satırlar bağlantı
+  değildir (ok yok, üzerine gelme yok). Kullanıcının notu olan satırın altında, adla aynı hizada `bodyMedium` satır:
+  "Not:" (600 `textSecondary`) + tırnak içinde not (`textPrimary`); uzun not alt satıra iner, kesilmez. Henüz başlamamış
+  (onay bekleyen) planda başlık tarih yerine gün sırasıdır ("1. gün", "2. gün"), bugün kartı yoktur.
 
 ### 7.26 Özet listesi (SV-1)
 
@@ -714,6 +730,9 @@ Bir kaydı eklemek ya da düzenlemek için uzun form (egzersiz, klinik kural, uz
   Üstü çizili yazı kullanılmaz (okunurluk).
 - Erişilebilirlik: ok gizli; satır "Köprü kurma: 3 × 12 tekrar yerine 2 × 8 tekrar, kalan 7 gün" diye okunur (gizli
   metin "yerine").
+- **Panelde (XP-8, İP-14):** aynı liste, onay bekleyen kural sürümünün geçerli sürümden farkı için: başlık "Onay
+  bekleyen değişiklik", satır adı değerin adı ("Zorluk eşiği"), eski → yeni değer ("9" → "8"); değişmeyen değer satır
+  olmaz, listenin altında `caption` `textSecondary` "Diğer değerler aynı."; "Kalan … gün" yazısı yok.
 
 ### 7.33 Çizgi grafik (PR-1)
 
@@ -739,7 +758,32 @@ Bir kaydı eklemek ya da düzenlemek için uzun form (egzersiz, klinik kural, uz
 - Erişilebilirlik: SVG `role="img"` + özet `aria-label` ("Ağrı 3,8'den 2,0'a, zorluk 5,0'dan 3,0'a indi; 13 egzersiz
   günü."); tablo verinin asıl erişilebilir hâlidir; düğme `aria-pressed` değil, metni değişen düğmedir.
 
-### 7.34 Sonraya kalanlar
+### 7.34 Uzman kararı kartı (XP-2)
+
+Uzmanın plan hakkındaki kararı (K-19: uygun / uygun değil + not; karar planı değiştirmez). Plan inceleme sayfasının
+sağ sütununda ilk kart (§ 7.27 gövdesi); 56 em altında § 7.27 gibi planın altında, bilgi kartlarından önce (uzman önce
+planı okur, sonra karar verir; okuma ve odak sırası görünen sırayla aynı kalır).
+- Kart (§ 7.4, iç boşluk 16) içinde `h2` `titleMedium` "Uzman kararı".
+- **Karar yok (uzman):** `labelLarge` soru "Bu plan bu kullanıcı için uygun mu?" ve § 7.9 segment iki parça, kartın tam
+  genişliğinde: "Uygun" / "Uygun değil" (seçilene kadar ikisi de seçisiz; renk ancak kayıttan sonra rozetle gelir).
+  Altında not (§ 7.8 çok satırlı, isteğe bağlı, 500 sayaçlı; yardım "Kullanıcı bu notu görmez."), `caption`
+  `textSecondary` "Karar planı değiştirmez." ve tam genişlik ana düğme "Kararı kaydet".
+- **Karar verildi:** § 2.3 rozeti ("Uygun" `thumb_up` / "Uygun değil" `thumb_down`), altında `bodyMedium`
+  `textSecondary` "Dr. Fzt. Elif Kara · 7 Nisan 2027, 09:40"; not varsa "Not" (`labelMedium` `textSecondary`) ve metni
+  (`bodyMedium`), yoksa `textSecondary` "Not yazılmadı."; tam genişlik çerçeveli düğme "Kararı değiştir" (`edit`).
+- **Değiştirirken:** soru, segment ve not dolu; eylemler "Vazgeç" (metin) ve "Kaydet" (ana), yan yana sağa yaslı (sığmazsa
+  alt alta, ana üstte).
+- **Hata:** kısa form, hata özeti yok: § 7.8 alan hatası segmentin altında ("Uygun ya da Uygun değil seçin.") ya da notun
+  altında ("Not en çok 500 karakter olabilir."); odak ilk hatalı alana gider.
+- **Diğer kararlar:** kartın altında 1 px `border` ayırıcıdan sonra `h3` `labelMedium` `textSecondary` "Diğer uzmanların
+  kararları"; her karar bir satır: rozet + "Fzt. … · tarih" ve varsa notu. Yönetici kendi kararını vermez: soru ve
+  segment yerine `textSecondary` "Karar vermeyi yalnız uzman yapabilir.", başlık "Uzman kararları"; hiç karar yoksa
+  "Henüz uzman kararı yok."
+- Kaydediliyor § 7.0; kayıttan sonra bildirim "Karar kaydedildi." ve odak kartın başlığına gider.
+- %130'da segment iki parça kalır, uzun söz alt satıra iner; kart tek sütunda tam genişliktir.
+- Erişilebilirlik: `<section aria-labelledby>`; segment `RadioGroup` "Karar"; not `aria-describedby` ile yardıma bağlı.
+
+### 7.35 Sonraya kalanlar
 
 | Bileşen | Paket |
 |---------|-------|
@@ -810,6 +854,8 @@ Bir kaydı eklemek ya da düzenlemek için uzun form (egzersiz, klinik kural, uz
 | Geçmiş plan satırı (§ 7.30) | `Link` | `PastPlanList` |
 | Adım listesi, değişiklik listesi (§ 7.31-7.32) | — | `StepList`, `ChangeList` |
 | Çizgi grafik (§ 7.33) | `Button`; çizim kendi SVG'miz (grafik paketi yok) | `LineChart`, tablo hâli `DataTable` |
+| Uzman kararı kartı (§ 7.34) | `Form`, `ToggleButtonGroup`, `TextArea` | `ReviewDecisionCard` |
+| Pasif seçim kartı (§ 7.9), yeni sekme bağlantısı (§ 7.5) | `Radio` (`isDisabled`), `Link` | `ChoiceCard` (`disabledReason`), `TextLink` (`newTab`) |
 
 react-aria durum öznitelikleri CSS'de doğrudan kullanılır: `[data-focus-visible]`, `[data-hovered]`, `[data-pressed]`,
 `[data-selected]`, `[data-disabled]`, `[data-invalid]`, `[data-expanded]`. Bileşen adları ve öznitelikler İP-06'da

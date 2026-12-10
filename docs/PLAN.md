@@ -171,13 +171,26 @@ that picks deterministically from the candidate list, so the whole flow works be
 
 ## Prototype 2 — The expert manages exercises and clinical rules and reviews plans
 
+**Notes from İP-14 (panel designs, `design/ekranlar.md` § 16 XP-4f, § 20-24; KAPSAM K-16, K-18, § 4.1, § 6, § 9.3):**
+- İP-15a and İP-16a: saving an exercise or rule whose version changed after the form was opened returns
+  `ERR_VERSION_CONFLICT` (the request carries the version it edited); "Yine de kaydet" sends again as the next version.
+  The answer says who saved which version and when, so the form can show it.
+- İP-16a: `ClinicalRule` gets approved flag, approved by and approved at; the rules read for K-4, K-8 and K-13 are the
+  latest **approved** version per `rule_key`, or the latest draft if none is approved (today `readClinicalRules` reads
+  the highest version: change it, test-first). One `threshold` rule; one `red_flag` rule per red-flag list item; a new
+  rule from the panel is an `intensity_limit`; the type never changes; no delete. Rule fields: description ≤ 500,
+  thresholds whole 0–10, an intensity limit needs at least one of max sets / reps / duration (KAPSAM § 6).
+- İP-16b: XP-8 is new (read-only, "Onayla" for experts, no dialog, no "remove approval"); XP-6 fields by type, no JSON.
+- İP-17a: XP-1 opens filtered to "not reviewed", newest first; each row shows the latest decision; XP-2 shows the
+  other experts' decisions and the survey the plan was built from.
+
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
-| İP-14 | Panel page designs on the İP-03 patterns: **XP-1 Plans**, **XP-2 Plan review**, **XP-3 Exercises**, **XP-4 Exercise form** (video preview), **XP-7 Exercise detail** (approval buttons), **XP-5 Clinical rules**, **XP-6 Clinical rule form**; the exercise pages start from the İP-03 samples | İP-03 | İP-09…İP-13 | ⬜ | |
+| İP-14 | Panel page designs on the İP-03 patterns: **XP-1 Plans**, **XP-2 Plan review**, **XP-3 Exercises**, **XP-4 Exercise form** (video preview), **XP-7 Exercise detail** (approval buttons), **XP-5 Clinical rules**, **XP-6 Clinical rule form**; the exercise pages start from the İP-03 samples; new page **XP-8 Clinical rule detail** (rule approval) and the version-conflict state XP-4f | İP-03 | İP-09…İP-13 | ✅ | fehmi/remaining-page-designs |
 | İP-15a | Exercise API: list and filters, create / edit with version + 1, video URL required (KAPSAM § 6), new or edited starts unapproved (an edited approved exercise leaves new plans until approved; existing plans keep their version, not locked), approve / remove approval by `expert` only with approver and time (K-16) 🧪; an unapproved exercise never enters the candidate list (K-17) 🧪 | İP-09, İP-13 | İP-15b | ⬜ | |
 | İP-15b | **XP-3 Exercises**, **XP-7 Exercise detail**, **XP-4 Exercise form** | İP-13, İP-14 | İP-15a | ⬜ | |
-| İP-16a | Clinical rule API: list, create / edit with version, draft / approved state (K-16, K-18) 🧪 | İP-15a | İP-16b | ⬜ | |
-| İP-16b | **XP-5 Clinical rules**, **XP-6 Clinical rule form** | İP-15b | İP-16a | ⬜ | |
+| İP-16a | Clinical rule API: list, create / edit with version, draft / approved state, approve by `expert` only with approver and time, the latest approved version in force (else the latest draft), type fixed, no delete (K-16, K-18) 🧪 | İP-15a | İP-16b | ⬜ | |
+| İP-16b | **XP-5 Clinical rules**, **XP-8 Clinical rule detail**, **XP-6 Clinical rule form** | İP-15b | İP-16a | ⬜ | |
 | İP-17a | Plan review API: anonymised plans with user code, survey values, plan, status and progress; one decision per expert, changeable, never changes the plan (K-19) 🧪 | İP-16a | İP-17b | ⬜ | |
 | İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-16b | İP-17a | ⬜ | |
 | İP-18 | Prototype 2 trial + seam review (an exercise added and approved in the panel reaches a new plan; removing approval keeps it out; no name, email or birth date in any panel view) | İP-15a, İP-15b, İP-16a, İP-16b, İP-17a, İP-17b | — | ⬜ | |
@@ -280,6 +293,7 @@ KAPSAM. The public release is 3–4 weeks before the SUS test (June 2027).
 | 2026-12-06 | Board created | Stage 5 | — |
 | 2026-12-06 | User menu: top bar with a phone menu panel instead of a bottom bar (KAPSAM § 9) | A website, not a mobile app (Fehmi) | İP-01, İP-06 |
 | 2026-12-06 | New page XP-7 Exercise detail with the approval buttons (XP-4 keeps only editing); an edited approved exercise awaits approval without locking existing plans (K-16); the exercise video URL is required (KAPSAM § 6) | Detail pattern of İP-03; no exercise reaches a user without a video (Fehmi) | İP-03, İP-14, İP-15a, İP-15b |
+| 2026-12-10 | New page XP-8 Clinical rule detail with rule approval; the latest approved rule version is in force (else the latest draft); rule type fixed, no delete, lists read-only in the panel (K-18); version conflict on exercise and rule forms (K-16) | İP-14 question round (Fehmi) | İP-14, İP-15a, İP-16a, İP-16b, İP-17a |
 
 ## Sonra (later)
 
