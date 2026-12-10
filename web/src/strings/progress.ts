@@ -40,6 +40,8 @@ function withPossessive(n: number): string {
   return `${n}'${suffix}`;
 }
 
+// Decimal comma, always one decimal: "3,8", "5,0"
+const formatNumber = (value: number) => value.toFixed(1).replace('.', ',');
 const months = commonStrings.form.months;
 const shortMonths = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 
@@ -86,8 +88,7 @@ export const progressStrings = {
     // Axis label "22 Mar" and table day "22 Mart" (month is 0-based)
     shortDate: (month: number, day: number) => `${day} ${shortMonths[month]}`,
     longDate: (month: number, day: number) => `${day} ${months[month]}`,
-    // Decimal comma, always one decimal: "3,8", "5,0"
-    number: (value: number) => value.toFixed(1).replace('.', ','),
+    number: formatNumber,
 
     // Screen reader summary of the chart: "Ağrı 3,8'den 2,0'a, zorluk 5,0'dan 3,0'a indi; 13 egzersiz günü."
     chartSummary: (
@@ -95,11 +96,10 @@ export const progressStrings = {
       difficulty: { first: number; last: number },
       dayCount: number,
     ) => {
-      const fmt = (v: number) => v.toFixed(1).replace('.', ',');
       const dir = (s: { first: number; last: number }) =>
         s.last < s.first ? 'indi' : s.last > s.first ? 'çıktı' : 'değişmedi';
       const range = (name: string, s: { first: number; last: number }) =>
-        `${name} ${withAblative(fmt(s.first))}, ${withDative(fmt(s.last))}`;
+        `${name} ${withAblative(formatNumber(s.first))}, ${withDative(formatNumber(s.last))}`;
       const days = `${dayCount} egzersiz günü`;
       // DECISION: the design gives one verb for both series; when they differ each series gets its own verb and an
       // unchanged series is said as "değişmedi" — chose this over one wrong verb because the label must stay true
@@ -107,12 +107,12 @@ export const progressStrings = {
         return `${range('Ağrı', pain)}, ${range('zorluk', difficulty)} ${dir(pain)}; ${days}.`;
       }
       const part = (name: string, s: { first: number; last: number }) =>
-        dir(s) === 'değişmedi' ? `${name} değişmedi (${fmt(s.last)})` : `${range(name, s)} ${dir(s)}`;
+        dir(s) === 'değişmedi' ? `${name} değişmedi (${formatNumber(s.last)})` : `${range(name, s)} ${dir(s)}`;
       return `${part('Ağrı', pain)}, ${part('zorluk', difficulty)}; ${days}.`;
     },
     // DECISION: one day of data has no direction — chose naming the values over inventing a trend; KAPSAM silent
     chartSummaryOneDay: (pain: number, difficulty: number) =>
-      `Ağrı ${pain.toFixed(1).replace('.', ',')}, zorluk ${difficulty.toFixed(1).replace('.', ',')}; 1 egzersiz günü.`,
+      `Ağrı ${formatNumber(pain)}, zorluk ${formatNumber(difficulty)}; 1 egzersiz günü.`,
 
     // Weeks card
     weeksTitle: 'Haftalar',

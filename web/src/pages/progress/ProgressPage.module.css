@@ -98,11 +98,11 @@
 }
 
 .painText {
-  color: var(--chartPainLegend);
+  color: var(--chartPain);
 }
 
 .difficultyText {
-  color: var(--chartDifficultyLegend);
+  color: var(--chartDifficulty);
 }
 
 .secondaryText {
@@ -116,11 +116,11 @@
 }
 
 .legendPain {
-  stroke: var(--chartPainLegend);
+  stroke: var(--chartPain);
 }
 
 .legendDifficulty {
-  stroke: var(--chartDifficultyLegend);
+  stroke: var(--chartDifficulty);
 }
 
 .legendThreshold {
@@ -130,27 +130,11 @@
 }
 
 .legendPainFill {
-  fill: var(--chartPainLegend);
+  fill: var(--chartPain);
 }
 
 .legendDifficultyFill {
-  fill: var(--chartDifficultyLegend);
-}
-
-/* The legend sits outside the chart box, so it carries the series colours itself (§ 2.2) */
-.legend {
-  --chartPainLegend: #a23e62;
-  --chartDifficultyLegend: #3b6b8c;
-}
-
-:global(:root[data-theme='dark']) .legend {
-  --chartPainLegend: #f09bb8;
-  --chartDifficultyLegend: #8cc3e8;
-}
-
-:global(:root[data-theme='hc']) .legend {
-  --chartPainLegend: #7a1f42;
-  --chartDifficultyLegend: #173e5c;
+  fill: var(--chartDifficulty);
 }
 
 .toggle {

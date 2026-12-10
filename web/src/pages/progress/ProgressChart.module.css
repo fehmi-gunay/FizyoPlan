@@ -1,20 +1,7 @@
 /* Line chart of PR-1 (tasarim-dili.md § 7.33): positions are percentages of .plot; texts and gutters scale with rem. */
 .chart {
-  /* Series colours (§ 2.2): light, dark, high contrast */
-  --chartPain: #a23e62;
-  --chartDifficulty: #3b6b8c;
   position: relative;
   height: 240px;
-}
-
-:global(:root[data-theme='dark']) .chart {
-  --chartPain: #f09bb8;
-  --chartDifficulty: #8cc3e8;
-}
-
-:global(:root[data-theme='hc']) .chart {
-  --chartPain: #7a1f42;
-  --chartDifficulty: #173e5c;
 }
 
 @media (max-width: 43.99em) {
