@@ -81,6 +81,11 @@
   marked test content and never moved live, only with `SEED_TEST_EXERCISES=yes`; prints the target database first,
   adds only, a second run writes nothing)
 - Web (`web/`): `npm run dev` (http://localhost:5173, `/api` → 4000)
+  · mock mode without a server: `VITE_API_MOCK=1 npm run dev` (PowerShell: `$env:VITE_API_MOCK='1'; npm run dev`),
+  role with `?mockRole=user|expert|admin|none` (kept in localStorage `fizyoplan.mockRole`); never in a production
+  build (`npm run build` runs `scripts/check-no-mock.mjs`)
+- Parallel work (İP-43b): a page package edits only its own `web/src/pages/<area>/routes.tsx`, `strings/<area>.ts`,
+  `api/<area>.ts` and `api/mocks/<area>.ts`; admin-slot routes use full addresses
 - Checks (same as CI): server `npm run typecheck` · `npm run lint` · `npm run build` · `npm test` (MySQL running,
   uses `<DB_NAME>_test`) · web `npm run lint` · `npm run build` (includes the type check)
 - One test (in `server/`): `npx vitest run tests/<file> -t "<test name>"` · every server test needs MySQL and the
