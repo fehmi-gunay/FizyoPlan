@@ -18,6 +18,8 @@ import { user } from './user.js';
 export const EXERCISE_REGIONS = ['lower_back', 'neck', 'shoulder', 'knee'] as const;
 export const EXERCISE_DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 export type ExerciseDifficulty = (typeof EXERCISE_DIFFICULTIES)[number];
+export const EXERCISE_MEASURES = ['reps', 'duration'] as const;
+export type ExerciseMeasure = (typeof EXERCISE_MEASURES)[number];
 
 // KAPSAM § 4.1 `Exercise`, split in two so versions are never overwritten (K-16): `Exercise` is the stable identity
 // a plan points at, `ExerciseVersion` holds one row per version. The current version of an exercise is its highest
@@ -63,6 +65,8 @@ export const exerciseVersion = mysqlTable(
     // Seconds
     durationMin: int('duration_min').notNull(),
     durationMax: int('duration_max').notNull(),
+    // Which range the exercise is mainly measured in (İP-15a); both ranges are always stored (K-8). Existing rows: reps
+    measure: mysqlEnum('measure', EXERCISE_MEASURES).notNull().default('reps'),
     approved: boolean('approved').notNull().default(false),
     // RESTRICT: K-24 experts are never deleted and K-16 keeps who approved a version
     approvedBy: bigint('approved_by', { mode: 'number' }).references(() => user.id, { onDelete: 'restrict' }),
