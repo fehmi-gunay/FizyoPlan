@@ -1,0 +1,70 @@
+/* Filter bar: tasarim-dili.md § 7.19 */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space8) var(--space12);
+  margin-bottom: var(--space16);
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 15rem;
+  min-width: min(15rem, 100%);
+  max-width: 24rem;
+}
+
+.searchIcon {
+  position: absolute;
+  left: var(--space12);
+  display: flex;
+  color: var(--textSecondary);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  min-height: var(--controlHeightSmall);
+  padding: 0 var(--space12) 0 2.5rem;
+  background: var(--surface);
+  color: var(--textPrimary);
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+  font-family: inherit;
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space8);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space4);
+  min-height: var(--controlHeightSmall);
+  padding: 0 var(--space12);
+  background: var(--surface);
+  color: var(--textPrimary);
+  border: var(--outlineWidth) solid var(--border);
+  border-radius: var(--radiusSmall);
+  font-family: inherit;
+  font-size: var(--bodyMedium-size);
+  cursor: pointer;
+}
+
+.chip[data-selected] {
+  background: var(--primaryContainer);
+  color: var(--onPrimaryContainer);
+  border-color: var(--primary);
+  font-weight: 600;
+}

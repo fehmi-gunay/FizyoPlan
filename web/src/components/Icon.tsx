@@ -52,7 +52,11 @@ export type IconName =
   | 'check'
   | 'expand_more'
   | 'chevron_left'
-  | 'edit';
+  | 'edit'
+  | 'search'
+  | 'arrow_upward'
+  | 'arrow_downward'
+  | 'chevron_right';
 
 interface IconProps {
   name: IconName;
