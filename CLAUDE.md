@@ -112,6 +112,8 @@
   and version fields are never read from a request body (K-2). Dates are stored in UTC; day boundaries use
   `Europe/Istanbul` (K-10).
 - Error answer: `{ "code": "ERR_…", "fields"?: { "<dot.path>": "required" | "invalid" | "too_small" | "too_big" } }`
+  plus `"conflict"?: { currentVersion, savedBy: { displayName } | null, savedAt }` only with ERR_VERSION_CONFLICT
+  (409, K-16; `AppError` carries it)
   with the HTTP status from `server/src/errors/codes.ts`; never a message or stack. Only 5xx errors go to the logger
   and `ErrorLog` (operation = method + route pattern, code, time). The logger writes only allowlisted fields.
 - Routers are mounted with `mountRouter()` (`server/src/middleware/mount-router.ts`), never `app.use(path, router)`,
@@ -137,6 +139,10 @@ no permanent page tests:
 A test expectation is never changed just to make it pass; a changed clinical rule needs Fehmi.
 
 ## Gotchas
+- `drizzle` skips a migration whose journal `when` is older than the newest applied row → a branch applied its
+  migration to the dev DB before merging, then another migration landed first → apply your migration to the dev
+  DB only after it is in `main` (the lead does it); if it already happened, keep the SQL and the old `when` when
+  renumbering.
 - Random `npm test` failures (`ER_ROW_IS_REFERENCED_2` / `ER_NO_REFERENCED_ROW_2`, 401/500 in auth tests) → another
   worktree ran tests on the shared `fizyoplan_test` at the same time → a branch without the İP-48 lock does not wait;
   merge `main` and rerun.
