@@ -140,6 +140,7 @@ call returns when the result is known (a few seconds).
     {
       "planExerciseId": 7049,
       "exerciseName": "Köprü kurma",
+      "mode": "reps",
       "action": "reduced",
       "before": { "sets": 3, "reps": 12, "durationSeconds": 90 },
       "after": { "sets": 2, "reps": 8, "durationSeconds": 60 },
@@ -153,7 +154,7 @@ call returns when the result is known (a few seconds).
 `outcome`: `resumed` (plan `active` again, PL-6d), `terminated_no_exercises` (nothing left, plan `terminated`, PL-6 "Planınızda
 egzersiz kalmadı"; every change is `removed`, `after` null), `terminated_risky` (K-4 risky: `reasons` as in
 `docs/api/plan.md`, plan `terminated`, PL-6e), `terminated_unassessable` (K-4 unassessable on the new survey, e.g. a selected red-flag symptom that matches no rule or an invalid survey; `reasons` empty, plan `terminated`; this is an outcome, not an error, KAPSAM K-14).
-`changes` lists exercises reduced or removed for the remaining days (empty on a risky or unassessable end).
+`changes` lists exercises reduced or removed for the remaining days (empty on a risky or unassessable end). Each change has `mode` (`reps` or `timed`, the exercise's mode in the plan): the page shows "sets × reps tekrar" for `reps` and "sets × seconds sn" for `timed`.
 If the plan becomes `completed` right away (every remaining unlocked exercise was done, K-14, K-15), `outcome` is `resumed` and `plan.status` is `completed`.
 
 - **Errors:**

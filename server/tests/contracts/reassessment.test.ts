@@ -38,6 +38,14 @@ describe('reassessment contract', () => {
     expect(startReassessmentResponse.safeParse({ ...examples.startReassessmentResumed, outcome: 'paused' }).success).toBe(false);
   });
 
+  it('needs the dose mode of every change (reps or timed)', () => {
+    const [change] = examples.startReassessmentResumed.changes;
+    const without = { ...examples.startReassessmentResumed, changes: [{ ...change, mode: undefined }] };
+    const timed = { ...examples.startReassessmentResumed, changes: [{ ...change, mode: 'timed' }] };
+    expect(startReassessmentResponse.safeParse(without).success).toBe(false);
+    expect(startReassessmentResponse.safeParse(timed).success).toBe(true);
+  });
+
   it('reads nothing from the start body (K-2)', () => {
     expect(startReassessmentBody.parse({ planId: 7, status: 'active', userId: 3 })).toEqual({});
   });

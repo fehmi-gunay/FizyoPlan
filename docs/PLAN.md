@@ -203,7 +203,7 @@ that picks deterministically from the candidate list, so the whole flow works be
 | İP-16a | Clinical rule API: list, create / edit with version, draft / approved state, approve by `expert` only with approver and time, the latest approved version in force (else the latest draft), type fixed, no delete (K-16, K-18) 🧪 | İP-15a | any ready | ⬜ | |
 | İP-16b | **XP-5 Clinical rules**, **XP-8 Clinical rule detail**, **XP-6 Clinical rule form** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/rule-pages |
 | İP-17a | Plan review API: anonymised plans with user code, survey values, plan, status and progress; one decision per expert, changeable, never changes the plan (K-19) 🧪 | İP-11a, İP-47 | any ready | ⬜ | |
-| İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-44, İP-45, İP-47 | any ready | ⬜ | |
+| İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/review-pages |
 | İP-18 | Prototype 2 trial + seam review (an exercise added and approved in the panel reaches a new plan; removing approval keeps it out; no name, email or birth date in any panel view) | İP-15a, İP-15b, İP-16a, İP-16b, İP-17a, İP-17b | any ready | ⬜ | |
 
 ## Content track — the library and videos (no code)
@@ -225,13 +225,15 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 
 **Notes from İP-12b (Today page):** İP-36b fills `web/src/pages/today/SusOfferSlot.tsx`. İP-23b: after EX-2 saves, focus goes to the next card's "Başla" (TD-1f) — leave a history-state flag the Today page reads (the shell's RouteFocus moves focus to h1 today); toasts like "Kaydedildi." are shown by the sending page.
 
+**Notes from İP-24b:** İP-24a — every `changes[]` item of `POST /api/reassessment/start` carries `mode` (reps | timed), required by the contract.
+
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
 | İP-22 | Page designs: **PL-5 My plan**, **PL-6 Plan suspended / reassessment**, **PR-1 Progress**, the locked-exercise state on TD-1 and EX-1 (K-17) | İP-02 | İP-15a…İP-18 | ✅ | fehmi/remaining-page-designs |
 | İP-23a | Marking done API: `ProgressRecord`, `Feedback`; owner only, `active` only, day 1 … today, once, pain and difficulty required (K-12) 🧪; suspension in the same transaction (K-13) 🧪; locked exercises cannot be marked and do not count (K-17) 🧪 | İP-12a | any ready | ⬜ | |
 | İP-23b | **EX-1 Exercise detail and video** (timer, "hareketiniz otomatik kontrol edilmez" notice, locked state), **EX-2 Done + feedback**, done marks on TD-1 | İP-12b, İP-45, İP-46 | any ready | ⬜ | |
 | İP-24a | Reassessment and completion API: `suspended` → `under_review` → adjusted `active` or `terminated` + referral (K-14) 🧪; completion when all done or at the end date, daily and when opened (K-15) | İP-23a | any ready | ⬜ | |
-| İP-24b | **PL-6 Plan suspended / reassessment**, **PL-5 My plan** (week switcher, status, dates, past plans) | İP-45, İP-46 | any ready | ⬜ | |
+| İP-24b | **PL-6 Plan suspended / reassessment**, **PL-5 My plan** (week switcher, status, dates, past plans) | İP-45, İP-46 | any ready | ✅ | fehmi/my-plan-pages |
 | İP-25a | Progress API: done / not done per week, D for the current plan (Denklem 4), pain and difficulty over time | İP-24a | any ready | ⬜ | |
 | İP-25b | **PR-1 Progress** | İP-45, İP-46 | any ready | ✅ | fehmi/progress-page |
 | İP-26 | Prototype 3 trial + seam review (mark → suspend → reassess → active or ended; an exercise locked in the panel shows on TD-1 and EX-1; the end date completes the plan; Today → exercise detail in at most 3 interactions, GŞÖA § 6.7) | İP-15a, İP-23a, İP-23b, İP-24a, İP-24b, İP-25a, İP-25b | any ready | ⬜ | |
@@ -369,6 +371,8 @@ Already known:
 - İP-16b (Klinik kurallar / Kural ayrıntısı): "N kural · onay bekleyen yok" when nothing waits; the draft-effect sentence is built for every condition type; on approve conflict the page reloads the newest version and the expert approves again. Safe choices taken.
 - İP-11a (K-27, plan request limit): counted per signed-in user, 10 per 15 minutes (KAPSAM gives no number; the SUS group shares one network). A risky label comes from the red-flag list, else the rule's symptom. Safe choices taken.
 - İP-33a (K-27, reset limits): per IP 10 code requests and 20 code checks per 15 minutes (KAPSAM gives no numbers); a request within 60 s answers the same 200 and sends nothing; the 5th wrong code answers "invalid". Safe choices taken. Later (Sonra): a per-email hourly cap against repeated requests for someone else's address.
+- İP-17b (Plan inceleme): the day rows show "Sürüm 2" under the exercise name because the contract has no region per exercise (recommended: add `region` to the panel-review contract); the survey card's saved date is a row, not a description line. Safe choices taken.
+- İP-24b (Planım / Plan askıda / Sonuç): texts for cases the design is silent on were written (several locked exercises, empty reasons, several reductions, resumed with no changes, completed right after, "unassessable" sentence); EX-1 is opened with `?kaynak=plan&hafta=n` (İP-23b reads it). Safe choices taken.
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 

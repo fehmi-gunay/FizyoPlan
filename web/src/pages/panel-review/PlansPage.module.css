@@ -1,0 +1,20 @@
+/* XP-1: list page (ekranlar.md § 14, § 20) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+  min-width: 0;
+}
+
+/* A user code never breaks across lines ("K-0042") */
+.code {
+  white-space: nowrap;
+}
+
+.cardBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space8);
+  margin-top: var(--space8);
+}
