@@ -43,6 +43,13 @@
       "when": 1796919457694,
       "tag": "0005_overrated_zaran",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1796921672883,
+      "tag": "0006_complete_sharon_carter",
+      "breakpoints": true
     }
   ]
 }
