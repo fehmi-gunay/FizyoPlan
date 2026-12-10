@@ -90,6 +90,8 @@
   `api/<area>.ts` and `api/mocks/<area>.ts`; admin-slot routes use full addresses
 - Checks (same as CI): server `npm run typecheck` · `npm run lint` · `npm run build` · `npm test` (MySQL running,
   uses `<DB_NAME>_test`) · web `npm run lint` · `npm run build` (includes the type check)
+- `npm test` takes a MySQL named lock (`fizyoplan_test_suite`) for the whole run, so runs from parallel worktrees
+  wait for each other (one line "waiting for another test run to finish…", up to 20 min)
 - One test (in `server/`): `npx vitest run tests/<file> -t "<test name>"` · every server test needs MySQL and the
   root `.env`: `npm test` migrates `<DB_NAME>_test` itself before the suite (`tests/helpers/global-setup.ts`)
 - Browser check without a dev server: `docker compose up -d --build`, then http://localhost:8080 at 375 px and
@@ -135,6 +137,9 @@ no permanent page tests:
 A test expectation is never changed just to make it pass; a changed clinical rule needs Fehmi.
 
 ## Gotchas
+- Random `npm test` failures (`ER_ROW_IS_REFERENCED_2` / `ER_NO_REFERENCED_ROW_2`, 401/500 in auth tests) → another
+  worktree ran tests on the shared `fizyoplan_test` at the same time → a branch without the İP-48 lock does not wait;
+  merge `main` and rerun.
 - Two parallel branches each generate a migration → numbers and the drizzle journal clash → one migration per
   package; the branch merged later merges `main`, deletes its own unmerged migration and runs `npm run db:generate`
   again (an applied migration on `main` is never regenerated).

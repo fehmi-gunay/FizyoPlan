@@ -124,6 +124,7 @@ server too; otherwise the prototype trial does it.
 | İP-45 | User-side shared components from the design language: every component two or more of TD-1, PL-1…PL-6, EX-1, EX-2, PR-1, ST-1…ST-3, SU-1, AU-3…AU-5 use (plan state badge, progress bar, week switcher, exercise card, chart, pain / difficulty scale…); a component one page uses stays in that page's package; tried on a temporary demo route, removed before the commit | İP-43b | any ready | ✅ | fehmi/user-components |
 | İP-46 | User-side API contracts: one `docs/api/<area>.md` per area (method, path, request, response with an example, `ERR_` codes, who may call it) and the zod request / response schemas in `server/src/<area>/contract.ts`, for `plan` (İP-11a), `today` (İP-12a), `exercise-day` (İP-23a), `reassessment` (İP-24a), `progress` (İP-25a), `password-reset` (İP-33a), `profile` (İP-35a), `sus` (İP-36a); from KAPSAM, the design notes in this file and `design/ekranlar.md`; an `ERR_` code KAPSAM does not name goes to "Sona kalanlar" | — | any ready | ✅ | fehmi/user-api-contracts |
 | İP-47 | Panel API contracts, same form: `panel-exercises` (İP-15a, with `ERR_VERSION_CONFLICT`), `panel-rules` (İP-16a), `panel-review` (İP-17a), `admin` (İP-34a, with AU-5 set new password), `statistics` (İP-36a); no name, email or birth date in any panel answer but the admin user list (K-19, K-24) | — | any ready | ✅ | fehmi/panel-api-contracts |
+| İP-48 | Test database lock for parallel worktrees: `npm test` takes a MySQL named lock (`fizyoplan_test_suite`) for the whole run in `server/tests/helpers/global-setup.ts`, so runs from parallel worktrees wait for each other instead of breaking each other's rows (added 2026-12-10 after random failures) | — | any ready | ✅ | fehmi/test-db-lock |
 
 ## Prototype 1 — A user fills in the survey and approves a 4-week plan (fake AI)
 
@@ -158,7 +159,7 @@ that picks deterministically from the candidate list, so the whole flow works be
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
 | İP-09 | Data model slice 1: `Exercise`, `ClinicalRule` (types `red_flag`, `threshold`, `intensity_limit`, versioned), chronic-condition and red-flag lists; draft seed: lists and θa = 7, θz = 9 marked "uzman onayı bekliyor" (K-18), about 20 sample exercises over the four regions, approved by the seeded expert so the candidate list is not empty, marked as test content and never moved to the live database (İP-41) 🧪 | İP-07a | İP-07b | ✅ | fehmi/data-model-1 |
-| İP-10a | Survey API: `HealthSurvey` (each update a new row), list endpoints, field rules of KAPSAM § 6 and K-3 🧪, own data only (K-2) 🧪 | İP-07a, İP-09, İP-43a | any ready | ⬜ | |
+| İP-10a | Survey API: `HealthSurvey` (each update a new row), list endpoints, field rules of KAPSAM § 6 and K-3 🧪, own data only (K-2) 🧪 | İP-07a, İP-09, İP-43a | any ready | ✅ | fehmi/survey-api |
 | İP-10b | **SV-1 Health survey** (steps, body-region picker, age from the birth date, per-field errors, summary) | İP-07b | İP-10a | ✅ | fehmi/survey-page |
 
 **Notes for İP-10a (from İP-10b, the contract the page is built against, `web/src/api/survey.ts`):**
@@ -333,6 +334,7 @@ KAPSAM. The public release is 3–4 weeks before the SUS test (June 2027).
 | 2026-12-10 | New page XP-8 Clinical rule detail with rule approval; the latest approved rule version is in force (else the latest draft); rule type fixed, no delete, lists read-only in the panel (K-18); version conflict on exercise and rule forms (K-16) | İP-14 question round (Fehmi) | İP-14, İP-15a, İP-16a, İP-16b, İP-17a |
 | 2026-12-10 | Resend the reset code after 60 s (K-23); new expert password differs from the temporary one (K-24); SUS offer on Today with "Sonra" until the next day, no score for the user, SUS-TR items (K-21, § 7); Settings in the panel, My data on the page, deletion in a dialog (§ 9.2); password change while signed in moved to later (§ 10) | İP-31 question round (Fehmi) | İP-31, İP-33a, İP-34a, İP-35b, İP-36a, İP-36b |
 | 2026-12-10 | Rebuilt for the most parallel work: new Phase 1b (per-area files İP-43a/b, shared components İP-44/45, API contracts İP-46/47); page packages wait only for components and contracts, server packages only for the tables they need; trials hold no chain; İP-37 split into 37a (pages, draft texts) and 37b (final texts, logo); "Paralel" = any ready; Phases 0 and 1 compressed | Stage 7 orchestra with no cap (Fehmi) | İP-10a…İP-39, İP-43a…İP-47 |
+| 2026-12-10 | New İP-48: test-run lock for parallel worktrees | Parallel `npm test` runs on the shared `fizyoplan_test` broke each other (lead) | İP-48 |
 
 ## Sona kalanlar (end list)
 
@@ -350,6 +352,7 @@ Already known:
 - İP-47 (Egzersiz ayrıntısı, Onayı kaldır): the API also allows removing approval while a newer version awaits approval (locks the exercise at once); the design shows the button only in the approved state. Safe choice taken.
 - İP-47 (Uzman hesabı): if the temporary-password email fails, the account stays and `POST /api/admin/experts/:id/resend-password` sends a new one; the design has no button for it. Recommended: add "Geçici şifreyi yeniden gönder" to the "İlk giriş bekleniyor" box (design change), else only the expert's "Şifremi unuttum".
 - İP-47: AU-5 set new password is `POST /api/auth/password` (built by İP-34a); `ExerciseVersion.measure` (reps / duration) is a new column added by İP-15a (existing rows `reps`); caps: sets and reps ≤ 999, duration ≤ 3600 s, steps ≤ 10 000 characters (KAPSAM § 6 sets none); the user code is "K-" + the user id padded to 4.
+- İP-10a: the survey offers and accepts the draft chronic-condition and red-flag list items still awaiting specialist approval (KAPSAM § 7: drafts are the only content until approval); handled by the specialist approval before release (İP-19, İP-41).
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 
