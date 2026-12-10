@@ -182,7 +182,7 @@ export function ExpertDetailPage() {
         badge={
           !account.active ? (
             <Badge variant="inactive" />
-          ) : account.firstSignInPending && !emailNotSent ? (
+          ) : account.firstSignInPending ? (
             <Badge variant="firstLoginPending" />
           ) : undefined
         }
@@ -218,7 +218,7 @@ export function ExpertDetailPage() {
                 : t.closedBox.textNoActor(dateLocative(formatDate(account.deactivatedAt)))
               : null}
           </Alert>
-        ) : account.firstSignInPending ? (
+        ) : account.firstSignInPending && !emailNotSent ? (
           <Alert tone="info" title={t.pendingBox.title(account.email)}>
             {t.pendingBox.text}
           </Alert>
