@@ -173,7 +173,7 @@ that picks deterministically from the candidate list, so the whole flow works be
 | İP-11a | Plan request API: `ExercisePlan`, `PlanExercise`; `AiProvider` + fake provider; versioned prompt template and JSON-schema check, only the K-6 fields leave the server (K-6) 🧪; strict order and one transaction (K-5) 🧪; risk and clinical filter from İP-08 (K-4, K-7, K-8) 🧪; one open plan (K-9) 🧪; approve / reject (K-11) 🧪; plan-request rate limit (K-27) | İP-08, İP-10a, İP-46 | any ready | ⬜ | |
 | İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-45, İP-46 | any ready | ⬜ | |
 | İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | any ready | ⬜ | |
-| İP-12b | **TD-1 Today** (no survey / no plan / pending / active / suspended), user menu (Bugün, Planım, İlerleme, Profil) | İP-45, İP-46 | any ready | ⬜ | |
+| İP-12b | **TD-1 Today** (no survey / no plan / pending / active / suspended), user menu (Bugün, Planım, İlerleme, Profil) | İP-45, İP-46 | any ready | ✅ | fehmi/today-page |
 | İP-13 | Prototype 1 trial in the browser (375 px and desktop) + seam review (sign-up → survey → risk → plan → approval → Today, SV-1 against the real server; every `ERR_` code has a Turkish message) | İP-07b, İP-10a, İP-11a, İP-11b, İP-12a, İP-12b | any ready | ⬜ | |
 
 ## Prototype 2 — The expert manages exercises and clinical rules and reviews plans
@@ -220,6 +220,8 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 | İP-21 | Exercise library: at least 100 exercises over the four regions entered in the panel with steps, limits, contraindications and a video, approved by the specialist (200 is the target); if specialist support is late, narrow to lower back + neck (KAPSAM § 2) | İP-18, İP-19, İP-20 | any code package | ⬜ | |
 
 ## Prototype 3 — The user does the plan day by day
+
+**Notes from İP-12b (Today page):** İP-36b fills `web/src/pages/today/SusOfferSlot.tsx`. İP-23b: after EX-2 saves, focus goes to the next card's "Başla" (TD-1f) — leave a history-state flag the Today page reads (the shell's RouteFocus moves focus to h1 today); toasts like "Kaydedildi." are shown by the sending page.
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
@@ -294,7 +296,7 @@ The design files cite "İP-37" for the final texts, the logo and the name: that 
 | İP-31 | Page designs: **AU-3 Forgot password**, **AU-4 Reset password**, **AU-5 Set new password**, **ST-1 Profile**, **ST-2 Settings**, **ST-3 My data and account deletion**, **SU-1 SUS survey** (the 10 items from a published Turkish SUS version, source cited) | İP-02 | İP-23a…İP-30 | ✅ | fehmi/remaining-page-designs |
 | İP-32 | Page designs: **LA-1 Landing**, **AU-6 Legal texts**, admin pages on the İP-03 patterns: **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AD-5 Statistics** | İP-03 | İP-23a…İP-30 | ✅ | fehmi/remaining-page-designs |
 | İP-33a | Email and password reset API: nodemailer service, welcome email (KAPSAM § 5); reset with a 6-digit hashed code, 15 minutes, single use, 5 attempts, same answer for unknown emails, older sessions invalid (K-23) 🧪; reset rate limit (K-27); reset logged (K-25) | İP-43a, İP-46 | any ready | ⬜ | |
-| İP-33b | **AU-3 Forgot password**, **AU-4 Reset password** | İP-43b, İP-46 | any ready | ⬜ | |
+| İP-33b | **AU-3 Forgot password**, **AU-4 Reset password** | İP-43b, İP-46 | any ready | ✅ | fehmi/reset-pages |
 | İP-34a | Admin API: overview counts, user list without health data, expert accounts with an emailed temporary password, forced password change, deactivate / reactivate, never delete (K-24) 🧪; expert-account changes written to `LoginLog`; sign-in log list with filters and 1-year retention (K-25) | İP-33a, İP-47 | any ready | ⬜ | |
 | İP-34b | **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AU-5 Set new password** | İP-44, İP-45, İP-47 | any ready | ⬜ | |
 | İP-35a | Profile and deletion API: edit name, all own data (İG-09), account deletion with password, all rows at once, sign-in logs show "silinmiş kullanıcı", experts and admins cannot delete themselves (K-22) 🧪 | İP-34a, İP-36a | any ready | ⬜ | |
@@ -353,6 +355,8 @@ Already known:
 - İP-47 (Uzman hesabı): if the temporary-password email fails, the account stays and `POST /api/admin/experts/:id/resend-password` sends a new one; the design has no button for it. Recommended: add "Geçici şifreyi yeniden gönder" to the "İlk giriş bekleniyor" box (design change), else only the expert's "Şifremi unuttum".
 - İP-47: AU-5 set new password is `POST /api/auth/password` (built by İP-34a); `ExerciseVersion.measure` (reps / duration) is a new column added by İP-15a (existing rows `reps`); caps: sets and reps ≤ 999, duration ≤ 3600 s, steps ≤ 10 000 characters (KAPSAM § 6 sets none); the user code is "K-" + the user id padded to 4.
 - İP-10a: the survey offers and accepts the draft chronic-condition and red-flag list items still awaiting specialist approval (KAPSAM § 7: drafts are the only content until approval); handled by the specialist approval before release (İP-19, İP-41).
+- İP-12b (Bugün ekranı): no "Video 0:45" on exercise cards — the API has no video length (design shows one). Safe choice: hidden; recommended: store the length with the video (İP-20/İP-21) and show it.
+- İP-33b (Şifre sıfırla ekranı): "E-postayı değiştir" is a button that carries the email back (the design says link); opening AU-4 without an email goes to AU-3. Safe choices taken. AU-2's "Şifremi unuttum" link does not carry the typed email yet (AU-3 reads `location.state.email`) — small follow-up in the auth pages.
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 
