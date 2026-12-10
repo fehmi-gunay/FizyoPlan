@@ -143,6 +143,7 @@ a.link { color:var(--primary); text-decoration:underline; text-underline-offset:
 /* ---------- 7.7 Alert ---------- */
 .alert { display:flex; gap:.75rem; align-items:flex-start; border-radius:var(--radiusMedium); padding:.75rem 1rem; color:var(--textPrimary); max-width:42.5rem; }
 .alert .mi { margin-top:.05rem; }
+.alert > div { min-width:0; overflow-wrap:anywhere; }
 .alert b { display:block; }
 .alert p { margin:.1rem 0 0; }
 .alert .act { margin-top:.5rem; }
@@ -509,6 +510,22 @@ table.tbl.keep { display:table; }
 .srow .nt b { font-weight:600; color:var(--textSecondary); }
 .newtab { color:var(--primary); font-weight:600; text-decoration:underline; overflow-wrap:anywhere; }
 .newtab .mi { font-size:1.25rem; vertical-align:-.25em; margin-left:.25rem; }
+
+/* ---------- 7.35 SUS scale · 7.8 Code field · 7.5 Timed action · 7.9 Full-width segment (İP-31) ---------- */
+.susitem { display:grid; gap:.75rem; padding:1rem 1.25rem; min-width:0; }
+.susitem .sq { margin:0; font:600 1rem/1.5rem var(--font); }
+.susitem.is-invalid { border-color:var(--danger); box-shadow:inset 0 0 0 1px var(--danger); }
+.sus5 { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:.375rem; width:min(100%, 22rem); }
+.sus5 button { min-height:3rem; border-radius:var(--radiusSmall); border:0; box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); background:var(--surface);
+  color:var(--textPrimary); font:600 1rem var(--font); font-variant-numeric:tabular-nums; padding:0; cursor:pointer; }
+.sus5 button[aria-checked="true"] { background:var(--primary); color:var(--onPrimary); box-shadow:none; }
+.sus5-ends { display:flex; justify-content:space-between; gap:1rem; width:min(100%, 22rem); color:var(--textSecondary); font:400 .8125rem/1.125rem var(--font); }
+.sus5-ends span:last-child { text-align:right; }
+.input.code { width:min(100%, 11rem); letter-spacing:.2em; font-variant-numeric:tabular-nums; }
+.wait-line { margin:0; color:var(--textSecondary); font:400 .875rem/1.25rem var(--font); }
+.wait-line .num { font-variant-numeric:tabular-nums; }
+.segm.fill { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); width:100%; }
+.segm.fill button { justify-content:center; text-align:center; padding:.5rem .5rem; }
 </style>
 </head>
 <body>
@@ -834,6 +851,7 @@ table.tbl.keep { display:table; }
           <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">assignment</span>Planlar</a>
           <a class="navlink" href="#kabuk" aria-current="page"><span class="mi" aria-hidden="true">directions_run</span>Egzersizler</a>
           <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">rule</span>Klinik kurallar</a>
+          <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">settings</span>Ayarlar</a>
           <div class="who">Uzman · Dr. Fzt. Elif Kara</div>
           <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">logout</span>Çıkış yap</a></nav>
         <div style="min-width:0">
@@ -841,7 +859,7 @@ table.tbl.keep { display:table; }
             <button class="btn text menubtn" type="button" aria-expanded="false" aria-controls="m-panel" style="margin-left:auto"><span class="mi" aria-hidden="true">menu</span><span>Menü</span></button></div>
           <nav class="menupanel" id="m-panel" aria-label="Panel menüsü" hidden>
             <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">assignment</span>Planlar</a><a class="navlink" href="#kabuk" aria-current="page"><span class="mi" aria-hidden="true">directions_run</span>Egzersizler</a>
-            <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">rule</span>Klinik kurallar</a><a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">logout</span>Çıkış yap</a></nav>
+            <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">rule</span>Klinik kurallar</a><a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">settings</span>Ayarlar</a><div class="who">Uzman · Dr. Fzt. Elif Kara</div><a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">logout</span>Çıkış yap</a></nav>
           <main class="pmain">
             <div class="phead"><h4>Egzersizler</h4><button class="btn primary" type="button"><span class="mi" aria-hidden="true">add</span>Yeni egzersiz</button></div>
             <div class="filters">
@@ -1003,6 +1021,26 @@ table.tbl.keep { display:table; }
       </div>
     </div>
   </div>
+
+  <h3 id="hesap">7.35 SUS 1-5 ölçeği · 7.8 Kod alanı · 7.5 Bekleme süreli eylem · 7.9 Tam genişlik segment</h3>
+  <p class="note">SUS maddesi: madde metni, 5 düğme, uçların sözü; boş kalınca kırmızı kenar ve alan hatası. Kod alanı tek kutu, 6 rakam. Bekleme süresi pasif düğmeyle değil, okunur bir satırla söylenir. Yazı boyutu segmenti satırı eşit paylaşır.</p>
+  <div class="frames">
+    <div class="frame">
+      <div class="pagebody">
+        <div class="card susitem" role="radiogroup" aria-labelledby="sq1" aria-describedby="se1"><p class="sq" id="sq1">1. Bu sistemi sıklıkla kullanmak isteyeceğimi düşünüyorum.</p>
+          <div class="sus5"><button type="button" role="radio" aria-checked="false" aria-label="1, Hiç katılmıyorum">1</button><button type="button" role="radio" aria-checked="false">2</button><button type="button" role="radio" aria-checked="false">3</button><button type="button" role="radio" aria-checked="true">4</button><button type="button" role="radio" aria-checked="false" aria-label="5, Tamamen katılıyorum">5</button></div>
+          <div class="sus5-ends" id="se1"><span>1 Hiç katılmıyorum</span><span>5 Tamamen katılıyorum</span></div></div>
+        <div class="card susitem is-invalid" role="radiogroup" aria-labelledby="sq4" aria-describedby="se4"><p class="sq" id="sq4">4. Bu sistemi kullanabilmek için daha teknik bir kişinin desteğine ihtiyaç duyacağımı düşünüyorum.</p>
+          <div class="sus5"><button type="button" role="radio" aria-checked="false" aria-label="1, Hiç katılmıyorum">1</button><button type="button" role="radio" aria-checked="false">2</button><button type="button" role="radio" aria-checked="false">3</button><button type="button" role="radio" aria-checked="false">4</button><button type="button" role="radio" aria-checked="false" aria-label="5, Tamamen katılıyorum">5</button></div>
+          <div class="sus5-ends" id="se4"><span>1 Hiç katılmıyorum</span><span>5 Tamamen katılıyorum</span></div>
+          <span class="err"><span class="mi" aria-hidden="true">error</span>Bir seçenek seçin.</span></div>
+        <div class="field"><label>Kod</label><div class="input code"><span class="num">482915</span></div><span class="help">E-postanızdaki 6 haneli kod.</span></div>
+        <p class="wait-line">Kod gelmediyse <span class="num">0:42</span> sonra yeniden isteyebilirsiniz.</p>
+        <button class="btn text" type="button" style="justify-self:start">Kodu yeniden gönder</button>
+        <div class="field"><span class="lab" style="font-weight:600">Yazı boyutu</span><div class="segm fill" role="radiogroup" aria-label="Yazı boyutu"><button type="button" role="radio" aria-checked="true"><span class="mi" aria-hidden="true">check</span>Normal</button><button type="button" role="radio" aria-checked="false">Büyük</button><button type="button" role="radio" aria-checked="false">Çok büyük</button></div></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1068,7 +1106,7 @@ const ICONS = ["today", "calendar_month", "show_chart", "person", "menu", "close
   "monitoring", "play_arrow", "pause", "timer", "check", "search", "expand_more", "chevron_left", "chevron_right", "add", "edit", "visibility",
   "visibility_off", "info", "warning", "error", "report", "hourglass_top", "play_circle", "pause_circle", "autorenew", "task_alt", "block",
   "remove", "lock", "bedtime", "verified", "pending", "thumb_up", "thumb_down", "person_off", "logout", "check_circle", "radio_button_checked",
-  "wifi_off", "refresh", "event_note", "edit_note", "search_off", "lock_person", "videocam_off", "arrow_upward", "arrow_downward", "arrow_forward", "table", "open_in_new"];
+  "wifi_off", "refresh", "event_note", "edit_note", "search_off", "lock_person", "videocam_off", "arrow_upward", "arrow_downward", "arrow_forward", "table", "open_in_new", "settings", "delete", "rate_review"];
 document.getElementById("icons").innerHTML = ICONS.map(n => `<div><span class="mi" aria-hidden="true">${n}</span>${n}</div>`).join("");
 
 // 0-10 scales.

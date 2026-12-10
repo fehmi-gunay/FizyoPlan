@@ -310,6 +310,7 @@ Simge her zaman metinle birlikte kullanılır; metnin yanındaki simge süstür 
 | Form ve gezinme | Ara `search` · Açılır liste `expand_more` · Önceki / sonraki `chevron_left` / `chevron_right` · Ekle `add` · Düzenle `edit` · Şifreyi göster / gizle `visibility` / `visibility_off` · Bilgi `info` · Uyarı `warning` · Hata `error` · Çıkış yap `logout` · Sıralama (tablo başlığı) `arrow_upward` / `arrow_downward` |
 | Plan ve ilerleme (İP-22) | Değişiklik (eski → yeni) `arrow_forward` · Tablo olarak göster `table` · Grafik olarak göster `show_chart` · Satır bağlantısı `chevron_right` |
 | Uzman paneli (İP-14) | Yeni sekmede aç `open_in_new` · Yeni kural `add` · Kararı değiştir `edit` (karar rozetleri `thumb_up` / `thumb_down` § 2.3'te) |
+| Hesap (İP-31) | Ayarlar `settings` · Hesabımı sil `delete` · Kullanılabilirlik anketi `rate_review` |
 | Sonuç ve sayfa durumları | Başarı `check_circle` · Bugün (hafta şeridi) `radio_button_checked` · Bağlantı yok `wifi_off` · Tekrar dene `refresh` · Plan yok `event_note` · Anket `edit_note` · Sayfa bulunamadı `search_off` · Yetki yok `lock_person` · Video yüklenemedi `videocam_off` |
 
 ## 7. Bileşenler
@@ -389,6 +390,11 @@ içindeki düğme ya da bağlantı tıklanır (klavye ve ekran okuyucu için tek
 - Telefonda formun ana düğmesi tam genişlik.
 - Bağlantı (`<a>`) metin içinde `primary`, altı çizili; "düğme gibi görünen bağlantı" yalnız sayfa değiştiren ana
   eylemde ("Planımın tamamı").
+- **Bekleme süreli eylem (İP-31):** bir süre sonra açılacak eylem pasif düğme olarak durmaz (pasif yazı okunmaz): yerinde
+  `bodyMedium` `textSecondary` satır kalan süreyi söyler ("Kod gelmediyse 0:42 sonra yeniden isteyebilirsiniz.", sayaç eşit
+  genişlikte rakam, saniyede bir); süre bitince satırın yerine metin düğme çıkar ("Kodu yeniden gönder"). Ekran okuyucu
+  sayacı her saniye okumaz: satır `aria-live` değildir, düğme çıkınca `aria-live="polite"` bölge "Yeni kod isteyebilirsiniz."
+  der.
 - **Yeni sekmede açılan bağlantı (İP-14):** yalnız açık formdaki yazılanlar kaybolmasın diye (sürüm çakışması, XP-4f):
   metnin sonunda 20 `open_in_new` ve ekran okuyucu için gizli "(yeni sekmede açılır)"; `target="_blank"` +
   `rel="noopener"`. Başka yerde bağlantı aynı sekmede açılır.
@@ -404,7 +410,7 @@ Zemin durum zemini, yazı `textPrimary`, başlık 700; solda 24 simge durum reng
 yüksek kontrastta 2 px kenar. Türler: bilgi (`primaryContainer` / `info`), uyarı (`warning` / `warning`), risk ve hata
 (`danger` / `report` ya da `error`), başarı (`success` / `check_circle`). İçinde en çok bir eylem (metin ya da çerçeveli
 düğme). Örnek (PL-2): **"Size plan oluşturamıyoruz."** "Bir uzmana başvurun; şikâyetleriniz ağırsa acil sağlık
-hizmetine başvurun." Kapatılamaz. `role="alert"` yalnız sonradan çıkan uyarıda; sayfa açılırken olanda değil.
+hizmetine başvurun." Kapatılamaz. Uzun bir sözcük (e-posta adresi) dar ekranda satır sonunda bölünür (İP-31). `role="alert"` yalnız sonradan çıkan uyarıda; sayfa açılırken olanda değil.
 
 ### 7.8 Form alanı, alan hatası, hata özeti
 
@@ -431,6 +437,9 @@ hizmetine başvurun." Kapatılamaz. `role="alert"` yalnız sonradan çıkan uyar
   aynı (48, `outline` kenar, sağda `expand_more`). Hata tek metinle bütün alan için ("Doğum tarihinin gününü, ayını ve
   yılını seçin."); yalnız boş ya da hatalı liste(ler) 2 px `danger` kenar alır. Hata özetindeki bağlantı ilk hatalı
   listeye odaklanır. Ay ve yıla göre olmayan gün (31 Şubat) hata verir: "Bu ayda bu gün yok."
+- **Kod alanı (İP-31, şifre sıfırlama):** metin kutusu, en çok 11 rem genişlik, 6 rakam, rakamlar arası `.2em` boşluk ve eşit
+  genişlikte rakam; `inputmode="numeric"`, `autocomplete="one-time-code"` (telefon e-postadaki kodu önerebilir), `maxlength=6`.
+  Arada boşluk ya da tire yazılırsa atılır. Kutular tek tek bölünmez (tek alan: yapıştırma ve ekran okuyucu kolay).
 - **Sayı aralığı (panel formu, İP-03):** `<fieldset>` + `<legend>` ("Set sayısı"); içinde iki metin kutusu, her birinin kendi
   etiketi: "En az" ve "En çok" (her biri 112 genişlik, rakam klavyesi, eşit genişlikte rakam), aralarında `textSecondary`
   "–" (ekran okuyucudan gizli); birim gerekiyorsa kutunun içinde sağda ("sn"). Hata tek metinle bütün alan için ("En az
@@ -450,8 +459,9 @@ hizmetine başvurun." Kapatılamaz. `role="alert"` yalnız sonradan çıkan uyar
   Kart `aria-disabled="true"`, neden `aria-describedby` ile bağlı; ok tuşları onu atlar. %130'da neden alt satırlara iner.
 - **Açılır liste (select):** metin kutusu görünümü + sağda `expand_more`; açılan liste `surface`, `shadowOverlay`,
   satır 48, seçili satırda `check`.
-- **Segment (seçenek grubu):** 2-4 eşit seçenek yan yana (ST-2 tema ve yazı boyutu; "Evet / Hayır"): ortak
-  `outline` kenar, seçili parça `primaryContainer` + `check`; 48 yükseklik.
+- **Segment (seçenek grubu):** 2-4 eşit seçenek yan yana (ST-2 yazı boyutu; "Evet / Hayır"): ortak
+  `outline` kenar, seçili parça `primaryContainer` + `check`; 48 yükseklik. **Tam genişlik hâli (İP-31, ST-2):** üç ya da
+  dört parça bütün satırı eşit paylaşır, söz ortalanır ve sığmazsa alt satıra iner (375'te %130'da "Çok büyük").
 
 ### 7.10 Adımlı form (SV-1)
 
@@ -525,14 +535,14 @@ söylenmez: uyarı kutusu kullanılır (§ 7.7). `role="status"`.
 ### 7.17 Panel kabuğu ve kenar menü (uzman, yönetici)
 
 - Masaüstünde (≥ `bpDesktop`) solda 240 genişlik kenar menü: `surface`, sağ kenar `border`; üstte yazı-logo, altında
-  menü öğeleri (48, simge + metin, seçili § 7.0), en altta kullanıcı adı ve rolü ("Uzman · Dr. Fzt. Elif Kara") ve
-  "Çıkış yap".
+  menü öğeleri (48, simge + metin, seçili § 7.0), en altta "Ayarlar" (`settings`; tema ve yazı boyutu, ST-2; İP-31),
+  kullanıcı adı ve rolü ("Uzman · Dr. Fzt. Elif Kara") ve "Çıkış yap".
 - **Uzman menüsü** başlıksız: Planlar · Egzersizler · Klinik kurallar. **Yönetici menüsü** iki grup, her biri `caption`
   600 `textSecondary` başlıklı: önce "Yönetim" (Genel bakış · Kullanıcılar · Giriş kayıtları · İstatistik), sonra
   "İçerik" (Planlar · Egzersizler · Klinik kurallar). Her rol girişten sonra menüsünün ilk sayfasında açılır: uzman
   Planlar, yönetici Genel bakış (KAPSAM § 9.3; İP-03, 6 Aralık 2026).
 - Daha dar ekranda kenar menü gizlenir; üstte 64 yükseklik çubuk: solda yazı-logo, sağda "Menü" düğmesi (§ 7.1 ile aynı
-  panel). Panelde aynı öğeler alt alta, en altta ayırıcı çizgi, kullanıcı adı ve rolü, "Çıkış yap".
+  panel). Panelde aynı öğeler alt alta, en altta "Ayarlar", ayırıcı çizgi, kullanıcı adı ve rolü, "Çıkış yap".
 - Panelde K-28 şeridi yok (K-28 kullanıcı sayfaları içindir).
 - İçerik alanı kenar boşluğu 32 (telefonda 16), en çok genişlik yok (tablolar geniş ekranı kullanır); form ve ayrıntı
   sayfaları kendi genişlik sınırlarını taşır (§ 7.27, § 7.28).
@@ -783,11 +793,25 @@ planı okur, sonra karar verir; okuma ve odak sırası görünen sırayla aynı 
 - %130'da segment iki parça kalır, uzun söz alt satıra iner; kart tek sütunda tam genişliktir.
 - Erişilebilirlik: `<section aria-labelledby>`; segment `RadioGroup` "Karar"; not `aria-describedby` ile yardıma bağlı.
 
-### 7.35 Sonraya kalanlar
+### 7.35 SUS 1-5 ölçeği (SU-1)
+
+On maddelik kullanılabilirlik anketinin bir maddesi; § 7.12 ölçeğinin 5 düğmeli kardeşi.
+- **Madde kartı** (§ 7.4, iç boşluk 16 × 20): üstte madde metni `bodyLarge` 600, başında numarası ("4. Bu sistemi
+  kullanabilmek için…"); altında 5 düğme (1-5) bir satırda, en çok 22 rem genişlikte eşit paylaşılır (her biri en az 48,
+  aralarında 6); altında uçların anlamı (`caption` `textSecondary`): solda "1 Hiç katılmıyorum", sağda "5 Tamamen
+  katılıyorum" (sözler SUS-TR'den, KAPSAM § 7). Düğmeler § 7.12 gibi: `outline` kenar, seçili `primary` dolu.
+- Hiçbir düğme önceden seçili değildir; seçim değiştirilebilir. Beş düğme 375'te %130'da da tek satırdır (her biri ≥ 48);
+  uç sözleri sığmazsa kendi taraflarında alt satıra iner.
+- **Hata:** gönderimde boş kalan maddenin kartı 2 px `danger` kenar alır, düğmelerin altında § 7.8 alan hatası
+  ("Bir seçenek seçin."); formun üstünde § 7.8 hata özeti, bağlantı adı "Soru 4".
+- Kartlar alt alta, aralarında 12; sayfa SV-1 gibi en çok 680 genişlik.
+- Erişilebilirlik: kart `role="radiogroup"`, `aria-labelledby` madde metnine, `aria-describedby` uç sözlerine bağlı; ok
+  tuşları seçimi değiştirir; düğmenin adı "1, Hiç katılmıyorum" … "5, Tamamen katılıyorum", aradakiler yalnız rakam.
+
+### 7.36 Sonraya kalanlar
 
 | Bileşen | Paket |
 |---------|-------|
-| SUS 1-5 ölçeği (SU-1; § 7.12 kalıbıyla) | İP-31 |
 | Tarih aralığı seçici (AD-4), istatistik grafikleri (AD-5; § 7.33 ve § 2.5 renkleriyle) | İP-32 |
 | Tanıtım sayfası bölümleri (LA-1), hukuki metin sayfası (AU-6) | İP-32 |
 | Gerçek logo ve ad | İP-37 (ad İP-40'tan önce) |

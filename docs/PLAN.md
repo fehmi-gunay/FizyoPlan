@@ -250,11 +250,17 @@ Turkish text lives only in `web/src/strings/`).
 İP-33a … İP-36b run in series although they do not use each other's features: they share the user, session and
 route files on both sides. They do not need the real AI; only İP-37 waits for İP-28 (the privacy text names the AI
 provider).
+İP-31 design notes (2026-12-10): İP-33a — "Kodu yeniden gönder" 60 s after the last code, a new code makes the older
+one invalid (K-23). İP-34a — the new password must differ from the temporary one (K-24). İP-35b — "Ayarlar" (ST-2b) also
+in the expert and admin panel menu; ST-3 shows all own data in sections, no download; deletion in a dialog with the
+password, then AU-2e. İP-36a/b — SUS offer card on Today, "Sonra" hides it until the next day (`Europe/Istanbul`), the
+survey also opens from Profile until answered, the user never sees the score; items are SUS-TR word for word
+(KAPSAM § 7, `design/ekranlar.md` § 31).
 **Before İP-37:** decide KAPSAM § 11 "Final KVKK disclosure and privacy texts" with the advisor and record it in KAPSAM.
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
-| İP-31 | Page designs: **AU-3 Forgot password**, **AU-4 Reset password**, **AU-5 Set new password**, **ST-1 Profile**, **ST-2 Settings**, **ST-3 My data and account deletion**, **SU-1 SUS survey** (the 10 items from a published Turkish SUS version, source cited) | İP-02 | İP-23a…İP-30 | ⬜ | |
+| İP-31 | Page designs: **AU-3 Forgot password**, **AU-4 Reset password**, **AU-5 Set new password**, **ST-1 Profile**, **ST-2 Settings**, **ST-3 My data and account deletion**, **SU-1 SUS survey** (the 10 items from a published Turkish SUS version, source cited) | İP-02 | İP-23a…İP-30 | ✅ | fehmi/remaining-page-designs |
 | İP-32 | Page designs: **LA-1 Landing**, **AU-6 Legal texts**, admin pages on the İP-03 patterns: **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AD-5 Statistics** | İP-03 | İP-23a…İP-30 | ⬜ | |
 | İP-33a | Email and password reset API: nodemailer service, welcome email (KAPSAM § 5); reset with a 6-digit hashed code, 15 minutes, single use, 5 attempts, same answer for unknown emails, older sessions invalid (K-23) 🧪; reset rate limit (K-27); reset logged (K-25) | İP-30 | İP-33b | ⬜ | |
 | İP-33b | **AU-3 Forgot password**, **AU-4 Reset password** | İP-26, İP-31 | İP-33a | ⬜ | |
@@ -294,6 +300,7 @@ KAPSAM. The public release is 3–4 weeks before the SUS test (June 2027).
 | 2026-12-06 | User menu: top bar with a phone menu panel instead of a bottom bar (KAPSAM § 9) | A website, not a mobile app (Fehmi) | İP-01, İP-06 |
 | 2026-12-06 | New page XP-7 Exercise detail with the approval buttons (XP-4 keeps only editing); an edited approved exercise awaits approval without locking existing plans (K-16); the exercise video URL is required (KAPSAM § 6) | Detail pattern of İP-03; no exercise reaches a user without a video (Fehmi) | İP-03, İP-14, İP-15a, İP-15b |
 | 2026-12-10 | New page XP-8 Clinical rule detail with rule approval; the latest approved rule version is in force (else the latest draft); rule type fixed, no delete, lists read-only in the panel (K-18); version conflict on exercise and rule forms (K-16) | İP-14 question round (Fehmi) | İP-14, İP-15a, İP-16a, İP-16b, İP-17a |
+| 2026-12-10 | Resend the reset code after 60 s (K-23); new expert password differs from the temporary one (K-24); SUS offer on Today with "Sonra" until the next day, no score for the user, SUS-TR items (K-21, § 7); Settings in the panel, My data on the page, deletion in a dialog (§ 9.2); password change while signed in moved to later (§ 10) | İP-31 question round (Fehmi) | İP-31, İP-33a, İP-34a, İP-35b, İP-36a, İP-36b |
 
 ## Sonra (later)
 

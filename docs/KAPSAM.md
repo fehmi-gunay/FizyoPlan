@@ -149,9 +149,12 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
 - **K-23** 🧪 Password reset: the user enters an email; the answer is the same whether the account exists or not. A
   6-digit code is emailed, stored only as a hash, valid 15 minutes, single use, at most 5 wrong attempts [default].
   After a reset, older sessions are invalid and the user is signed in.
+  A new code can be requested 60 seconds after the last one ("Kodu yeniden gönder"); a new code makes the older one
+  invalid; the K-27 limit still applies (Fehmi, 2026-12-10).
 - **K-24** 🧪 An admin creates an expert account (name, email); a temporary password is emailed. On first sign-in
   the expert must set a new password before anything else. An admin can deactivate and reactivate an expert; an
-  expert is never deleted (their approvals and reviews keep their name).
+  expert is never deleted (their approvals and reviews keep their name). The new password must differ from the
+  temporary one [default] (2026-12-10).
 - **K-25** Sign-in log: successful and failed sign-ins, sign-outs, password resets and expert-account changes are
   logged with time, user, result and IP address. No health data. Kept 1 year [default]. Only admins see it.
 - **K-27** Sign-in, password reset and plan requests are rate-limited [default]. Sign-in: at most 10 attempts per
@@ -273,6 +276,8 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   `SUS = 2.5 × [Σ over odd items (xᵢ − 1) + Σ over even items (5 − xᵢ)]`, 0–100. Admin statistics (Denklem 6): n, mean
   x̄, sample standard deviation s, `t = (x̄ − 68) / (s / √n)`, degrees of freedom n − 1, p-value, α = 0.05; shown when
   n ≥ 2, with a note that the target is n ≥ 15.
+  The offer is a card on Today (TD-1); "Sonra" hides it until the next day (`Europe/Istanbul`); until answered, the
+  survey also opens from Profile. The user never sees their own score (Fehmi, 2026-12-10).
 - **K-22** 🧪 Account deletion (İG-09): from Profile, confirmed by typing the password. The user, all surveys, plans,
   plan exercises, feedback, progress, SUS answer and reset codes are deleted at once; in sign-in logs the user is
   replaced with "silinmiş kullanıcı" (deleted user). Backups are cleaned in the next backup cycle. The session ends.
@@ -327,7 +332,7 @@ No reminders, no plan or health content in any email, no browser notifications.
 | Red-flag symptoms list | Draft (e.g. numbness in the groin, loss of bladder/bowel control, unexplained weight loss, fever with pain, night pain that does not ease, progressive weakness in the legs) [default] | Expert |
 | Thresholds | θa = 7, θz = 9 [default] | Expert / advisor |
 | Intensity limits | Per-exercise limits; no extra rule at start [default] | Expert |
-| SUS items | Standard 10 items, Turkish version | — |
+| SUS items | The 10 SUS-TR items word for word: Demirkol, D. & Şeneler, Ç. (2018), "A Turkish Translation of the System Usability Scale: The SUS-TR", *Uşak Üniversitesi Sosyal Bilimler Dergisi* 11(3), 237–253, Table A2; scale ends "Hiç katılmıyorum" / "Tamamen katılıyorum" (2026-12-10) | — |
 | Admin account | One, created by a seed command; password from the environment | — |
 
 Draft content is visible to experts as "uzman onayı bekliyor" (awaiting specialist approval). Unapproved exercises
@@ -383,8 +388,8 @@ Target: from Today to the day's exercise detail in at most 3 interactions (GŞÖ
 | EX-2 | Done + feedback (dialog) | Pain 0–10 and difficulty 0–10 (required), note; warning if this suspends the plan |
 | PR-1 | Progress | Done / not done per week, D for the current plan, pain and difficulty over time (a daily line chart with the threshold lines and a table view); the current plan, or the last one when none is open (2026-12-09) |
 | ST-1 | Profile | Name, email, birth date (edit name), current survey summary + "Anketi güncelle", sign out |
-| ST-2 | Settings | Theme (light / dark / high contrast / system), font size (Normal / Büyük / Çok büyük, § 2) |
-| ST-3 | My data and account deletion | View all own data (İG-09), "Hesabımı sil" with password confirmation (K-22) |
+| ST-2 | Settings | Theme (light / dark / high contrast / system), font size (Normal / Büyük / Çok büyük, § 2); applied at once and stored in this browser; also in the expert and admin panel menu (2026-12-10) |
+| ST-3 | My data and account deletion | View all own data (İG-09) on the page in sections, no file download; "Hesabımı sil" with the password typed in a dialog (K-22) (2026-12-10) |
 | SU-1 | SUS survey | 10 items, 1–5 scale, "Sonra" (later) (K-21) |
 
 ### 9.3 Expert panel (experts and admins unless noted)
@@ -432,6 +437,7 @@ unsaved changes (2026-12-06).
 | Email verification at sign-up | Slows SUS participants; not required | Next release |
 | AI-based adjustment during reassessment | ÖT: the AI is not called again; only rule-based reduce/remove | Never in this design |
 | Native mobile app | The product is a responsive web app | A later release; Fehmi may build it (2026-12-06) |
+| Changing the password while signed in | The reset flow (AU-3, AU-4) covers it; keeps the release small (2026-12-10) | Next release |
 | Languages other than Turkish | Target users are in Turkey | Later |
 | Payments, ads | Free by design | Never |
 

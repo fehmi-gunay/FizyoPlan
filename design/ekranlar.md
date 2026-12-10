@@ -5,7 +5,9 @@
 > bu belge § 13-16). İP-22 ekledi: PL-5 Planım, PL-6 Plan askıda / yeniden değerlendirme, PR-1 İlerleme (bu belge
 > § 17-19), kilitli egzersiz TD-1m ve EX-1h (K-17). İP-14 ekledi: uzman paneli XP-1 Planlar, XP-2 Plan inceleme,
 > XP-5 Klinik kurallar, XP-8 Klinik kural ayrıntısı, XP-6 Klinik kural formu (bu belge § 20-24) ve egzersiz formunda
-> sürüm çakışması XP-4f. Görsel örnek: `design/ekranlar.html` (tıklanabilir, genişlik 375 / 768 / 1280; `.md` ile
+> sürüm çakışması XP-4f. İP-31 ekledi: AU-3 Şifremi unuttum, AU-4 Şifre sıfırla, AU-5 Yeni şifre, ST-1 Profil, ST-2 Ayarlar,
+> ST-3 Verilerim ve hesap silme, SU-1 Kullanılabilirlik anketi (bu belge § 25-31), Bugün'e SUS teklifi (TD-1n, TD-1o, TD-1i)
+> ve hesap silindikten sonraki giriş sayfası AU-2e. Görsel örnek: `design/ekranlar.html` (tıklanabilir, genişlik 375 / 768 / 1280; `.md` ile
 > çelişirse `.md` kazanır).
 > Bu belgede "§ 7.x" tasarım dilinin (`design/tasarim-dili.md`) bölüm numarasıdır; bu belgenin kendi bölümü "bu belge § x"
 > diye yazılır. Bütün renk, yazı, ölçü ve bileşenler tasarım dilinden gelir. Bu belgede olmayan bir sayfa ya da durum
@@ -143,6 +145,16 @@ Sistemde **37 plan**: 2 onay bekliyor, 18 aktif, 1 askıda, 9 tamamlandı, 7 son
   Kürek kemiği sıkıştırma 2 × 10 tekrar · Düz bacak kaldırma 2 × 10 tekrar · Ayak bileği pompalama 2 × 15 tekrar (set 2:
   yoğunluk sınırı taslağı); egzersiz günleri 1-4 ve 6, dinlenme 5 ve 7.
 
+**İP-31 ekleri (hesap ve SUS).** Ayşe 22 Mart 2027 10:02'de kaydoldu ve açık rıza verdi; son girişi 7 Nisan 09:28. Profil ve
+Verilerim ana anda (7 Nisan): 1 anket (22 Mart), 1 aktif plan (41 / 80, %51), 13 günde 41 işaret (İP-22 ekleri), tek not 6 Nisan
+Köprü kurma "Son setlerde belimde hafif çekilme oldu.". SUS teklifi 29 Mart'tan (plan 7 gündür aktif, K-21) beri açık; Ayşe
+henüz cevaplamadı. Örnek cevaplar 4, 2, 4, 1, 4, 2, 5, 2, 4, 2 → puan 2,5 × (16 + 16) = 80 (gösterilmez).
+- **Şifre sıfırlama kolu:** 8 Nisan 2027 Perşembe 20:15, Ayşe şifresini unutur; kod e-postasına gider (örnek yanlış yazım
+  "482951"). Ayrı kol: ana andan sonradır, diğer kollara karışmaz.
+- **Uzmanın ilk girişi:** Kerem Aydın 15 Mart 2027 Pazartesi Fzt. Deniz Uçar'ın hesabını açtı; Deniz 11:20'de geçici şifreyle
+  girer ve AU-5'i görür.
+- **Silme kolu:** Ayşe 7 Nisan'da hesabını siler (ST-3b … AU-2e).
+
 **Klinik kurallar (8):**
 
 | Kural (açıklama) | Tür | Durum | Sürüm | Kullanılan sürüm | Güncellendi |
@@ -167,8 +179,8 @@ Sistemde **37 plan**: 2 onay bekliyor, 18 aktif, 1 askıda, 9 tamamlandı, 7 son
   "Menü" düğmesi ve aşağı açılan panel (§ 7.1). Site Bugün sayfasında açılır.
   Seçili menü öğesi: TD-1'de Bugün; EX-1'de Bugün (Bugün'den açılır; Planım'dan açılınca Planım); PL-5 ve PL-6'da Planım;
   PR-1'de İlerleme; SV-1, PL-1 … PL-4 ve GE'de hiçbiri.
-  Planım PL-5a'yı, İlerleme PR-1a'yı açar (İP-22); Profil ve profil dairesi İP-31'de (ST-1) tasarlanır; "Çıkış yap"
-  Profil sayfasındadır (KAPSAM § 9 ST-1).
+  Planım PL-5a'yı, İlerleme PR-1a'yı açar (İP-22); Profil ve profil dairesi ST-1a'yı açar (İP-31); "Çıkış yap"
+  Profil sayfasındadır (KAPSAM § 9 ST-1). ST-1, ST-2 ve ST-3'te menüde Profil seçilidir; SU-1'de hiçbiri.
 - **Giriş yapılmamış sayfalar** (AU-1, AU-2; çıkış yapmış kullanıcıda GE-2): § 7.1 "giriş yapılmamış" üst çubuğu.
   Yazı-logo tanıtım sayfasına gider (LA-1, İP-37; o gelene kadar giriş sayfasına).
 - K-28 şeridi her iki kabukta da üst çubuğun altındadır: "FizyoPlan tanı koymaz, muayenenin yerini almaz." EX-1'de ikinci
@@ -283,14 +295,14 @@ ikinci basış engelli.
 | 3.2 | Uyarı kutusu (duruma göre) | § 7.7 | AU-2b / c / d |
 | 3.3 | E-posta | § 7.8 | "E-posta" (`autocomplete=email`) |
 | 3.4 | Şifre | § 7.8 şifre | "Şifre" (`autocomplete=current-password`) · "Göster" |
-| 3.5 | Bağlantı | § 7.5 | "Şifremi unuttum" → AU-3 (İP-31) |
+| 3.5 | Bağlantı | § 7.5 | "Şifremi unuttum" → AU-3a (yazılan e-posta taşınır) |
 | 3.6 | Ana düğme | § 7.5, tam genişlik | "Giriş yap" (bekleme: "Giriş yapılıyor…") |
 | 3.7 | Alt satır | | "Hesabınız yok mu? " + "Kayıt olun" → AU-1a |
 
 - Boş alanla basınca alan hatası: "E-posta adresinizi yazın." / "Şifrenizi yazın." (§ 7.8 özetiyle).
 - Yanlış bilgide hangi alanın yanlış olduğu söylenmez (uyarı kutusu, alanlar kırmızı olmaz).
 - **Giriş sonrası:** kullanıcı → TD-1 (ya da oturumu düşen sayfa) · uzman → XP-1 Planlar (İP-14) · yönetici → AD-1
-  Genel bakış (İP-32) (KAPSAM § 9.3, İP-03) · uzmanın ilk girişi → AU-5 Yeni şifre (İP-31).
+  Genel bakış (İP-32) (KAPSAM § 9.3, İP-03) · uzmanın (ve seed ile açılan yöneticinin) ilk girişi → AU-5a.
 
 | Durum | Uyarı | Başlık | Metin |
 |-------|-------|--------|-------|
@@ -311,6 +323,10 @@ durur; odak uyarıya gider (`role="alert"`).
 yerde aynı görünümle çıkar (ayrı çerçeve yok).
 
 **AU-2d · Oturum süresi doldu** — Bilgi kutusu; e-posta önceden dolu (`ayse.yilmaz@ornek.com`), odak şifrede.
+
+**AU-2e · Hesap silindikten sonra** (silme kolu, İP-31) — `success` kutusu (`check_circle`): **"Hesabınız silindi."** "Bütün
+verileriniz silindi. FizyoPlan'ı kullandığınız için teşekkür ederiz." Alanlar boş; odak kutuda. Tanıtım sayfası (LA-1,
+İP-37) gelince silme oraya döner, kutu orada çıkar.
 
 ## 4. TD-1 · Bugün
 
@@ -353,6 +369,9 @@ egzersiz, GŞÖA § 6.7). Plan yoksa bir sonraki adımı göstermek. Kurallar: K
 | Yeniden değerlendiriliyor | rozet "Yeniden değerlendiriliyor" | bilgi kutusu (`autorenew`): **"Planınız yeniden değerlendiriliyor."** "Birkaç saniye sürer; sonucu Planım'da görebilirsiniz." (çerçeve yok; durum kısa sürer) | "Sonucu gör" → PL-6c |
 | Tamamlandı | rozet "Tamamlandı" | `success` kutusu | "Yeni plan oluştur" → PL-1a |
 
+SUS teklifi (K-21, İP-31): plan 7 gündür aktifse ya da bittiyse, cevaplanana kadar sol sütunun en altında
+"Kullanılabilirlik anketi" kartı (bu belge § 31.1); "Sonra" yarına kadar gizler.
+
 ### 4.3 Çerçeveler
 
 **TD-1a · Aktif plan** (7 Nisan) — Düzen § 4.1. Bugünün egzersizleri: Köprü kurma (Bel · Orta, 3 × 12 tekrar, sıradaki,
@@ -394,7 +413,8 @@ Kedi-deve 2/3, Köprü 3/4, Çene 1/2, Boyun yana 2/2). Bu hafta yapılmayanlar 
 
 **TD-1i · Plan tamamlandı** (19 Nisan Pazartesi, bitiş günü geçti, K-15) — Rozet "Tamamlandı". `success` kutusu
 (`task_alt`): **"Planınızı tamamladınız."** "22 Mart – 18 Nisan planında 80 egzersizin 72'sini yaptınız (%90)." ·
-"Yeni plan oluştur" (ana) → PL-1a ve "Anketi güncelle" (metin) → SV-1g. SUS anketi teklifi İP-31'de bu sayfaya eklenir.
+"Yeni plan oluştur" (ana) → PL-1a ve "Anketi güncelle" (metin) → SV-1g. Altında SUS teklif kartı (İP-31; bu kolda Ayşe
+daha önce "Sonra" demiştir): "Ankete başla" → SU-1a, "Sonra".
 
 **TD-1j · Onaydan hemen sonra** (22 Mart, PL-4a'da "Planı onayla") — Bildirim "Planınız başladı.". Rozet "Aktif",
 açıklama "1. hafta, 1. gün · 4 egzersizden 0'ı yapıldı". Kartlar 1. hafta dozlarıyla: Kedi-deve esnetmesi 2 × 8 tekrar
@@ -414,6 +434,12 @@ esnetmesi (Bel · Kolay, 3 × 10 tekrar, sıradaki, "Başla" ana) · Köprü kur
 kilitli: simge kutusunda `lock`, alt satırda `warningContainer` şerit `lock` "Bu egzersiz uzman incelemesinde, şimdilik
 yapmayın."; düğme yok, kart açılmaz. "Bu hafta yapılmayanlar" yok. "Bu hafta" kartı 12-18 Nisan: 12 yapıldı · 13 bugün
 ("0/3") · 14 ve 15 gelecek · 16 dinlenme · 17 gelecek · 18 dinlenme; "3 / 15 egzersiz · %20".
+
+**TD-1n · SUS teklifi** (7 Nisan, İP-31, K-21) — TD-1a ve sol sütunun en altında, "Bu hafta yapılmayanlar"ın altında kart:
+`h2` "Kullanılabilirlik anketi" · "FizyoPlan'ı geliştirmemize yardım edin: 10 kısa soru, yaklaşık 2 dakika." · çerçeveli
+"Ankete başla" (`rate_review`) → SU-1a · metin "Sonra" → kart kalkar, bildirim "Yarın yeniden soracağız.".
+
+**TD-1o · SUS gönderildikten sonra** (7 Nisan) — TD-1a, kart yok; bildirim "Teşekkürler, cevaplarınız kaydedildi.".
 
 ## 5. SV-1 · Sağlık anketi
 
@@ -720,13 +746,13 @@ söylemek. Kurallar: K-12 (ağrı ve zorluk zorunlu, not ≤ 500), K-13 (eşik �
 **Görev:** Uzman ve yöneticinin uzun oturumda listeler, kayıtlar ve onaylar arasında dolaşması (an: masaüstü, uzun
 oturum). Kurallar: K-2 (rol kontrolü), K-19 (panelde kullanıcı adı, e-posta, doğum tarihi yok), KAPSAM § 9.3-9.4.
 
-- **Kenar menü (§ 7.17), 56 em ve üstü:** yazı-logo "FizyoPlan" · menü · en altta "Uzman · Dr. Fzt. Elif Kara" (ya da
-  "Yönetici · Kerem Aydın") ve "Çıkış yap" (`logout`).
+- **Kenar menü (§ 7.17), 56 em ve üstü:** yazı-logo "FizyoPlan" · menü · en altta "Ayarlar" (`settings`, ST-2b; İP-31),
+  "Uzman · Dr. Fzt. Elif Kara" (ya da "Yönetici · Kerem Aydın") ve "Çıkış yap" (`logout`).
   - Uzman: **Planlar** `assignment` · **Egzersizler** `directions_run` · **Klinik kurallar** `rule` (başlıksız).
   - Yönetici: "Yönetim" başlığı altında **Genel bakış** `dashboard` · **Kullanıcılar** `group` · **Giriş kayıtları**
     `history` · **İstatistik** `monitoring`; "İçerik" başlığı altında uzmanın üç öğesi.
-- **56 em altında:** üstte 64 çubuk, solda "FizyoPlan", sağda "Menü"; panel aynı öğeleri alt alta, en altta ayırıcı,
-  ad ve rol, "Çıkış yap".
+- **56 em altında:** üstte 64 çubuk, solda "FizyoPlan", sağda "Menü"; panel aynı öğeleri alt alta, en altta "Ayarlar",
+  ayırıcı, ad ve rol, "Çıkış yap".
 - Seçili öğe sayfanın bölümüdür: Egzersizler, egzersiz ayrıntısı ve formunda "Egzersizler".
 - **Açılış:** uzman Planlar (XP-1a), yönetici Genel bakış (AD-1, İP-32); bunlar menünün ilk öğesidir.
 - K-28 şeridi panelde yok. Yazı-logo rolün açılış sayfasına gider.
@@ -1449,7 +1475,302 @@ yardım cümlesi.
 "Koşul" · "Sınırlar". Açıklama boş → "Kuralı kısaca açıklayın."; Neye uygulanır? "Kronik rahatsızlık", Rahatsızlık "Seçin" → "Kuralın
 neye uygulanacağını seçin."; üç sınır boş → "En az bir sınır yazın."
 
-## 25. Geçişler
+## 25. AU-3 · Şifremi unuttum
+
+**Görev:** Şifresini unutan kişinin (kullanıcı, uzman, yönetici) e-postasına sıfırlama kodu istemesi (an: giriş sayfasında
+takılınca, çoğu telefonda). Kurallar: K-23 (hesap var mı yok mu söylenmez), K-27 (çok deneme), K-25 (kayıt).
+
+### 25.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Üst çubuk | § 7.1 giriş yapılmamış | "FizyoPlan" · sağda "Giriş yap" (çerçeveli) → AU-2a |
+| 2 | Şerit | § 7.2 | K-28 metni |
+| 3 | Form kartı | § 7.4, en çok 480 | |
+| 3.1 | Başlık | `h1` | "Şifrenizi mi unuttunuz?" |
+| 3.2 | Açıklama | `bodyMedium` `textSecondary` | "Hesabınızın e-posta adresini yazın. Size 6 haneli bir sıfırlama kodu göndereceğiz." |
+| 3.3 | Uyarı kutusu (duruma göre) | § 7.7 | çok deneme |
+| 3.4 | E-posta | § 7.8 | "E-posta" (`type=email`, `autocomplete=email`); giriş sayfasında yazılmışsa dolu gelir |
+| 3.5 | Ana düğme | § 7.5, tam genişlik | "Kod gönder" (bekleme: "Gönderiliyor…") |
+| 3.6 | Alt satır | | bağlantı "Giriş sayfasına dön" → AU-2a |
+
+- **Dokununca:** "Kod gönder" → e-posta biçimi doğruysa AU-4a (hesap olsun olmasın aynı sayfa, K-23).
+- **Hata metinleri:** boş → "E-posta adresinizi yazın." · biçim → "E-posta adresini ad@ornek.com biçiminde yazın." (kısa
+  form: hata özeti yok, odak alana gider) · çok deneme (`ERR_RATE_LIMITED`) → `warning` kutusu **"Çok fazla deneme
+  yaptınız."** "Güvenliğiniz için kod göndermeyi kısa bir süre durdurduk. Birkaç dakika sonra tekrar deneyin." ·
+  bağlantı / sunucu → GE-1b / GE-1c kutusu, yazılan durur.
+- **Erişilebilirlik:** sayfa açılınca odak `h1`'de; e-posta dolu gelmişse "Kod gönder"e bir Tab.
+
+### 25.2 Çerçeveler
+
+**AU-3a · Boş form** (8 Nisan Perşembe, 20:15) — Yukarıdaki düzen, e-posta boş.
+
+**AU-3b · E-posta hatası** — E-posta "ayse.yilmaz@ornek" → alan hatası "E-posta adresini ad@ornek.com biçiminde yazın.",
+kırmızı kenar; odak alanda.
+
+**AU-3c · Çok deneme** — Çok deneme kutusu başlığın altında; e-posta `ayse.yilmaz@ornek.com` durur; "Kod gönder" açık kalır
+(basılırsa aynı kutu).
+
+## 26. AU-4 · Şifre sıfırla
+
+**Görev:** E-postadaki kodla yeni şifre belirleyip giriş yapmak. Kurallar: K-23 (6 haneli kod, 15 dk, tek kullanım, en çok
+5 yanlış deneme; 60 sn sonra yeni kod, yeni kod eskisini geçersiz kılar; sıfırlanınca eski oturumlar kapanır ve kişi
+girer), K-1 (şifre kuralı), K-27.
+
+### 26.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1-2 | Üst çubuk, şerit | § 7.1, § 7.2 | AU-3 gibi |
+| 3 | Form kartı | § 7.4, en çok 480 | |
+| 3.1 | Başlık | `h1` | "Yeni şifre belirleyin" |
+| 3.2 | Bilgi kutusu | § 7.7 bilgi | **"Kodu e-postanıza gönderdik."** "ayse.yilmaz@ornek.com adresine bağlı bir hesap varsa 6 haneli kod gönderdik. Kod 15 dakika geçerlidir; gelen kutunuzda yoksa istenmeyen e-postalara bakın." |
+| 3.3 | Hata özeti (yalnız hatada) | § 7.8 | |
+| 3.4 | Kod | § 7.8 kod alanı | "Kod" · yardım "E-postanızdaki 6 haneli kod." |
+| 3.5 | Yeni kod | § 7.5 bekleme süreli eylem | ilk 60 sn: "Kod gelmediyse 0:42 sonra yeniden isteyebilirsiniz." · sonra metin düğme "Kodu yeniden gönder" |
+| 3.6 | Yeni şifre | § 7.8 şifre | "Yeni şifre" (`autocomplete=new-password`) · yardım "En az 8 karakter; harf ve rakam içersin." · "Göster" |
+| 3.7 | Tekrar | § 7.8 şifre | "Yeni şifre (tekrar)" · "Göster" |
+| 3.8 | Ana düğme | § 7.5, tam genişlik | "Şifreyi değiştir" (bekleme: "Değiştiriliyor…") |
+| 3.9 | Alt satır | | bağlantı "E-postayı değiştir" → AU-3a (e-posta dolu) |
+
+- **Dokununca:** "Şifreyi değiştir" (doğru) → oturum açılır: kullanıcı AU-4d (Bugün, bildirim "Şifreniz değiştirildi."),
+  uzman XP-1a, yönetici AD-1 (İP-32), aynı bildirimle. Bir uzman geçici şifresini sıfırlarsa yeni şifre sayfası (AU-5)
+  gelmez: şifreyi zaten kendisi belirledi. · "Kodu yeniden gönder" → yeni kod gider, bildirim "Yeni kod gönderildi.",
+  sayaç baştan başlar, yazılan kod silinir (eski kod artık geçmez).
+- **Hata metinleri:**
+
+| Alan | Durum | Metin |
+|------|-------|-------|
+| Kod | boş | "E-postanızdaki 6 haneli kodu yazın." |
+| Kod | 6 rakam değil | "Kod 6 rakamdan oluşur." |
+| Kod | yanlış (5 denemeden az) | "Kod yanlış. E-postadaki kodla karşılaştırıp tekrar yazın." |
+| Yeni şifre | kurala uymuyor / 72 bayttan uzun | AU-1'deki metinler |
+| Tekrar | boş / farklı | "Yeni şifreyi tekrar yazın." / "İki şifre aynı değil." |
+| — | süre doldu, kod kullanıldı ya da 5. yanlış deneme | özetin yerinde `warning` kutusu (AU-4c) |
+| — | çok deneme, bağlantı | AU-3 gibi |
+
+- Şifre alanları hatada silinmez (yazdığınız durur); yalnız kod geçersiz olunca kod alanı boşalır.
+- **Erişilebilirlik:** bilgi kutusu sayfa açılırken vardır (`role="alert"` yok); odak `h1`'de, bir Tab ile kodda. Sayaç
+  satırı okunmaz; süre bitince "Yeni kod isteyebilirsiniz." okunur (§ 7.5).
+
+### 26.2 Çerçeveler
+
+**AU-4a · Kod gönderildi** (8 Nisan, 20:16) — Bilgi kutusu, alanlar boş, sayaç satırı "Kod gelmediyse 0:42 sonra yeniden
+isteyebilirsiniz."
+
+**AU-4b · Hata özeti** — Sayaç bitti: yerinde "Kodu yeniden gönder". Kod "482951" → "Kod yanlış. E-postadaki kodla
+karşılaştırıp tekrar yazın."; tekrar alanı farklı → "İki şifre aynı değil." Özet "2 alanı düzeltin:" · "Kod" · "Yeni şifre
+(tekrar)". Yeni şifre kurala uyuyor.
+
+**AU-4c · Kod artık geçerli değil** — Özetin yerinde `warning` kutusu (`role="alert"`): **"Bu kod artık geçerli değil."**
+"Kodun süresi dolmuş, kullanılmış ya da çok kez yanlış yazılmış olabilir. Yeni bir kod isteyin." + çerçeveli düğme "Yeni kod
+gönder" (bildirim "Yeni kod gönderildi.", AU-4a gibi sayaç başlar). Kod alanı boş, şifreler durur.
+
+**AU-4d · Şifre değiştirildi** — Bugün sayfası (TD-1a, 8 Nisan değil, ana anın görünümüyle) + bildirim "Şifreniz
+değiştirildi." Başka cihazlardaki oturumlar kapanmıştır (bildirimde söylenmez; K-23).
+
+## 27. AU-5 · Yeni şifre (uzmanın ilk girişi)
+
+**Görev:** Yöneticinin açtığı uzman hesabında, geçici şifreyle ilk girişten sonra kendi şifresini belirlemek; o olmadan
+panel açılmaz. Kurallar: K-24 (yeni şifre geçici şifreden farklı), K-1 (şifre kuralı), KAPSAM § 3 (seed ile açılan
+yönetici hesabı da aynı sayfayı görür).
+
+### 27.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Üst çubuk | § 7.1 giriş yapılmamış | "FizyoPlan" (bağlantı değil: başka sayfaya gidilmez) · sağda "Çıkış yap" (çerçeveli, `logout`) → AU-2a |
+| 2 | Form kartı | § 7.4, en çok 480 | şerit yok (K-28 kullanıcı sayfaları içindir) |
+| 2.1 | Başlık | `h1` | "Kendi şifrenizi belirleyin" |
+| 2.2 | Bilgi kutusu | § 7.7 bilgi | **"Hoş geldiniz, Fzt. Deniz Uçar."** "Hesabınız geçici bir şifreyle açıldı. Panele geçmeden önce yalnız sizin bildiğiniz yeni bir şifre belirleyin." |
+| 2.3 | Hata özeti (yalnız hatada) | § 7.8 | |
+| 2.4 | Yeni şifre | § 7.8 şifre | "Yeni şifre" · yardım "En az 8 karakter; harf ve rakam içersin. Geçici şifreden farklı olsun." |
+| 2.5 | Tekrar | § 7.8 şifre | "Yeni şifre (tekrar)" |
+| 2.6 | Ana düğme | § 7.5, tam genişlik | "Şifreyi kaydet" (bekleme: "Kaydediliyor…") |
+
+- Mevcut (geçici) şifre sorulmaz: kişi onunla az önce girdi.
+- Adres çubuğundan panelin başka bir sayfası açılırsa bu sayfaya dönülür (sunucu da başka isteği reddeder, K-24).
+- **Dokununca:** "Şifreyi kaydet" (doğru) → uzman XP-1a, yönetici AD-1 (İP-32), bildirim "Şifreniz kaydedildi." ·
+  "Çıkış yap" → AU-2a; sonraki girişte bu sayfa yine gelir.
+- **Hata metinleri:** AU-4'teki şifre ve tekrar metinleri; geçici şifreyle aynı → "Yeni şifre geçici şifreden farklı
+  olmalı."
+
+### 27.2 Çerçeveler
+
+**AU-5a · Form** (15 Mart 2027 Pazartesi, 11:20; Deniz Uçar'ın hesabını Kerem Aydın açtı) — Alanlar boş; odak `h1`'de.
+
+**AU-5b · Hata özeti** — Yeni şifre geçici şifreyle aynı → "Yeni şifre geçici şifreden farklı olmalı."; tekrar farklı → "İki
+şifre aynı değil." Özet "2 alanı düzeltin:" · "Yeni şifre" · "Yeni şifre (tekrar)".
+
+## 28. ST-1 · Profil
+
+**Görev:** Kullanıcının kendi bilgilerini görmesi, adını düzeltmesi, anketini güncellemeye gitmesi, ayarlara ve verilerine
+ulaşması ve çıkış yapması (an: ara sıra, çoğu telefonda). Kurallar: K-2 (çıkış bütün cihazlarda oturumu kapatır), K-21
+(SUS), K-22 (silme ST-3'te), KAPSAM § 6 (ad, soyad).
+
+### 28.1 Düzen (yukarıdan aşağı, tek sütun, en çok 680)
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | § 7.1 | menüde "Profil" seçili; profil dairesi de buraya gelir |
+| 2 | Sayfa başlığı | § 7.3 | "Profil" |
+| 3 | Kişisel bilgiler | § 7.4 kart + § 7.26 özet listesi | başlık `h2` "Kişisel bilgiler"; satırlar "Ad soyad" "Ayşe Yılmaz" + "Düzenle" (`edit`, erişilebilir adı "Adınızı düzenleyin") · "E-posta" · "Doğum tarihi" "14 Mayıs 1974 (52 yaş)" · "Üyelik" "22 Mart 2027"; altında `caption` "E-posta ve doğum tarihi değiştirilemez." |
+| 4 | Sağlık anketi | § 7.4 kart + § 7.26 salt okunur | başlık "Sağlık anketi", açıklama "Son güncelleme: 22 Mart 2027"; satırlar "Boy ve kilo" "165 cm · 72 kg" · "Aktivite düzeyi" "Az hareketli" · "Ağrı bölgeleri" "Bel, Boyun" · "Kronik rahatsızlık" "Yok" · "Belirtiler" "Yok" · "Ameliyat / travma" "Hayır / Hayır"; çerçeveli "Anketi güncelle" → SV-1g |
+| 5 | Kullanılabilirlik anketi (yalnız K-21 teklif edildiyse) | § 7.4 kart | başlık "Kullanılabilirlik anketi"; cevaplanmadıysa "FizyoPlan'ı geliştirmemize yardım edin: 10 kısa soru, yaklaşık 2 dakika." + çerçeveli "Ankete başla" (`rate_review`) → SU-1a; cevaplandıysa `success` simge `check_circle` + "7 Nisan 2027'de cevapladınız. Teşekkür ederiz." (düğme yok) |
+| 6 | Hesap | § 7.4 kart | başlık "Hesap"; iki bağlantı satırı (§ 7.25 tıklanır satır gibi, `chevron_right`): "Ayarlar" (`settings`, "Tema ve yazı boyutu") → ST-2a · "Verilerim ve hesap silme" (`delete`, "Saklanan bütün verileriniz") → ST-3a |
+| 7 | Çıkış | § 7.5 çerçeveli | "Çıkış yap" (`logout`); altında `caption` "Bütün cihazlardaki oturumlarınız kapanır." |
+
+- **Anket yoksa** (kayıttan hemen sonra) 4. kart: "Henüz sağlık anketi doldurmadınız." + ana "Anketi doldur" → SV-1a.
+- **Dokununca:** "Düzenle" → ST-1b · "Anketi güncelle" → SV-1g (plan askıdaysa kaydedince PL-6b, değilse Profil'e döner,
+  bildirim "Anketiniz kaydedildi.") · "Ankete başla" → SU-1a · "Ayarlar" → ST-2a · "Verilerim ve hesap silme" → ST-3a ·
+  "Çıkış yap" → onay sorulmaz, AU-2a (bildirim "Çıkış yaptınız.").
+- **Adı düzenle (ST-1b):** "Ad soyad" satırının yerinde iki alan "Ad" ve "Soyad" (§ 7.8, alt alta, dolu), eylemler "Vazgeç"
+  (metin) ve "Kaydet" (ana), sağa yaslı (§ 7.34 değiştirme eylemleri gibi). Kısa form: hata özeti yok, odak ilk hatalı
+  alana. Hatalar AU-1'deki ad / soyad metinleri. Kaydedince bildirim "Adınız kaydedildi."; profil dairesinin baş harfleri
+  hemen değişir; odak "Düzenle"ye döner. "Vazgeç" değişiklik varsa da sormadan eski adı geri koyar (iki alan; kayıp az).
+- **Erişilebilirlik:** kart başlıkları `h2`; ad düzenlenirken `<form aria-label="Adınızı düzenleyin">`.
+
+### 28.2 Çerçeveler
+
+**ST-1a · Normal** (7 Nisan) — Yukarıdaki düzen; SUS kartı cevaplanmamış hâliyle.
+
+**ST-1b · Adı düzenle** — Ad "Ayşe", Soyad "Yılmaz" alanlarda; "Vazgeç" · "Kaydet".
+
+**ST-1c · Ad hatası** — Ad boş → "Adınızı yazın." (kırmızı kenar), Soyad "Yılmaz"; odak Ad alanında.
+
+**ST-1d · Yükleniyor** — Kabuk ve şerit hazır; başlık ve üç kart şeklinde iskelet.
+
+## 29. ST-2 · Ayarlar
+
+**Görev:** Tema ve yazı boyutunu kişinin gözüne göre seçmek (an: ilk kullanımda ya da akşam, karanlıkta). Kurallar: KAPSAM
+§ 2 (üç tema + sistem, yazı boyutu üç kademe), § 9.2 ST-2 (hemen uygulanır, bu tarayıcıda saklanır; panelde de var),
+tasarım dili § 3.2, § 8.2.
+
+### 29.1 Düzen
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | § 7.1 (kullanıcı) ya da § 7.17 (panel) | kullanıcıda menüde "Profil" seçili; panelde "Ayarlar" seçili |
+| 2 | Geri bağlantısı (yalnız kullanıcı) | § 7.3 | "Profil" → ST-1a |
+| 3 | Sayfa başlığı | § 7.3 | "Ayarlar" · açıklama "Seçimleriniz hemen uygulanır ve bu tarayıcıda saklanır." |
+| 4 | Tema | § 7.4 kart, § 7.9 seçim kartları | başlık `h2` "Tema"; dört kart (44 em ve üstünde iki sütun): **"Cihaz ayarı"** "Cihazınızın açık ya da koyu ayarını izler." · **"Açık"** "Beyaz zemin, koyu yazı." · **"Koyu"** "Koyu zemin, açık yazı; karanlıkta göz yormaz." · **"Yüksek kontrast"** "Siyah yazı, beyaz zemin, kalın kenarlar; en okunaklı hâli." |
+| 5 | Yazı boyutu | § 7.4 kart, § 7.9 tam genişlik segment | başlık `h2` "Yazı boyutu"; segment "Normal" · "Büyük" · "Çok büyük"; altında `surfaceVariant` örnek kutusu: "Örnek: Köprü kurma · 3 × 12 tekrar" (seçilen boyutta) |
+| 6 | Not | `caption` `textSecondary` | "Başka bir cihazda ya da tarayıcıda yeniden seçmeniz gerekir." |
+
+- Varsayılan: "Cihaz ayarı" ve "Normal" (İP-06 kodu). Seçim anında bütün sayfaya uygulanır; kaydet düğmesi ve bildirim yok.
+  Tarayıcı saklamaya izin vermezse seçim sayfa kapanana kadar geçerlidir (uyarı yok).
+- "Yüksek kontrast" seçiliyken koyu sistem ayarı yok sayılır; "Cihaz ayarı" seçiliyken sistem değişince tema da değişir.
+- **Erişilebilirlik:** iki `RadioGroup` ("Tema", "Yazı boyutu"); ok tuşları seçer ve hemen uygular; odak yerinde kalır.
+
+### 29.2 Çerçeveler
+
+**ST-2a · Kullanıcı** — "Cihaz ayarı" ve "Normal" seçili. (Seçilen tema ve boyutun görünümü bu sayfanın üst çubuğundaki
+tema ve yazı düğmeleriyle denenir.)
+
+**ST-2b · Panelden** — Uzman paneli (Dr. Fzt. Elif Kara), kenar menüde "Ayarlar" seçili; geri bağlantısı yok; içerik aynı.
+
+## 30. ST-3 · Verilerim ve hesap silme
+
+**Görev:** Kullanıcının FizyoPlan'da kendisiyle ilgili saklanan her şeyi görmesi (İG-09, KVKK) ve isterse hesabını şifresiyle
+kalıcı olarak silmesi. Kurallar: K-22 (her şey birden silinir, giriş kayıtlarında "silinmiş kullanıcı", yedekler sonraki
+dönemde, oturum kapanır; uzman ve yönetici bu yolla silinmez), KAPSAM § 8, § 9.2 ST-3 (sayfada bölümler, dosya yok,
+şifre pencerede).
+
+### 30.1 Düzen (tek sütun, en çok 680)
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk, geri bağlantısı | § 7.1, § 7.3 | menüde "Profil" seçili; "Profil" → ST-1a |
+| 2 | Sayfa başlığı | § 7.3 | "Verilerim ve hesap silme" · "FizyoPlan'da sizinle ilgili saklanan her şey burada." |
+| 3 | Hesap | kart + § 7.26 salt okunur | "Ad soyad" "Ayşe Yılmaz" · "E-posta" · "Doğum tarihi" "14 Mayıs 1974" · "Üyelik" "22 Mart 2027" · "Açık rıza" "Verildi · 22 Mart 2027, 10:02" · "Son giriş" "7 Nisan 2027, 09:28" |
+| 4 | Sağlık anketleri (1) | kart + § 7.26 salt okunur | her anket bir alt başlık (`h3`, tarih "22 Mart 2027"), altında bütün cevaplar: Yaş 52 · Boy 165 cm · Kilo 72 kg · Aktivite düzeyi Az hareketli · Ağrı bölgeleri Bel, Boyun · Kronik rahatsızlık Yok · Belirtiler Yok · Yakın zamanda ameliyat Hayır · Travma Hayır; yeniden eskiye |
+| 5 | Planlar (1) | kart | her plan bir satır: "22 Mart – 18 Nisan 2027" + rozet "Aktif" + "41 / 80 egzersiz (%51)" + metin bağlantı "Planı gör" → PL-5a (geçmiş planda PL-5f) |
+| 6 | İşaretler ve notlar (41) | § 7.25 gün kartı, panel hâli | yalnız işaretlenmiş egzersizler, gün gün yeniden eskiye: başlık "Çarşamba · 7 Nisan" + "1 işaret"; satır "Yapıldı · Ağrı 2, Zorluk 3", notu varsa altında "Not:" + not. İlk 3 gün açık; altında metin düğme "Daha eski günleri göster (10 gün)" |
+| 7 | Kullanılabilirlik anketi | kart | "Henüz cevaplanmadı." ya da "7 Nisan 2027'de cevaplandı" + 10 cevap (`<dl>`, "Soru 1" "4" …); puan gösterilmez (K-21) |
+| 8 | Hesabı sil | kart | başlık `h2` "Hesabı sil"; metin "Hesabınızı silerseniz bilgileriniz, anketleriniz, planlarınız, işaretleriniz ve notlarınız hemen ve kalıcı olarak silinir. Giriş kayıtlarında adınızın yerine "silinmiş kullanıcı" yazar. Yedeklerden bir sonraki yedekleme döneminde silinir." + tehlikeli düğme "Hesabımı sil" (`delete`) → ST-3b |
+
+- Bölüm başlıkları `h2` `titleLarge` + sayı; bölümler arası 32. Uzun liste kesilmez, yalnız işaretler katlanır.
+- **Silme penceresi (§ 7.15):** başlık "Hesabınız kalıcı olarak silinsin mi?"; metin "Bu işlem geri alınamaz. Hesabınız, sağlık
+  anketleriniz, planlarınız, işaretleriniz, notlarınız ve kullanılabilirlik anketi cevabınız silinir."; alan "Şifreniz"
+  (§ 7.8 şifre, `autocomplete=current-password`), yardım "Onaylamak için şifrenizi yazın."; eylemler "Vazgeç" (çerçeveli,
+  önce odaklanır) ve "Hesabımı kalıcı olarak sil" (tehlikeli). Şifre boş → "Şifrenizi yazın." · yanlış → "Şifre yanlış.
+  Tekrar deneyin." (pencere açık kalır, yazılan silinir) · çok deneme → pencerede `warning` kutusu (AU-2c metni) ·
+  bağlantı → pencerede GE-1b kutusu.
+- **Silinince:** oturum kapanır, AU-2e (tanıtım sayfası gelince LA-1, İP-37).
+- **Dokununca:** "Planı gör" → PL-5a · "Daha eski günleri göster" → aynı sayfada 10 gün daha açılır (düğme kalkar, odak ilk
+  açılan güne) · "Hesabımı sil" → ST-3b.
+- **Erişilebilirlik:** bölümler `<section aria-labelledby>`; gün kartları `<ol>`; silme penceresinde odak önce "Vazgeç"te.
+
+### 30.2 Çerçeveler
+
+**ST-3a · Verilerim** (7 Nisan) — Yukarıdaki düzen. İşaretler: 7 Nisan (1 işaret: Kedi-deve esnetmesi Yapıldı · Ağrı 2,
+Zorluk 3) · 6 Nisan (3 işaret: Kedi-deve 2 / 3, Köprü kurma 3 / 4 ve notu "Son setlerde belimde hafif çekilme oldu.",
+Boyun yana esnetme 2 / 3) · 5 Nisan (4 işaret: Kedi-deve 2 / 3, Köprü 3 / 4, Çene 2 / 3, Boyun yana 2 / 4) · "Daha eski
+günleri göster (10 gün)". SUS "Henüz cevaplanmadı."
+
+**ST-3b · Silme penceresi** — ST-3a'nın üstünde; şifre boş; odak "Vazgeç"te.
+
+**ST-3c · Şifre yanlış** — Pencerede alan hatası "Şifre yanlış. Tekrar deneyin." (alan boşalır, kırmızı kenar); odak alanda.
+
+**ST-3d · Siliniyor** — Tehlikeli düğmede gösterge + "Siliniyor…"; "Vazgeç" pasif; pencere kapanmaz.
+
+## 31. SU-1 · Kullanılabilirlik anketi (SUS)
+
+**Görev:** Plan bir hafta sürmüş ya da bitmiş kullanıcıdan, araştırmanın kullanılabilirlik ölçüsü için 10 cevap almak; zorlamadan
+(an: Bugün'deki kart ya da Profil'den, 2 dakika). Kurallar: K-21 (teklif ve "Sonra", bir kez cevap, puan kullanıcıya
+gösterilmez), KAPSAM § 7 (maddeler SUS-TR'den kelimesi kelimesine).
+
+### 31.1 Düzen (en çok 680, SV-1 gibi)
+
+| # | Bölge | Bileşen | İçerik |
+|---|-------|---------|--------|
+| 1 | Kabuk | § 7.1 | menüde hiçbiri seçili değil |
+| 2 | Sayfa başlığı | § 7.3 | "Kullanılabilirlik anketi" · "FizyoPlan'ı kullanma deneyiminizi 10 soruyla değerlendirin. Yaklaşık 2 dakika sürer." |
+| 3 | Açıklama | `bodyMedium` `textSecondary` | "Her cümleye ne kadar katıldığınızı 1'den 5'e kadar seçin. Bu ankette "sistem" FizyoPlan demektir. Cevaplarınızı yönetici adınız olmadan, toplu olarak görür. Gönderdikten sonra değiştirilemez." |
+| 4 | Hata özeti (yalnız hatada) | § 7.8 | "N soruyu cevaplayın:" + "Soru 4" … |
+| 5 | 10 madde | § 7.35 madde kartı | aşağıdaki maddeler, numarasıyla |
+| 6 | Eylemler | § 7.28 eylemler gibi | "Sonra" (metin) ve "Gönder" (ana); 44 em ve üstünde sağa yaslı, altında alt alta, ana üstte |
+
+**Maddeler** (SUS-TR, Demirkol ve Şeneler 2018, Tablo A2; yazıldığı gibi, "bir çok" dahil):
+1. "Bu sistemi sıklıkla kullanmak isteyeceğimi düşünüyorum."
+2. "Bu sistemi gereksiz bir şekilde karmaşık buldum."
+3. "Bu sistemin kullanımının kolay olduğunu düşündüm."
+4. "Bu sistemi kullanabilmek için daha teknik bir kişinin desteğine ihtiyaç duyacağımı düşünüyorum."
+5. "Bu sistemdeki çeşitli fonksiyonları iyi entegre edilmiş buldum."
+6. "Bu sistemde çok fazla tutarsızlık olduğunu düşündüm."
+7. "Birçok insanın bu sistemi kullanmayı çok çabuk öğreneceğini sanıyorum."
+8. "Bu sistemin kullanımını çok elverişsiz buldum."
+9. "Bu sistemi kullanırken kendimden çok emin hissettim."
+10. "Bu sistemde bir şeyler yapabilmek için öncelikle bir çok şey öğrenmem gerekti."
+
+Uçlar: "1 Hiç katılmıyorum" · "5 Tamamen katılıyorum". Puan (Denklem 5) sunucuda hesaplanır, sayfada yoktur.
+
+- **Teklif (K-21):** planı 7 gündür aktif olan ya da planı bitmiş, henüz cevaplamamış kullanıcıya Bugün'de kart (TD-1n,
+  TD-1i): `h2` "Kullanılabilirlik anketi" · "FizyoPlan'ı geliştirmemize yardım edin: 10 kısa soru, yaklaşık 2 dakika." ·
+  çerçeveli "Ankete başla" (`rate_review`) → SU-1a · metin "Sonra" → kart yarına kadar gizlenir, bildirim "Yarın yeniden
+  soracağız." Kart sol sütunun en altında durur (bugünün egzersizlerini aşağı itmez); tamamlanmış planda başarı kutusunun
+  altında. Cevaplanana kadar Profil'de de (bu belge § 28.1).
+- **Dokununca:** "Gönder" (10 cevap) → SU-1c → açıldığı sayfaya dönülür (Bugün TD-1o ya da Profil), bildirim
+  "Teşekkürler, cevaplarınız kaydedildi."; Bugün kartı ve Profil'deki düğme kalkar · "Gönder" (eksik) → SU-1b · "Sonra" →
+  açıldığı sayfaya döner, sormadan (seçilenler tutulmaz), bildirim "Yarın yeniden soracağız."
+- **Erişilebilirlik:** maddeler `<ol>`; her madde § 7.35; odak açılışta `h1`'de.
+- Teklif edilmemiş kullanıcı adresi elle açarsa SU-1d kalıbında bilgi kutusu: **"Bu anket henüz açılmadı."** "Planınızın 7.
+  gününden sonra ya da planınız bitince cevaplayabilirsiniz." + "Bugün'e dön".
+
+### 31.2 Çerçeveler
+
+**SU-1a · Boş** (7 Nisan, TD-1n'den) — On madde, hiçbiri seçili değil.
+
+**SU-1b · Hata özeti** — Örnek cevaplar seçili (1: 4, 2: 2, 3: 4, 5: 4, 6: 2, 7: 5, 8: 2, 10: 2); 4 ve 9 boş: kartları kırmızı
+kenar + "Bir seçenek seçin."; özet "2 soruyu cevaplayın:" · "Soru 4" · "Soru 9"; odak özette.
+
+**SU-1c · Gönderiliyor** — On cevap seçili (4: 1, 9: 4 eklendi; puanı 80, gösterilmez); "Gönder"de gösterge + "Gönderiliyor…".
+
+**SU-1d · Zaten cevaplandı** — Adres yeniden açıldı: başlık ve açıklama durur, maddeler yok; bilgi kutusu (`check_circle`
+`success`) **"Bu anketi 7 Nisan 2027'de cevapladınız."** "Teşekkür ederiz. Anket bir kez cevaplanabilir." + çerçeveli "Bugün'e
+dön" → TD-1a.
+
+## 32. Geçişler
 
 | Nereden | Ne | Nereye |
 |---------|----|--------|
@@ -1457,7 +1778,13 @@ neye uygulanacağını seçin."; üç sınır boş → "En az bir sınır yazın
 | AU-1 | "Aydınlatma metnini okuyun" | AU-1c |
 | AU-1 ↔ AU-2 | "Giriş yap" / "Kayıt ol" | AU-2a / AU-1a |
 | AU-2 | "Giriş yap" (doğru, kullanıcı) | TD-1 (ya da oturumu düşen sayfa) |
-| AU-2 | "Giriş yap" (doğru, uzman / yönetici) | XP-1a / AD-1 Genel bakış (İP-32) |
+| AU-2 | "Giriş yap" (doğru, uzman / yönetici) | XP-1a / AD-1 Genel bakış (İP-32); ilk girişte AU-5a |
+| AU-2 | "Şifremi unuttum" | AU-3a |
+| AU-3 | "Kod gönder" (doğru) / "Giriş sayfasına dön" | AU-4a / AU-2a |
+| AU-4 | "Şifreyi değiştir" (doğru) | AU-4d (kullanıcı) · XP-1a (uzman) · AD-1 (yönetici, İP-32) |
+| AU-4 | "Şifreyi değiştir" (hatalı) / geçersiz kod | AU-4b / AU-4c → "Yeni kod gönder" → AU-4a |
+| AU-4 | "E-postayı değiştir" | AU-3a |
+| AU-5 | "Şifreyi kaydet" (doğru / hatalı) · "Çıkış yap" | XP-1a (yönetici AD-1) / AU-5b · AU-2a |
 | TD-1b | "Anketi doldur" | SV-1a |
 | SV-1 | "İleri" … "Kaydet" | SV-1a → … → SV-1g → TD-1c (plan askıdaysa PL-6b) |
 | TD-1c, TD-1i, PL-5e, PL-5g, PR-1d | "Plan oluştur" / "Yeni plan oluştur" | PL-1a |
@@ -1480,8 +1807,19 @@ neye uygulanacağını seçin."; üç sınır boş → "En az bir sınır yazın
 | PL-6b, PL-6f | "Yeniden değerlendir" | PL-6c → PL-6d · PL-6e · PL-6f |
 | PL-6d | "Bugün'e dön" / "Planımı gör" | TD-1 / PL-5 |
 | PR-1a ↔ PR-1b | "Tablo olarak göster" / "Grafik olarak göster" | PR-1b / PR-1a |
+| Kabuk | menü Profil, profil dairesi | ST-1a |
+| ST-1 | "Düzenle" → "Kaydet" / "Vazgeç" | ST-1b → ST-1a (bildirim) / ST-1a · boş ad ST-1c |
+| ST-1 | "Anketi güncelle" · "Ankete başla" | SV-1g · SU-1a |
+| ST-1 | "Ayarlar" · "Verilerim ve hesap silme" | ST-2a · ST-3a |
+| ST-1, panel | "Çıkış yap" | AU-2a (bildirim "Çıkış yaptınız.") |
+| ST-2a, ST-3a | "Profil" geri bağlantısı | ST-1a |
+| ST-3a | "Planı gör" · "Hesabımı sil" | PL-5a · ST-3b |
+| ST-3b | "Hesabımı kalıcı olarak sil" | ST-3d → AU-2e · şifre yanlış ST-3c · "Vazgeç" ST-3a |
+| TD-1n, TD-1i | "Ankete başla" / "Sonra" | SU-1a / kart gizlenir |
+| SU-1 | "Gönder" (10 cevap / eksik) · "Sonra" | SU-1c → TD-1o (ya da ST-1a) / SU-1b · açıldığı sayfa |
+| SU-1d | "Bugün'e dön" | TD-1a |
+| Panel menüsü | "Ayarlar" | ST-2b |
 | Herhangi bir sayfa | oturum doldu | AU-2d |
-| Panel | "Çıkış yap" | AU-2a |
 | Panel menüsü | Planlar / Egzersizler / Klinik kurallar | XP-1a / XP-3a / XP-5a |
 | XP-1 | kullanıcı kodu | XP-2a (K-0042) · XP-2d (K-0055) · XP-2e (K-0057) |
 | XP-1a | "Uygun değil" çipi | XP-1b |
@@ -1508,12 +1846,13 @@ neye uygulanacağını seçin."; üç sınır boş → "En az bir sınır yazın
 | XP-6b | "Kaydet" (tür seçilmeden) | hata özeti "Kuralın türünü seçin." (XP-6d kalıbı) |
 | XP-6c | "Kaydet" (doğru) | XP-4e kalıbı → XP-8 taslak (XP-8d kalıbı) |
 | XP-6 (değişiklik var) | "Vazgeç", geri bağlantısı, menü | XP-4d kalıbı → XP-8a / XP-5a |
-| Henüz tasarlanmamış hedefler | Dokun | Profil, profil dairesi, "Şifremi unuttum", yeni şifre (İP-31) · tanıtım sayfası (İP-37) · yönetim sayfaları (İP-32) |
+| Henüz tasarlanmamış hedefler | Dokun | tanıtım sayfası (İP-37) · yönetim sayfaları (İP-32) |
 
-## 26. Sonraya kalanlar
+## 33. Sonraya kalanlar
 
-- ST-1 Profil (Çıkış yap burada), ST-2 Ayarlar (tema, yazı boyutu), AU-3/4/5 şifre sayfaları, TD-1i'ye SUS teklifi → İP-31.
-- LA-1 Tanıtım (giriş yapılmamış üst çubuğun yazı-logosu buraya gider), aydınlatma metninin son hâli (AU-1c) → İP-37.
+- LA-1 Tanıtım (giriş yapılmamış üst çubuğun yazı-logosu buraya gider; hesap silinince AU-2e yerine burası açılır),
+  aydınlatma metninin son hâli (AU-1c) → İP-37.
+- Giriş yapmışken şifre değiştirme (KAPSAM § 10) → sonraki sürüm; gelirse AU-5 kalıbı Profil'e eklenir.
 - Yönetim sayfaları AD-1 … AD-5 (liste kalıbı § 14, ayrıntı § 15, form § 16; AD-5 grafikleri § 7.33 ile) → İP-32.
 - B planına geçilirse (KAPSAM § 2: video yerine resim + metin) video alanı, egzersiz formu ve EX-1 yeniden tasarlanır;
   önce KAPSAM § 6'daki "video zorunlu" kuralı değişir → İP-20.
@@ -1522,4 +1861,5 @@ neye uygulanacağını seçin."; üç sınır boş → "En az bir sınır yazın
 - Kronik rahatsızlık ve belirti listeleri taslaktır (KAPSAM § 7); son hâlleri veri olarak → İP-19. Listelerin panelden
   değiştirilmesi bu sürümde yok (K-18); istenirse sonraki sürüm.
 - Kodlar: PL-6 ve PL-5 → İP-24b, PR-1 → İP-25b, kilitli kart ve EX-1h → İP-23b; XP-3, XP-7, XP-4 (XP-4f dahil) →
-  İP-15b; XP-5, XP-8, XP-6 → İP-16b; XP-1, XP-2 → İP-17b.
+  İP-15b; XP-5, XP-8, XP-6 → İP-16b; XP-1, XP-2 → İP-17b; AU-3, AU-4 → İP-33b; AU-5 → İP-34b; ST-1, ST-2, ST-3, panel
+  menüsünde Ayarlar → İP-35b; SU-1, TD-1n, TD-1o, TD-1i kartı → İP-36b.
