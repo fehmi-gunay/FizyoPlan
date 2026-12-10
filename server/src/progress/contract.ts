@@ -18,7 +18,7 @@ const weekRow = z.object({
   week: z.number().int().min(1).max(4),
   startDate: calendarDay,
   endDate: calendarDay,
-  /** `current` = today is in this week; `past` = ended; `upcoming` = not started ("Henüz başlamadı") */
+  /** `current` = today is in this week; `past` = ended, or the plan is finished (completed / terminated, even early); `upcoming` = not started ("Henüz başlamadı") */
   state: z.enum(['current', 'past', 'upcoming']),
   doneCount: count,
   totalCount: count,
@@ -48,7 +48,7 @@ export const getProgressResponse = z.discriminatedUnion('state', [
       status: planStatus.exclude(['pending_approval']),
       startDate: calendarDay,
       endDate: calendarDay,
-      /** Week 1-4 and day 1-7 of today; null when today is after the end of the plan */
+      /** Week 1-4 and day 1-7 of today; null when the plan is finished (completed / terminated) or today is after its end */
       currentWeek: z.number().int().min(1).max(4).nullable(),
       currentWeekDay: z.number().int().min(1).max(7).nullable(),
     }),

@@ -1,8 +1,10 @@
 import { paths } from '../../routes.ts';
 import type { AreaRoutes } from '../areaRoutes.ts';
-import { RuleDetailPage } from './RuleDetailPage.tsx';
-import { RuleFormPage } from './RuleFormPage.tsx';
-import { RulesPage } from './RulesPage.tsx';
+import { lazyPage } from '../lazyPage.tsx';
+
+const RuleDetailPage = lazyPage(() => import('./RuleDetailPage.tsx'), 'RuleDetailPage');
+const RuleFormPage = lazyPage(() => import('./RuleFormPage.tsx'), 'RuleFormPage');
+const RulesPage = lazyPage(() => import('./RulesPage.tsx'), 'RulesPage');
 
 // XP-5 clinical rules, XP-8 rule detail, XP-6 rule form (expert and admin, panel shell)
 export const routes: AreaRoutes = {
