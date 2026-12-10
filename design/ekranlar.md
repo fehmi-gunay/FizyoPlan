@@ -1299,7 +1299,8 @@ uzmanda, son onaylı sürüm geçerli, onaylısı yoksa taslak; silme yok; liste
 
 - Durum sütunu: "Onaylı" ya da "Uzman onayı bekliyor" rozeti. Kullanılan sürüm sütunu planlarda şu an uygulanan
   sürümdür (K-18): onaylı son sürüm; hiç onaylı yoksa "1 (taslak)".
-- Sayfalama yok (kural sayısı az); süzülünce boş kalan bölüm gizlenir.
+- Sayfalama yok (kural sayısı az); süzülünce boş kalan bölüm gizlenir. Üç tablo aynı sütun genişliklerini kullanır
+  (Kural %34, Durum %24, Sürüm %10, Kullanılan sürüm %16, Güncellendi %16), sütunlar alt alta hizalı durur.
 - 44 em altında her tablo kart listesine döner: kural bağlantısı, "Sürüm 2 · kullanılan 1", altında rozet.
 - **Dokununca:** kural → o kuralın ayrıntısı (XP-8) · "Yeni kural" → XP-6b · çip ve arama → süzülür.
 - Silme düğmesi yok (K-18). Aramada sonuç yoksa XP-3c kalıbı ("Bu filtrelere uyan kural yok."). Boş kural listesi
@@ -1335,8 +1336,8 @@ kuralda "Onayı kaldır" yok), K-16 (sürüm). Ayrıntı kalıbı (bu belge § 1
 | 6 | Sağ sütun: "Onay ve sürüm" | § 7.26 salt okunur | Onay durumu · Geçerli sürüm (onay bekliyorsa) · Onaylayan · Onay tarihi · Sürüm · Düzenleyen |
 
 - **Değerler kartı türe göre:** Eşik → "Ağrı eşiği 7" · "Zorluk eşiği 8"; Kırmızı bayrak → "Belirti: Geceleri geçmeyen
-  ağrı"; Yoğunluk sınırı → "Koşul: Kronik rahatsızlık · Kemik erimesi (osteoporoz)" · "Set sayısı en çok 2" · "Tekrar en
-  çok: Sınır yok" · "Süre en çok: Sınır yok".
+  ağrı"; Yoğunluk sınırı → "Koşul: Kronik rahatsızlık · Kemik erimesi (osteoporoz)" · "En çok set 2" · "En çok tekrar: Sınır
+  yok" · "En çok süre: Sınır yok".
 - **Cümleler:** Eşik "Kullanıcı bir egzersizi işaretlerken ağrıyı ya da zorluğu bu değerde ya da üstünde bildirirse
   plan askıya alınır." · Kırmızı bayrak "Bu belirtiyi seçen kullanıcıya plan verilmez; bir uzmana başvurması söylenir."
   · Yoğunluk sınırı "Koşula uyan kullanıcının planında doz bu sınırları aşamaz; egzersizin kendi sınırı daha sıkıysa o
@@ -1371,7 +1372,7 @@ Fzt. Elif Kara · 1 Mart 2027 · Sürüm 1 · Düzenleyen "Dr. Fzt. Elif Kara ·
 
 **XP-8d · Taslak yoğunluk sınırı** (uzman) — Başlık "Kemik erimesi olanlarda set sayısı en çok 2", rozet "Uzman onayı
 bekliyor", açıklama "Yoğunluk sınırı · Sürüm 1"; eylemler "Onayla", "Düzenle"; kutu "Bu kural henüz onaylanmadı."
-Değerler: Koşul, Set sayısı en çok 2, Tekrar ve Süre "Sınır yok"; yoğunluk cümlesi. Onay ve sürüm: Onay durumu "Uzman
+Değerler: Koşul, En çok set 2, En çok tekrar ve En çok süre "Sınır yok"; yoğunluk cümlesi. Onay ve sürüm: Onay durumu "Uzman
 onayı bekliyor" · Geçerli sürüm "1 (taslak)" · Sürüm 1 · Düzenleyen "Kerem Aydın · 29 Mart 2027".
 
 **XP-8e · Yönetici görünümü** (Kerem Aydın, eşik) — Yönetici menüsü (Klinik kurallar seçili); XP-8a gibi, tek eylem
@@ -1397,7 +1398,7 @@ Koşul ve sınır JSON olarak yazılmaz: alanlar türe göre değişir (Fehmi, 1
 | 4 | Durum kutusu | § 7.7 | aşağıda |
 | 5 | Hata özeti (hatada) | § 7.8 | "N alanı düzeltin:" + bağlantılar |
 | 6 | Bölüm "Kural" | § 7.28 | **Tür:** eklemede üç seçim kartı (§ 7.9) "Kırmızı bayrak" — "Bu belirtiyi seçen kullanıcıya plan verilmez." · "Eşik" — "Ağrı ya da zorluk bu değere ulaşınca plan durur." · "Yoğunluk sınırı" — "Bir rahatsızlıkta, bölgede ya da aktivite düzeyinde daha sıkı doz sınırı."; düzenlemede salt okunur satır "Tür: Eşik" + yardım "Tür kayıttan sonra değişmez." · **Açıklama** (çok satırlı, sayaç "0 / 500"; yardım "Listede ve sayfa başlığında görünür; kısa yazın.") |
-| 7 | Türe göre bölüm | § 7.28 | Eşik → "Eşik değerleri": "Ağrı eşiği", "Zorluk eşiği" (kısa sayı kutuları, 0-10), yardım "Kullanıcı bu değeri ya da üstünü bildirirse plan askıya alınır." · Kırmızı bayrak → "Belirti": açılır liste (belirti listesinden) · Yoğunluk sınırı → "Koşul": "Neye uygulanır?" açılır liste (Kronik rahatsızlık, Ağrı bölgesi, Aktivite düzeyi) + ikinci açılır liste, etiketi seçime göre "Rahatsızlık" / "Bölge" / "Aktivite düzeyi"; "Sınırlar": yardım "En az birini yazın; boş bıraktığınız sınırda egzersizin kendi sınırı geçerli kalır.", "Set sayısı en çok", "Tekrar en çok", "Süre en çok" (birim "sn") |
+| 7 | Türe göre bölüm | § 7.28 | Eşik → "Eşik değerleri": "Ağrı eşiği", "Zorluk eşiği" (kısa sayı kutuları, 0-10), yardım "Kullanıcı bu değeri ya da üstünü bildirirse plan askıya alınır." · Kırmızı bayrak → "Belirti": açılır liste (belirti listesinden) · Yoğunluk sınırı → "Koşul": "Neye uygulanır?" açılır liste (Kronik rahatsızlık, Ağrı bölgesi, Aktivite düzeyi) + ikinci açılır liste, etiketi seçime göre "Rahatsızlık" / "Bölge" / "Aktivite düzeyi"; "Sınırlar": yardım "En az birini yazın; boş bıraktığınız sınırda egzersizin kendi sınırı geçerli kalır.", "En çok set", "En çok tekrar", "En çok süre" (birim "sn"; kısa etiket, dar kutuda tek satır kalsın diye) |
 | 8 | Eylemler | § 7.28 | "Vazgeç" (metin) · "Kaydet" (ana) |
 
 - **Yeni kuralda pasif kartlar (§ 7.9):** "Eşik" nedeni "Eşik kuralı zaten var; değiştirmek için onu düzenleyin." ·

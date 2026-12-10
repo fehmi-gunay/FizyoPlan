@@ -1023,7 +1023,7 @@ const RRED = REDS.map(n => [n, 1, 1, 1, "1 Mart 2027"]);
 const RTHR = [["Planı durduran ağrı ve zorluk eşiği", 0, 2, 1, "6 Nisan 2027"]];
 const RINT = [["Kemik erimesi olanlarda set sayısı en çok 2", 0, 1, "1 (taslak)", "29 Mart 2027"]];
 const ruleGit = n => n === "Geceleri geçmeyen ağrı" ? git("XP-8c") : n === RTHR[0][0] ? git("XP-8a") : n === RINT[0][0] ? git("XP-8d") : git("not", "Bu kuralın ayrıntı sayfasını açar (Geceleri geçmeyen ağrı örneğindeki kalıp).");
-const rTable = (cap, rows) => `<table class="tbl"><caption class="pg-sr">${cap}</caption><thead><tr><th scope="col">Kural</th><th scope="col">Durum</th><th scope="col" class="r">Sürüm</th><th scope="col" class="r">Kullanılan sürüm</th><th scope="col">Güncellendi</th></tr></thead>
+const rTable = (cap, rows) => `<table class="tbl" style="table-layout:fixed"><caption class="pg-sr">${cap}</caption><colgroup><col style="width:34%"><col style="width:24%"><col style="width:10%"><col style="width:16%"><col style="width:16%"></colgroup><thead><tr><th scope="col">Kural</th><th scope="col">Durum</th><th scope="col" class="r">Sürüm</th><th scope="col" class="r">Kullanılan sürüm</th><th scope="col">Güncellendi</th></tr></thead>
   <tbody>${rows.map(r => `<tr><td><a href="#"${ruleGit(r[0])}>${r[0]}</a></td><td>${r[1] ? APPR.ok : APPR.wait}</td><td class="r num">${r[2]}</td><td class="r num">${r[3]}</td><td class="num">${r[4]}</td></tr>`).join("")}</tbody></table>
   <div class="cardlist">${rows.map(r => `<div class="card rc"><a href="#"${ruleGit(r[0])}>${r[0]}</a><span class="meta">Sürüm ${r[2]} · kullanılan ${r[3]}</span><span>${r[1] ? APPR.ok : APPR.wait}</span></div>`).join("")}</div>`;
 const rsec = (title, rows) => `<h4 class="sectitle" style="margin:0">${title} <span class="muted" style="font-weight:400">· ${rows.length}</span></h4>${rTable(title, rows)}`;
@@ -1069,7 +1069,7 @@ const RFORM = (o = {}) => {
   const byType = k === "thr" ? fsec("Eşik değerleri", `<span class="help">Kullanıcı bu değeri ya da üstünü bildirirse plan askıya alınır.</span><div class="range">${field("Ağrı eşiği", input("7"))}${field("Zorluk eşiği", input("8"))}</div>`)
     : !k ? `<p class="help" style="margin:0">Türü seçince kuralın alanları açılır.</p>`
     : fsec("Koşul", `${field("Neye uygulanır?", sel(e ? "Kronik rahatsızlık" : "Ağrı bölgesi"))}${field(e ? "Rahatsızlık" : "Bölge", sel(e ? "" : "Diz", e), { err: e && "Kuralın neye uygulanacağını seçin." })}`)
-      + fsec("Sınırlar", `<span class="help">En az birini yazın; boş bıraktığınız sınırda egzersizin kendi sınırı geçerli kalır.</span><fieldset class="field"><legend class="pg-sr">Sınırlar</legend><div class="range">${lim("Set sayısı en çok", "")}${lim("Tekrar en çok", "")}${lim("Süre en çok", e ? "" : "30", "sn")}</div>${e ? errLine("En az bir sınır yazın.") : ""}</fieldset>`);
+      + fsec("Sınırlar", `<span class="help">En az birini yazın; boş bıraktığınız sınırda egzersizin kendi sınırı geçerli kalır.</span><fieldset class="field"><legend class="pg-sr">Sınırlar</legend><div class="range">${lim("En çok set", "")}${lim("En çok tekrar", "")}${lim("En çok süre", e ? "" : "30", "sn")}</div>${e ? errLine("En az bir sınır yazın.") : ""}</fieldset>`);
   const save = !isNew ? ["not", "Kaydedilir (Kaydediliyor kalıbı); kuralın ayrıntısı onay bekleyen 3. sürümle açılır, bildirim: Kaydedildi. Yeni sürüm uzman onayı bekliyor."]
     : k === "int" ? ["not", "Kaydedilir; kuralın ayrıntısı onay bekleyen taslakla açılır (Taslak yoğunluk sınırı kalıbı), bildirim: Kural eklendi. Uzman onayı bekliyor."]
     : k === "err" ? ["not", "Hatalar düzeltilene kadar kaydedilmez."] : ["not", "Tür seçilmediği için hata özeti çıkar: Kuralın türünü seçin. (Hata özeti kalıbı)"];
@@ -1301,7 +1301,7 @@ const GROUPS = [
   { no:"XP-8d", name:"Taslak yoğunluk sınırı", html: ruleDetail({ name: RINT[0][0], badge: APPR.wait, meta:"Yoğunluk sınırı · Sürüm 1",
       acts: btn("primary", "Onayla", "verified", "not", "Onaylanır: rozet Onaylı olur, bildirim Kural onaylandı (onaylandıktan sonraki kalıp).") + btn("outline", "Düzenle", "edit", "not", EDIT_R),
       box: alert("warning", "pending", "Bu kural henüz onaylanmadı.", "Onaylı sürümü olmadığı için bu taslak şimdiden kullanılıyor: kemik erimesi seçen kullanıcıların planında set sayısı en çok 2."),
-      vals: [["Koşul", "Kronik rahatsızlık · Kemik erimesi (osteoporoz)"], ["Set sayısı en çok", "2"], ["Tekrar en çok", "Sınır yok"], ["Süre en çok", "Sınır yok"]], txt: INT_TXT,
+      vals: [["Koşul", "Kronik rahatsızlık · Kemik erimesi (osteoporoz)"], ["En çok set", "2"], ["En çok tekrar", "Sınır yok"], ["En çok süre", "Sınır yok"]], txt: INT_TXT,
       appr: [["Onay durumu", "Uzman onayı bekliyor"], ["Geçerli sürüm", "1 (taslak)"], ["Sürüm", "1"], ["Düzenleyen", "Kerem Aydın · 29 Mart 2027"]] }) },
   { no:"XP-8e", name:"Yönetici görünümü", html: ruleDetail({ admin:1, name: THR_NAME, badge: APPR.wait, meta:"Eşik · Sürüm 2", acts: btn("outline", "Düzenle", "edit", "not", "Eşiği düzenleme formu açılır (Eşiği düzenle kalıbı, yönetici menüsüyle)."),
       box: THR_BOX(" Onaylamayı yalnız uzman yapabilir."), diff: DIFF, vals: THR_VALS, txt: THR_TXT, appr: THR_WAIT }) },
