@@ -9,6 +9,8 @@ export const user = mysqlTable('User', {
   id: bigint('id', { mode: 'number' }).autoincrement().primaryKey(),
   firstName: varchar('first_name', { length: 50 }).notNull(),
   lastName: varchar('last_name', { length: 50 }).notNull(),
+  // Optional title of a specialist ("Fzt."), at most 30 characters (KAPSAM § 6); null for everyone else
+  title: varchar('title', { length: 30 }),
   birthDate: date('birth_date', { mode: 'string' }).notNull(),
   email: varchar('email', { length: 254 }).notNull().unique(),
   passwordHash: varchar('password_hash', { length: 100 }).notNull(),

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-// The K-1 password rule is the auth area's own schema (one rule, no copy)
-import { newSecret } from '../auth/schemas.js';
+// The K-1 password rule: one zod-only module shared with the auth area
+import { newSecret } from '../auth/password-rule.js';
 
 // Contract of docs/api/admin.md (KAPSAM § 3, K-24, K-25, § 6, § 9.4 AD-1..AD-4, § 4.3 AU-5). Pure schemas: no
 // imports from feature code. Requests are plain z.object: `role`, `status`, `userId` and the like are dropped, never
@@ -16,6 +16,7 @@ export const LOG_EVENTS = [
   'expert_created',
   'expert_deactivated',
   'expert_reactivated',
+  'expert_password_resent',
 ] as const;
 export const LOG_FAILURE_REASONS = [
   'wrong_password',
