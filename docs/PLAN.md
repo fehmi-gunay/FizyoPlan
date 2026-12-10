@@ -174,6 +174,8 @@ that picks deterministically from the candidate list, so the whole flow works be
 | İP-11a | Plan request API: `ExercisePlan`, `PlanExercise`; `AiProvider` + fake provider; versioned prompt template and JSON-schema check, only the K-6 fields leave the server (K-6) 🧪; strict order and one transaction (K-5) 🧪; risk and clinical filter from İP-08 (K-4, K-7, K-8) 🧪; one open plan (K-9) 🧪; approve / reject (K-11) 🧪; plan-request rate limit (K-27) | İP-08, İP-10a, İP-46 | any ready | ✅ | fehmi/plan-api |
 | İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-45, İP-46 | any ready | ✅ | fehmi/plan-pages |
 | İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | any ready | ⬜ | |
+| İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-45, İP-46 | any ready | ⬜ | |
+| İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | any ready | ✅ | fehmi/today-api |
 | İP-12b | **TD-1 Today** (no survey / no plan / pending / active / suspended), user menu (Bugün, Planım, İlerleme, Profil) | İP-45, İP-46 | any ready | ✅ | fehmi/today-page |
 | İP-13 | Prototype 1 trial in the browser (375 px and desktop) + seam review (sign-up → survey → risk → plan → approval → Today, SV-1 against the real server; every `ERR_` code has a Turkish message) | İP-07b, İP-10a, İP-11a, İP-11b, İP-12a, İP-12b | any ready | ⬜ | |
 
@@ -226,6 +228,8 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 **Notes from İP-12b (Today page):** İP-36b fills `web/src/pages/today/SusOfferSlot.tsx`. İP-23b: after EX-2 saves, focus goes to the next card's "Başla" (TD-1f) — leave a history-state flag the Today page reads (the shell's RouteFocus moves focus to h1 today); toasts like "Kaydedildi." are shown by the sending page.
 
 **Notes from İP-24b:** İP-24a — every `changes[]` item of `POST /api/reassessment/start` carries `mode` (reps | timed), required by the contract.
+
+**Notes from İP-12a:** İP-23a — `server/src/today/service.ts` has three TODOs to connect: the done-marks reader, the real suspension record (the `suspended` state uses a placeholder until then: now, first exercise, no reasons) and the K-15 "all done" branch. İP-36a — fill `readSusOffer`. A finished plan is closed on GET /api/today (conditional UPDATE, idempotent).
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
@@ -306,7 +310,7 @@ The design files cite "İP-37" for the final texts, the logo and the name: that 
 | İP-34a | Admin API: overview counts, user list without health data, expert accounts with an emailed temporary password, forced password change, deactivate / reactivate, never delete (K-24) 🧪; expert-account changes written to `LoginLog`; sign-in log list with filters and 1-year retention (K-25) | İP-33a, İP-47 | any ready | ⬜ | |
 | İP-34b | **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AU-5 Set new password** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/admin-pages |
 | İP-35a | Profile and deletion API: edit name, all own data (İG-09), account deletion with password, all rows at once, sign-in logs show "silinmiş kullanıcı", experts and admins cannot delete themselves (K-22) 🧪 | İP-34a, İP-36a | any ready | ⬜ | |
-| İP-35b | **ST-1 Profile**, **ST-2 Settings** (theme, font size), **ST-3 My data and account deletion** | İP-45, İP-46 | any ready | ⬜ | |
+| İP-35b | **ST-1 Profile**, **ST-2 Settings** (theme, font size), **ST-3 My data and account deletion** | İP-45, İP-46 | any ready | ✅ | fehmi/profile-pages |
 | İP-36a | SUS and statistics API: `SusResponse`, offered after 7 active days or at the end, answered once, "Sonra"; score Denklem 5 and n, mean, s, t, p Denklem 6 (K-21) 🧪; U and D (K-20); plans by status | İP-17a, İP-25a | any ready | ⬜ | |
 | İP-36b | **SU-1 SUS survey** (with the offer card on TD-1), **AD-5 Statistics** | İP-23b, İP-44, İP-45, İP-47 | any ready | ⬜ | |
 | İP-37a | **LA-1 Landing** and **AU-6 Legal texts** with the draft texts of `design/ekranlar.md` (split 2026-12-10) | İP-43b | any ready | ✅ | fehmi/landing-legal-pages |
@@ -374,6 +378,7 @@ Already known:
 - İP-17b (Plan inceleme): the day rows show "Sürüm 2" under the exercise name because the contract has no region per exercise (recommended: add `region` to the panel-review contract); the survey card's saved date is a row, not a description line. Safe choices taken.
 - İP-24b (Planım / Plan askıda / Sonuç): texts for cases the design is silent on were written (several locked exercises, empty reasons, several reductions, resumed with no changes, completed right after, "unassessable" sentence); EX-1 is opened with `?kaynak=plan&hafta=n` (İP-23b reads it). Safe choices taken.
 - İP-11b (Plan hazırlanıyor): the plan request is sent only on in-app navigation; a reload, back/forward or bookmark shows a new entry frame ("Yeni plan", one sentence, "Plan oluştur") — texts not in the design. ERR_INVALID_STATE on create goes to the preview. Safe choices taken.
+- İP-35b (Verilerim ve hesap silme): the too-many-attempts box in the deletion dialog uses the general "işlemi durdurduk" text (AU-2c's text talks about signing in); "Kayıt yok" when there is no sign-in yet; "Onaylanmamış plan" for never-approved plans. After deletion the app goes to LA-1c first and LA-1 ends the session. Safe choices taken.
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 

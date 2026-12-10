@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-aria-components';
+import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Alert } from '../../components/Alert.tsx';
 import { ButtonLink } from '../../components/Button.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { paths } from '../../routes.ts';
 import { homeFor } from '../../session/destination.ts';
+import { endSession } from '../../session/sessionCache.ts';
 import { useSession } from '../../session/useSession.ts';
 import { tr } from '../../strings/tr.ts';
 import { readLandingState } from './state.ts';
@@ -23,7 +25,15 @@ const legalLinks = [
 // A signed-in visitor never sees it: they are sent to the start page of their role (KAPSAM § 9.1).
 export function LandingPage() {
   const user = useSession().data?.user;
-  if (user) return <Navigate to={homeFor(user)} replace />;
+  const client = useQueryClient();
+  const { state } = useLocation();
+  // LA-1c: the deletion page (ST-3) opens this page while the session still exists, because ending it there would
+  // make the route guard send the user to the sign-in page first. The session ends here, at the first draw.
+  const accountDeleted = readLandingState(state).accountDeleted === true;
+  useEffect(() => {
+    if (accountDeleted && user) endSession(client, 'signout', user);
+  }, [accountDeleted, user, client]);
+  if (user && !accountDeleted) return <Navigate to={homeFor(user)} replace />;
   return <Landing />;
 }
 

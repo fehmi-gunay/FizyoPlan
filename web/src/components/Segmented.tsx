@@ -16,12 +16,16 @@ interface SegmentedProps {
   value: string;
   onChange: (value: string) => void;
   error?: string;
+  // The segments take the full width of the container and share it equally (ST-2 text size)
+  fullWidth?: boolean;
+  // The label stays the accessible name of the group but is not drawn (the card heading above says the same)
+  hideLabel?: boolean;
   ref?: Ref<GroupHandle>;
 }
 
 // Segment: 2-4 equal options side by side, e.g. "Evet / Hayır" (tasarim-dili.md § 7.9). Radio semantics: the
 // chosen part is `primaryContainer` with a check; once chosen an answer cannot be un-chosen.
-export function Segmented({ label, options, value, onChange, error, ref }: SegmentedProps) {
+export function Segmented({ label, options, value, onChange, error, fullWidth, hideLabel, ref }: SegmentedProps) {
   const root = useGroupFocus(ref);
   return (
     <div ref={root}>
@@ -33,8 +37,8 @@ export function Segmented({ label, options, value, onChange, error, ref }: Segme
         orientation="horizontal"
         className={styles.group}
       >
-        <Label className={styles.label}>{label}</Label>
-        <div className={styles.segments}>
+        <Label className={hideLabel ? `${styles.label} visually-hidden` : styles.label}>{label}</Label>
+        <div className={fullWidth ? `${styles.segments} ${styles.fullWidth}` : styles.segments}>
           {options.map((option) => (
             <Radio key={option.value} value={option.value} className={styles.segment}>
               {({ isSelected }) => (

@@ -1,0 +1,254 @@
+/* Shared by ST-1, ST-2 and ST-3: one column, at most 680 wide (ekranlar.md § 28.1, § 30.1) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space24);
+  width: 100%;
+  max-width: 42.5rem;
+  margin: 0 auto;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
+
+/* ST-3: space between sections is 32 */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space32);
+}
+
+.sectionTitle {
+  font-size: var(--titleLarge-size);
+  line-height: var(--titleLarge-line);
+  font-weight: var(--titleLarge-weight);
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+  margin-bottom: var(--space12);
+}
+
+.muted {
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  color: var(--textSecondary);
+}
+
+.caption {
+  margin-top: var(--space12);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+.cardAction {
+  margin-top: var(--space16);
+}
+
+.successLine {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space8);
+  color: var(--success);
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+}
+
+/* Link rows of the "Hesap" card (tasarim-dili.md § 7.25 clickable row) */
+.linkList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linkRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space12);
+  min-height: 3.5rem;
+  padding: var(--space8) 0;
+  color: var(--textPrimary);
+  text-decoration: none;
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.linkList li:first-child .linkRow {
+  border-top: 0;
+}
+
+.linkRow[data-hovered] {
+  background: var(--surfaceVariant);
+}
+
+.linkRow[data-focus-visible] {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.linkText {
+  display: flex;
+  flex-direction: column;
+}
+
+.linkTitle {
+  font-weight: 700;
+}
+
+.linkHint {
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+/* Name edit form */
+.nameForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+  padding-bottom: var(--space12);
+  margin-bottom: var(--space12);
+  border-bottom: var(--borderWidth) solid var(--border);
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space8);
+}
+
+/* ST-2 */
+.sample {
+  margin-top: var(--space16);
+  padding: var(--space12) var(--space16);
+  background: var(--surfaceVariant);
+  border-radius: var(--radiusSmall);
+}
+
+/* ST-3 */
+.rowList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space4) var(--space12);
+  padding: var(--space12) 0;
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.planRow:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.planRow:last-child {
+  padding-bottom: 0;
+}
+
+.planName {
+  font-weight: 700;
+}
+
+.planCount {
+  flex-basis: 100%;
+  color: var(--textSecondary);
+}
+
+.dayList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dayItem:focus {
+  outline: none;
+}
+
+.dayItem:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.markRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+  padding: var(--space8) 0;
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.markRow:first-child {
+  border-top: 0;
+}
+
+.markName {
+  font-weight: 700;
+}
+
+.markNote {
+  color: var(--textSecondary);
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space12);
+  margin-bottom: var(--space8);
+}
+
+.dayTitle {
+  font-size: var(--titleMedium-size);
+  line-height: var(--titleMedium-line);
+  font-weight: var(--titleMedium-weight);
+}
+
+.olderButton {
+  align-self: flex-start;
+}
+
+.dangerCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+  align-items: flex-start;
+}
+
+.dialogStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+}
+
+.noteCard + .noteCard {
+  margin-top: var(--space12);
+}
