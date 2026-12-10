@@ -19,6 +19,7 @@ import {
 import { parseRedFlagRule } from '../domain/clinical/rule-data.js';
 import { AppError } from '../errors/app-error.js';
 import { countDonePerPlan, readPlanExercisesForCompletion, readSuspension } from '../exercise-day/marks.js';
+import { closePlanIfOver } from '../plan/close.js';
 import { loadPlanDetail } from '../plan/detail.js';
 import type { RiskReason } from '../plan/contract.js';
 import { buildChanges, percentage, toMyPlan } from './build.js';
@@ -47,26 +48,6 @@ async function guard<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
-/**
- * K-15: an `active` plan becomes `completed` when every unlocked exercise is done or its end date has passed. There is
- * no scheduler (one server, no job runner): the check runs whenever a plan is opened (today page, marking, here).
- */
-async function closeIfOver(plan: PlanRow, now: Date): Promise<PlanRow> {
-  if (plan.status !== 'active' || !plan.endDate) return plan;
-  const result = checkCompletion({
-    status: 'active',
-    planExercises: await readPlanExercisesForCompletion(plan.id),
-    endDate: plan.endDate,
-    now,
-  });
-  if (result.kind !== 'completed') return plan;
-  await db
-    .update(exercisePlan)
-    .set({ status: 'completed' })
-    .where(and(eq(exercisePlan.id, plan.id), eq(exercisePlan.status, 'active')));
-  return { ...plan, status: 'completed' };
-}
-
 /** The user's open plan (K-9: at most one), after the K-15 check; null when it just completed or none is open. */
 async function loadOpenPlan(userId: number, now: Date): Promise<PlanRow | null> {
   const [open] = await db
@@ -76,7 +57,7 @@ async function loadOpenPlan(userId: number, now: Date): Promise<PlanRow | null> 
     .orderBy(desc(exercisePlan.id))
     .limit(1);
   if (!open) return null;
-  const checked = await closeIfOver(open, now);
+  const checked = await closePlanIfOver(open, now);
   return checked.status === 'completed' ? null : checked;
 }
 
@@ -149,7 +130,7 @@ export function getPastPlan(userId: number, planId: number, now: Date) {
       .where(and(eq(exercisePlan.id, planId), eq(exercisePlan.userId, userId)))
       .limit(1);
     if (!found) throw new AppError('ERR_FORBIDDEN');
-    const plan = await closeIfOver(found, now);
+    const plan = await closePlanIfOver(found, now);
     if ((plan.status !== 'completed' && plan.status !== 'terminated') || plan.startDate === null) {
       throw new AppError('ERR_INVALID_STATE');
     }

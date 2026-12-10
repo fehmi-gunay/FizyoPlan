@@ -48,10 +48,10 @@ block the page draws.
 ```
 
 Fields of `plan`-state:
-- `plan.status`: any of `active`, `suspended`, `under_review`, `completed`, `terminated` (never `pending_approval`, that is its own state) (a terminated plan that had started). The badge follows it ("Aktif", "Askıda", "Tamamlandı"). `currentWeek` / `currentWeekDay` are `null` after the plan's last day.
+- `plan.status`: any of `active`, `suspended`, `under_review`, `completed`, `terminated` (never `pending_approval`, that is its own state) (a terminated plan that had started). The badge follows it ("Aktif", "Askıda", "Tamamlandı"). `currentWeek` / `currentWeekDay` are `null` when the plan is finished (`completed` / `terminated`, even before its end date) or after its last day.
 - `summary.percent`: done / all plan exercises, locked ones left out (K-17), rounded; `doneCount` / `totalCount` the same counts ("41 / 80").
   `plannedUntilTodayCount`: exercises planned up to and including today (all of them on a finished plan) ("41 / 52"). `exerciseDayCount`: days with at least one marked exercise ("13").
-- `weeks`: always four. `state`: `current` (today is in it, page adds " · bu hafta"), `past`, `upcoming` ("Henüz başlamadı", no bar). `percent` is 0 when `totalCount` is 0.
+- `weeks`: always four. `state`: `current` (today is in it, page adds " · bu hafta"), `past` (ended; every week of a finished plan, even one that finished early), `upcoming` ("Henüz başlamadı", no bar). `percent` is 0 when `totalCount` is 0.
 - `series`: one point per day with at least one mark, oldest first; `pain` and `difficulty` are the day's averages with at most one decimal (0-10). It includes the day that suspended the plan. Empty list = "Henüz işaretlenmiş egzersiz yok." (PR-1c).
 - `thresholds`: the K-13 values for the chart lines; `null` when the rule cannot be read (the page draws no line). The table view has no thresholds.
 
@@ -67,6 +67,6 @@ Fields of `plan`-state:
 
 ## Open points
 
-- DECISION: when no plan is open the latest *started* plan (`completed` or `terminated` after approval) is shown, as KAPSAM § 9.2 says; a rejected plan is skipped.
+- The open plan comes first (K-9): a plan waiting for approval gives `pending_approval` even when an older finished plan exists; an open started plan (`active`, `suspended`, `under_review`) is shown; with none open, the latest *started* plan (`completed` or `terminated` after approval, KAPSAM § 9.2); a rejected plan is skipped.
 - DECISION: daily averages are over all marks of that day (all exercises), rounded to one decimal by the server.
 - No `ERR_` code is new in this area.

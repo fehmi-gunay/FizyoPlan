@@ -2,10 +2,11 @@ import { and, desc, eq, inArray } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { exercisePlan, OPEN_PLAN_STATUSES } from '../db/schema/plan.js';
 import { healthSurvey } from '../db/schema/survey.js';
-import { checkCompletion, istanbulDate } from '../domain/clinical/index.js';
+import { istanbulDate } from '../domain/clinical/index.js';
 import { AppError } from '../errors/app-error.js';
+import { closePlanIfOver } from '../plan/close.js';
 import { loadPlanDetail } from '../plan/detail.js';
-import { readDoneMarks, readPlanExercisesForCompletion, readSuspension } from '../exercise-day/marks.js';
+import { readDoneMarks, readSuspension } from '../exercise-day/marks.js';
 import { buildActive, buildSuspendedWeek, buildSummary } from './build.js';
 import type { GetTodayResponse } from './contract.js';
 
@@ -16,19 +17,6 @@ const planRef = (plan: PlanRow) => ({ id: plan.id, status: plan.status, startDat
 /** TODO(İP-36a): true while the SUS status is `offered` (K-21). SusResponse does not exist yet: never offered. */
 function readSusOffer(): Promise<boolean> {
   return Promise.resolve(false);
-}
-
-/** K-15: an `active` plan whose end date has passed becomes `completed` (checked whenever the plan is opened). */
-async function closeIfOver(plan: PlanRow, now: Date): Promise<PlanRow> {
-  if (plan.status !== 'active' || !plan.endDate) return plan;
-  // K-15: every unlocked exercise done, or the end date passed (locked ones do not count, K-17)
-  const result = checkCompletion({ status: 'active', planExercises: await readPlanExercisesForCompletion(plan.id), endDate: plan.endDate, now });
-  if (result.kind !== 'completed') return plan;
-  await db
-    .update(exercisePlan)
-    .set({ status: 'completed' })
-    .where(and(eq(exercisePlan.id, plan.id), eq(exercisePlan.status, 'active')));
-  return { ...plan, status: 'completed' };
 }
 
 /** GET /api/today for one user: the state (K-9: the open plan decides) and what TD-1 draws for it. Own data only (K-2). */
@@ -65,7 +53,7 @@ async function resolve(userId: number, now: Date): Promise<GetTodayResponse> {
     return { state: survey ? 'no_plan' : 'no_survey', ...base };
   }
 
-  const plan = await closeIfOver(open, now);
+  const plan = await closePlanIfOver(open, now);
   switch (plan.status) {
     case 'completed':
       return completedView(plan, now, base);
