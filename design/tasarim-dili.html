@@ -25,7 +25,7 @@
   --icon:#495765; --inverseSurface:#27313A; --onInverseSurface:#F1F4F6; --inversePrimary:#9EC1DD;
   --focus:#2F5470; --scrim:rgba(11,16,21,.45); --success:#2B6A38; --successContainer:#DDEFE0; --warning:#7F4F00;
   --warningContainer:#FBE9C4; --danger:#B02A20; --dangerContainer:#FADBD7; --onDanger:#FFFFFF;
-  --neutral:#4D555C; --neutralContainer:#E6E8EA;
+  --neutral:#4D555C; --neutralContainer:#E6E8EA; --chartPain:#A23E62; --chartDifficulty:#3B6B8C;
   /* /tokens:light */
   /* 3–5 */
   --font:"Atkinson Hyperlegible Next", system-ui, sans-serif; --textScale:100%;
@@ -44,7 +44,7 @@
   --icon:#A9B5C0; --inverseSurface:#E6EBEF; --onInverseSurface:#1B232B; --inversePrimary:#2F5470;
   --focus:#9EC1DD; --scrim:rgba(0,0,0,.60); --success:#8BD198; --successContainer:#1D3A23; --warning:#EFBF62;
   --warningContainer:#3E2E0A; --danger:#FF9D94; --dangerContainer:#4A1813; --onDanger:#4A0E09;
-  --neutral:#C2C8CE; --neutralContainer:#2C3238;
+  --neutral:#C2C8CE; --neutralContainer:#2C3238; --chartPain:#F09BB8; --chartDifficulty:#8CC3E8;
   /* /tokens:dark */
   --shadowOverlay:0 8px 24px rgba(0,0,0,.5);
 }
@@ -56,7 +56,7 @@
   --icon:#1F2A33; --inverseSurface:#000000; --onInverseSurface:#FFFFFF; --inversePrimary:#A9C8E2;
   --focus:#000000; --scrim:rgba(0,0,0,.60); --success:#174A21; --successContainer:#FFFFFF; --warning:#4F3100;
   --warningContainer:#FFFFFF; --danger:#7E1610; --dangerContainer:#FFFFFF; --onDanger:#FFFFFF;
-  --neutral:#2A2F33; --neutralContainer:#FFFFFF;
+  --neutral:#2A2F33; --neutralContainer:#FFFFFF; --chartPain:#7A1F42; --chartDifficulty:#173E5C;
   /* /tokens:hc */
   --shadowOverlay:none; --borderWidth:2px; --outlineWidth:2px;
 }
@@ -143,6 +143,7 @@ a.link { color:var(--primary); text-decoration:underline; text-underline-offset:
 /* ---------- 7.7 Alert ---------- */
 .alert { display:flex; gap:.75rem; align-items:flex-start; border-radius:var(--radiusMedium); padding:.75rem 1rem; color:var(--textPrimary); max-width:42.5rem; }
 .alert .mi { margin-top:.05rem; }
+.alert > div { min-width:0; overflow-wrap:anywhere; }
 .alert b { display:block; }
 .alert p { margin:.1rem 0 0; }
 .alert .act { margin-top:.5rem; }
@@ -156,7 +157,7 @@ a.link { color:var(--primary); text-decoration:underline; text-underline-offset:
 [data-theme="hc"] .a-success { box-shadow:inset 0 0 0 2px var(--success); }
 
 /* ---------- 7.8 Fields ---------- */
-.field { display:grid; gap:.375rem; width:min(100%, 22rem); }
+.field { display:grid; grid-template-columns:minmax(0, 1fr); gap:.375rem; width:min(100%, 22rem); }
 .field label, .field .lab { font:600 1rem/1.5rem var(--font); }
 .field .opt { font-weight:400; color:var(--textSecondary); }
 .input { min-height:3rem; display:flex; align-items:center; gap:.5rem; background:var(--surface); border-radius:var(--radiusSmall);
@@ -285,7 +286,7 @@ legend { font:600 1rem/1.5rem var(--font); padding:0; margin-bottom:.25rem; }
 .side .wordmark { display:block; padding:.4rem .5rem 1rem; }
 .side .grp { font-size:.8125rem; font-weight:600; color:var(--textSecondary); padding:.75rem .75rem .25rem; }
 .side .who { margin-top:1rem; padding:.5rem .75rem; font-size:.875rem; color:var(--textSecondary); border-top:var(--borderWidth) solid var(--border); }
-.pmain { padding:1.25rem 1rem; display:grid; gap:1rem; align-content:start; min-width:0; }
+.pmain { padding:1.25rem 1rem; display:grid; grid-template-columns:minmax(0, 1fr); gap:1rem; align-content:start; min-width:0; }
 .phead { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
 .phead h4 { margin:0 auto 0 0; font:700 1.75rem/2.25rem var(--font); }
 .filters { display:flex; flex-wrap:wrap; gap:.5rem .75rem; align-items:center; }
@@ -329,9 +330,7 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .dialog .longtext p { margin:0 0 .75rem; }
 
 /* ---------- 7.25 Plan day card · 7.26 Answer summary ---------- */
-.daycards { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; grid-template-columns:minmax(0, 1fr); }
-@container (min-width: 44em) { .daycards { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-@container (min-width: 56em) { .daycards { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+.daycards { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; grid-template-columns:repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); align-items:start; }
 .daycard { padding:1rem; display:grid; gap:.25rem; align-content:start; }
 .daycard .dh { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .75rem; }
 .daycard h3 { margin:0 auto 0 0; font:700 1.125rem/1.625rem var(--font); }
@@ -383,8 +382,8 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .answers.ro { padding:0; }
 .answers.ro > div { grid-template-columns:minmax(0, 1fr); padding:.625rem 0; min-height:0; }
 .answers.ro dd { font-size:1rem; line-height:1.5rem; }
-.fpage { display:grid; gap:2rem; width:100%; max-width:42.5rem; }
-.fsec { display:grid; gap:1.25rem; }
+.fpage { display:grid; grid-template-columns:minmax(0, 1fr); gap:2rem; width:100%; max-width:42.5rem; }
+.fsec { display:grid; grid-template-columns:minmax(0, 1fr); gap:1.25rem; }
 .fsec h5 { margin:0; font:700 1.375rem/1.875rem var(--font); }
 .fpage .field { width:100%; }
 .fpage .acts { display:flex; flex-direction:column-reverse; gap:.75rem; }
@@ -395,6 +394,220 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
 .range .dash { min-height:3rem; display:flex; align-items:center; color:var(--textSecondary); }
 .menupanel .grp { font-size:.8125rem; font-weight:600; color:var(--textSecondary); padding:.75rem .875rem .25rem; }
 .menupanel .who { margin-top:.5rem; padding:.75rem .875rem .25rem; font-size:.875rem; color:var(--textSecondary); border-top:var(--borderWidth) solid var(--border); }
+
+/* ---------- 7.25 Day card rows · 7.29 Week switcher · 7.30 Past plans · 7.31 Steps · 7.32 Changes · 7.33 Line chart (İP-22) ---------- */
+.daycard.today { border:2px solid var(--primary); }
+.daycard .srow { display:grid; grid-template-columns:1.5rem minmax(0, 1fr) auto; grid-template-areas:"si nm dose" "si st st"; gap:0 .75rem;
+  align-items:center; min-height:3rem; padding:.5rem 0; border-top:1px solid var(--border); color:var(--textPrimary); text-decoration:none; }
+.daycard a.srow { grid-template-columns:1.5rem minmax(0, 1fr) auto 1.5rem; grid-template-areas:"si nm dose go" "si st st go"; margin:0 -.5rem; padding:.5rem;
+  border-radius:var(--radiusSmall); }
+.srow .si { grid-area:si; } .srow .nm { grid-area:nm; } .srow .st { grid-area:st; } .srow .dose { grid-area:dose; } .srow .go { grid-area:go; }
+.daycard a.srow:hover, .daycard a.srow.is-hover { background:var(--surfaceVariant); }
+.srow .nm { display:block; font-size:1.125rem; line-height:1.75rem; }
+.srow .st { display:block; color:var(--textSecondary); }
+.srow .st b { font-weight:600; }
+.srow .dose { font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.srow .go { color:var(--icon); }
+.s-ok .si, .s-ok .st b { color:var(--success); }
+.s-no .si, .s-no .st b { color:var(--neutral); }
+.s-lock .si, .s-lock .st b { color:var(--warning); }
+.weeksw { display:grid; gap:.5rem; width:100%; }
+.weeksw .segm { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); width:100%; }
+.weeksw .segm button, .weeksw .segm button + button { justify-content:center; box-shadow:inset 0 0 0 calc(var(--outlineWidth) / 2) var(--outline); }
+@container (max-width: 29.99em) { .weeksw .segm { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 44em) { .weeksw .segm { grid-template-columns:repeat(4, auto); width:auto; } .weeksw .segm button { padding:0 1.25rem; } }
+.weeksw .sum { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .75rem; }
+.weeksw .sum b { font:700 1.125rem/1.625rem var(--font); }
+.weeksw .sum span { color:var(--textSecondary); }
+.pastlist { list-style:none; margin:0; padding:0; }
+.pastlist li + li { border-top:1px solid var(--border); }
+.pastlist a { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .75rem; min-height:3.5rem; padding:.75rem 1.25rem; text-decoration:none; color:var(--textPrimary); }
+.pastlist a:hover, .pastlist a.is-hover { background:var(--surfaceVariant); }
+.pastlist .t { flex:1 1 14rem; display:grid; }
+.pastlist .t b { color:var(--primary); font-weight:600; }
+.pastlist .t span { color:var(--textSecondary); }
+.pastlist .go { color:var(--icon); margin-left:auto; }
+.steplist { list-style:none; margin:0; padding:0; display:grid; gap:1.25rem; max-width:42.5rem; }
+.steplist li { display:grid; grid-template-columns:2rem minmax(0, 1fr); gap:.25rem 1rem; position:relative; align-content:start; }
+.steplist li > :not(.dot) { grid-column:2; }
+.steplist li:not(:last-child)::before { content:""; position:absolute; left:calc(1rem - 1px); top:2.5rem; bottom:-1rem; width:2px; background:var(--border); }
+.steplist .dot { grid-column:1; grid-row:1 / span 4; width:2rem; height:2rem; border-radius:50%; display:grid; place-items:center; font:600 1rem var(--font); }
+.steplist .now .dot { background:var(--primary); color:var(--onPrimary); }
+.steplist .done .dot { background:var(--successContainer); color:var(--success); }
+.steplist .done .dot .mi { font-size:1.25rem; }
+[data-theme="hc"] .steplist .done .dot { box-shadow:inset 0 0 0 2px var(--success); }
+.steplist .later .dot { background:var(--surface); box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); color:var(--textSecondary); }
+.steplist h3 { margin:.15rem 0 0; font:700 1.125rem/1.625rem var(--font); }
+.steplist p { margin:0; color:var(--textSecondary); }
+.steplist .okline { display:flex; gap:.4rem; align-items:center; color:var(--success); font-weight:600; }
+.steplist .act { margin-top:.5rem; display:flex; flex-wrap:wrap; gap:.5rem; }
+.changes { list-style:none; margin:0; padding:0; }
+.changes li { display:grid; gap:.15rem; padding:.75rem 0; border-top:1px solid var(--border); min-height:3rem; }
+.changes li:first-child { border-top:0; }
+.changes .nm { font:600 1.125rem/1.75rem var(--font); }
+.changes .dz { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .5rem; font-variant-numeric:tabular-nums; }
+.changes .old { color:var(--textSecondary); }
+.changes .new { font-weight:600; }
+.changes .dz .mi { font-size:1.25rem; color:var(--icon); }
+.changes .rm { display:flex; gap:.3rem; align-items:center; color:var(--neutral); font-weight:600; }
+.changes .left { font-size:.8125rem; color:var(--textSecondary); }
+.chartcard { display:grid; gap:.75rem; min-width:0; }
+.chartcard h5 { margin:0; font:700 1.375rem/1.875rem var(--font); }
+.chartcard > p { margin:0; color:var(--textSecondary); }
+.chartlegend { display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; align-items:center; font-size:.8125rem; color:var(--textSecondary); }
+.chartlegend span { display:inline-flex; gap:.4rem; align-items:center; }
+.chartlegend svg { width:1.5rem; height:.75rem; overflow:visible; flex:none; }
+.chartbox { position:relative; height:15rem; margin:.75rem 3.75rem 1.75rem 1.75rem; }
+@container (max-width: 55.99em) { .chartbox .xl.n2 { display:none; } }
+@container (max-width: 43.99em) { .chartbox { height:12.5rem; } .chartbox .xl.n4 { display:none; } }
+.chartbox svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.chartbox .gl { stroke:var(--border); stroke-width:1; }
+.chartcard .s-pain { stroke:var(--chartPain); stroke-width:2; }
+.chartcard .s-diff { stroke:var(--chartDifficulty); stroke-width:2; }
+[data-theme="hc"] .chartcard .s-pain, [data-theme="hc"] .chartcard .s-diff { stroke-width:3; }
+.chartcard .m-pain { fill:var(--chartPain); }
+.chartcard .m-diff { fill:var(--chartDifficulty); }
+.chartcard .thr { stroke-width:1.5; stroke-dasharray:6 4; }
+.chartcard .thr-key { stroke:var(--textSecondary); }
+.chartbox .lab { position:absolute; font:400 .8125rem/1.125rem var(--font); color:var(--textSecondary); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.chartbox .yl { left:-.5rem; transform:translate(-100%, -50%); }
+.chartbox .xl { top:calc(100% + .35rem); transform:translateX(-50%); }
+.chartbox .end { transform:translate(.6rem, -50%); font-weight:600; }
+.chartbox .thl { right:0; transform:translateY(-110%); }
+.chartbox .c-pain { color:var(--chartPain); }
+.chartbox .c-diff { color:var(--chartDifficulty); }
+.chartcard .btn { justify-self:start; }
+table.tbl.keep { display:table; }
+.vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* ---------- 7.34 Review card · 7.9 Disabled choice card · 7.18 Cell without a value · 7.25 Panel rows · 7.5 New-tab link (İP-14) ---------- */
+.review { padding:1rem; display:grid; gap:.75rem; align-content:start; min-width:0; }
+.review h5 { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.review .q { margin:0; font-weight:600; }
+.review .segm { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); width:100%; }
+.review .segm button { justify-content:center; text-align:center; }
+.review .segm.is-invalid { box-shadow:inset 0 0 0 2px var(--danger); }
+.review .by, .review .hint, .review .none { margin:0; color:var(--textSecondary); }
+.review .hint { font-size:.8125rem; line-height:1.125rem; }
+.review .nl { margin:0; font:600 .875rem/1.25rem var(--font); color:var(--textSecondary); }
+.review .nt { margin:0; }
+.review .full { width:100%; }
+.review .racts { display:flex; flex-wrap:wrap-reverse; justify-content:flex-end; gap:.5rem; }
+.review .others { border-top:var(--borderWidth) solid var(--border); padding-top:.75rem; display:grid; gap:.75rem; }
+.review .others h6 { margin:0; font:600 .875rem/1.25rem var(--font); color:var(--textSecondary); }
+.review .od { display:grid; gap:.25rem; justify-items:start; }
+.review .od p { margin:0; }
+.choice.off { background:var(--surfaceVariant); box-shadow:inset 0 0 0 var(--borderWidth) var(--border); cursor:default; }
+.choice.off b, .choice.off > span { color:var(--textDisabled); }
+.choice .why { grid-column:1 / -1; display:flex; gap:.4rem; align-items:flex-start; margin-top:.35rem; color:var(--textSecondary); }
+.choice .why .mi { font-size:1.25rem; color:var(--textSecondary); }
+.choice .why span { color:var(--textSecondary); }
+.muted { color:var(--textSecondary); }
+.tbl td .badge { white-space:normal; }
+@container (max-width: 19em) { .user .avatar { display:none; } .user .menubtn { margin-left:auto; } }
+.daycard .srow.has-note { grid-template-areas:"si nm dose" "si st st" ". nt nt"; }
+.srow .nt { grid-area:nt; margin-top:.25rem; }
+.srow .nt b { font-weight:600; color:var(--textSecondary); }
+.newtab { color:var(--primary); font-weight:600; text-decoration:underline; overflow-wrap:anywhere; }
+.newtab .mi { font-size:1.25rem; vertical-align:-.25em; margin-left:.25rem; }
+
+/* ---------- 7.35 SUS scale · 7.8 Code field · 7.5 Timed action · 7.9 Full-width segment (İP-31) ---------- */
+.susitem { display:grid; gap:.75rem; padding:1rem 1.25rem; min-width:0; }
+.susitem .sq { margin:0; font:600 1rem/1.5rem var(--font); }
+.susitem.is-invalid { border-color:var(--danger); box-shadow:inset 0 0 0 1px var(--danger); }
+.sus5 { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:.375rem; width:min(100%, 22rem); }
+.sus5 button { min-height:3rem; border-radius:var(--radiusSmall); border:0; box-shadow:inset 0 0 0 var(--outlineWidth) var(--outline); background:var(--surface);
+  color:var(--textPrimary); font:600 1rem var(--font); font-variant-numeric:tabular-nums; padding:0; cursor:pointer; }
+.sus5 button[aria-checked="true"] { background:var(--primary); color:var(--onPrimary); box-shadow:none; }
+.sus5-ends { display:flex; justify-content:space-between; gap:1rem; width:min(100%, 22rem); color:var(--textSecondary); font:400 .8125rem/1.125rem var(--font); }
+.sus5-ends span:last-child { text-align:right; }
+.input.code { width:min(100%, 11rem); letter-spacing:.2em; font-variant-numeric:tabular-nums; }
+.wait-line { margin:0; color:var(--textSecondary); font:400 .875rem/1.25rem var(--font); }
+.wait-line .num { font-variant-numeric:tabular-nums; }
+.segm.fill { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); width:100%; }
+.segm.fill button { justify-content:center; text-align:center; padding:.5rem .5rem; }
+/* ---------- 7.36 Landing · 7.37 Legal page · 7.38 Stat tile · 7.39 Date range · 7.40 Bar chart · 7.18 Plain name, reason (İP-32) ---------- */
+.landing { display:grid; grid-template-columns:minmax(0, 1fr); gap:3rem; width:100%; max-width:70rem; margin:0 auto; padding:1.5rem 1rem 0; }
+@container (min-width: 44em) { .landing { padding:2rem 2rem 0; } }
+.hero { display:grid; grid-template-columns:minmax(0, 1fr); gap:2rem; align-items:center; }
+@container (min-width: 56em) { .hero { grid-template-columns:minmax(0, 1fr) 26rem; gap:3rem; } }
+.hero .h1 { margin:0; font:700 1.75rem/2.25rem var(--font); }
+@container (min-width: 44em) { .hero .h1 { font:800 2.5rem/3rem var(--font); } }
+.hero .lead { margin:.75rem 0 0; max-width:42.5rem; color:var(--textPrimary); font:400 1.125rem/1.75rem var(--font); }
+.hero .facts { margin:.5rem 0 0; color:var(--textSecondary); }
+.hero .acts { display:flex; flex-direction:column; gap:.75rem; margin-top:1.5rem; }
+@container (min-width: 44em) { .hero .acts { flex-direction:row; } }
+.preview { border-radius:var(--radiusLarge); padding:1.25rem; display:grid; gap:.5rem; min-width:0; }
+.preview .cap { color:var(--textSecondary); font:400 .8125rem/1.125rem var(--font); }
+.preview .pt { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.preview .pex { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.25rem 1rem; padding:.75rem 0;
+  border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+.preview .pex span { font:400 1.125rem/1.75rem var(--font); }
+.preview .pex b { font:800 1.75rem/2.125rem var(--font); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.preview .pw { display:flex; justify-content:space-between; gap:1rem; color:var(--textSecondary); }
+.lsec { display:grid; grid-template-columns:minmax(0, 1fr); gap:1.25rem; }
+.lsec > .h2 { margin:0; font:700 1.75rem/2.25rem var(--font); }
+.lsteps { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.lsteps li { display:grid; gap:.5rem; align-content:start; }
+.lsteps .dot { width:2rem; height:2rem; border-radius:50%; background:var(--primary); color:var(--onPrimary); display:grid; place-items:center; font:600 1rem var(--font); }
+.lsteps .h3, .lsafe .h3 { margin:0; font:700 1.125rem/1.625rem var(--font); }
+.lsteps p, .lsafe p { margin:0; color:var(--textSecondary); }
+.lsafe { list-style:none; margin:0; padding:0; display:grid; gap:1.5rem; grid-template-columns:minmax(0, 1fr); }
+@container (min-width: 44em) { .lsafe { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.lsafe li { display:grid; grid-template-columns:3rem minmax(0, 1fr); gap:.25rem 1rem; align-content:start; }
+.lsafe .ic { grid-row:1 / span 2; width:3rem; height:3rem; border-radius:50%; background:var(--primaryContainer); color:var(--onPrimaryContainer); display:grid; place-items:center; }
+.lclose { padding:1.5rem; display:grid; justify-items:center; text-align:center; gap:.75rem; }
+.lclose .h2 { margin:0; font:700 1.375rem/1.875rem var(--font); }
+.lclose p { margin:0; color:var(--textSecondary); }
+.sitefoot { margin-top:3rem; background:var(--surfaceVariant); border-top:var(--borderWidth) solid var(--border); padding:1.5rem 1rem; color:var(--textSecondary); }
+.sitefoot .in { max-width:68rem; margin:0 auto; display:grid; gap:.5rem; }
+.sitefoot p { margin:0; }
+.sitefoot ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:0 1.25rem; }
+.sitefoot a { display:inline-flex; align-items:center; min-height:3rem; color:var(--primary); text-decoration:underline; text-underline-offset:.15em; }
+.legal { display:grid; grid-template-columns:minmax(0, 1fr); gap:1.5rem; align-items:start; }
+@container (min-width: 56em) { .legal { grid-template-columns:15rem minmax(0, 1fr); gap:3rem; } .legal .toc { position:sticky; top:1rem; background:transparent; border:0; padding:0; } }
+.toc { display:grid; gap:.25rem; align-content:start; padding:.5rem; }
+.toc .tt { font:600 .875rem/1.25rem var(--font); color:var(--textSecondary); padding:.25rem .75rem; }
+.toc ul { list-style:none; margin:0; padding:0; display:grid; }
+.toc a { display:flex; align-items:center; min-height:3rem; padding:0 .75rem; color:var(--textPrimary); text-decoration:none; border-radius:0 var(--radiusSmall) var(--radiusSmall) 0;
+  box-shadow:inset 3px 0 0 transparent; }
+.toc a:hover, .toc a.is-hover { background:var(--surfaceVariant); }
+.toc a[aria-current] { color:var(--primary); font-weight:600; box-shadow:inset 3px 0 0 var(--primary); }
+.ltext { max-width:42.5rem; min-width:0; overflow-wrap:anywhere; }
+.ltext section + section { margin-top:3rem; padding-top:3rem; border-top:1px solid var(--border); }
+.ltext .h2 { margin:0; font:700 1.375rem/1.875rem var(--font); scroll-margin-top:1rem; }
+.ltext .upd { margin:.25rem 0 1rem; color:var(--textSecondary); font:400 .8125rem/1.125rem var(--font); }
+.ltext .h3 { margin:1.5rem 0 .5rem; font:700 1.125rem/1.625rem var(--font); }
+.ltext p, .ltext li { font:400 1.125rem/1.75rem var(--font); }
+.ltext p { margin:0 0 .75rem; }
+.ltext ul { margin:0 0 .75rem; padding-left:1.5rem; }
+.tiles { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.stat { padding:1rem; display:flex; flex-direction:column; gap:.25rem; min-width:0; }
+.stat .sl { margin:0; font:600 1rem/1.5rem var(--font); color:var(--textSecondary); }
+.stat .sv { font:800 1.75rem/2.125rem var(--font); font-variant-numeric:tabular-nums; color:var(--textPrimary); }
+.stat .sv.none { font:700 1.125rem/1.625rem var(--font); color:var(--textSecondary); }
+.stat p { margin:0; color:var(--textSecondary); }
+.stat .go { margin-top:auto; display:inline-flex; align-items:center; gap:.25rem; min-height:3rem; align-self:flex-start; color:var(--primary); font-weight:600; text-decoration:none; }
+.stat .go:hover { text-decoration:underline; }
+.stat .go .mi { font-size:1.25rem; }
+.daterange { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.5rem; }
+.daterange .field { width:11rem; gap:.25rem; }
+.daterange .field label { font:600 .875rem/1.25rem var(--font); }
+.filters .daterange .input { min-width:0; }
+.daterange .dash { min-height:3rem; display:flex; align-items:center; color:var(--textSecondary); }
+.daterange .err { flex-basis:100%; }
+.hbars { list-style:none; margin:0; padding:0; display:grid; gap:.25rem; }
+.hbars li { display:grid; grid-template-columns:minmax(0, 1fr); gap:.25rem; min-height:2.5rem; align-items:center; }
+@container (min-width: 44em) { .hbars li { grid-template-columns:12rem minmax(0, 1fr); gap:1rem; } }
+.hbars .bl { overflow-wrap:anywhere; }
+.hbars .bt { display:flex; align-items:center; gap:.5rem; min-width:0; }
+.hbars .bb { height:1.25rem; flex:none; width:calc((100% - 3.5rem) * var(--w)); background:var(--chartDifficulty); border-radius:0 var(--radiusSmall) var(--radiusSmall) 0; }
+[data-theme="hc"] .hbars .bb { box-shadow:inset 0 0 0 2px var(--textPrimary); }
+.hbars .bv { font:600 1rem/1.5rem var(--font); font-variant-numeric:tabular-nums; }
+.tbl td .why, .rc .why { display:block; margin-top:.15rem; font:400 .8125rem/1.125rem var(--font); color:var(--textSecondary); }
+.tbl td.two { padding-top:.5rem; padding-bottom:.5rem; }
+.tbl td .plain { font-weight:600; color:var(--textPrimary); }
+.rc .plain { font-weight:600; font-size:1.0625rem; color:var(--textPrimary); }
 </style>
 </head>
 <body>
@@ -720,6 +933,7 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
           <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">assignment</span>Planlar</a>
           <a class="navlink" href="#kabuk" aria-current="page"><span class="mi" aria-hidden="true">directions_run</span>Egzersizler</a>
           <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">rule</span>Klinik kurallar</a>
+          <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">settings</span>Ayarlar</a>
           <div class="who">Uzman · Dr. Fzt. Elif Kara</div>
           <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">logout</span>Çıkış yap</a></nav>
         <div style="min-width:0">
@@ -727,7 +941,7 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
             <button class="btn text menubtn" type="button" aria-expanded="false" aria-controls="m-panel" style="margin-left:auto"><span class="mi" aria-hidden="true">menu</span><span>Menü</span></button></div>
           <nav class="menupanel" id="m-panel" aria-label="Panel menüsü" hidden>
             <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">assignment</span>Planlar</a><a class="navlink" href="#kabuk" aria-current="page"><span class="mi" aria-hidden="true">directions_run</span>Egzersizler</a>
-            <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">rule</span>Klinik kurallar</a><a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">logout</span>Çıkış yap</a></nav>
+            <a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">rule</span>Klinik kurallar</a><a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">settings</span>Ayarlar</a><div class="who">Uzman · Dr. Fzt. Elif Kara</div><a class="navlink" href="#kabuk"><span class="mi" aria-hidden="true">logout</span>Çıkış yap</a></nav>
           <main class="pmain">
             <div class="phead"><h4>Egzersizler</h4><button class="btn primary" type="button"><span class="mi" aria-hidden="true">add</span>Yeni egzersiz</button></div>
             <div class="filters">
@@ -806,6 +1020,166 @@ table.tbl { width:100%; border-collapse:separate; border-spacing:0; background:v
       </main>
     </div>
   </div>
+
+  <h3 id="plan">7.25 Gün kartı satırları · 7.29 Hafta değiştirici · 7.30 Geçmiş plan satırı</h3>
+  <p class="note">Bugün ve geçmiş günlerin satırları bağlantıdır (sağda ok); gelecek gün satırı değildir. Bugün kartı 2 px <code>primary</code> kenar ve "Bugün" rozeti taşır. Dar çerçevede ve %130 yazıda hafta seçici 2 × 2 olur.</p>
+  <div class="frames">
+    <div class="frame user">
+      <div class="pagebody">
+        <div class="weeksw"><div class="field" style="width:100%"><span class="lab" style="font-weight:600">Hafta</span>
+          <div class="segm" role="radiogroup" aria-label="Hafta"><button type="button" role="radio" aria-checked="false">1. hafta</button><button type="button" role="radio" aria-checked="false">2. hafta</button>
+          <button type="button" role="radio" aria-checked="true"><span class="mi" aria-hidden="true">check</span>3. hafta</button><button type="button" role="radio" aria-checked="false">4. hafta</button></div></div>
+          <div class="sum" aria-live="polite"><b>5 – 11 Nisan</b><span>20 egzersizden 8'i yapıldı</span></div></div>
+        <ol class="daycards">
+          <li class="card daycard"><div class="dh"><h3>Salı · 6 Nisan</h3><span class="cnt">3 / 4 yapıldı</span></div>
+            <a class="srow s-ok" href="#plan"><span class="mi si" aria-hidden="true">check</span><span class="nm">Köprü kurma</span><span class="st">Bel · <b>Yapıldı</b> · Ağrı 3, Zorluk 4</span><span class="dose">3 × 12</span><span class="mi go" aria-hidden="true">chevron_right</span></a>
+            <a class="srow s-no is-hover" href="#plan"><span class="mi si" aria-hidden="true">remove</span><span class="nm">Çene içe çekme</span><span class="st">Boyun · <b>Yapılmadı</b></span><span class="dose">2 × 30 sn</span><span class="mi go" aria-hidden="true">chevron_right</span></a></li>
+          <li class="card daycard today"><div class="dh"><h3>Çarşamba · 7 Nisan</h3><span class="badge t-active"><span class="mi" aria-hidden="true">radio_button_checked</span>Bugün</span><span class="cnt">1 / 4 yapıldı</span></div>
+            <a class="srow" href="#plan"><span class="si"></span><span class="nm">Köprü kurma</span><span class="st">Bel · Bekliyor</span><span class="dose">3 × 12</span><span class="mi go" aria-hidden="true">chevron_right</span></a>
+            <a class="srow s-lock" href="#plan"><span class="mi si" aria-hidden="true">lock</span><span class="nm">Boyun yana esnetme</span><span class="st">Boyun · <b>Uzman incelemesinde</b></span><span class="dose">2 × 20 sn</span><span class="mi go" aria-hidden="true">chevron_right</span></a></li>
+          <li class="card daycard"><div class="dh"><h3>Perşembe · 8 Nisan</h3><span class="cnt">4 egzersiz</span></div>
+            <div class="srow"><span class="si"></span><span class="nm">Köprü kurma</span><span class="st">Bel</span><span class="dose">3 × 12</span></div></li>
+        </ol>
+        <h4 style="margin:0; font:700 1.375rem/1.875rem var(--font)">Geçmiş planlar</h4>
+        <div class="card" style="padding:0; overflow:hidden"><ul class="pastlist">
+          <li><a href="#plan"><span class="t"><b>22 Mart – 18 Nisan 2027</b><span>80 egzersizin 72'si yapıldı (%90)</span></span><span class="badge t-success"><span class="mi" aria-hidden="true">task_alt</span>Tamamlandı</span><span class="mi go" aria-hidden="true">chevron_right</span></a></li>
+          <li><a href="#plan" class="is-hover"><span class="t"><b>4 Ocak – 31 Ocak 2027</b><span>80 egzersizin 31'i yapıldı (%39)</span></span><span class="badge t-neutral"><span class="mi" aria-hidden="true">block</span>Sonlandırıldı</span><span class="mi go" aria-hidden="true">chevron_right</span></a></li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 id="adim">7.31 Adım listesi · 7.32 Değişiklik listesi · 7.33 Çizgi grafik</h3>
+  <p class="note">Açılmamış adımın eylemi görünmez. Grafikte renk tek başına seriyi söylemez: daire / kare işaret ve çizginin ucundaki ad. "Gri ton" ile deneyin.</p>
+  <div class="frames">
+    <div class="frame user">
+      <div class="pagebody">
+        <ol class="steplist">
+          <li class="done"><span class="dot"><span class="mi" aria-hidden="true">check</span><span class="vh">tamamlandı</span></span><h3>Sağlık anketinizi güncelleyin</h3>
+            <p>Ağrınız ya da sağlık durumunuz değiştiyse cevaplarınızı düzeltin; değişmediyse kontrol edip kaydedin.</p>
+            <span class="okline"><span class="mi" aria-hidden="true">check_circle</span>Bugün 10:12'de güncellendi.</span></li>
+          <li class="now" aria-current="step"><span class="dot">2</span><h3>Yeniden değerlendirme isteyin</h3>
+            <p>Planınız yeni cevaplarınıza ve son bildiriminize göre kontrol edilir.</p>
+            <div class="act"><button class="btn primary" type="button"><span class="mi" aria-hidden="true">autorenew</span>Yeniden değerlendir</button></div></li>
+          <li class="later"><span class="dot">3</span><h3>Açılmamış adım örneği</h3><p>Önce 2. adımı tamamlayın.</p></li>
+        </ol>
+        <div class="card" style="display:grid; gap:.25rem"><h4 style="margin:0; font:700 1.125rem/1.625rem var(--font)">Planınızdaki değişiklikler</h4>
+          <ul class="changes">
+            <li><span class="nm">Köprü kurma</span><span class="dz"><span class="old">3 × 12 tekrar</span><span class="mi" aria-hidden="true">arrow_forward</span><span class="vh">yerine</span><span class="new">2 × 8 tekrar</span></span><span class="left">Kalan 7 gün</span></li>
+            <li><span class="nm">Kalça köprüsü, tek bacak</span><span class="rm"><span class="mi" aria-hidden="true">remove</span>Plandan çıkarıldı</span></li></ul></div>
+        <div class="card chartcard" id="chartSample"></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 id="uzman">7.34 Uzman kararı kartı · 7.9 Pasif seçim kartı · 7.18 Değeri olmayan hücre · 7.25 Panel hâli · 7.5 Yeni sekme bağlantısı</h3>
+  <p class="note">Karar kartı: karar yokken soru + segment + not; kayıttan sonra rozet, kim ve ne zaman, "Kararı değiştir". Pasif kartın nedeni okunur kalır. Değeri olmayan hücrede "—" değil, söz. Panelde gün kartı satırları bağlantı değildir; not satırın altında.</p>
+  <div class="frames">
+    <div class="frame">
+      <div class="pagebody">
+        <section class="card review" aria-labelledby="rv1"><h5 id="rv1">Uzman kararı</h5>
+          <p class="q">Bu plan bu kullanıcı için uygun mu?</p>
+          <div class="segm" role="radiogroup" aria-label="Karar"><button type="button" role="radio" aria-checked="true"><span class="mi" aria-hidden="true">check</span>Uygun</button><button type="button" role="radio" aria-checked="false">Uygun değil</button></div>
+          <div class="field"><label>Not <span class="opt">(isteğe bağlı)</span></label><div class="input area"></div><span class="counter num">0 / 500</span><span class="help">Kullanıcı bu notu görmez.</span></div>
+          <p class="hint">Karar planı değiştirmez.</p>
+          <button class="btn primary full" type="button">Kararı kaydet</button></section>
+        <section class="card review" aria-labelledby="rv2"><h5 id="rv2">Uzman kararı</h5>
+          <div class="od"><span class="badge t-success"><span class="mi" aria-hidden="true">thumb_up</span>Uygun</span><p class="by">Dr. Fzt. Elif Kara · 7 Nisan 2027, 09:40</p></div>
+          <p class="nl">Not</p><p class="nt">Dozlar kademeli artıyor; bel ve boyun dengeli.</p>
+          <button class="btn outline full" type="button"><span class="mi" aria-hidden="true">edit</span>Kararı değiştir</button>
+          <div class="others"><h6>Diğer uzmanların kararları</h6>
+            <div class="od"><span class="badge t-danger"><span class="mi" aria-hidden="true">thumb_down</span>Uygun değil</span><p class="by">Fzt. Deniz Uçar · 6 Nisan 2027, 16:05</p></div></div></section>
+        <div role="radiogroup" aria-label="Kuralın türü" style="display:grid; gap:.5rem">
+          <div class="choice off" role="radio" aria-checked="false" aria-disabled="true" aria-describedby="why1"><b>Eşik</b><span>Ağrı ya da zorluk bu değere ulaşınca plan durur.</span>
+            <div class="why" id="why1"><span class="mi" aria-hidden="true">info</span><span>Eşik kuralı zaten var; değiştirmek için onu düzenleyin.</span></div></div>
+          <div class="choice on" role="radio" aria-checked="true"><b>Yoğunluk sınırı</b><span>Bir rahatsızlıkta, bölgede ya da aktivite düzeyinde daha sıkı doz sınırı.</span><span class="mi" aria-hidden="true">check_circle</span></div></div>
+        <p style="margin:0">Uzman kararı hücresi: <span class="muted">İncelenmedi</span> · İlerleme hücresi: <span class="muted">Başlamadı</span></p>
+        <ol class="daycards">
+          <li class="card daycard"><div class="dh"><h3>Salı · 6 Nisan</h3><span class="cnt">3 / 4 yapıldı</span></div>
+            <div class="srow s-ok has-note"><span class="mi si" aria-hidden="true">check</span><span class="nm">Köprü kurma</span><span class="st">Bel · <b>Yapıldı</b> · Ağrı 3, Zorluk 4</span><span class="dose">3 × 12</span>
+              <span class="nt"><b>Not:</b> "Son setlerde belimde hafif çekilme oldu."</span></div>
+            <div class="srow s-no"><span class="mi si" aria-hidden="true">remove</span><span class="nm">Çene içe çekme</span><span class="st">Boyun · <b>Yapılmadı</b></span><span class="dose">2 × 30 sn</span></div></li>
+        </ol>
+        <p style="margin:0"><a class="newtab" href="#uzman" target="_blank" rel="noopener">3. sürümü yeni sekmede aç<span class="mi" aria-hidden="true">open_in_new</span><span class="vh">(yeni sekmede açılır)</span></a></p>
+      </div>
+    </div>
+  </div>
+
+  <h3 id="hesap">7.35 SUS 1-5 ölçeği · 7.8 Kod alanı · 7.5 Bekleme süreli eylem · 7.9 Tam genişlik segment</h3>
+  <p class="note">SUS maddesi: madde metni, 5 düğme, uçların sözü; boş kalınca kırmızı kenar ve alan hatası. Kod alanı tek kutu, 6 rakam. Bekleme süresi pasif düğmeyle değil, okunur bir satırla söylenir. Yazı boyutu segmenti satırı eşit paylaşır.</p>
+  <div class="frames">
+    <div class="frame">
+      <div class="pagebody">
+        <div class="card susitem" role="radiogroup" aria-labelledby="sq1" aria-describedby="se1"><p class="sq" id="sq1">1. Bu sistemi sıklıkla kullanmak isteyeceğimi düşünüyorum.</p>
+          <div class="sus5"><button type="button" role="radio" aria-checked="false" aria-label="1, Hiç katılmıyorum">1</button><button type="button" role="radio" aria-checked="false">2</button><button type="button" role="radio" aria-checked="false">3</button><button type="button" role="radio" aria-checked="true">4</button><button type="button" role="radio" aria-checked="false" aria-label="5, Tamamen katılıyorum">5</button></div>
+          <div class="sus5-ends" id="se1"><span>1 Hiç katılmıyorum</span><span>5 Tamamen katılıyorum</span></div></div>
+        <div class="card susitem is-invalid" role="radiogroup" aria-labelledby="sq4" aria-describedby="se4"><p class="sq" id="sq4">4. Bu sistemi kullanabilmek için daha teknik bir kişinin desteğine ihtiyaç duyacağımı düşünüyorum.</p>
+          <div class="sus5"><button type="button" role="radio" aria-checked="false" aria-label="1, Hiç katılmıyorum">1</button><button type="button" role="radio" aria-checked="false">2</button><button type="button" role="radio" aria-checked="false">3</button><button type="button" role="radio" aria-checked="false">4</button><button type="button" role="radio" aria-checked="false" aria-label="5, Tamamen katılıyorum">5</button></div>
+          <div class="sus5-ends" id="se4"><span>1 Hiç katılmıyorum</span><span>5 Tamamen katılıyorum</span></div>
+          <span class="err"><span class="mi" aria-hidden="true">error</span>Bir seçenek seçin.</span></div>
+        <div class="field"><label>Kod</label><div class="input code"><span class="num">482915</span></div><span class="help">E-postanızdaki 6 haneli kod.</span></div>
+        <p class="wait-line">Kod gelmediyse <span class="num">0:42</span> sonra yeniden isteyebilirsiniz.</p>
+        <button class="btn text" type="button" style="justify-self:start">Kodu yeniden gönder</button>
+        <div class="field"><span class="lab" style="font-weight:600">Yazı boyutu</span><div class="segm fill" role="radiogroup" aria-label="Yazı boyutu"><button type="button" role="radio" aria-checked="true"><span class="mi" aria-hidden="true">check</span>Normal</button><button type="button" role="radio" aria-checked="false">Büyük</button><button type="button" role="radio" aria-checked="false">Çok büyük</button></div></div>
+      </div>
+    </div>
+  </div>
+  <h3 id="yonetim">7.36 Tanıtım · 7.37 Yasal metin · 7.38 Sayı kutusu · 7.39 Tarih aralığı · 7.40 Çubuk grafik · 7.18 Düz ad ve neden</h3>
+  <p class="note">Tanıtımda önizleme süstür (ekran okuyucudan gizli). Yasal metinde "Bu sayfada" listesi geniş ekranda solda durur. Sayı kutusunda renk anlamı yok. Çubuk grafikte değer yazıyla okunur; renk yalnız çubuktur.</p>
+  <div class="frames">
+    <div class="frame">
+      <div class="landing" style="padding-bottom:1rem">
+        <section class="hero" aria-labelledby="lh1">
+          <div><p class="h1" id="lh1">Ağrınıza göre, güvenli egzersiz planı</p>
+            <p class="lead">Bel, boyun, omuz ya da diz ağrınız için sağlık anketinizi doldurun. FizyoPlan önce riskinizi değerlendirir, sonra uzman onaylı egzersizlerden size 4 haftalık bir plan hazırlar.</p>
+            <p class="facts">Ücretsiz · Reklam yok · 18 yaş ve üstü</p>
+            <div class="acts"><a class="btn primary" href="#yonetim">Kayıt ol</a><a class="btn outline" href="#yonetim">Giriş yap</a></div></div>
+          <div class="card preview" aria-hidden="true"><span class="cap">Bugün</span><p class="pt">3. hafta, 3. gün</p>
+            <div class="pex"><span>Köprü kurma</span><b>3 × 12 tekrar</b></div>
+            <div class="progress"><i style="width:40%"></i></div><div class="pw"><span>Bu hafta</span><span class="num">%40</span></div></div>
+        </section>
+        <section class="lsec" aria-labelledby="lh2"><p class="h2" id="lh2">Nasıl çalışır?</p>
+          <ol class="lsteps"><li class="card"><span class="dot">1</span><p class="h3">Anketi doldurun</p><p>Boyunuz, kilonuz, hareket düzeyiniz, ağrı bölgeleriniz ve sağlık durumunuz.</p></li>
+            <li class="card"><span class="dot">2</span><p class="h3">Planınızı alın</p><p>Uzman onaylı egzersizlerden 4 haftalık plan; onaylarsanız başlar.</p></li></ol></section>
+        <ul class="lsafe"><li><span class="ic"><span class="mi" aria-hidden="true">health_and_safety</span></span><p class="h3">Önce risk değerlendirmesi</p><p>Riskli bir durum varsa plan yerine bir uzmana başvurmanızı söyleriz.</p></li>
+          <li><span class="ic"><span class="mi" aria-hidden="true">lock</span></span><p class="h3">Verileriniz bizde</p><p>Yapay zekâ hizmetine adınız ve e-postanız gönderilmez.</p></li></ul>
+      </div>
+      <footer class="sitefoot"><div class="in"><p>FizyoPlan, TÜBİTAK 2209-A kapsamında desteklenen bir üniversite öğrenci projesidir.</p>
+        <nav aria-label="Yasal metinler"><ul><li><a href="#yonetim">Aydınlatma metni</a></li><li><a href="#yonetim">Açık rıza metni</a></li><li><a href="#yonetim">Gizlilik politikası</a></li></ul></nav></div></footer>
+    </div>
+    <div class="frame">
+      <div class="pagebody">
+        <div class="legal">
+          <nav class="card toc" aria-label="Bu sayfada"><span class="tt">Bu sayfada</span><ul><li><a href="#yonetim">Aydınlatma metni</a></li><li><a href="#yonetim">Açık rıza metni</a></li><li><a href="#yonetim" aria-current="true">Gizlilik politikası</a></li></ul></nav>
+          <div class="ltext"><section aria-labelledby="lg3"><p class="h2" id="lg3">Gizlilik politikası</p><p class="upd">Son güncelleme: 1 Mart 2027 · Taslak</p>
+            <p class="h3">Hangi bilgiler sunucumuzdan çıkar?</p><p>Plan hazırlanırken yapay zekâ hizmetine yalnız yaşınız, boyunuz, kilonuz, aktivite düzeyiniz, ağrı bölgeleriniz ve kronik rahatsızlıklarınız gönderilir.</p>
+            <ul><li>Adınız, e-postanız ve doğum tarihiniz gönderilmez.</li><li>E-postalarda sağlık bilgisi yoktur.</li></ul></section></div>
+        </div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="pmain">
+        <div class="tiles">
+          <section class="card stat" aria-labelledby="st1"><p class="sl" id="st1">Aktif planlar</p><span class="sv">18</span><p>1 plan askıda, 2 plan onay bekliyor.</p><a class="go" href="#yonetim">Planları gör<span class="mi" aria-hidden="true">chevron_right</span></a></section>
+          <section class="card stat" aria-labelledby="st2"><p class="sl" id="st2">U · Uygun bulunan planlar</p><span class="sv">%90,3</span><p>İncelenen 31 planın 28'i uygun.</p></section>
+          <section class="card stat" aria-labelledby="st3"><p class="sl" id="st3">SUS ortalaması</p><span class="sv none">Henüz yok</span><p>En az 2 cevap gerekir; şimdilik 1 cevap var.</p></section>
+        </div>
+        <div class="filters">
+          <div class="input sel" style="min-width:0">Tarih: Tarih aralığı…<span class="mi" aria-hidden="true">expand_more</span></div>
+          <fieldset class="daterange" aria-describedby="dre"><legend class="vh">Tarih aralığı</legend>
+            <div class="field"><label>Başlangıç</label><div class="input is-invalid"><span class="num">07.04.2027</span></div></div><span class="dash" aria-hidden="true">–</span>
+            <div class="field"><label>Bitiş</label><div class="input is-invalid"><span class="num">01.04.2027</span></div></div>
+            <span class="err" id="dre"><span class="mi" aria-hidden="true">error</span>Bitiş tarihi başlangıçtan önce olamaz.</span></fieldset>
+        </div>
+        <div class="card chartcard"><h5>Planlar duruma göre</h5><p>Bugüne kadar oluşturulan 37 plan.</p>
+          <ul class="hbars" id="barSample"></ul>
+          <button class="btn text" type="button"><span class="mi" aria-hidden="true">table</span>Tablo olarak göster</button></div>
+        <table class="tbl"><thead><tr><th>Kullanıcı</th><th>Olay</th><th>Sonuç</th></tr></thead><tbody>
+          <tr><td><span class="plain">Ayşe Yılmaz</span></td><td>Giriş</td><td><span class="badge t-success"><span class="mi" aria-hidden="true">check_circle</span>Başarılı</span></td></tr>
+          <tr><td><a href="#yonetim">Fzt. Deniz Uçar</a></td><td>Giriş</td><td class="two"><span class="badge t-danger"><span class="mi" aria-hidden="true">error</span>Başarısız</span><span class="why">Şifre yanlış</span></td></tr>
+          <tr><td><a href="#yonetim">Fzt. Selin Koç</a></td><td>Uzman hesabı açıldı</td><td><span class="badge t-warning"><span class="mi" aria-hidden="true">mail</span>İlk giriş bekleniyor</span></td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -871,7 +1245,7 @@ const ICONS = ["today", "calendar_month", "show_chart", "person", "menu", "close
   "monitoring", "play_arrow", "pause", "timer", "check", "search", "expand_more", "chevron_left", "chevron_right", "add", "edit", "visibility",
   "visibility_off", "info", "warning", "error", "report", "hourglass_top", "play_circle", "pause_circle", "autorenew", "task_alt", "block",
   "remove", "lock", "bedtime", "verified", "pending", "thumb_up", "thumb_down", "person_off", "logout", "check_circle", "radio_button_checked",
-  "wifi_off", "refresh", "event_note", "edit_note", "search_off", "lock_person", "videocam_off", "arrow_upward", "arrow_downward"];
+  "wifi_off", "refresh", "event_note", "edit_note", "search_off", "lock_person", "videocam_off", "arrow_upward", "arrow_downward", "arrow_forward", "table", "open_in_new", "settings", "delete", "rate_review", "person_add", "health_and_safety", "mail"];
 document.getElementById("icons").innerHTML = ICONS.map(n => `<div><span class="mi" aria-hidden="true">${n}</span>${n}</div>`).join("");
 
 // 0-10 scales.
@@ -895,6 +1269,33 @@ document.getElementById("rows").innerHTML = EXS.map((e, i) =>
   `<tr${i === 1 ? ' class="is-hover"' : ""}><td><a href="#kabuk">${e[0]}</a></td><td>${e[1]}</td><td>${e[2]}</td><td>${appr(e[3])}</td><td class="r num">${e[4]}</td><td class="num">${e[5]}</td></tr>`).join("");
 document.getElementById("cards").innerHTML = EXS.map(e =>
   `<div class="card rc"><a href="#kabuk">${e[0]}</a><span class="meta">${e[1]} · ${e[2]} · Sürüm ${e[4]}</span><span>${appr(e[3])}</span></div>`).join("");
+
+// Line chart (§ 7.33): x and y in percent, so lines, markers and text keep their size at every width and text size.
+const CHART = { x:["22 Mar", "23 Mar", "24 Mar", "25 Mar", "27 Mar", "29 Mar", "30 Mar", "31 Mar", "1 Nis", "3 Nis", "5 Nis", "6 Nis", "7 Nis"],
+  pain:[3.8, 3.5, 3.5, 3.3, 3.0, 3.0, 2.8, 2.8, 2.5, 2.5, 2.3, 2.3, 2.0], diff:[5.0, 4.8, 4.5, 4.5, 4.3, 4.0, 4.0, 3.8, 3.8, 3.5, 3.5, 3.3, 3.0],
+  label:"Ağrı 3,8'den 2,0'a, zorluk 5,0'dan 3,0'a indi; 13 egzersiz günü." };
+function lineChart(d) {
+  const n = d.x.length, X = i => (i * 100 / (n - 1)).toFixed(2) + "%", Y = v => ((10 - v) * 10).toFixed(1) + "%";
+  const hl = (cls, v) => `<line class="${cls}" x1="0" x2="100%" y1="${Y(v)}" y2="${Y(v)}"/>`;
+  const seg = (vals, cls) => vals.slice(1).map((v, i) => `<line class="${cls}" x1="${X(i)}" y1="${Y(vals[i])}" x2="${X(i + 1)}" y2="${Y(v)}"/>`).join("");
+  const lab = (cls, style, t) => `<span class="lab ${cls}" style="${style}" aria-hidden="true">${t}</span>`;
+  return `<div class="chartbox" role="img" aria-label="${d.label}"><svg aria-hidden="true">${[0, 5, 10].map(v => hl("gl", v)).join("")}${hl("thr s-pain", 7)}${hl("thr s-diff", 9)}
+    ${seg(d.pain, "s-pain")}${seg(d.diff, "s-diff")}${d.pain.map((v, i) => `<circle class="m-pain" cx="${X(i)}" cy="${Y(v)}" r="4"/>`).join("")}
+    ${d.diff.map((v, i) => `<svg x="${X(i)}" y="${Y(v)}" overflow="visible"><rect class="m-diff" x="-4" y="-4" width="8" height="8"/></svg>`).join("")}</svg>
+    ${[0, 5, 10].map(v => lab("yl", `top:${Y(v)}`, v)).join("")}${d.x.map((t, i) => lab(`xl${i === n - 1 ? "" : i % 2 ? " n2 n4" : i % 4 ? " n4" : ""}`, `left:${X(i)}`, t)).join("")}
+    ${lab("thl c-pain", `top:${Y(7)}`, "Ağrı eşiği 7")}${lab("thl c-diff", `top:${Y(9)}`, "Zorluk eşiği 9")}
+    ${lab("end c-pain", `left:${X(n - 1)}; top:${Y(d.pain[n - 1])}`, "Ağrı")}${lab("end c-diff", `left:${X(n - 1)}; top:${Y(d.diff[n - 1])}`, "Zorluk")}</div>`;
+}
+const LEGEND = `<div class="chartlegend"><span><svg viewBox="0 0 24 12" aria-hidden="true"><line class="s-pain" x1="0" y1="6" x2="24" y2="6"/><circle class="m-pain" cx="12" cy="6" r="4"/></svg>Ağrı</span>
+  <span><svg viewBox="0 0 24 12" aria-hidden="true"><line class="s-diff" x1="0" y1="6" x2="24" y2="6"/><rect class="m-diff" x="8" y="2" width="8" height="8"/></svg>Zorluk</span>
+  <span><svg viewBox="0 0 24 12" aria-hidden="true"><line class="thr thr-key" x1="0" y1="6" x2="24" y2="6"/></svg>eşik (planı durduran değer)</span></div>`;
+document.getElementById("chartSample").innerHTML = `<h5>Ağrı ve zorluk</h5><p>Egzersiz günlerinde bildirdiğiniz değerlerin günlük ortalaması (0-10).</p>${LEGEND}${lineChart(CHART)}
+  <button class="btn text" type="button"><span class="mi" aria-hidden="true">table</span>Tablo olarak göster</button>`;
+// Bar chart (§ 7.40): width is the share of the largest value.
+const BARS = [["Onay bekliyor", 2], ["Aktif", 18], ["Askıda", 1], ["Yeniden değerlendiriliyor", 0], ["Tamamlandı", 9], ["Sonlandırıldı", 7]];
+const bmax = Math.max(...BARS.map(b => b[1]));
+document.getElementById("barSample").innerHTML = BARS.map(([l, v]) =>
+  `<li><span class="bl">${l}</span><span class="bt">${v ? `<span class="bb" style="--w:${(v / bmax).toFixed(3)}" aria-hidden="true"></span>` : ""}<span class="bv"><span class="vh">: </span>${v}</span></span></li>`).join("");
 </script>
 </body>
 </html>

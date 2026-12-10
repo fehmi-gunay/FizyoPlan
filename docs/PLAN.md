@@ -171,13 +171,26 @@ that picks deterministically from the candidate list, so the whole flow works be
 
 ## Prototype 2 — The expert manages exercises and clinical rules and reviews plans
 
+**Notes from İP-14 (panel designs, `design/ekranlar.md` § 16 XP-4f, § 20-24; KAPSAM K-16, K-18, § 4.1, § 6, § 9.3):**
+- İP-15a and İP-16a: saving an exercise or rule whose version changed after the form was opened returns
+  `ERR_VERSION_CONFLICT` (the request carries the version it edited); "Yine de kaydet" sends again as the next version.
+  The answer says who saved which version and when, so the form can show it.
+- İP-16a: `ClinicalRule` gets approved flag, approved by and approved at; the rules read for K-4, K-8 and K-13 are the
+  latest **approved** version per `rule_key`, or the latest draft if none is approved (today `readClinicalRules` reads
+  the highest version: change it, test-first). One `threshold` rule; one `red_flag` rule per red-flag list item; a new
+  rule from the panel is an `intensity_limit`; the type never changes; no delete. Rule fields: description ≤ 500,
+  thresholds whole 0–10, an intensity limit needs at least one of max sets / reps / duration (KAPSAM § 6).
+- İP-16b: XP-8 is new (read-only, "Onayla" for experts, no dialog, no "remove approval"); XP-6 fields by type, no JSON.
+- İP-17a: XP-1 opens filtered to "not reviewed", newest first; each row shows the latest decision; XP-2 shows the
+  other experts' decisions and the survey the plan was built from.
+
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
-| İP-14 | Panel page designs on the İP-03 patterns: **XP-1 Plans**, **XP-2 Plan review**, **XP-3 Exercises**, **XP-4 Exercise form** (video preview), **XP-7 Exercise detail** (approval buttons), **XP-5 Clinical rules**, **XP-6 Clinical rule form**; the exercise pages start from the İP-03 samples | İP-03 | İP-09…İP-13 | ⬜ | |
+| İP-14 | Panel page designs on the İP-03 patterns: **XP-1 Plans**, **XP-2 Plan review**, **XP-3 Exercises**, **XP-4 Exercise form** (video preview), **XP-7 Exercise detail** (approval buttons), **XP-5 Clinical rules**, **XP-6 Clinical rule form**; the exercise pages start from the İP-03 samples; new page **XP-8 Clinical rule detail** (rule approval) and the version-conflict state XP-4f | İP-03 | İP-09…İP-13 | ✅ | fehmi/remaining-page-designs |
 | İP-15a | Exercise API: list and filters, create / edit with version + 1, video URL required (KAPSAM § 6), new or edited starts unapproved (an edited approved exercise leaves new plans until approved; existing plans keep their version, not locked), approve / remove approval by `expert` only with approver and time (K-16) 🧪; an unapproved exercise never enters the candidate list (K-17) 🧪 | İP-09, İP-13 | İP-15b | ⬜ | |
 | İP-15b | **XP-3 Exercises**, **XP-7 Exercise detail**, **XP-4 Exercise form** | İP-13, İP-14 | İP-15a | ⬜ | |
-| İP-16a | Clinical rule API: list, create / edit with version, draft / approved state (K-16, K-18) 🧪 | İP-15a | İP-16b | ⬜ | |
-| İP-16b | **XP-5 Clinical rules**, **XP-6 Clinical rule form** | İP-15b | İP-16a | ⬜ | |
+| İP-16a | Clinical rule API: list, create / edit with version, draft / approved state, approve by `expert` only with approver and time, the latest approved version in force (else the latest draft), type fixed, no delete (K-16, K-18) 🧪 | İP-15a | İP-16b | ⬜ | |
+| İP-16b | **XP-5 Clinical rules**, **XP-8 Clinical rule detail**, **XP-6 Clinical rule form** | İP-15b | İP-16a | ⬜ | |
 | İP-17a | Plan review API: anonymised plans with user code, survey values, plan, status and progress; one decision per expert, changeable, never changes the plan (K-19) 🧪 | İP-16a | İP-17b | ⬜ | |
 | İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-16b | İP-17a | ⬜ | |
 | İP-18 | Prototype 2 trial + seam review (an exercise added and approved in the panel reaches a new plan; removing approval keeps it out; no name, email or birth date in any panel view) | İP-15a, İP-15b, İP-16a, İP-16b, İP-17a, İP-17b | — | ⬜ | |
@@ -201,7 +214,7 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
-| İP-22 | Page designs: **PL-5 My plan**, **PL-6 Plan suspended / reassessment**, **PR-1 Progress**, the locked-exercise state on TD-1 and EX-1 (K-17) | İP-02 | İP-15a…İP-18 | ⬜ | |
+| İP-22 | Page designs: **PL-5 My plan**, **PL-6 Plan suspended / reassessment**, **PR-1 Progress**, the locked-exercise state on TD-1 and EX-1 (K-17) | İP-02 | İP-15a…İP-18 | ✅ | fehmi/remaining-page-designs |
 | İP-23a | Marking done API: `ProgressRecord`, `Feedback`; owner only, `active` only, day 1 … today, once, pain and difficulty required (K-12) 🧪; suspension in the same transaction (K-13) 🧪; locked exercises cannot be marked and do not count (K-17) 🧪 | İP-12a, İP-18 | İP-23b | ⬜ | |
 | İP-23b | **EX-1 Exercise detail and video** (timer, "hareketiniz otomatik kontrol edilmez" notice, locked state), **EX-2 Done + feedback**, done marks on TD-1 | İP-12b, İP-18, İP-22 | İP-23a | ⬜ | |
 | İP-24a | Reassessment and completion API: `suspended` → `under_review` → adjusted `active` or `terminated` + referral (K-14) 🧪; completion when all done or at the end date, daily and when opened (K-15) | İP-23a | İP-24b | ⬜ | |
@@ -237,12 +250,26 @@ Turkish text lives only in `web/src/strings/`).
 İP-33a … İP-36b run in series although they do not use each other's features: they share the user, session and
 route files on both sides. They do not need the real AI; only İP-37 waits for İP-28 (the privacy text names the AI
 provider).
+İP-31 design notes (2026-12-10): İP-33a — "Kodu yeniden gönder" 60 s after the last code, a new code makes the older
+one invalid (K-23). İP-34a — the new password must differ from the temporary one (K-24). İP-35b — "Ayarlar" (ST-2b) also
+in the expert and admin panel menu; ST-3 shows all own data in sections, no download; deletion in a dialog with the
+password, then AU-2e. İP-36a/b — SUS offer card on Today, "Sonra" hides it until the next day (`Europe/Istanbul`), the
+survey also opens from Profile until answered, the user never sees the score; items are SUS-TR word for word
+(KAPSAM § 7, `design/ekranlar.md` § 31).
+İP-32 design notes (2026-12-10): İP-34a — optional expert `title` (≤ 30, KAPSAM § 6, a migration); deactivating ends the
+expert's sessions at once (session version); a password reset clears the must-change-password flag; no name or email
+edit; `LoginLog` events and failure reasons as in `design/ekranlar.md` § 37 (wrong password, unknown account, account
+closed, rate limited, wrong code, code expired); user list with role and account filters, newest sign-up first.
+İP-34b — experts are opened from Users (AD-2 → AD-3), no own menu item. İP-36a — U uses each plan's latest decision;
+D counts only items whose day has come (`Europe/Istanbul`); the t-test is two-sided (K-20, K-21); SUS score ranges in
+10-point bins. İP-37 — LA-1 and AU-6 (one page, three sections) as designed; after account deletion LA-1c replaces AU-2e;
+the signed-out wordmark goes to LA-1; a signed-in visitor to LA-1 goes to their start page.
 **Before İP-37:** decide KAPSAM § 11 "Final KVKK disclosure and privacy texts" with the advisor and record it in KAPSAM.
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
-| İP-31 | Page designs: **AU-3 Forgot password**, **AU-4 Reset password**, **AU-5 Set new password**, **ST-1 Profile**, **ST-2 Settings**, **ST-3 My data and account deletion**, **SU-1 SUS survey** (the 10 items from a published Turkish SUS version, source cited) | İP-02 | İP-23a…İP-30 | ⬜ | |
-| İP-32 | Page designs: **LA-1 Landing**, **AU-6 Legal texts**, admin pages on the İP-03 patterns: **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AD-5 Statistics** | İP-03 | İP-23a…İP-30 | ⬜ | |
+| İP-31 | Page designs: **AU-3 Forgot password**, **AU-4 Reset password**, **AU-5 Set new password**, **ST-1 Profile**, **ST-2 Settings**, **ST-3 My data and account deletion**, **SU-1 SUS survey** (the 10 items from a published Turkish SUS version, source cited) | İP-02 | İP-23a…İP-30 | ✅ | fehmi/remaining-page-designs |
+| İP-32 | Page designs: **LA-1 Landing**, **AU-6 Legal texts**, admin pages on the İP-03 patterns: **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AD-5 Statistics** | İP-03 | İP-23a…İP-30 | ✅ | fehmi/remaining-page-designs |
 | İP-33a | Email and password reset API: nodemailer service, welcome email (KAPSAM § 5); reset with a 6-digit hashed code, 15 minutes, single use, 5 attempts, same answer for unknown emails, older sessions invalid (K-23) 🧪; reset rate limit (K-27); reset logged (K-25) | İP-30 | İP-33b | ⬜ | |
 | İP-33b | **AU-3 Forgot password**, **AU-4 Reset password** | İP-26, İP-31 | İP-33a | ⬜ | |
 | İP-34a | Admin API: overview counts, user list without health data, expert accounts with an emailed temporary password, forced password change, deactivate / reactivate, never delete (K-24) 🧪; expert-account changes written to `LoginLog`; sign-in log list with filters and 1-year retention (K-25) | İP-33a | İP-34b | ⬜ | |
@@ -280,6 +307,16 @@ KAPSAM. The public release is 3–4 weeks before the SUS test (June 2027).
 | 2026-12-06 | Board created | Stage 5 | — |
 | 2026-12-06 | User menu: top bar with a phone menu panel instead of a bottom bar (KAPSAM § 9) | A website, not a mobile app (Fehmi) | İP-01, İP-06 |
 | 2026-12-06 | New page XP-7 Exercise detail with the approval buttons (XP-4 keeps only editing); an edited approved exercise awaits approval without locking existing plans (K-16); the exercise video URL is required (KAPSAM § 6) | Detail pattern of İP-03; no exercise reaches a user without a video (Fehmi) | İP-03, İP-14, İP-15a, İP-15b |
+| 2026-12-10 | New page XP-8 Clinical rule detail with rule approval; the latest approved rule version is in force (else the latest draft); rule type fixed, no delete, lists read-only in the panel (K-18); version conflict on exercise and rule forms (K-16) | İP-14 question round (Fehmi) | İP-14, İP-15a, İP-16a, İP-16b, İP-17a |
+| 2026-12-10 | Resend the reset code after 60 s (K-23); new expert password differs from the temporary one (K-24); SUS offer on Today with "Sonra" until the next day, no score for the user, SUS-TR items (K-21, § 7); Settings in the panel, My data on the page, deletion in a dialog (§ 9.2); password change while signed in moved to later (§ 10) | İP-31 question round (Fehmi) | İP-31, İP-33a, İP-34a, İP-35b, İP-36a, İP-36b |
+
+## Sona kalanlar (end list)
+
+Autonomous mode (stage 7, Fehmi 2026-12-09): every open point found while building goes here, one line each
+(package, what, why, the safe choice taken or the command held). Fehmi answers the whole list once, before release.
+Already known:
+- Content: the specialist is known; their expert account is opened in the release packages (İP-34a / İP-41).
+- Videos: the video tool is chosen with Fehmi before release; Claude then produces the videos (İP-20, İP-21).
 
 ## Sonra (later)
 

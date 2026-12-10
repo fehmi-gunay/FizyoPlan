@@ -61,8 +61,8 @@ referral, the AI never sees identity data, and nothing reaches the user without 
 | Role | Code name | What they do |
 |------|-----------|--------------|
 | User (KULLANICI) | `user` | Signs up (18+), fills in the survey, requests a plan, approves or rejects it, does the exercises, marks them done with pain/difficulty, starts a reassessment when suspended, fills in the SUS survey, deletes their account. |
-| Expert (UZMAN) | `expert` | Adds and edits exercises and clinical rules, **approves** exercises, reviews generated plans (suitable / not suitable) and reads their progress — without the user's name or email. |
-| Admin (YONETICI) | `admin` | Adds and edits exercises and clinical rules (cannot approve exercises), creates and deactivates expert accounts, sees the user list, sign-in logs and the statistics screen (U, D, SUS). |
+| Expert (UZMAN) | `expert` | Adds and edits exercises and clinical rules, **approves** exercises and clinical rules (K-18), reviews generated plans (suitable / not suitable) and reads their progress — without the user's name or email. |
+| Admin (YONETICI) | `admin` | Adds and edits exercises and clinical rules (cannot approve exercises or rules), creates and deactivates expert accounts, sees the user list, sign-in logs and the statistics screen (U, D, SUS). |
 
 - Self sign-up always creates `user`. The role is never taken from a request body (K-2).
 - Admin accounts are created only by a server seed command [default]; there is no screen to create an admin.
@@ -101,13 +101,13 @@ User                                   System                                  E
 
 | Object | Code name | Holds |
 |--------|-----------|-------|
-| User (Kullanici) | `User` | Email, password hash, first name, last name, birth date, role, KVKK consent + time, active flag, must-change-password flag |
+| User (Kullanici) | `User` | Email, password hash, first name, last name, title (experts only, optional, e.g. "Dr. Fzt."; 2026-12-10), birth date, role, KVKK consent + time, active flag, must-change-password flag |
 | Health survey (SaglikAnketi) | `HealthSurvey` | User, age, height cm, weight kg, activity level, pain regions, chronic conditions, red-flag symptoms, recent surgery, trauma history, created at. Each update is a new row; the newest is the current survey. |
 | Exercise plan (EgzersizPlani) | `ExercisePlan` | User, survey it was built from, created/start/end dates, status, clinical-rule version, prompt version, generator (`ai` / `rule_based`) |
 | Plan exercise (PlanEgzersizi) | `PlanExercise` | Plan, exercise, exercise version, week 1–4, day 1–7, sets, reps, duration seconds |
 | Suggestion (Oneri) | — (in memory only) | Exercise id, week, day, sets, reps, duration — never saved before the clinical filter |
 | Exercise (Egzersiz) | `Exercise` | Name, description, step-by-step text, video URL, target region, difficulty, contraindications, set/rep/duration limits, approved flag, approved by, approved at, version |
-| Clinical rule (KlinikKural) | `ClinicalRule` | Type (`red_flag` / `threshold` / `intensity_limit`), description, condition (JSON), constraint (JSON), version |
+| Clinical rule (KlinikKural) | `ClinicalRule` | Type (`red_flag` / `threshold` / `intensity_limit`), description, condition (JSON), constraint (JSON), version, approved flag, approved by, approved at (2026-12-10) |
 | Feedback (GeriBildirim) | `Feedback` | Plan, plan exercise, date, pain 0–10, difficulty 0–10, note |
 | Progress record (IlerlemeKaydi) | `ProgressRecord` | Plan, plan exercise, recorded at, done flag |
 | Expert review | `PlanReview` | Plan, expert, decision (`suitable` / `not_suitable`), note, date |
@@ -149,9 +149,16 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
 - **K-23** 🧪 Password reset: the user enters an email; the answer is the same whether the account exists or not. A
   6-digit code is emailed, stored only as a hash, valid 15 minutes, single use, at most 5 wrong attempts [default].
   After a reset, older sessions are invalid and the user is signed in.
+  A new code can be requested 60 seconds after the last one ("Kodu yeniden gönder"); a new code makes the older one
+  invalid; the K-27 limit still applies (Fehmi, 2026-12-10).
 - **K-24** 🧪 An admin creates an expert account (name, email); a temporary password is emailed. On first sign-in
   the expert must set a new password before anything else. An admin can deactivate and reactivate an expert; an
-  expert is never deleted (their approvals and reviews keep their name).
+  expert is never deleted (their approvals and reviews keep their name). The new password must differ from the
+  temporary one [default] (2026-12-10).
+  Deactivating an expert ends all of their sessions at once. If the temporary password never arrives, the expert uses
+  "Şifremi unuttum" (K-23); a reset also clears the must-change-password flag. The admin cannot change an expert's
+  name or email in the first release; a wrong email is fixed by deactivating and creating a new account. The admin
+  works on experts from the user list (AD-2 → AD-3) (Fehmi, 2026-12-10).
 - **K-25** Sign-in log: successful and failed sign-ins, sign-outs, password resets and expert-account changes are
   logged with time, user, result and IP address. No health data. Kept 1 year [default]. Only admins see it.
 - **K-27** Sign-in, password reset and plan requests are rate-limited [default]. Sign-in: at most 10 attempts per
@@ -212,7 +219,9 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   θa = 7, θz = 9 until a specialist approves them [default]. If the `threshold` rule is missing or cannot be read, the
   feedback is saved and the plan is suspended (Fehmi, 2026-12-07).
 - **K-14** 🧪 Reassessment: only from `suspended`. The user updates the survey and presses "Yeniden değerlendir"; the
-  plan becomes `under_review`, then K-4 runs on the new survey and the latest feedback.
+  plan becomes `under_review`, then K-4 runs on the new survey and the latest feedback. The survey must have been saved
+  after the plan was suspended: until then "Yeniden değerlendir" is not shown and the API refuses it
+  (`ERR_INVALID_STATE`) (Fehmi, 2026-12-09).
   - `eligible` → update: for each plan exercise whose feedback crossed a threshold, the remaining days get the
     minimum sets/reps/duration allowed by the rules; if it was already at the minimum, it is removed from the remaining
     days [default]. The AI is not called again. The plan becomes `active`. If no exercise remains, it becomes
@@ -237,12 +246,25 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   and time are stored. Plans keep the exercise version they were built with. Editing an approved exercise saves a new
   version awaiting approval: until an expert approves it the exercise enters no new plan, while existing plans keep
   their version and are not locked; only "Onayı kaldır" (remove approval) locks (K-17) (2026-12-06).
+  Version conflict (2026-12-10): if someone saved a newer version of an exercise or clinical rule after the form was
+  opened, saving is refused (`ERR_VERSION_CONFLICT`); the form keeps what was typed and says who saved which version
+  and when, with a link that opens that version in a new tab. "Yine de kaydet" (save anyway) then saves the typed
+  values as the next version, awaiting approval like any edit.
 - **K-17** 🧪 If an exercise loses approval, it never enters a new plan and is **locked** in existing plans: shown with
   "Bu egzersiz uzman incelemesinde, şimdilik yapmayın." ("This exercise is under specialist review; do not do it for
-  now."), cannot be marked, and does not count in D (K-20) or completion (K-15). Approval again unlocks it.
+  now."), cannot be marked, and does not count in D (K-20) or completion (K-15). Approval again unlocks it. On TD-1 the
+  locked card cannot be opened; EX-1 of a locked exercise shows only the warning, its video and steps are hidden
+  (Fehmi, 2026-12-09).
 - **K-18** Clinical rules have three types: `red_flag` (a symptom that makes the user risky), `threshold` (θa, θz)
   and `intensity_limit` (stricter set/rep/duration limits for a region, condition or activity level). The draft lists
   are seeded and marked "awaiting specialist approval" until approved (§ 7).
+  Approval (2026-12-10): only an `expert` approves a rule version, on the read-only rule detail page (XP-8); approver
+  and time are stored, and there is no "remove approval" for rules. Editing a rule saves a new version awaiting
+  approval (K-16). The version in force is the **latest approved** one; a rule with no approved version uses its
+  latest draft until one is approved. A rule's type never changes after it is first saved. Rules are never
+  deleted, only edited. There is one `threshold` rule and one `red_flag` rule per item of the red-flag list, so a
+  new rule made on XP-6 is an `intensity_limit`. The chronic-condition and red-flag lists are read-only in the panel
+  (XP-5 "Listeler"); they change as data with the specialist (İP-19).
 - **K-19** 🧪 Experts and admins see plans anonymised: a user code ("K-0042"), the survey values used, the plan, its
   status and progress (done / not done, pain, difficulty, notes). Never name, email or birth date. An expert gives one
   decision per plan (`suitable` / `not_suitable` + note) and can change their own decision. A decision never changes
@@ -250,6 +272,8 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
 - **K-20** Success measures (Denklem 3–4), shown to admins:
   `U = plans reviewed as suitable / plans reviewed` · `D = done plan exercises / planned plan exercises`, over plans
   that reached `active`, without locked items. Shown as percentages with one decimal.
+  U uses each plan's latest expert decision, over every reviewed plan. D's "planned" items are the ones whose day has
+  come (`Europe/Istanbul`): all items of an ended plan, items up to today in a running plan (Fehmi, 2026-12-10).
 
 ### 4.7 SUS, deletion, logs
 
@@ -257,7 +281,10 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   be postponed ("Sonra") but answered only once. 10 standard Turkish SUS items, answers 1–5. Score (Denklem 5):
   `SUS = 2.5 × [Σ over odd items (xᵢ − 1) + Σ over even items (5 − xᵢ)]`, 0–100. Admin statistics (Denklem 6): n, mean
   x̄, sample standard deviation s, `t = (x̄ − 68) / (s / √n)`, degrees of freedom n − 1, p-value, α = 0.05; shown when
-  n ≥ 2, with a note that the target is n ≥ 15.
+  n ≥ 2, with a note that the target is n ≥ 15. The t-test is two-sided (H₁: μ ≠ 68); the page states the direction
+  in words (Fehmi, 2026-12-10).
+  The offer is a card on Today (TD-1); "Sonra" hides it until the next day (`Europe/Istanbul`); until answered, the
+  survey also opens from Profile. The user never sees their own score (Fehmi, 2026-12-10).
 - **K-22** 🧪 Account deletion (İG-09): from Profile, confirmed by typing the password. The user, all surveys, plans,
   plan exercises, feedback, progress, SUS answer and reset codes are deleted at once; in sign-in logs the user is
   replaced with "silinmiş kullanıcı" (deleted user). Backups are cleaned in the next backup cycle. The session ends.
@@ -282,6 +309,7 @@ No reminders, no plan or health content in any email, no browser notifications.
 | Field | Code name | Rule |
 |-------|-----------|------|
 | First name, last name | `firstName`, `lastName` | Required, 1–50 characters [default] |
+| Title (expert) | `title` | Optional, at most 30 characters, set by the admin when creating the account (2026-12-10) |
 | Birth date | `birthDate` | Required, age 18–100 |
 | Email | `email` | Required, valid, unique, at most 254 characters |
 | Age | `age` | From the birth date, 18–100 |
@@ -299,6 +327,9 @@ No reminders, no plan or health content in any email, no browser notifications.
 | Exercise name, description | `name`, `description` | Required; name ≤ 100, description ≤ 2000 characters [default] |
 | Exercise video URL | `videoUrl` | Required, an `https://` address; an exercise without a video cannot be saved, so it never reaches a user (2026-12-06). If plan B (images + text, § 2) is taken, this rule is changed first. |
 | Expert review note | `note` | Optional, at most 500 characters |
+| Clinical rule description | `description` | Required, at most 500 characters (2026-12-10) |
+| Threshold values (θa, θz) | `pain`, `difficulty` | Required, whole numbers 0–10 (2026-12-10) |
+| Intensity limit | `maxSets`, `maxReps`, `maxDurationSeconds` | At least one of them; each a positive whole number (2026-12-10) |
 
 ## 7. Content and seed data
 
@@ -309,7 +340,7 @@ No reminders, no plan or health content in any email, no browser notifications.
 | Red-flag symptoms list | Draft (e.g. numbness in the groin, loss of bladder/bowel control, unexplained weight loss, fever with pain, night pain that does not ease, progressive weakness in the legs) [default] | Expert |
 | Thresholds | θa = 7, θz = 9 [default] | Expert / advisor |
 | Intensity limits | Per-exercise limits; no extra rule at start [default] | Expert |
-| SUS items | Standard 10 items, Turkish version | — |
+| SUS items | The 10 SUS-TR items word for word: Demirkol, D. & Şeneler, Ç. (2018), "A Turkish Translation of the System Usability Scale: The SUS-TR", *Uşak Üniversitesi Sosyal Bilimler Dergisi* 11(3), 237–253, Table A2; scale ends "Hiç katılmıyorum" / "Tamamen katılıyorum" (2026-12-10) | — |
 | Admin account | One, created by a seed command; password from the environment | — |
 
 Draft content is visible to experts as "uzman onayı bekliyor" (awaiting specialist approval). Unapproved exercises
@@ -341,13 +372,13 @@ Target: from Today to the day's exercise detail in at most 3 interactions (GŞÖ
 
 | # | Screen | Content |
 |---|--------|---------|
-| LA-1 | Landing | What it does, how it works in 3 steps, the "tanı koymaz" notice, links to KVKK/privacy texts, "Kayıt ol" / "Giriş yap" |
+| LA-1 | Landing | What it does, how it works in 3 steps, the "tanı koymaz" notice, links to KVKK/privacy texts, "Kayıt ol" / "Giriş yap"; a signed-in visitor goes to their role's start page (2026-12-10) |
 | AU-1 | Sign up | Fields of K-1, KVKK disclosure + explicit consent checkbox |
 | AU-2 | Sign in | Email, password, "Şifremi unuttum" (forgot password) link |
 | AU-3 | Forgot password | Email → code sent |
 | AU-4 | Reset password | Code + new password + repeat → signed in |
 | AU-5 | Set new password | Forced on an expert's first sign-in (K-24) |
-| AU-6 | Legal texts | KVKK disclosure, explicit consent, privacy |
+| AU-6 | Legal texts | KVKK disclosure, explicit consent, privacy policy: one page, three sections with a contents list; links open the section (2026-12-10) |
 
 ### 9.2 User
 
@@ -359,14 +390,14 @@ Target: from Today to the day's exercise detail in at most 3 interactions (GŞÖ
 | PL-2 | Risk warning | The K-4 referral text; no plan; link to update the survey |
 | PL-3 | Plan could not be created | Unassessable, no suitable exercise, or AI error; plain Turkish reason and "Tekrar dene" (try again) where it makes sense |
 | PL-4 | Plan preview and approval | 4-week overview, days and exercises with sets/reps/duration; "Onayla" / "Reddet" |
-| PL-5 | My plan | Weekly view (7 day cards, week switcher), plan status and dates, past plans |
+| PL-5 | My plan | Weekly view (7 day cards, week switcher), plan status and dates, past plans (read-only). In an active plan the rows of today and past days open EX-1, future days do not (2026-12-09) |
 | PL-6 | Plan suspended / reassessment | Why it stopped, update the survey, "Yeniden değerlendir", result (active again or ended + referral) |
 | EX-1 | Exercise detail and video | Animated video (looping, silent), steps, sets/reps/duration, simple timer, notice that the movement is not checked; "Tamamladım" (done) |
 | EX-2 | Done + feedback (dialog) | Pain 0–10 and difficulty 0–10 (required), note; warning if this suspends the plan |
-| PR-1 | Progress | Done / not done per week, D for the current plan, pain and difficulty over time |
+| PR-1 | Progress | Done / not done per week, D for the current plan, pain and difficulty over time (a daily line chart with the threshold lines and a table view); the current plan, or the last one when none is open (2026-12-09) |
 | ST-1 | Profile | Name, email, birth date (edit name), current survey summary + "Anketi güncelle", sign out |
-| ST-2 | Settings | Theme (light / dark / high contrast / system), font size (Normal / Büyük / Çok büyük, § 2) |
-| ST-3 | My data and account deletion | View all own data (İG-09), "Hesabımı sil" with password confirmation (K-22) |
+| ST-2 | Settings | Theme (light / dark / high contrast / system), font size (Normal / Büyük / Çok büyük, § 2); applied at once and stored in this browser; also in the expert and admin panel menu (2026-12-10) |
+| ST-3 | My data and account deletion | View all own data (İG-09) on the page in sections, no file download; "Hesabımı sil" with the password typed in a dialog (K-22) (2026-12-10) |
 | SU-1 | SUS survey | 10 items, 1–5 scale, "Sonra" (later) (K-21) |
 
 ### 9.3 Expert panel (experts and admins unless noted)
@@ -376,21 +407,22 @@ unsaved changes (2026-12-06).
 
 | # | Screen | Content |
 |---|--------|---------|
-| XP-1 | Plans | Anonymised plans with status, review state, filters (region, status, reviewed) |
-| XP-2 | Plan review | Survey values used, plan, progress and feedback; "Uygun" / "Uygun değil" + note (expert only) |
+| XP-1 | Plans | Anonymised plans with status, review state, filters (region, status, reviewed); opens filtered to "İncelenmedi" (not reviewed), newest first (2026-12-10) |
+| XP-2 | Plan review | Survey values used, plan, progress and feedback; "Uygun" / "Uygun değil" + note (expert only) in an "Uzman kararı" card on the right; other experts' decisions are shown too (2026-12-10) |
 | XP-3 | Exercises | List with region, difficulty, approval state, version; filter "onay bekleyen" (awaiting approval); a name opens XP-7 |
 | XP-4 | Exercise form | All exercise fields, required video URL + preview (§ 6), limits, contraindications; saving an approved exercise starts a new version awaiting approval (K-16) |
-| XP-5 | Clinical rules | Rules by type with version and draft/approved state |
-| XP-6 | Clinical rule form | Type, description, condition, constraint |
+| XP-5 | Clinical rules | Rules by type with version and draft/approved state; a read-only "Listeler" section with the chronic-condition and red-flag lists (K-18, 2026-12-10) |
+| XP-6 | Clinical rule form | Type, description, and fields by type (threshold values, red-flag symptom, intensity condition and limits; no JSON); the type is fixed after the first save (K-18, 2026-12-10) |
 | XP-7 | Exercise detail | Read-only: video, steps, limits, contraindications, approval state, version, approver and date; "Düzenle" (edit) → XP-4; "Onayla" / "Onayı kaldır" (expert only) (2026-12-06) |
+| XP-8 | Clinical rule detail | Read-only: rule values, a pending version's change against the version in force, approval state, version, approver and date; "Düzenle" → XP-6; "Onayla" (expert only) (K-18, 2026-12-10) |
 
 ### 9.4 Admin panel (admin only)
 
 | # | Screen | Content |
 |---|--------|---------|
 | AD-1 | Overview | Counts: users, active plans, plans today, exercises approved/awaiting |
-| AD-2 | Users | Name, email, role, sign-up date, last sign-in, active flag; no health data |
-| AD-3 | Expert account | Create (name, email → temporary password emailed), deactivate / reactivate |
+| AD-2 | Users | Name, email, role, sign-up date, last sign-in, active flag; no health data; "Yeni uzman hesabı" and an expert's name open AD-3 (2026-12-10) |
+| AD-3 | Expert account | Form: create (title, name, email → temporary password emailed). Detail: account info, deactivate (dialog) / reactivate (2026-12-10) |
 | AD-4 | Sign-in logs | Filter by date, user, event, result (K-25) |
 | AD-5 | Statistics | U and D (K-20), SUS n / mean / s / t / p (K-21), plans by status |
 
@@ -413,6 +445,7 @@ unsaved changes (2026-12-06).
 | Email verification at sign-up | Slows SUS participants; not required | Next release |
 | AI-based adjustment during reassessment | ÖT: the AI is not called again; only rule-based reduce/remove | Never in this design |
 | Native mobile app | The product is a responsive web app | A later release; Fehmi may build it (2026-12-06) |
+| Changing the password while signed in | The reset flow (AU-3, AU-4) covers it; keeps the release small (2026-12-10) | Next release |
 | Languages other than Turkish | Target users are in Turkey | Later |
 | Payments, ads | Free by design | Never |
 
@@ -421,8 +454,8 @@ unsaved changes (2026-12-06).
 | Question | Blocks work? | When it is decided |
 |----------|--------------|--------------------|
 | AI provider and model (cost, KVKK retention terms, JSON-schema support) | No (provider interface first) | AI work package (stage 5 plan), by testing |
-| Tool for producing animated exercise videos (site, CLI, MCP or browser) | Yes, for the video package | Before the video package (stage 5 plan) |
-| Who is the physiotherapist / specialist who approves exercises, lists and thresholds | Yes, for content approval | Fehmi with the advisor, before content work |
+| Tool for producing animated exercise videos (site, CLI, MCP or browser) | Yes, for the video package | Fehmi and Claude together before release; Claude then produces the videos (Fehmi, 2026-12-09) |
+| Who is the physiotherapist / specialist who approves exercises, lists and thresholds | Yes, for content approval | The specialist is known (Fehmi, 2026-12-09); their expert account is opened in the release packages |
 | Final red-flag list, chronic-condition list, θa/θz and intensity limits | Yes, for the SUS test | With the specialist |
 | Live hosting, domain, HTTPS and email service for the SUS test | Yes, before the SUS test | Release work package (stage 5 plan), before the SUS test |
 | Whether the rule-based plan B is needed (only if the AI model fails tests) | No | After AI testing |
