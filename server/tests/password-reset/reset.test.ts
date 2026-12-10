@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loginLog } from '../../src/db/schema/login-log.js';
 import { passwordResetCode } from '../../src/db/schema/password-reset.js';
 import { user } from '../../src/db/schema/user.js';
+import * as resetCode from '../../src/password-reset/reset-code.js';
 import { FakeMailSender } from '../../src/mail/index.js';
 import { closeTestDb } from '../helpers/test-db.js';
 import {
@@ -102,6 +103,49 @@ describe('POST /api/password-reset/request', () => {
     // The older code is answered as invalid (not "wrong"), the new one works
     expect(codeOf(await confirm(app, first))).toBe('ERR_RESET_CODE_INVALID');
     expect((await confirm(app, second)).status).toBe(200);
+  });
+
+  it('answers every replaced code as invalid, not only the last one (A, B, C then A)', async () => {
+    const app = buildResetApp();
+    await signUp(app);
+    const codes: string[] = [];
+    for (let i = 0; i < 3; i += 1) {
+      await requestCode(app);
+      await vi.waitFor(() => expect(app.mail.sent).toHaveLength(i + 1));
+      codes.push(await lastCode(app.mail));
+      app.clock.advance(60_000);
+    }
+
+    expect(codeOf(await confirm(app, codes[0]!))).toBe('ERR_RESET_CODE_INVALID');
+    expect(codeOf(await confirm(app, codes[1]!))).toBe('ERR_RESET_CODE_INVALID');
+    expect((await confirm(app, codes[2]!)).status).toBe(200);
+  });
+
+  it('never hands out a code equal to a replaced or the current one', async () => {
+    const app = buildResetApp();
+    await signUp(app);
+    const sequence = ['111111', '111111', '222222'];
+    const spy = vi.spyOn(resetCode, 'generateCode').mockImplementation(() => sequence.shift()!);
+    await requestCode(app);
+    app.clock.advance(60_000);
+    await requestCode(app);
+    spy.mockRestore();
+
+    await vi.waitFor(() => expect(app.mail.sent).toHaveLength(2));
+    expect(app.mail.sent.map((m) => /(\d{6})/.exec(m.text)![1])).toEqual(['111111', '222222']);
+  });
+
+  it('answers a second confirm at the same moment as invalid and logs it', async () => {
+    const app = buildResetApp();
+    await signUp(app);
+    await requestCode(app);
+    const code = await lastCode(app.mail);
+
+    const [a, b] = await Promise.all([confirm(app, code), confirm(app, code)]);
+
+    expect([a.status, b.status].sort()).toEqual([200, 400]);
+    const failures = await db.select().from(loginLog).where(eq(loginLog.result, 'failure'));
+    expect(failures).toHaveLength(1);
   });
 
   it('still answers 200 when the mail cannot be sent, and logs no address', async () => {
