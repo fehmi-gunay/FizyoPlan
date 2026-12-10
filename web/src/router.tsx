@@ -1,7 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { NotFoundPage } from './pages/GeErrorPages.tsx';
 import type { AreaRoutes } from './pages/areaRoutes.ts';
-import { PanelDemo } from './pages/PanelDemo.tsx';
 import { routes as admin } from './pages/admin/routes.tsx';
 import { routes as auth } from './pages/auth/routes.tsx';
 import { routes as exerciseDay } from './pages/exercise-day/routes.tsx';
@@ -119,7 +118,6 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, element: <PanelHomeRedirect /> },
                   ...collect('panel'),
-                  { path: '_demo', element: <PanelDemo /> },
                   {
                     element: <RequireRole allow={['admin']} nested />,
                     children: [...adminPages, ...adminPlaceholders],
