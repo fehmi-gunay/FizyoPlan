@@ -1,0 +1,51 @@
+/* Page header: tasarim-dili.md § 7.3. Breakpoint bpTablet (44 em) is a container query of the page shell. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space12);
+}
+
+.text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+}
+
+.titleLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space4) var(--space12);
+}
+
+.title {
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--headline-weight);
+}
+
+.description {
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.action {
+  flex: none;
+}
+
+@container (min-width: 44em) {
+  .row {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}

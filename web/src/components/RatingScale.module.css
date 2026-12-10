@@ -1,0 +1,105 @@
+/* Number scale: tasarim-dili.md § 7.12 (0-10) and § 7.35 (1-5). The scale measures its own width. */
+.root {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space8);
+}
+
+.label {
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.buttons {
+  display: grid;
+  gap: 4px;
+}
+
+/* 1-5: one row at every width, at most 22 rem, gap 6 */
+.compact {
+  grid-template-columns: repeat(var(--count), 1fr);
+  gap: 6px;
+  max-width: 22rem;
+}
+
+/* 0-10: two rows (0-5, 6-10) while narrow, gap 6 */
+.wraps {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+@container (min-width: 35em) {
+  .wraps {
+    grid-template-columns: repeat(var(--count), 1fr);
+    gap: 4px;
+  }
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--targetSize);
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+  background: var(--surface);
+  color: var(--textPrimary);
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+  cursor: pointer;
+}
+
+.button[data-hovered] {
+  background: var(--surfaceVariant);
+}
+
+.button[data-selected] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+.group[data-invalid] .button:not([data-selected]) {
+  border-color: var(--danger);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space16);
+  color: var(--textSecondary);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  color: var(--danger);
+}
+
+.error:empty {
+  display: none;
+}
+
+.live:empty {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .button[data-selected] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
