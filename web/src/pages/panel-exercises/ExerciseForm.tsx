@@ -64,7 +64,8 @@ const PREVIEW_DELAY_MS = 600;
 function fieldMessage(errors: FieldErrors<ExerciseDraft>, name: FieldName): string | undefined {
   if (name === 'sets' || name === 'reps' || name === 'duration') {
     const range = errors[name];
-    return range?.min?.message ?? range?.max?.message;
+    // A server error on the whole range (`sets`, no sub-path) sits on the range itself
+    return range?.min?.message ?? range?.max?.message ?? range?.message;
   }
   return (errors[name] as { message?: string } | undefined)?.message;
 }
@@ -192,8 +193,8 @@ export function ExerciseForm({ exercise, contraindicationOptions }: ExerciseForm
             onMinChange={(min) => field.onChange({ ...field.value, min })}
             onMaxChange={(max) => field.onChange({ ...field.value, max })}
             error={fieldMessage(errors, name)}
-            minInvalid={Boolean(errors[name]?.min)}
-            maxInvalid={Boolean(errors[name]?.max)}
+            minInvalid={Boolean(errors[name]?.min ?? errors[name]?.message)}
+            maxInvalid={Boolean(errors[name]?.max ?? errors[name]?.message)}
             unit={unit}
           />
         )}

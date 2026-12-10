@@ -75,7 +75,8 @@ export type IconName =
   | 'chevron_right'
   | 'arrow_forward'
   | 'add'
-  | 'videocam_off';
+  | 'videocam_off'
+  | 'edit_note';
 
 interface IconProps {
   name: IconName;

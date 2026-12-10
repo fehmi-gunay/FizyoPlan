@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Button } from '../../components/Button.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { tr } from '../../strings/tr.ts';
+import { isHttpsUrl } from './exerciseSchema.ts';
 import styles from './ExerciseVideo.module.css';
 
 const t = tr.panelExercises.video;
@@ -17,6 +18,7 @@ interface ExerciseVideoProps {
 export function ExerciseVideo({ src, name }: ExerciseVideoProps) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  // KAPSAM § 6: only an https:// address is played
   const [failed, setFailed] = useState(false);
   const [failedSrc, setFailedSrc] = useState(src);
   // A new address (the form's preview while typing) gets a new try
@@ -36,7 +38,7 @@ export function ExerciseVideo({ src, name }: ExerciseVideoProps) {
   return (
     <div className={styles.root}>
       <div className={styles.frame}>
-        {failed ? (
+        {failed || !isHttpsUrl(src) ? (
           <p className={styles.message} role="status">
             <Icon name="videocam_off" size={2} />
             {t.failed}
@@ -59,7 +61,7 @@ export function ExerciseVideo({ src, name }: ExerciseVideoProps) {
           />
         )}
       </div>
-      {failed ? null : (
+      {failed || !isHttpsUrl(src) ? null : (
         <div>
           <Button variant="outline" onPress={toggle}>
             {playing ? t.pause : t.play}
