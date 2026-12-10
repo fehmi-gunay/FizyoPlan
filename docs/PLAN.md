@@ -62,7 +62,7 @@ private test server → before-release packages → release.
 **Data model:** each table arrives with the migration of the package that needs it.
 `ErrorLog` → İP-05 · `User`, `LoginLog` → İP-07a · `Exercise`, `ClinicalRule`, chronic-condition and red-flag lists →
 İP-09 · `HealthSurvey` → İP-10a · `ExercisePlan`, `PlanExercise` → İP-11a · `PlanReview` → İP-17a ·
-`ProgressRecord`, `Feedback` → İP-23a · `PasswordResetCode` → İP-33a · `SusResponse` → İP-36a.
+`ProgressRecord`, `Feedback` → İP-23a · `PasswordResetCode` → İP-33a · `SusResponse`, `SusSnooze` → İP-36a.
 
 ## Done before this plan (stages 1–4)
 
@@ -314,7 +314,7 @@ The design files cite "İP-37" for the final texts, the logo and the name: that 
 | İP-34b | **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AU-5 Set new password** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/admin-pages |
 | İP-35a | Profile and deletion API: edit name, all own data (İG-09), account deletion with password, all rows at once, sign-in logs show "silinmiş kullanıcı", experts and admins cannot delete themselves (K-22) 🧪 | İP-34a, İP-36a | any ready | ⬜ | |
 | İP-35b | **ST-1 Profile**, **ST-2 Settings** (theme, font size), **ST-3 My data and account deletion** | İP-45, İP-46 | any ready | ✅ | fehmi/profile-pages |
-| İP-36a | SUS and statistics API: `SusResponse`, offered after 7 active days or at the end, answered once, "Sonra"; score Denklem 5 and n, mean, s, t, p Denklem 6 (K-21) 🧪; U and D (K-20); plans by status | İP-17a, İP-25a | any ready | ⬜ | |
+| İP-36a | SUS and statistics API: `SusResponse`, offered after 7 active days or at the end, answered once, "Sonra"; score Denklem 5 and n, mean, s, t, p Denklem 6 (K-21) 🧪; U and D (K-20); plans by status | İP-17a, İP-25a | any ready | ✅ | fehmi/sus-api |
 | İP-36b | **SU-1 SUS survey** (with the offer card on TD-1), **AD-5 Statistics** | İP-23b, İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/sus-pages |
 | İP-37a | **LA-1 Landing** and **AU-6 Legal texts** with the draft texts of `design/ekranlar.md` (split 2026-12-10) | İP-43b | any ready | ✅ | fehmi/landing-legal-pages |
 | İP-37b | Final texts (KVKK disclosure, explicit consent, privacy policy naming the AI provider) in AU-6 and the AU-1 dialog; the real logo and name in LA-1, the shells and the favicon | İP-28, İP-37a | any ready | ⬜ | |
@@ -391,6 +391,7 @@ Already known:
 - İP-23a (Plan inceleme, askı kutusu): a plan suspended because the threshold rule could not be read shows no suspension box in the panel (the contract requires threshold numbers). Recommended A: show the exercise and pain/difficulty with "eşik okunamadı" (contract field nullable). Other choices: a suspended plan without a record falls back to now / first exercise; a note of only spaces is stored as no note; marking after the end date is refused. Safe choices taken.
 - İP-24a (Yeniden değerlendirme): after a reassessment the plan row still shows the original survey and rule version (`surveyId`, `ruleVersion`); recommended A: store the survey and rule version that set the new doses (new field, small package). A suspended plan without its suspension record (only from data written outside the API) cannot be reassessed — needs an admin/expert way out. "Other recent feedback" for K-14 = feedback since the previous suspension. Safe choices taken.
 - İP-25a (İlerleme): a mark counts on its plan day (not the day it was entered); a terminated plan counts all items as planned for D; a locked exercise marked before it was locked stays in the chart but not in the counters. Safe choices taken.
+- İP-36a (Kullanılabilirlik anketi): "7 days" = calendar days since approval (suspended days count); "Sonra" hides the offer until the next Istanbul day (extra table `SusSnooze`); the offer appears when any plan qualifies (started + 7 days, or completed/terminated). t-distribution written by hand (no new dependency), checked against reference values. Safe choices taken.
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 
