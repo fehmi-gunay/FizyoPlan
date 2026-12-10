@@ -64,6 +64,7 @@ export type IconName =
   | 'bedtime'
   | 'radio_button_checked'
   | 'verified'
+  | 'health_and_safety'
   | 'pending'
   | 'thumb_up'
   | 'thumb_down'

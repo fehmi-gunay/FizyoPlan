@@ -3,11 +3,11 @@ import { Link } from 'react-aria-components';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Alert } from '../../components/Alert.tsx';
 import { ButtonLink } from '../../components/Button.tsx';
+import { Icon } from '../../components/Icon.tsx';
 import { paths } from '../../routes.ts';
 import { homeFor } from '../../session/destination.ts';
 import { useSession } from '../../session/useSession.ts';
 import { tr } from '../../strings/tr.ts';
-import { LandingIcon } from './LandingIcon.tsx';
 import { readLandingState } from './state.ts';
 import styles from './LandingPage.module.css';
 
@@ -102,7 +102,7 @@ function Landing() {
           {t.safety.items.map((item) => (
             <li key={item.title} className={styles.safetyItem}>
               <span className={styles.itemIcon}>
-                <LandingIcon name={item.icon} />
+                <Icon name={item.icon} />
               </span>
               <div>
                 <h3 className={styles.itemTitle}>{item.title}</h3>

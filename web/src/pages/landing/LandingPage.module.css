@@ -173,10 +173,6 @@
   color: var(--onPrimaryContainer);
 }
 
-.itemIconSvg {
-  display: block;
-}
-
 .notice {
   max-width: 42.5rem;
 }
