@@ -1,0 +1,56 @@
+/* Multi-line text box: same look as the text box of tasarim-dili.md § 7.8 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: var(--labelLarge-size);
+  line-height: var(--labelLarge-line);
+  font-weight: var(--labelLarge-weight);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--textSecondary);
+}
+
+.input {
+  width: 100%;
+  min-height: 5.5rem;
+  padding: var(--space12);
+  background: var(--surface);
+  color: var(--textPrimary);
+  border: var(--outlineWidth) solid var(--outline);
+  border-radius: var(--radiusSmall);
+  font-family: inherit;
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+  resize: vertical;
+}
+
+.input[data-invalid] {
+  border: 2px solid var(--danger);
+}
+
+.counter {
+  align-self: flex-end;
+  white-space: nowrap;
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--textSecondary);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  color: var(--danger);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.error:empty {
+  display: none;
+}
