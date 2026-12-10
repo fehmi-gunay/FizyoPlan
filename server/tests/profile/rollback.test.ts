@@ -17,8 +17,8 @@ import { FIXED_NOW, resetPlanTables } from '../plan/helpers.js';
 // K-22 (🧪): "all rows at once". A failure in the last step of the deletion rolls back the earlier ones: the user stays,
 // the sign-in logs keep their subject, the reset code stays, and nothing is half deleted.
 
-vi.mock('../../src/profile/sus-hook.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../src/profile/sus-hook.js')>()),
+vi.mock('../../src/sus/service.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/sus/service.js')>()),
   deleteSusData: () => Promise.reject(new Error('simulated failure')),
 }));
 

@@ -6,6 +6,7 @@ import { SESSION_COOKIE, signSession } from '../../src/auth/session.js';
 import { feedback, progressRecord } from '../../src/db/schema/exercise-day.js';
 import { loginLog } from '../../src/db/schema/login-log.js';
 import { passwordResetCode } from '../../src/db/schema/password-reset.js';
+import { susResponse, susSnooze } from '../../src/db/schema/sus.js';
 import { planReview } from '../../src/db/schema/panel-review.js';
 import { exercisePlan, planExercise } from '../../src/db/schema/plan.js';
 import { healthSurvey } from '../../src/db/schema/survey.js';
@@ -85,6 +86,11 @@ async function seedHealthData(userId: number, expertId: number, exerciseId: numb
   return { planId: plan!.id, surveyId };
 }
 
+async function seedSus(userId: number) {
+  await db.insert(susResponse).values({ userId, answers: [4, 2, 4, 1, 4, 2, 5, 2, 4, 2], score: 80, createdAt: new Date('2027-03-14T08:00:00Z') });
+  await db.insert(susSnooze).values({ userId, snoozedUntil: '2027-03-16', updatedAt: FIXED_NOW });
+}
+
 /** Row counts of every table in the test database (the migration table excluded). */
 async function tableCounts(): Promise<Record<string, number>> {
   const [tables] = (await db.execute(
@@ -109,13 +115,17 @@ describe('POST /api/profile/delete (K-22)', () => {
     const other = await makeUser();
     await seedHealthData(other.id, expert.id, exerciseId, 'other note');
     await db.insert(passwordResetCode).values({ emailKey: emailKeyOf(other.email), codeHash: 'h', expiresAt: FIXED_NOW, createdAt: FIXED_NOW });
+    await seedSus(other.id);
     const baseline = await tableCounts();
 
     const victim = await makeUser();
     await seedHealthData(victim.id, expert.id, exerciseId);
     await db.insert(passwordResetCode).values({ emailKey: emailKeyOf(victim.email), codeHash: 'h', expiresAt: FIXED_NOW, createdAt: FIXED_NOW });
+    await seedSus(victim.id);
     const withVictim = await tableCounts();
     expect(withVictim['ExercisePlan']).toBe(baseline['ExercisePlan']! + 1);
+    expect(withVictim['SusResponse']).toBe(baseline['SusResponse']! + 1);
+    expect(withVictim['SusSnooze']).toBe(baseline['SusSnooze']! + 1);
     expect(withVictim['Feedback']).toBe(baseline['Feedback']! + 1);
 
     const app = buildApp();
@@ -278,7 +288,20 @@ describe('GET /api/profile and GET /api/profile/data (İG-09)', () => {
       { date: '2027-03-11', items: [{ planExerciseId: expect.any(Number) as number, exerciseName: 'Köprü kurma', pain: 2, difficulty: 3, note: 'my note' }] },
     ]);
     expect(body.susAnswers).toBeNull();
+    expect(body.susAnsweredAt).toBeNull();
     expect(JSON.stringify(res.body)).not.toContain('secret of the other');
+  });
+
+  it('GET /data returns the own SUS answers without a score; GET / shows the answered state', async () => {
+    const u = await makeUser();
+    await seedSus(u.id);
+    const app = buildApp();
+    const data = (await app.agent.get('/api/profile/data').set('Cookie', u.cookie)).body as Record<string, unknown>;
+    expect(data['susAnswers']).toEqual([4, 2, 4, 1, 4, 2, 5, 2, 4, 2]);
+    expect(data['susAnsweredAt']).toBe('2027-03-14T08:00:00.000Z');
+    expect(JSON.stringify(data)).not.toContain('score');
+    const profile = (await app.agent.get('/api/profile').set('Cookie', u.cookie)).body as { sus: { status: string } };
+    expect(profile.sus.status).toBe('answered');
   });
 
   it('is 401 without a session and 403 for an expert', async () => {

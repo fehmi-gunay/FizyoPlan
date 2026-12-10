@@ -14,7 +14,7 @@ import { AppError } from '../errors/app-error.js';
 import { emailKeyOf } from '../password-reset/reset-code.js';
 import { percentage } from '../reassessment/build.js';
 import type { GetMyDataResponse, GetProfileResponse } from './contract.js';
-import { deleteSusData, readSusAnswers, readSusStatus } from './sus-hook.js';
+import { deleteSusData, readSusAnswers, readSusStatus } from '../sus/service.js';
 
 type SurveyRow = typeof healthSurvey.$inferSelect;
 
@@ -174,7 +174,7 @@ export async function getMyData(userId: number): Promise<GetMyDataResponse> {
     }),
     marks,
     susAnswers: sus ? sus.answers : null,
-    susAnsweredAt: sus ? sus.answeredAt.toISOString() : null,
+    susAnsweredAt: sus ? sus.answeredAt : null,
   };
 }
 
