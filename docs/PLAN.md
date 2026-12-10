@@ -231,7 +231,7 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 | İP-24a | Reassessment and completion API: `suspended` → `under_review` → adjusted `active` or `terminated` + referral (K-14) 🧪; completion when all done or at the end date, daily and when opened (K-15) | İP-23a | any ready | ⬜ | |
 | İP-24b | **PL-6 Plan suspended / reassessment**, **PL-5 My plan** (week switcher, status, dates, past plans) | İP-45, İP-46 | any ready | ⬜ | |
 | İP-25a | Progress API: done / not done per week, D for the current plan (Denklem 4), pain and difficulty over time | İP-24a | any ready | ⬜ | |
-| İP-25b | **PR-1 Progress** | İP-45, İP-46 | any ready | ⬜ | |
+| İP-25b | **PR-1 Progress** | İP-45, İP-46 | any ready | ✅ | fehmi/progress-page |
 | İP-26 | Prototype 3 trial + seam review (mark → suspend → reassess → active or ended; an exercise locked in the panel shows on TD-1 and EX-1; the end date completes the plan; Today → exercise detail in at most 3 interactions, GŞÖA § 6.7) | İP-15a, İP-23a, İP-23b, İP-24a, İP-24b, İP-25a, İP-25b | any ready | ⬜ | |
 
 ## Prototype 4 — The real AI builds the plan
@@ -357,6 +357,7 @@ Already known:
 - İP-10a: the survey offers and accepts the draft chronic-condition and red-flag list items still awaiting specialist approval (KAPSAM § 7: drafts are the only content until approval); handled by the specialist approval before release (İP-19, İP-41).
 - İP-12b (Bugün ekranı): no "Video 0:45" on exercise cards — the API has no video length (design shows one). Safe choice: hidden; recommended: store the length with the video (İP-20/İP-21) and show it.
 - İP-33b (Şifre sıfırla ekranı): "E-postayı değiştir" is a button that carries the email back (the design says link); opening AU-4 without an email goes to AU-3. Safe choices taken. AU-2's "Şifremi unuttum" link does not carry the typed email yet (AU-3 reads `location.state.email`) — small follow-up in the auth pages.
+- İP-25b (İlerleme ekranı): screen readers do not hear the pain/difficulty thresholds (labels hidden, table has none, as designed). Recommended: one sentence with the thresholds in the chart's summary label (design change).
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 
