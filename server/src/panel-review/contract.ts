@@ -9,7 +9,8 @@ export const ACTIVITY_LEVELS = ['low', 'medium', 'high'] as const;
 export const REVIEW_DECISIONS = ['suitable', 'not_suitable'] as const;
 
 const isoTime = z.iso.datetime();
-const calendarDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+// A real calendar day: 2027-02-31 is rejected
+const calendarDay = z.iso.date();
 const userCode = z.string().regex(/^K-\d{4,}$/);
 const listEntry = z.strictObject({ key: z.string(), label: z.string() });
 

@@ -128,6 +128,7 @@ Response 200 (approved current version, XP-7a):
 {
   "id": 12,
   "version": 2,
+  "currentVersion": 2,
   "name": "Köprü kurma",
   "region": "lower_back",
   "difficulty": "medium",
@@ -182,6 +183,7 @@ approved version, `activePlans` still counts plans on the older approved version
 {
   "id": 31,
   "version": 4,
+  "currentVersion": 4,
   "name": "Duvarda omuz kaydırma",
   "region": "shoulder",
   "difficulty": "easy",
@@ -232,6 +234,17 @@ When approval was removed: `approval.approvalRemoved: true`, `approved: false`; 
 locked plans (K-17). `activePlans` lists only active (not ended) plans, grouped by the exercise version they use;
 empty array when none.
 
+`currentVersion` is the exercise's highest version; `version` is the one shown.
+
+**An older version** (`?version=N`, N below `currentVersion`): `approval` describes that version's own row
+(`approved` is true only if that version was approved and approval was not removed since; `approvedBy` /
+`approvedAt` are its own approver and time, `null` when it was never approved). Approval removal belongs to the
+whole exercise, so while `approvalRemoved` is true every version reads `approved: false`. `lastApproved` is the
+newest version of the exercise that was ever approved, whichever version is shown (it can be the shown version
+itself); it is `null` when no version was ever approved, or when the shown version is approved and current.
+`activePlans` always covers the whole exercise, not only the shown version. Nothing on an older version can be
+approved or edited: those endpoints work on the current version.
+
 Errors:
 
 | Code | HTTP | When |
@@ -255,9 +268,9 @@ Request (body; limits from KAPSAM § 6):
 | `description` | text, trimmed, 1–2000 |
 | `steps` | text, trimmed, 1–10000; one step per line |
 | `videoUrl` | `https://…`, ≤ 500; required (an exercise without a video cannot be saved) |
-| `measure` | `reps` · `duration` |
+| `measure` | `reps` · `duration` (see the DECISION below: the form shows both ranges) |
 | `sets`, `reps`, `duration` | each `{ "min", "max" }`, whole numbers ≥ 1, `min ≤ max`; sets ≤ 999, reps ≤ 999, duration (seconds) ≤ 3600. All three are required; the one not chosen by `measure` is sent too |
-| `contraindications` | array of chronic-condition keys from `GET /options`; `[]` = "Hiçbiri"; an unknown key is `invalid` |
+| `contraindications` | array of chronic-condition keys from `GET /options`, each key once (a duplicate is `invalid`); `[]` = "Hiçbiri"; an unknown key is `invalid` |
 
 `min > max` marks `<range>.min` and `<range>.max` as `invalid`.
 
@@ -365,7 +378,10 @@ Rules: K-16 (every edit raises the version by one; version conflict; starts unap
 Who: **expert only** (an admin gets `ERR_FORBIDDEN`; their own edits can be approved, K-16). XP-7 "Onayla".
 
 Request: body `{ "baseVersion": <number> }`, the version the expert read. Approves the current version, stores
-approver and time, and clears "approval removed" (unlocks plans, K-17).
+approver and time, and clears "approval removed" (unlocks plans, K-17). It is also allowed **after "Onayı kaldır"**
+(`approvalRemoved: true`), even when the current version was approved before the removal: the new approval
+overwrites `approvedBy` and `approvedAt` of that version with the new approver and time and unlocks the plans.
+While approval is removed, `approvedBy` / `approvedAt` still show the earlier approval of that version.
 
 ```json
 {
@@ -380,7 +396,7 @@ Errors:
 | Code | HTTP | When |
 |------|------|------|
 | `ERR_VERSION_CONFLICT` | 409 | a newer version was saved after the expert opened the page; nothing is approved (same `conflict` answer) |
-| `ERR_INVALID_STATE` | 409 | the current version is already approved |
+| `ERR_INVALID_STATE` | 409 | the current version is approved and approval was not removed (nothing to approve) |
 | `ERR_NOT_FOUND` | 404 | no such exercise |
 
 ### POST /api/panel/exercises/:id/remove-approval
@@ -388,7 +404,11 @@ Errors:
 Who: **expert only**. XP-7 "Onayı kaldır". No body.
 
 Effect: the exercise enters no new plan and is locked in existing plans (K-17); a later "Onayla" unlocks. The version
-number does not change.
+number does not change. The current version's `approvedBy` / `approvedAt` stay as history.
+
+DECISION: "Onayı kaldır" is allowed also while a newer version awaits approval (the current version is not approved
+but an older version was): it locks the exercise in active plans at once (the older approved version no longer
+counts), the safe side; KAPSAM silent.
 
 Response 200: the exercise (`approval.approved: false`, `approval.approvalRemoved: true`).
 
@@ -396,7 +416,7 @@ Errors:
 
 | Code | HTTP | When |
 |------|------|------|
-| `ERR_INVALID_STATE` | 409 | the current version is not approved (nothing to remove) |
+| `ERR_INVALID_STATE` | 409 | no version was ever approved, or approval is already removed (nothing to remove) |
 | `ERR_NOT_FOUND` | 404 | no such exercise |
 
 There is no delete endpoint: exercises are never deleted (K-16).
@@ -407,6 +427,8 @@ There is no delete endpoint: exercises are never deleted (K-16).
 |------|------|-----------------|
 | `ERR_VERSION_CONFLICT` | 409 | yes (K-16); the answer carries `conflict` next to `code` |
 
+`ERR_VERSION_CONFLICT` and the extension of the error class (`AppError`) that carries the extra `conflict` field belong
+to **İP-15a** (`server/src/errors/codes/panel-exercises.ts`); İP-16a (`panel-rules`) only uses them.
 `ERR_PASSWORD_CHANGE_REQUIRED` (listed above) is new too and is defined in `admin.md`.
 
 ## Open points
@@ -414,6 +436,11 @@ There is no delete endpoint: exercises are never deleted (K-16).
 - DECISION: `measure` (reps or duration) is stored with the version. `ExerciseVersion` has no such column today:
   İP-15a adds a migration (`measure`, default `reps` for existing rows). KAPSAM silent; chosen over deriving it
   because both ranges always exist.
+- DECISION: XP-4 shows **both** measure ranges (reps and duration) next to the sets range, and all three ranges are
+  required, because K-8 checks sets, reps and duration of every plan item. This deviates from the design, which hides
+  the range not chosen by "Ölçü"; chosen as the safe side (no hidden value is stored unseen). `measure` stays in the
+  contract as the exercise's main measure (the "Ölçü" choice); Fehmi decides at the end whether the design or this
+  contract changes.
 - DECISION: upper caps (sets and reps ≤ 999, duration ≤ 3600 s, steps ≤ 10000 characters). KAPSAM § 6 has no caps.
 - DECISION: `approve` carries `baseVersion` and refuses a newer, unseen version (stricter than K-16 asks).
 - DECISION: `remove-approval` and `approve` are separate POST routes; "Yine de kaydet" is a repeat of PUT with the new

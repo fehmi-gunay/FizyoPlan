@@ -60,6 +60,12 @@ describe('panel-review contract', () => {
     expect(planIdParams.safeParse({ planId: 'abc' }).success).toBe(false);
   });
 
+  it('accepts only real calendar days', () => {
+    expect(planResponse.safeParse({ ...examples.plan, startDate: '2027-02-31' }).success).toBe(false);
+    expect(planResponse.safeParse({ ...examples.plan, endDate: '2027-04-31' }).success).toBe(false);
+    expect(planResponse.safeParse({ ...examples.plan, startDate: '2028-02-29' }).success).toBe(true);
+  });
+
   it('carries no name, email or birth date of a user (K-19)', () => {
     const text = JSON.stringify([examples.list, examples.plan, examples.decisions]);
     for (const key of ['"email"', '"firstName"', '"lastName"', '"birthDate"', '"userId"', '"title"']) {

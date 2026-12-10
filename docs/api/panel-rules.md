@@ -123,9 +123,11 @@ Errors: common only.
 Who: expert, admin. XP-8 detail and the data XP-6 edits. Path `ruleKey` (text ≤ 100, e.g. `threshold.default`). Query
 `version` (optional whole number ≥ 1) reads that version instead of the newest (the "sürümü yeni sekmede aç" link).
 
-Response 200: `values` has the shape of the rule's type: `{ painThreshold, difficultyThreshold }` (threshold) ·
+Response 200: the answer is a union discriminated by `type`; `values` and `inForce.values` have the shape of that type: `{ painThreshold, difficultyThreshold }` (threshold) ·
 `{ symptom: { key, label } }` (red flag) · `{ appliesTo: { kind, key, label }, limits: { maxSets, maxReps,
-maxDurationSeconds } }` (intensity limit; a limit that is not set is `null`, shown as "Sınır yok"). `inForce` is the
+maxDurationSeconds } }` (intensity limit; a limit that is not set is `null`, shown as "Sınır yok"). `appliesTo.label`
+is the specialist label for a chronic condition and **`null` for `region` and `activity_level`** (the web names regions and
+activity levels itself). `inForce` is the
 version the plans use now; the page shows the "Onay bekleyen değişiklik" card by comparing `values` with
 `inForce.values` when `inForce.version !== version`. A rule never approved has `inForce.isDraft: true` and
 `inForce.version === version` (XP-8d).
@@ -370,7 +372,9 @@ endpoint: they change as data with the specialist (İP-19).
 
 ## New error codes in this area
 
-None beyond `ERR_VERSION_CONFLICT` (see `panel-exercises.md`: 409, named in KAPSAM K-16).
+None. `ERR_VERSION_CONFLICT` (409, named in KAPSAM K-16) and the `AppError` extension that carries its `conflict` field
+belong to **İP-15a** (`server/src/errors/codes/panel-exercises.ts`, see `panel-exercises.md`); İP-16a only uses them
+(it also sends the same `conflict` shape: `currentVersion`, `savedBy`, `savedAt`).
 
 ## Open points
 

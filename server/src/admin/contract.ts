@@ -1,4 +1,6 @@
 import { z } from 'zod';
+// The K-1 password rule is the auth area's own schema (one rule, no copy)
+import { newSecret } from '../auth/schemas.js';
 
 // Contract of docs/api/admin.md (KAPSAM § 3, K-24, K-25, § 6, § 9.4 AD-1..AD-4, § 4.3 AU-5). Pure schemas: no
 // imports from feature code. Requests are plain z.object: `role`, `status`, `userId` and the like are dropped, never
@@ -25,7 +27,8 @@ export const LOG_FAILURE_REASONS = [
 ] as const;
 
 const isoTime = z.iso.datetime();
-const calendarDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+// A real calendar day: 2027-02-31 is rejected
+const calendarDay = z.iso.date();
 const count = z.number().int().min(0);
 const person = z.strictObject({ displayName: z.string() });
 
@@ -35,18 +38,6 @@ const email = z
   .trim()
   .pipe(z.email().max(254))
   .transform((value) => value.toLowerCase());
-
-/** K-1: at least 8 characters, a letter and a digit; over 72 bytes bcrypt would cut it, so it is `too_big`. */
-const newSecret = z
-  .string()
-  .min(8)
-  .refine((value) => /\p{L}/u.test(value))
-  .refine((value) => /\d/.test(value))
-  .superRefine((value, ctx) => {
-    if (new TextEncoder().encode(value).length > 72) {
-      ctx.addIssue({ code: 'too_big', origin: 'string', maximum: 72, inclusive: true, input: value });
-    }
-  });
 
 // ---------- requests ----------
 

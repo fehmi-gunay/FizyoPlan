@@ -61,6 +61,8 @@ describe('panel-exercises contract', () => {
     expect(bad({ sets: { min: 4, max: 3 } })).toBe(false);
     expect(bad({ contraindications: 'osteoporosis' })).toBe(false);
     expect(bad({ contraindications: [] })).toBe(true);
+    expect(bad({ contraindications: ['osteoporosis', 'osteoporosis'] })).toBe(false);
+    expect(bad({ contraindications: ['osteoporosis', 'rheumatoid_arthritis'] })).toBe(true);
   });
 
   it('marks both boxes of a reversed range', () => {

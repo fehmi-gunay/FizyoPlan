@@ -164,6 +164,11 @@ Request (body; limits from KAPSAM § 6):
 }
 ```
 
+Order on the server: the account is created in a transaction; the email is sent **after the commit**. If sending fails the
+account stays (`mustChangePassword: true`, temporary password stored as a hash) and the answer is
+`ERR_EMAIL_NOT_SENT`; the admin finds the account in AD-2 and uses "resend" (below). The sign-in log has
+`expert_created` in both cases.
+
 Response 201: the new account (AD-3c). It is the same shape as `GET /experts/:id`:
 
 ```json
@@ -191,7 +196,7 @@ Errors:
 | Code | HTTP | When |
 |------|------|------|
 | `ERR_EMAIL_EXISTS` | 409 | an account with this email exists (also a deactivated one) |
-| `ERR_EMAIL_NOT_SENT` | 503 | the temporary password email could not be sent; nothing is created (the whole request is rolled back) |
+| `ERR_EMAIL_NOT_SENT` | 503 | the account **was created** (committed) but the temporary password email could not be sent; the answer is only `{ "code": "ERR_EMAIL_NOT_SENT" }` and the account is in the list as "İlk giriş bekleniyor" |
 
 Rules: K-24 (admin creates, temporary password emailed, first sign-in sets a new one), K-25 (logged), KAPSAM § 6.
 
@@ -230,6 +235,17 @@ Notes: `createdBy`, `deactivatedBy` and `deactivatedAt` come from the account-ch
 be edited (K-24): there is no update endpoint.
 
 Errors: `ERR_NOT_FOUND` 404.
+
+### POST /api/admin/experts/:id/resend-password
+
+Who: admin. The "resend" path after `ERR_EMAIL_NOT_SENT`, and for a temporary password that never arrived. No body.
+Only for an expert who has not signed in yet (`firstSignInPending: true`) and is active: the server makes a **new**
+temporary password (the old one stops working), stores its hash and emails it. Never returned in the answer.
+
+Response 200: the account, same shape as `GET /experts/:id`.
+
+Errors: `ERR_INVALID_STATE` 409 (the expert already set their own password, or the account is deactivated) ·
+`ERR_EMAIL_NOT_SENT` 503 (still cannot be sent; the old temporary password then stays valid) · `ERR_NOT_FOUND` 404.
 
 ### POST /api/admin/experts/:id/deactivate
 
@@ -423,27 +439,34 @@ answer). A password reset (K-23) also clears the flag.
 
 ## New error codes in this area
 
-None of these is named in KAPSAM; the server package adds them to `server/src/errors/codes.ts`:
+None of these is named in KAPSAM; İP-34a adds them in `server/src/errors/codes/admin.ts` (the code files are per area,
+`codes.ts` only lists them). `ERR_PASSWORD_CHANGE_REQUIRED` is used by every area's routes through the gate, but its
+definition lives there:
 
 | Code | HTTP | Used by |
 |------|------|---------|
 | `ERR_PASSWORD_CHANGE_REQUIRED` | 403 | every route while the temporary password stands (K-24), all areas |
 | `ERR_PASSWORD_SAME_AS_TEMPORARY` | 400 | `POST /api/auth/password` |
-| `ERR_EMAIL_NOT_SENT` | 503 | `POST /api/admin/experts` |
+| `ERR_EMAIL_NOT_SENT` | 503 | `POST /api/admin/experts`, `POST /api/admin/experts/:id/resend-password` |
 
 ## Open points
 
 - DECISION: AU-5 is `POST /api/auth/password` (see above).
-- DECISION: if the temporary password email cannot be sent, the account is not created (`ERR_EMAIL_NOT_SENT`); the
-  alternative, an account that exists but never got its password, would need a resend feature the design does not
-  have (the expert's fallback is "Şifremi unuttum", K-24). KAPSAM silent.
+- DECISION: if the temporary password email cannot be sent, the account is kept (created in a transaction, email sent
+  after the commit) and the admin gets `ERR_EMAIL_NOT_SENT`; "resend" is `POST /experts/:id/resend-password`. The design
+  has no resend button yet: the page package may offer it on the "İlk giriş bekleniyor" detail (AD-3c) or leave it to the
+  expert's "Şifremi unuttum" (K-24); Fehmi decides. Chosen over rolling back because the admin would otherwise retype
+  the form and a half-sent email could still arrive. KAPSAM silent.
 - DECISION: the first-sign-in password event is `password_set`; the design names it "Yeni şifre belirlendi (ilk giriş)".
 - The sign-in log schema needs İP-34a's migration: the events above (today `LoginLog.event` has only `sign_in`,
   `sign_out`, `password_reset`, `expert_account_change`), a failure reason column, and the acting admin of an
   `expert_*` event. `createdBy` / `deactivatedBy` of an expert are read from those rows.
 - `User.title` (optional, ≤ 30) is a migration of İP-34a (PLAN, İP-32 notes). `displayName` = title + first name + last
   name, joined with spaces.
-- Search in AD-2 (`q`) matches the first name, last name and email; accents are compared as stored (no folding).
+- Search in AD-2 (`q`) matches the first name, last name and email as the MySQL column collation compares them: with
+  the usual case-insensitive collation "I" and "ı", "İ" and "i" are not guaranteed to match as a Turkish reader expects,
+  and accents may or may not fold depending on the collation. The server does no extra folding; İP-34a documents the
+  collation it relies on.
 - A reopened account keeps `createdBy`; `deactivatedBy` / `deactivatedAt` clear when it is reopened.
 - AD-2 sorting `name` means last name, then first name.
 - The date range is not capped; entries older than 1 year no longer exist (K-25).

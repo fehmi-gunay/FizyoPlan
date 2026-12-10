@@ -105,6 +105,20 @@ describe('admin contract', () => {
     expect(loginLogsQuery.safeParse({ from: '2027-04-07', to: '2027-04-07' }).success).toBe(true);
   });
 
+  it('accepts only real calendar days', () => {
+    expect(loginLogsQuery.safeParse({ from: '2027-02-31' }).success).toBe(false);
+    expect(loginLogsQuery.safeParse({ to: '2027-13-01' }).success).toBe(false);
+    expect(loginLogsQuery.safeParse({ from: '2028-02-29', to: '2028-03-01' }).success).toBe(true);
+    expect(overviewResponse.safeParse({ ...examples.overview, today: '2027-02-31' }).success).toBe(false);
+  });
+
+  it('uses the auth password rule', async () => {
+    const { newSecret } = await import('../../src/auth/schemas.js');
+    for (const value of ['ab1'.repeat(3), 'a1'.repeat(3), '1'.repeat(9), 'ab1'.repeat(25)]) {
+      expect(setPasswordBody.safeParse({ newPassword: value }).success).toBe(newSecret.safeParse(value).success);
+    }
+  });
+
   it('shows names and emails only in the account answers', () => {
     for (const forbidden of ['"birthDate"', '"passwordHash"', '"password"', '"temporaryPassword"']) {
       expect(JSON.stringify(examples)).not.toContain(forbidden);

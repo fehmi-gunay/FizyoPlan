@@ -77,7 +77,11 @@ export const exerciseBody = z.object({
   reps: range(999),
   duration: range(3600),
   // Chronic-condition keys from `GET /options`; an empty array is "Hiçbiri"
-  contraindications: z.array(z.string().min(1).max(60)).max(100),
+  // Each key once: a duplicate is `invalid`
+  contraindications: z
+    .array(z.string().min(1).max(60))
+    .max(100)
+    .refine((keys) => new Set(keys).size === keys.length),
 });
 
 export const updateExerciseBody = exerciseBody.extend({
@@ -120,7 +124,10 @@ const decisionPerson = z.strictObject({ displayName: z.string() });
 
 export const exerciseResponse = z.strictObject({
   id,
+  // The version shown (the current one unless `?version=` asked for an older one)
   version,
+  // The exercise's current (highest) version; differs from `version` when an older version was asked for
+  currentVersion: version,
   name: z.string(),
   region: z.enum(EXERCISE_REGIONS),
   difficulty: z.enum(EXERCISE_DIFFICULTIES),
@@ -133,20 +140,25 @@ export const exerciseResponse = z.strictObject({
   duration: range2,
   contraindications: z.array(listEntry),
   approval: z.strictObject({
-    // This version is approved and approval was not removed (K-16, K-17)
+    // This version is approved and approval was not removed since (K-16, K-17); removal is per exercise, so every
+    // version reads as not approved while `approvalRemoved` is true
     approved: z.boolean(),
     // True after "Onayı kaldır" until an expert approves again: the exercise is locked in active plans (K-17)
     approvalRemoved: z.boolean(),
+    // Who approved THIS version and when (kept while approval is removed; a new approval overwrites them); null if
+    // this version was never approved
     approvedBy: decisionPerson.nullable(),
     approvedAt: isoTime.nullable(),
   }),
-  // Newest approved version while this one waits (null when none was ever approved, or this version is approved)
+  // Newest version of the exercise that was ever approved, whichever version is shown; it can be this very version
+  // (after "Onayı kaldır"). Null when no version was ever approved, or when this version is approved and current.
   lastApproved: z
     .strictObject({ version, approvedBy: decisionPerson, approvedAt: isoTime })
     .nullable(),
   savedBy: decisionPerson.nullable(),
   savedAt: isoTime,
-  // Active plans per exercise version they use; locked ones included while approval is removed
+  // Whole exercise, whichever version is shown: active plans per exercise version they use; locked ones included
+  // while approval is removed
   activePlans: z.array(z.strictObject({ version, count: z.number().int().min(1) })),
 });
 
@@ -172,6 +184,7 @@ export type VersionConflictResponse = z.infer<typeof versionConflictResponse>;
 const bridge = {
   id: 12,
   version: 2,
+  currentVersion: 2,
   name: 'Köprü kurma',
   region: 'lower_back',
   difficulty: 'medium',
@@ -236,6 +249,7 @@ export const examples = {
   pendingExercise: {
     id: 31,
     version: 4,
+    currentVersion: 4,
     name: 'Duvarda omuz kaydırma',
     region: 'shoulder',
     difficulty: 'easy',

@@ -99,8 +99,6 @@ const intensityValues = z.strictObject({
     maxDurationSeconds: z.number().int().nullable(),
   }),
 });
-const values = z.union([thresholdValues, redFlagValues, intensityValues]);
-
 export const ruleListItem = z.strictObject({
   ruleKey: z.string(),
   description: z.string(),
@@ -133,28 +131,37 @@ export const listResponse = z.strictObject({
   lists: z.strictObject({ chronicConditions: listBlock, redFlags: listBlock }),
 });
 
-export const ruleResponse = z.strictObject({
-  ruleKey: z.string(),
-  type: z.enum(RULE_TYPES),
-  description: z.string(),
-  version,
-  approved: z.boolean(),
-  approvedBy: person.nullable(),
-  approvedAt: isoTime.nullable(),
-  savedBy: person.nullable(),
-  savedAt: isoTime,
-  values,
-  // What the plans use now. When it is this very version, `inForce.version` equals `version` and nothing differs;
-  // otherwise the page shows the change (XP-8a "Onay bekleyen değişiklik").
-  inForce: z.strictObject({
-    version,
-    isDraft: z.boolean(),
+// The answer is a union discriminated by the rule type: `values` and `inForce.values` have the shape of that type.
+function ruleVariant<T extends (typeof RULE_TYPES)[number], V extends z.ZodType>(type: T, valuesSchema: V) {
+  return z.strictObject({
+    ruleKey: z.string(),
+    type: z.literal(type),
     description: z.string(),
+    version,
+    approved: z.boolean(),
     approvedBy: person.nullable(),
     approvedAt: isoTime.nullable(),
-    values,
-  }),
-});
+    savedBy: person.nullable(),
+    savedAt: isoTime,
+    values: valuesSchema,
+    // What the plans use now. When it is this very version, `inForce.version` equals `version` and nothing differs;
+    // otherwise the page shows the change (XP-8a "Onay bekleyen değişiklik").
+    inForce: z.strictObject({
+      version,
+      isDraft: z.boolean(),
+      description: z.string(),
+      approvedBy: person.nullable(),
+      approvedAt: isoTime.nullable(),
+      values: valuesSchema,
+    }),
+  });
+}
+
+export const ruleResponse = z.discriminatedUnion('type', [
+  ruleVariant('threshold', thresholdValues),
+  ruleVariant('red_flag', redFlagValues),
+  ruleVariant('intensity_limit', intensityValues),
+]);
 
 export { versionConflictResponse };
 

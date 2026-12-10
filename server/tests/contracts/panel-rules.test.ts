@@ -28,6 +28,16 @@ describe('panel-rules contract', () => {
     expect(versionConflictResponse.parse(examples.versionConflict)).toEqual(examples.versionConflict);
   });
 
+  it('ties `values` to the rule type', () => {
+    const wrong = { ...examples.thresholdPending, values: examples.redFlagApproved.values };
+    expect(ruleResponse.safeParse(wrong).success).toBe(false);
+    const wrongInForce = {
+      ...examples.thresholdPending,
+      inForce: { ...examples.thresholdPending.inForce, values: examples.intensityDraft.values },
+    };
+    expect(ruleResponse.safeParse(wrongInForce).success).toBe(false);
+  });
+
   it('parses every request example', () => {
     expect(listQuery.parse(examples.listQuery).approval).toBe('pending');
     expect(createRuleBody.safeParse(examples.createBody).success).toBe(true);
