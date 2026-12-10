@@ -211,6 +211,40 @@ describe('readClinicalRules versions', () => {
   });
 });
 
+describe('readClinicalRules in force (K-18)', () => {
+  const threshold = (version: number, status: 'draft' | 'approved', pain: number) => ({
+    ruleKey: 'threshold.default',
+    type: 'threshold' as const,
+    description: `v${version}`,
+    condition: {},
+    constraint: { painThreshold: pain, difficultyThreshold: 9 },
+    version,
+    status,
+    createdAt: NOW,
+  });
+
+  it('an approved version beats a newer draft', async () => {
+    await db.insert(clinicalRule).values([threshold(1, 'approved', 7), threshold(2, 'draft', 3)]);
+    const rules = await readClinicalRules(db);
+    expect(rules.map((r) => r.version)).toEqual([1]);
+    expect(rules[0]!.constraint).toEqual({ painThreshold: 7, difficultyThreshold: 9 });
+  });
+
+  it('the newest approved version wins over an older approved one and a newer draft', async () => {
+    await db.insert(clinicalRule).values([
+      threshold(1, 'approved', 7),
+      threshold(2, 'approved', 6),
+      threshold(3, 'draft', 2),
+    ]);
+    expect((await readClinicalRules(db)).map((r) => r.version)).toEqual([2]);
+  });
+
+  it('the newest draft is used while no version is approved', async () => {
+    await db.insert(clinicalRule).values([threshold(1, 'draft', 7), threshold(2, 'draft', 5)]);
+    expect((await readClinicalRules(db)).map((r) => r.version)).toEqual([2]);
+  });
+});
+
 describe('readListItems', () => {
   it('returns the items of one kind ordered by sort order', async () => {
     await db.insert(clinicalListItem).values([
