@@ -77,6 +77,10 @@ export type IconName =
   | 'settings'
   | 'delete'
   | 'rate_review'
+  | 'add'
+  | 'videocam_off'
+  | 'person_add'
+  | 'table'
   | 'edit_note';
 
 interface IconProps {

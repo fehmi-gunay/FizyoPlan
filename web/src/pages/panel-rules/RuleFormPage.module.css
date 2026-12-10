@@ -1,0 +1,37 @@
+/* XP-6 Klinik kural formu: ekranlar.md § 24 (width frame and sections come from FormPage) */
+.form {
+  display: grid;
+  gap: var(--space32);
+}
+
+.fieldset {
+  display: grid;
+  gap: var(--space8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Short number boxes side by side while they fit, stacked on a phone */
+.shortFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 11rem));
+  gap: var(--space16);
+}
+
+.hint {
+  color: var(--textSecondary);
+}
+
+.groupError {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space4);
+  color: var(--danger);
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space12);
+}

@@ -1,0 +1,47 @@
+/* XP-2: plan review (ekranlar.md § 21, tasarim-dili.md § 7.27) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+  min-width: 0;
+}
+
+.planSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+  min-width: 0;
+}
+
+.sectionTitle {
+  font-size: var(--titleLarge-size);
+  line-height: var(--titleLarge-line);
+  font-weight: var(--titleLarge-weight);
+}
+
+/* Loading (XP-2h): week switcher and day cards on the left, three cards on the right */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space16);
+}
+
+.skeletonColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space24);
+}
+
+.skeletonMain,
+.skeletonAside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space12);
+  min-width: 0;
+}
+
+@media (min-width: 56em) {
+  .skeletonColumns {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}

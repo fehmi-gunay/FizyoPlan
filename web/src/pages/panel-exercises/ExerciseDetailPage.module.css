@@ -1,0 +1,44 @@
+.page {
+  display: grid;
+  gap: var(--space24);
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space12);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space8);
+}
+
+.description {
+  margin: 0;
+  max-width: 42.5rem;
+  font-size: var(--bodyLarge-size);
+  line-height: var(--bodyLarge-line);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space12);
+}
+
+.stepsTitle {
+  margin: 0;
+  font-size: var(--titleLarge-size);
+  line-height: var(--titleLarge-line);
+  font-weight: var(--titleLarge-weight);
+}
+
+.stepList {
+  margin: 0;
+  padding-left: var(--space24);
+  max-width: 42.5rem;
+  display: grid;
+  gap: var(--space8);
+  font-size: var(--bodyLarge-size);
+  line-height: var(--bodyLarge-line);
+}

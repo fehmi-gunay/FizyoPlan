@@ -125,6 +125,7 @@ server too; otherwise the prototype trial does it.
 | İP-46 | User-side API contracts: one `docs/api/<area>.md` per area (method, path, request, response with an example, `ERR_` codes, who may call it) and the zod request / response schemas in `server/src/<area>/contract.ts`, for `plan` (İP-11a), `today` (İP-12a), `exercise-day` (İP-23a), `reassessment` (İP-24a), `progress` (İP-25a), `password-reset` (İP-33a), `profile` (İP-35a), `sus` (İP-36a); from KAPSAM, the design notes in this file and `design/ekranlar.md`; an `ERR_` code KAPSAM does not name goes to "Sona kalanlar" | — | any ready | ✅ | fehmi/user-api-contracts |
 | İP-47 | Panel API contracts, same form: `panel-exercises` (İP-15a, with `ERR_VERSION_CONFLICT`), `panel-rules` (İP-16a), `panel-review` (İP-17a), `admin` (İP-34a, with AU-5 set new password), `statistics` (İP-36a); no name, email or birth date in any panel answer but the admin user list (K-19, K-24) | — | any ready | ✅ | fehmi/panel-api-contracts |
 | İP-48 | Test database lock for parallel worktrees: `npm test` takes a MySQL named lock (`fizyoplan_test_suite`) for the whole run in `server/tests/helpers/global-setup.ts`, so runs from parallel worktrees wait for each other instead of breaking each other's rows (added 2026-12-10 after random failures) | — | any ready | ✅ | fehmi/test-db-lock |
+| İP-49 | Clean test database on every run: after the İP-48 lock, `npm test` drops every table of `<DB_NAME>_test` (incl. `__drizzle_migrations`) and migrates from empty, so migration rows left by unmerged branches never make drizzle skip a migration (added 2026-12-10) | İP-48 | any ready | ✅ | fehmi/test-db-reset |
 
 ## Prototype 1 — A user fills in the survey and approves a 4-week plan (fake AI)
 
@@ -170,7 +171,7 @@ that picks deterministically from the candidate list, so the whole flow works be
 - `POST /api/surveys` with the answers ("Hiçbiri" = `[]`) → 201 `{ survey }`; 400 `ERR_INVALID_INPUT` with `fields`
   (`painRegions.0` style paths map to the right step). Height whole number, weight at most one decimal (KAPSAM § 6).
 - The page lives at `/anket`; after a real server exists, try SV-1 end to end in the browser (İP-10b used a mock).
-| İP-11a | Plan request API: `ExercisePlan`, `PlanExercise`; `AiProvider` + fake provider; versioned prompt template and JSON-schema check, only the K-6 fields leave the server (K-6) 🧪; strict order and one transaction (K-5) 🧪; risk and clinical filter from İP-08 (K-4, K-7, K-8) 🧪; one open plan (K-9) 🧪; approve / reject (K-11) 🧪; plan-request rate limit (K-27) | İP-08, İP-10a, İP-46 | any ready | ⬜ | |
+| İP-11a | Plan request API: `ExercisePlan`, `PlanExercise`; `AiProvider` + fake provider; versioned prompt template and JSON-schema check, only the K-6 fields leave the server (K-6) 🧪; strict order and one transaction (K-5) 🧪; risk and clinical filter from İP-08 (K-4, K-7, K-8) 🧪; one open plan (K-9) 🧪; approve / reject (K-11) 🧪; plan-request rate limit (K-27) | İP-08, İP-10a, İP-46 | any ready | ✅ | fehmi/plan-api |
 | İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-45, İP-46 | any ready | ⬜ | |
 | İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | any ready | ⬜ | |
 | İP-12b | **TD-1 Today** (no survey / no plan / pending / active / suspended), user menu (Bugün, Planım, İlerleme, Profil) | İP-45, İP-46 | any ready | ✅ | fehmi/today-page |
@@ -191,17 +192,18 @@ that picks deterministically from the candidate list, so the whole flow works be
 - İP-17a: XP-1 opens filtered to "not reviewed", newest first; each row shows the latest decision; XP-2 shows the
   other experts' decisions and the survey the plan was built from.
 
+**Notes from İP-15a:** İP-11a / İP-23a — fill `readActivePlanCounts` in `server/src/clinical-data/exercises.ts` (today always `[]`) from the plan tables (active, suspended, under_review). İP-11a — derive `mode` from `ExerciseVersion.measure` (reps → reps, duration → timed).
 **Notes from İP-47 (contracts in `docs/api/`):** İP-15a — owns `ERR_VERSION_CONFLICT` and the `AppError` extension for its `conflict` field, adds the `measure` column, and writes the error-shape extension into `CLAUDE.md` › Decisions through the lead; İP-16a only uses them. İP-34a — `LoginLog` gets new events (`password_reset_requested`, `password_set`, `expert_created`, `expert_deactivated`, `expert_reactivated`), a failure-reason column and an acting-admin column; move `newSecret` to a zod-only module (`auth/password-rule.ts`) so contracts load no settings. İP-34b — after `ERR_EMAIL_NOT_SENT` go to the expert's detail page (AD-3c), not back to the form. Panel-review and user-side plan field names may differ (İP-46 vs İP-47); İP-17a maps both from the same tables.
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
 | İP-14 | Panel page designs on the İP-03 patterns: **XP-1 Plans**, **XP-2 Plan review**, **XP-3 Exercises**, **XP-4 Exercise form** (video preview), **XP-7 Exercise detail** (approval buttons), **XP-5 Clinical rules**, **XP-6 Clinical rule form**; the exercise pages start from the İP-03 samples; new page **XP-8 Clinical rule detail** (rule approval) and the version-conflict state XP-4f | İP-03 | İP-09…İP-13 | ✅ | fehmi/remaining-page-designs |
-| İP-15a | Exercise API: list and filters, create / edit with version + 1, video URL required (KAPSAM § 6), new or edited starts unapproved (an edited approved exercise leaves new plans until approved; existing plans keep their version, not locked), approve / remove approval by `expert` only with approver and time (K-16) 🧪; an unapproved exercise never enters the candidate list (K-17) 🧪 | İP-09, İP-43a, İP-47 | any ready | ⬜ | |
-| İP-15b | **XP-3 Exercises**, **XP-7 Exercise detail**, **XP-4 Exercise form** | İP-44, İP-45, İP-47 | any ready | ⬜ | |
+| İP-15a | Exercise API: list and filters, create / edit with version + 1, video URL required (KAPSAM § 6), new or edited starts unapproved (an edited approved exercise leaves new plans until approved; existing plans keep their version, not locked), approve / remove approval by `expert` only with approver and time (K-16) 🧪; an unapproved exercise never enters the candidate list (K-17) 🧪 | İP-09, İP-43a, İP-47 | any ready | ✅ | fehmi/exercise-api |
+| İP-15b | **XP-3 Exercises**, **XP-7 Exercise detail**, **XP-4 Exercise form** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/exercise-pages |
 | İP-16a | Clinical rule API: list, create / edit with version, draft / approved state, approve by `expert` only with approver and time, the latest approved version in force (else the latest draft), type fixed, no delete (K-16, K-18) 🧪 | İP-15a | any ready | ⬜ | |
-| İP-16b | **XP-5 Clinical rules**, **XP-8 Clinical rule detail**, **XP-6 Clinical rule form** | İP-44, İP-45, İP-47 | any ready | ⬜ | |
+| İP-16b | **XP-5 Clinical rules**, **XP-8 Clinical rule detail**, **XP-6 Clinical rule form** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/rule-pages |
 | İP-17a | Plan review API: anonymised plans with user code, survey values, plan, status and progress; one decision per expert, changeable, never changes the plan (K-19) 🧪 | İP-11a, İP-47 | any ready | ⬜ | |
-| İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-44, İP-45, İP-47 | any ready | ⬜ | |
+| İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/review-pages |
 | İP-18 | Prototype 2 trial + seam review (an exercise added and approved in the panel reaches a new plan; removing approval keeps it out; no name, email or birth date in any panel view) | İP-15a, İP-15b, İP-16a, İP-16b, İP-17a, İP-17b | any ready | ⬜ | |
 
 ## Content track — the library and videos (no code)
@@ -231,7 +233,7 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 | İP-24a | Reassessment and completion API: `suspended` → `under_review` → adjusted `active` or `terminated` + referral (K-14) 🧪; completion when all done or at the end date, daily and when opened (K-15) | İP-23a | any ready | ⬜ | |
 | İP-24b | **PL-6 Plan suspended / reassessment**, **PL-5 My plan** (week switcher, status, dates, past plans) | İP-45, İP-46 | any ready | ⬜ | |
 | İP-25a | Progress API: done / not done per week, D for the current plan (Denklem 4), pain and difficulty over time | İP-24a | any ready | ⬜ | |
-| İP-25b | **PR-1 Progress** | İP-45, İP-46 | any ready | ⬜ | |
+| İP-25b | **PR-1 Progress** | İP-45, İP-46 | any ready | ✅ | fehmi/progress-page |
 | İP-26 | Prototype 3 trial + seam review (mark → suspend → reassess → active or ended; an exercise locked in the panel shows on TD-1 and EX-1; the end date completes the plan; Today → exercise detail in at most 3 interactions, GŞÖA § 6.7) | İP-15a, İP-23a, İP-23b, İP-24a, İP-24b, İP-25a, İP-25b | any ready | ⬜ | |
 
 ## Prototype 4 — The real AI builds the plan
@@ -262,6 +264,8 @@ Turkish email texts live in `server/src/mail/texts/<area>.ts` (recorded in `CLAU
 İP-35a comes last on the server: account deletion removes the user's rows from every table. They do not need the real
 AI; only İP-37b waits for İP-28 (the privacy text names the AI provider).
 **Notes from İP-46 (contracts in `docs/api/`):** İP-33a — unknown and closed emails get a dummy code record like real accounts (so confirm never reveals an account); keep dummy and real records in the same store (a restart must not make them differ); constant-time comparison. İP-35a — deleting a user also deletes the expert decisions (`PlanReview`, K-19) on that user's plans, or the foreign key stops the deletion.
+**Notes from İP-34b (admin pages):** İP-34a — `/auth/me` and the sign-in answer return `mustChangePassword` and `title` (`server/src/auth/middleware.ts` `toPublicUser`); then move the `/auth/me` mock from `web/src/api/mocks/admin.ts` into `mocks/auth.ts`.
+**Notes from İP-33a:** İP-35a — reset-code rows are not linked to `User`; find them with `emailKeyOf(email)` (`server/src/password-reset/reset-code.ts`) when deleting an account. İP-34a — `LoginLog` event `password_reset_requested` can be logged on request once it exists. Welcome mail sender: `server/src/auth/welcome-mail.ts`.
 **Notes from İP-07a (sign-in server, `server/src/auth/`):**
 - Protected routes use `requireAuth` then `requireRole(...)`; a session ends everywhere by `session_version + 1`
   (atomic SQL, as in sign-out).
@@ -295,10 +299,10 @@ The design files cite "İP-37" for the final texts, the logo and the name: that 
 |----|--------------|------|---------|--------|--------|
 | İP-31 | Page designs: **AU-3 Forgot password**, **AU-4 Reset password**, **AU-5 Set new password**, **ST-1 Profile**, **ST-2 Settings**, **ST-3 My data and account deletion**, **SU-1 SUS survey** (the 10 items from a published Turkish SUS version, source cited) | İP-02 | İP-23a…İP-30 | ✅ | fehmi/remaining-page-designs |
 | İP-32 | Page designs: **LA-1 Landing**, **AU-6 Legal texts**, admin pages on the İP-03 patterns: **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AD-5 Statistics** | İP-03 | İP-23a…İP-30 | ✅ | fehmi/remaining-page-designs |
-| İP-33a | Email and password reset API: nodemailer service, welcome email (KAPSAM § 5); reset with a 6-digit hashed code, 15 minutes, single use, 5 attempts, same answer for unknown emails, older sessions invalid (K-23) 🧪; reset rate limit (K-27); reset logged (K-25) | İP-43a, İP-46 | any ready | ⬜ | |
+| İP-33a | Email and password reset API: nodemailer service, welcome email (KAPSAM § 5); reset with a 6-digit hashed code, 15 minutes, single use, 5 attempts, same answer for unknown emails, older sessions invalid (K-23) 🧪; reset rate limit (K-27); reset logged (K-25) | İP-43a, İP-46 | any ready | ✅ | fehmi/reset-api |
 | İP-33b | **AU-3 Forgot password**, **AU-4 Reset password** | İP-43b, İP-46 | any ready | ✅ | fehmi/reset-pages |
 | İP-34a | Admin API: overview counts, user list without health data, expert accounts with an emailed temporary password, forced password change, deactivate / reactivate, never delete (K-24) 🧪; expert-account changes written to `LoginLog`; sign-in log list with filters and 1-year retention (K-25) | İP-33a, İP-47 | any ready | ⬜ | |
-| İP-34b | **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AU-5 Set new password** | İP-44, İP-45, İP-47 | any ready | ⬜ | |
+| İP-34b | **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AU-5 Set new password** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/admin-pages |
 | İP-35a | Profile and deletion API: edit name, all own data (İG-09), account deletion with password, all rows at once, sign-in logs show "silinmiş kullanıcı", experts and admins cannot delete themselves (K-22) 🧪 | İP-34a, İP-36a | any ready | ⬜ | |
 | İP-35b | **ST-1 Profile**, **ST-2 Settings** (theme, font size), **ST-3 My data and account deletion** | İP-45, İP-46 | any ready | ⬜ | |
 | İP-36a | SUS and statistics API: `SusResponse`, offered after 7 active days or at the end, answered once, "Sonra"; score Denklem 5 and n, mean, s, t, p Denklem 6 (K-21) 🧪; U and D (K-20); plans by status | İP-17a, İP-25a | any ready | ⬜ | |
@@ -337,6 +341,7 @@ KAPSAM. The public release is 3–4 weeks before the SUS test (June 2027).
 | 2026-12-10 | Resend the reset code after 60 s (K-23); new expert password differs from the temporary one (K-24); SUS offer on Today with "Sonra" until the next day, no score for the user, SUS-TR items (K-21, § 7); Settings in the panel, My data on the page, deletion in a dialog (§ 9.2); password change while signed in moved to later (§ 10) | İP-31 question round (Fehmi) | İP-31, İP-33a, İP-34a, İP-35b, İP-36a, İP-36b |
 | 2026-12-10 | Rebuilt for the most parallel work: new Phase 1b (per-area files İP-43a/b, shared components İP-44/45, API contracts İP-46/47); page packages wait only for components and contracts, server packages only for the tables they need; trials hold no chain; İP-37 split into 37a (pages, draft texts) and 37b (final texts, logo); "Paralel" = any ready; Phases 0 and 1 compressed | Stage 7 orchestra with no cap (Fehmi) | İP-10a…İP-39, İP-43a…İP-47 |
 | 2026-12-10 | New İP-48: test-run lock for parallel worktrees | Parallel `npm test` runs on the shared `fizyoplan_test` broke each other (lead) | İP-48 |
+| 2026-12-10 | New İP-49: empty the test database on every run | Stale migration rows from unmerged branches made drizzle skip migrations in `fizyoplan_test` (lead) | İP-49 |
 
 ## Sona kalanlar (end list)
 
@@ -357,6 +362,14 @@ Already known:
 - İP-10a: the survey offers and accepts the draft chronic-condition and red-flag list items still awaiting specialist approval (KAPSAM § 7: drafts are the only content until approval); handled by the specialist approval before release (İP-19, İP-41).
 - İP-12b (Bugün ekranı): no "Video 0:45" on exercise cards — the API has no video length (design shows one). Safe choice: hidden; recommended: store the length with the video (İP-20/İP-21) and show it.
 - İP-33b (Şifre sıfırla ekranı): "E-postayı değiştir" is a button that carries the email back (the design says link); opening AU-4 without an email goes to AU-3. Safe choices taken. AU-2's "Şifremi unuttum" link does not carry the typed email yet (AU-3 reads `location.state.email`) — small follow-up in the auth pages.
+- İP-25b (İlerleme ekranı): screen readers do not hear the pain/difficulty thresholds (labels hidden, table has none, as designed). Recommended: one sentence with the thresholds in the chart's summary label (design change).
+- İP-34b (Uzman hesabı / Giriş kayıtları): texts the design lacks were written (email-not-sent warning, future date in the date range, plain welcome without a name, two ERR_ titles); AU-5 lives in the admin area at `/yeni-sifre`; panel URL params are Turkish here (`sayfa`, `rol`) but English in XP-1/XP-3 — one convention to pick later.
+- İP-15a: an approval-removed exercise counts as "pending" in the list and summary; the approver shown is "Ad Soyad" (no title column yet); re-approving after removal overwrites the first approver and time (contract says so; history is lost). Safe choices taken.
+- İP-15b (Egzersiz ayrıntısı / formu): an older version opened with `?version=N` is read-only with an info box (no design frame); error texts for caps KAPSAM lacks (steps 10 000, video URL 500, sets/reps 999, duration 3600); the page re-reads GET /:id after a version conflict because `web/src/api/client.ts` drops the 409 `conflict` object (Sonra). Production CSP has no `media-src`: external https videos are blocked (web/security-headers.conf) — needs a small package once the video host is known.
+- İP-16b (Klinik kurallar / Kural ayrıntısı): "N kural · onay bekleyen yok" when nothing waits; the draft-effect sentence is built for every condition type; on approve conflict the page reloads the newest version and the expert approves again. Safe choices taken.
+- İP-11a (K-27, plan request limit): counted per signed-in user, 10 per 15 minutes (KAPSAM gives no number; the SUS group shares one network). A risky label comes from the red-flag list, else the rule's symptom. Safe choices taken.
+- İP-33a (K-27, reset limits): per IP 10 code requests and 20 code checks per 15 minutes (KAPSAM gives no numbers); a request within 60 s answers the same 200 and sends nothing; the 5th wrong code answers "invalid". Safe choices taken. Later (Sonra): a per-email hourly cap against repeated requests for someone else's address.
+- İP-17b (Plan inceleme): the day rows show "Sürüm 2" under the exercise name because the contract has no region per exercise (recommended: add `region` to the panel-review contract); the survey card's saved date is a row, not a description line. Safe choices taken.
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 

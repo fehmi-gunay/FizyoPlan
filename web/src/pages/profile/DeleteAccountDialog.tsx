@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { deleteAccount } from '../../api/profile.ts';
 import { isApiError } from '../../api/client.ts';
@@ -9,7 +9,6 @@ import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { PasswordField } from '../../components/PasswordField.tsx';
 import { paths } from '../../routes.ts';
-import { endSession } from '../../session/sessionCache.ts';
 import { tr } from '../../strings/tr.ts';
 import { accountDeletedState } from '../landing/state.ts';
 import styles from './Profile.module.css';
@@ -24,7 +23,6 @@ interface DeleteAccountDialogProps {
 // ST-3b/c/d: the confirmation window. KAPSAM § 4.7 K-22: the account password is asked, everything is deleted at
 // once, the session ends. A wrong password keeps the window open (the 401 here is not "session over").
 export function DeleteAccountDialog({ isOpen, onOpenChange }: DeleteAccountDialogProps) {
-  const client = useQueryClient();
   const navigate = useNavigate();
   const [typed, setTyped] = useState('');
   const [fieldError, setFieldError] = useState<string | undefined>();
@@ -39,8 +37,9 @@ export function DeleteAccountDialog({ isOpen, onOpenChange }: DeleteAccountDialo
   const mutation = useMutation({
     mutationFn: deleteAccount,
     onSuccess: () => {
-      // The session ends in the cache first, then the landing page shows "Hesabınız silindi." (LA-1c)
-      endSession(client, 'signout');
+      // LA-1c: the landing page ends the session in the cache when it reads this state. Ending it here would make
+      // the route guard redirect to the sign-in page before this navigation is drawn. `replace` drops ST-3 from
+      // the history, so the back button does not return to it.
       void navigate(paths.landing, { replace: true, state: accountDeletedState });
     },
     onError: (error) => {
