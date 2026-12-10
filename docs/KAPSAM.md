@@ -454,8 +454,8 @@ unsaved changes (2026-12-06).
 | Question | Blocks work? | When it is decided |
 |----------|--------------|--------------------|
 | AI provider and model (cost, KVKK retention terms, JSON-schema support) | No (provider interface first) | AI work package (stage 5 plan), by testing |
-| Tool for producing animated exercise videos (site, CLI, MCP or browser) | Yes, for the video package | Before the video package (stage 5 plan) |
-| Who is the physiotherapist / specialist who approves exercises, lists and thresholds | Yes, for content approval | Fehmi with the advisor, before content work |
+| Tool for producing animated exercise videos (site, CLI, MCP or browser) | Yes, for the video package | Fehmi and Claude together before release; Claude then produces the videos (Fehmi, 2026-12-09) |
+| Who is the physiotherapist / specialist who approves exercises, lists and thresholds | Yes, for content approval | The specialist is known (Fehmi, 2026-12-09); their expert account is opened in the release packages |
 | Final red-flag list, chronic-condition list, θa/θz and intensity limits | Yes, for the SUS test | With the specialist |
 | Live hosting, domain, HTTPS and email service for the SUS test | Yes, before the SUS test | Release work package (stage 5 plan), before the SUS test |
 | Whether the rule-based plan B is needed (only if the AI model fails tests) | No | After AI testing |

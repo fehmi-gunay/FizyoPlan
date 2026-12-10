@@ -310,6 +310,14 @@ KAPSAM. The public release is 3–4 weeks before the SUS test (June 2027).
 | 2026-12-10 | New page XP-8 Clinical rule detail with rule approval; the latest approved rule version is in force (else the latest draft); rule type fixed, no delete, lists read-only in the panel (K-18); version conflict on exercise and rule forms (K-16) | İP-14 question round (Fehmi) | İP-14, İP-15a, İP-16a, İP-16b, İP-17a |
 | 2026-12-10 | Resend the reset code after 60 s (K-23); new expert password differs from the temporary one (K-24); SUS offer on Today with "Sonra" until the next day, no score for the user, SUS-TR items (K-21, § 7); Settings in the panel, My data on the page, deletion in a dialog (§ 9.2); password change while signed in moved to later (§ 10) | İP-31 question round (Fehmi) | İP-31, İP-33a, İP-34a, İP-35b, İP-36a, İP-36b |
 
+## Sona kalanlar (end list)
+
+Autonomous mode (stage 7, Fehmi 2026-12-09): every open point found while building goes here, one line each
+(package, what, why, the safe choice taken or the command held). Fehmi answers the whole list once, before release.
+Already known:
+- Content: the specialist is known; their expert account is opened in the release packages (İP-34a / İP-41).
+- Videos: the video tool is chosen with Fehmi before release; Claude then produces the videos (İP-20, İP-21).
+
 ## Sonra (later)
 
 Goes here, not into code. Items from KAPSAM § 10 are not repeated; this list holds ideas and debt found while working.

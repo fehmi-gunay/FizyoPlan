@@ -33,6 +33,9 @@
 - PR to `main` with the template; call out a clinical rule, threshold or KAPSAM change. Merge only when
   `gh pr checks` is green and Fehmi approved: `gh pr merge --squash --admin` (Fehmi). Then `git switch main` and
   `git pull --ff-only`.
+- Autonomous mode (Fehmi's Claude sessions, stage 7 to release; Fehmi, 2026-12-09): Claude opens the PR and merges it
+  itself with `gh pr merge --squash --admin` once `gh pr checks` is green and the review has no open critical or
+  important finding; no "tamam" is waited for. Open points go to "Sona kalanlar" in `docs/PLAN.md`.
 - `main` is protected: PR, two green CI checks, CODEOWNER approval, linear history. Renaming a CI job breaks the
   required check; Fehmi updates the protection with it.
 
