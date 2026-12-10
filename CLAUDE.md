@@ -92,6 +92,7 @@
   uses `<DB_NAME>_test`) · web `npm run lint` · `npm run build` (includes the type check)
 - `npm test` takes a MySQL named lock (`fizyoplan_test_suite`) for the whole run, so runs from parallel worktrees
   wait for each other (one line "waiting for another test run to finish…", up to 20 min)
+  · then it drops every table of `<DB_NAME>_test` and migrates from empty (İP-49): nothing survives between runs
 - One test (in `server/`): `npx vitest run tests/<file> -t "<test name>"` · every server test needs MySQL and the
   root `.env`: `npm test` migrates `<DB_NAME>_test` itself before the suite (`tests/helpers/global-setup.ts`)
 - Browser check without a dev server: `docker compose up -d --build`, then http://localhost:8080 at 375 px and
@@ -152,9 +153,6 @@ A test expectation is never changed just to make it pass; a changed clinical rul
 - Server parallel work (İP-43a): a package writes only its own `server/src/<area>/router.ts`, `errors/codes/<area>.ts`
   and `db/schema/<area>.ts`; `routes.ts` only lists the areas. The survey router is mounted at `/api`: never a
   path-less `router.use(...)` there (it would answer every unknown `/api` route), put auth on each route.
-- `npm test` fails with "Table … already exists" after a migration on an unmerged branch was regenerated → the test
-  database applied the old file → drop that migration's tables and its `__drizzle_migrations` row in
-  `fizyoplan_test` only, then `npm test` migrates again (an applied migration on `main` is never regenerated).
 - `git mv` of a folder fails with "Permission denied" on Windows → VS Code holds the folders open → close VS Code
   and run it from a separate terminal.
 - npm installs TypeScript 7, then `eslint` fails → typescript-eslint supports TypeScript < 6.1 → keep
