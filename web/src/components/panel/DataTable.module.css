@@ -1,0 +1,156 @@
+/* Panel table: tasarim-dili.md § 7.18. The panel shell is a size container; 44 em is bpTablet. */
+.root {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.tableWrap {
+  display: none;
+}
+
+.cards {
+  display: grid;
+  gap: var(--space8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: var(--space4);
+  padding: var(--space12) var(--space16);
+  background: var(--surface);
+  border: var(--borderWidth) solid var(--border);
+  border-radius: var(--radiusMedium);
+}
+
+.skeletonTable {
+  display: none;
+}
+
+.skeletonCards {
+  display: grid;
+  gap: var(--space8);
+}
+
+@container (min-width: 44em) {
+  .tableWrap {
+    display: block;
+    background: var(--surface);
+    border: var(--borderWidth) solid var(--border);
+    border-radius: var(--radiusMedium);
+    overflow: hidden;
+  }
+
+  .cards,
+  .skeletonCards {
+    display: none;
+  }
+
+  .skeletonTable {
+    display: grid;
+    gap: 1px;
+  }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.column {
+  height: 2.5rem;
+  padding: 0 var(--space16);
+  background: var(--surfaceVariant);
+  color: var(--textSecondary);
+  font-size: var(--labelMedium-size);
+  line-height: var(--labelMedium-line);
+  font-weight: var(--labelMedium-weight);
+  text-align: left;
+  cursor: default;
+  outline: none;
+}
+
+.column[data-allows-sorting] {
+  cursor: pointer;
+}
+
+.column[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.headerContent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space4);
+}
+
+.end {
+  text-align: right;
+}
+
+.end .headerContent {
+  justify-content: flex-end;
+}
+
+.row {
+  min-height: 3rem;
+  outline: none;
+}
+
+.row[data-hovered] {
+  background: var(--surfaceVariant);
+}
+
+.row + .row .cell,
+.row .cell {
+  border-top: var(--borderWidth) solid var(--border);
+}
+
+.cell {
+  padding: var(--space8) var(--space16);
+  vertical-align: middle;
+  outline: none;
+}
+
+.cell[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.nowrap {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.nameLink {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nameLink[data-hovered] {
+  text-decoration: underline;
+}
+
+.nameText {
+  color: var(--textPrimary);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--textSecondary);
+}
+
+.caption {
+  display: block;
+  color: var(--textSecondary);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+}

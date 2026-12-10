@@ -1,0 +1,103 @@
+/* Pagination: tasarim-dili.md § 7.20 */
+.container {
+  container-type: inline-size;
+  margin-top: var(--space16);
+}
+
+.root > * {
+  min-width: 0;
+}
+
+.summary {
+  margin: 0 0 var(--space8);
+  color: var(--textSecondary);
+  font-size: var(--bodyMedium-size);
+  line-height: var(--bodyMedium-line);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space8);
+}
+
+.numbers {
+  display: none;
+  align-items: center;
+  gap: var(--space4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pageOf {
+  color: var(--textSecondary);
+}
+
+.arrow,
+.number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space4);
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0 var(--space8);
+  background: transparent;
+  color: var(--primary);
+  border: 0;
+  border-radius: var(--radiusSmall);
+  font-family: inherit;
+  font-size: var(--bodyMedium-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.arrow[data-hovered],
+.number[data-hovered] {
+  background: var(--surfaceVariant);
+}
+
+.arrow[data-disabled] {
+  color: var(--textDisabled);
+  cursor: default;
+}
+
+.number[data-current] {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+.gap {
+  display: inline-block;
+  min-width: 1.5rem;
+  text-align: center;
+  color: var(--textSecondary);
+}
+
+@container (min-width: 44em) {
+  .root {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space16);
+  }
+
+  .summary {
+    margin: 0;
+  }
+
+  .nav {
+    justify-content: flex-end;
+  }
+
+  .numbers {
+    display: flex;
+  }
+
+  .pageOf,
+  .arrowText {
+    display: none;
+  }
+}

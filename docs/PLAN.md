@@ -110,6 +110,7 @@ the session as "expired" (AU-2d). User sign-out lives on ST-1 Profile (İP-35b) 
 placeholder until İP-12b; the EX-1 path is assumed `/egzersiz` (`routes.ts`), İP-23b confirms it. Built components
 (İP-06, İP-07b, İP-10b): ErrorSummary, PasswordField, DateField, Stepper, ChoiceCards, Segmented, BodyRegionPicker,
 CheckboxList with "Hiçbiri", AnswerSummary.
+**Notes from İP-45 (lead, 2026-12-10):** İP-45 owns the components both sides use (PageHeader with BackLink, Badge, CardTitle, ProgressBar, RatingScale, WeekSwitcher, DayCard + DayCardList, ChangeList), so panel page packages wait for İP-45 too. Left to page packages: exercise card and week strip (§ 7.13, § 7.14) → İP-12b; past plan row (§ 7.30) → İP-24b; step list (§ 7.31) → İP-24b; line chart (§ 7.33) → İP-25b; SUS item card → İP-36b.
 **Notes for every page package (Phase 1b):** a page calls its real API client (`web/src/api/<area>.ts`, written by
 the page package from `docs/api/<area>.md`) and adds example answers in `web/src/api/mocks/<area>.ts`; it is built and
 tried with `VITE_API_MOCK=1`. If its `a` package is ✅ before the page is finished, the page is tried against the real
@@ -119,9 +120,9 @@ server too; otherwise the prototype trial does it.
 |----|--------------|------|---------|--------|--------|
 | İP-43a | Server foundation for parallel work: one router per area (`server/src/<area>/router.ts`, empty, all mounted in `routes.ts` with `mountRouter()`), one schema file per area re-exported from `db/schema/index.ts` (empty until its package adds a table), `ERR_` codes as one list per area composed in `errors/codes.ts` (existing codes keep their status); nodemailer mail service sending through Mailpit locally (KAPSAM § 5; templates come with their packages); `CLAUDE.md` › Gotchas: one migration per package, the later branch merges `main` and regenerates its own | — | any ready | ✅ | fehmi/parallel-server-foundation |
 | İP-43b | Web foundation for parallel work: `web/src/strings/tr.ts` split into one file per area (`tr.ts` only composes; `ERR_` messages per area), one route module per area (`web/src/pages/<area>/routes.tsx`, empty until its package fills it; `router.tsx` imports every module and keeps the guards and the admin-only "not found" rule), every page address from `design/ekranlar.md` in `routes.ts`; a dev-only mock switch: with `VITE_API_MOCK=1` `api/client.ts` answers from `api/mocks/<area>.ts` (registry per area, never in a production build, a test that the build leaves it out) | — | any ready | ✅ | fehmi/parallel-web-foundation |
-| İP-44 | Panel shared components from the design language (`design/tasarim-dili.md` § 7): the İP-03 pattern parts (BackLink, PageHeader, data table with the phone layout, filter bar, pagination, detail list) and every component two or more panel or admin pages use (status and approval badges, version-conflict alert…); a component one page uses stays in that page's package; tried on a temporary demo route at 375 px and desktop, removed before the commit | İP-43b | any ready | ⬜ | |
-| İP-45 | User-side shared components from the design language: every component two or more of TD-1, PL-1…PL-6, EX-1, EX-2, PR-1, ST-1…ST-3, SU-1, AU-3…AU-5 use (plan state badge, progress bar, week switcher, exercise card, chart, pain / difficulty scale…); a component one page uses stays in that page's package; tried on a temporary demo route, removed before the commit | İP-43b | any ready | ⬜ | |
-| İP-46 | User-side API contracts: one `docs/api/<area>.md` per area (method, path, request, response with an example, `ERR_` codes, who may call it) and the zod request / response schemas in `server/src/<area>/contract.ts`, for `plan` (İP-11a), `today` (İP-12a), `exercise-day` (İP-23a), `reassessment` (İP-24a), `progress` (İP-25a), `password-reset` (İP-33a), `profile` (İP-35a), `sus` (İP-36a); from KAPSAM, the design notes in this file and `design/ekranlar.md`; an `ERR_` code KAPSAM does not name goes to "Sona kalanlar" | — | any ready | ⬜ | |
+| İP-44 | Panel shared components from the design language (`design/tasarim-dili.md` § 7): the İP-03 pattern parts (BackLink, PageHeader, data table with the phone layout, filter bar, pagination, detail list) and every component two or more panel or admin pages use (status and approval badges, version-conflict alert…); a component one page uses stays in that page's package; tried on a temporary demo route at 375 px and desktop, removed before the commit | İP-43b | any ready | ✅ | fehmi/panel-components |
+| İP-45 | User-side shared components from the design language: every component two or more of TD-1, PL-1…PL-6, EX-1, EX-2, PR-1, ST-1…ST-3, SU-1, AU-3…AU-5 use (plan state badge, progress bar, week switcher, exercise card, chart, pain / difficulty scale…); a component one page uses stays in that page's package; tried on a temporary demo route, removed before the commit | İP-43b | any ready | ✅ | fehmi/user-components |
+| İP-46 | User-side API contracts: one `docs/api/<area>.md` per area (method, path, request, response with an example, `ERR_` codes, who may call it) and the zod request / response schemas in `server/src/<area>/contract.ts`, for `plan` (İP-11a), `today` (İP-12a), `exercise-day` (İP-23a), `reassessment` (İP-24a), `progress` (İP-25a), `password-reset` (İP-33a), `profile` (İP-35a), `sus` (İP-36a); from KAPSAM, the design notes in this file and `design/ekranlar.md`; an `ERR_` code KAPSAM does not name goes to "Sona kalanlar" | — | any ready | ✅ | fehmi/user-api-contracts |
 | İP-47 | Panel API contracts, same form: `panel-exercises` (İP-15a, with `ERR_VERSION_CONFLICT`), `panel-rules` (İP-16a), `panel-review` (İP-17a), `admin` (İP-34a, with AU-5 set new password), `statistics` (İP-36a); no name, email or birth date in any panel answer but the admin user list (K-19, K-24) | — | any ready | ⬜ | |
 
 ## Prototype 1 — A user fills in the survey and approves a 4-week plan (fake AI)
@@ -193,11 +194,11 @@ that picks deterministically from the candidate list, so the whole flow works be
 |----|--------------|------|---------|--------|--------|
 | İP-14 | Panel page designs on the İP-03 patterns: **XP-1 Plans**, **XP-2 Plan review**, **XP-3 Exercises**, **XP-4 Exercise form** (video preview), **XP-7 Exercise detail** (approval buttons), **XP-5 Clinical rules**, **XP-6 Clinical rule form**; the exercise pages start from the İP-03 samples; new page **XP-8 Clinical rule detail** (rule approval) and the version-conflict state XP-4f | İP-03 | İP-09…İP-13 | ✅ | fehmi/remaining-page-designs |
 | İP-15a | Exercise API: list and filters, create / edit with version + 1, video URL required (KAPSAM § 6), new or edited starts unapproved (an edited approved exercise leaves new plans until approved; existing plans keep their version, not locked), approve / remove approval by `expert` only with approver and time (K-16) 🧪; an unapproved exercise never enters the candidate list (K-17) 🧪 | İP-09, İP-43a, İP-47 | any ready | ⬜ | |
-| İP-15b | **XP-3 Exercises**, **XP-7 Exercise detail**, **XP-4 Exercise form** | İP-44, İP-47 | any ready | ⬜ | |
+| İP-15b | **XP-3 Exercises**, **XP-7 Exercise detail**, **XP-4 Exercise form** | İP-44, İP-45, İP-47 | any ready | ⬜ | |
 | İP-16a | Clinical rule API: list, create / edit with version, draft / approved state, approve by `expert` only with approver and time, the latest approved version in force (else the latest draft), type fixed, no delete (K-16, K-18) 🧪 | İP-15a | any ready | ⬜ | |
-| İP-16b | **XP-5 Clinical rules**, **XP-8 Clinical rule detail**, **XP-6 Clinical rule form** | İP-44, İP-47 | any ready | ⬜ | |
+| İP-16b | **XP-5 Clinical rules**, **XP-8 Clinical rule detail**, **XP-6 Clinical rule form** | İP-44, İP-45, İP-47 | any ready | ⬜ | |
 | İP-17a | Plan review API: anonymised plans with user code, survey values, plan, status and progress; one decision per expert, changeable, never changes the plan (K-19) 🧪 | İP-11a, İP-47 | any ready | ⬜ | |
-| İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-44, İP-47 | any ready | ⬜ | |
+| İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-44, İP-45, İP-47 | any ready | ⬜ | |
 | İP-18 | Prototype 2 trial + seam review (an exercise added and approved in the panel reaches a new plan; removing approval keeps it out; no name, email or birth date in any panel view) | İP-15a, İP-15b, İP-16a, İP-16b, İP-17a, İP-17b | any ready | ⬜ | |
 
 ## Content track — the library and videos (no code)
@@ -255,6 +256,7 @@ Turkish email texts live in `server/src/mail/texts/<area>.ts` (recorded in `CLAU
 İP-33a … İP-36b no longer run in series (Phase 1b gives each its own files); "Önce" lists the tables they need.
 İP-35a comes last on the server: account deletion removes the user's rows from every table. They do not need the real
 AI; only İP-37b waits for İP-28 (the privacy text names the AI provider).
+**Notes from İP-46 (contracts in `docs/api/`):** İP-33a — unknown and closed emails get a dummy code record like real accounts (so confirm never reveals an account); keep dummy and real records in the same store (a restart must not make them differ); constant-time comparison. İP-35a — deleting a user also deletes the expert decisions (`PlanReview`, K-19) on that user's plans, or the foreign key stops the deletion.
 **Notes from İP-07a (sign-in server, `server/src/auth/`):**
 - Protected routes use `requireAuth` then `requireRole(...)`; a session ends everywhere by `session_version + 1`
   (atomic SQL, as in sign-out).
@@ -278,7 +280,7 @@ edit; `LoginLog` events and failure reasons as in `design/ekranlar.md` § 37 (wr
 closed, rate limited, wrong code, code expired); user list with role and account filters, newest sign-up first.
 İP-34b — experts are opened from Users (AD-2 → AD-3), no own menu item. İP-36a — U uses each plan's latest decision;
 D counts only items whose day has come (`Europe/Istanbul`); the t-test is two-sided (K-20, K-21); SUS score ranges in
-10-point bins. İP-37a — LA-1 and AU-6 (one page, three sections) as designed; after account deletion LA-1c replaces AU-2e
+10-point bins. İP-37a done: İP-35b shows LA-1c with `navigate(paths.landing, { replace: true, state: accountDeletedState })` (`web/src/pages/landing/state.ts`) after ending the session in the session cache first. İP-37a — LA-1 and AU-6 (one page, three sections) as designed; after account deletion LA-1c replaces AU-2e
 (whichever of İP-35b and İP-37a finishes second wires it); the signed-out wordmark goes to LA-1; a signed-in visitor to
 LA-1 goes to their start page.
 **Before İP-37b:** decide KAPSAM § 11 "Final KVKK disclosure and privacy texts" with the advisor and record it in KAPSAM.
@@ -291,12 +293,12 @@ The design files cite "İP-37" for the final texts, the logo and the name: that 
 | İP-33a | Email and password reset API: nodemailer service, welcome email (KAPSAM § 5); reset with a 6-digit hashed code, 15 minutes, single use, 5 attempts, same answer for unknown emails, older sessions invalid (K-23) 🧪; reset rate limit (K-27); reset logged (K-25) | İP-43a, İP-46 | any ready | ⬜ | |
 | İP-33b | **AU-3 Forgot password**, **AU-4 Reset password** | İP-43b, İP-46 | any ready | ⬜ | |
 | İP-34a | Admin API: overview counts, user list without health data, expert accounts with an emailed temporary password, forced password change, deactivate / reactivate, never delete (K-24) 🧪; expert-account changes written to `LoginLog`; sign-in log list with filters and 1-year retention (K-25) | İP-33a, İP-47 | any ready | ⬜ | |
-| İP-34b | **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AU-5 Set new password** | İP-44, İP-47 | any ready | ⬜ | |
+| İP-34b | **AD-1 Overview**, **AD-2 Users**, **AD-3 Expert account**, **AD-4 Sign-in logs**, **AU-5 Set new password** | İP-44, İP-45, İP-47 | any ready | ⬜ | |
 | İP-35a | Profile and deletion API: edit name, all own data (İG-09), account deletion with password, all rows at once, sign-in logs show "silinmiş kullanıcı", experts and admins cannot delete themselves (K-22) 🧪 | İP-34a, İP-36a | any ready | ⬜ | |
 | İP-35b | **ST-1 Profile**, **ST-2 Settings** (theme, font size), **ST-3 My data and account deletion** | İP-45, İP-46 | any ready | ⬜ | |
 | İP-36a | SUS and statistics API: `SusResponse`, offered after 7 active days or at the end, answered once, "Sonra"; score Denklem 5 and n, mean, s, t, p Denklem 6 (K-21) 🧪; U and D (K-20); plans by status | İP-17a, İP-25a | any ready | ⬜ | |
-| İP-36b | **SU-1 SUS survey** (with the offer card on TD-1), **AD-5 Statistics** | İP-23b, İP-44, İP-47 | any ready | ⬜ | |
-| İP-37a | **LA-1 Landing** and **AU-6 Legal texts** with the draft texts of `design/ekranlar.md` (split 2026-12-10) | İP-43b | any ready | ⬜ | |
+| İP-36b | **SU-1 SUS survey** (with the offer card on TD-1), **AD-5 Statistics** | İP-23b, İP-44, İP-45, İP-47 | any ready | ⬜ | |
+| İP-37a | **LA-1 Landing** and **AU-6 Legal texts** with the draft texts of `design/ekranlar.md` (split 2026-12-10) | İP-43b | any ready | ✅ | fehmi/landing-legal-pages |
 | İP-37b | Final texts (KVKK disclosure, explicit consent, privacy policy naming the AI provider) in AU-6 and the AU-1 dialog; the real logo and name in LA-1, the shells and the favicon | İP-28, İP-37a | any ready | ⬜ | |
 | İP-38 | Polish before release: Chrome, Firefox and Edge here, Safari on a teammate's device or reported "not tested" (no Mac); light, dark and high-contrast themes and font sizes on every page; keyboard only; 375 px; WCAG contrast check (İG-16); loading, empty and error states on every page; K-28 notice on every user page; the fix packages of the trials | İP-11b, İP-12b, İP-15b, İP-16b, İP-17b, İP-23b, İP-24b, İP-25b, İP-33b, İP-34b, İP-35a, İP-35b, İP-36b, İP-37a | — | ⬜ | |
 | İP-39 | MVP seam review + end-to-end trial on the test server (user: sign-up → survey → plan → days → suspension → reassessment → completion → SUS → account deletion; expert: exercise → approval → plan review; admin: expert account → logs → statistics) | İP-29, İP-30, İP-37b, İP-38 | — | ⬜ | |
@@ -337,6 +339,10 @@ Autonomous mode (stage 7, Fehmi 2026-12-09): every open point found while buildi
 Already known:
 - Content: the specialist is known; their expert account is opened in the release packages (İP-34a / İP-41).
 - Videos: the video tool is chosen with Fehmi before release; Claude then produces the videos (İP-20, İP-21).
+- İP-46: new codes KAPSAM does not name: `ERR_RESET_CODE_WRONG` (400, wrong code, attempts left) and `ERR_RESET_CODE_INVALID` (400, expired / used / replaced / attempts used up); İP-33a adds them.
+- İP-46 (SUS offer, K-21): "7 days active" counted as calendar days since approval (suspended days count too). Safe choice taken; alternative: only active days.
+- İP-46 (account deletion, ST-3): wrong-password attempts use the sign-in limiter (K-27 does not name deletion). Safe choice taken.
+- İP-46: a risky survey result is a 200 `outcome: "risky"`, not an error; another user's or an unknown plan id → `ERR_FORBIDDEN`; the exercise `mode` (reps / timed) is derived by İP-11a (no field in KAPSAM); PL-5 My plan is served by the reassessment area.
 - İP-43a: Turkish email texts on the server in `server/src/mail/texts/<area>.ts` (the "Before İP-33a" decision was open; safe choice taken by the lead, like specialist content an exception to "Turkish text only in `web/src/strings/`").
 - İP-43b: the design gives no page addresses; new Turkish slugs were chosen in `web/src/routes.ts` (marked DECISION: `/plan/olustur`, `/plan/onizleme`, `/plan/askida`, `/plan/yeniden-degerlendir`, `/plan/gecmis`, `/profil/ayarlar`, `/profil/verilerim`, `/egzersiz/:planExerciseId`, `/sifre-sifirla`, `/yeni-sifre`, `/kullanilabilirlik-anketi`, `/tanitim`, `/yasal`, panel detail/new/edit paths). Safe choice kept; change only if Fehmi wants other words.
 
@@ -350,6 +356,7 @@ Goes here, not into code. Items from KAPSAM § 10 are not repeated; this list ho
 
 ### Technical debt
 
+- The web has no unit-test runner: `pageItems` (pagination) and `shouldBlock` (unsaved-changes guard) were proven with a temporary script in İP-44 and have no permanent test; add vitest to `web/` if more pure web logic appears (İP-44, 2026-12-10).
 - The web build warns that the main chunk is over 500 kB (zod, react-hook-form, react-aria); split routes with lazy
   loading before release (İP-07b, 2026-12-07).
 - Sessions across browser tabs: after sign-out in one tab, another tab shows the old user until its next API call,
