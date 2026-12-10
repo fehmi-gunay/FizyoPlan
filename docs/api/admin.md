@@ -264,7 +264,7 @@ Errors:
 
 ### POST /api/admin/experts/:id/reactivate
 
-Who: admin. AD-3 "Hesabı yeniden aç". No body, no dialog. Writes `expert_reactivated`.
+Who: admin. AD-3 "Hesabı yeniden aç". No body, no dialog. Writes `expert_reactivated`; `expert_password_resent` (the admin sent a new temporary password, with the admin as `actor`).
 
 Response 200: the account (`active: true`).
 
@@ -283,7 +283,7 @@ Request (query):
 |-------|--------------|---------|
 | `q` | text ≤ 254; matches the name or email of a **known** account (the typed email of a failed sign-in is not stored) | none |
 | `from`, `to` | calendar days `YYYY-MM-DD` (Europe/Istanbul), both included; `to` before `from` is `fields.to: invalid` (AD-4e) | the last 7 days up to today |
-| `event` | `all` · `sign_in` · `sign_out` · `password_reset_requested` · `password_reset` · `password_set` · `expert_created` · `expert_deactivated` · `expert_reactivated` | `all` |
+| `event` | `all` · `sign_in` · `sign_out` · `password_reset_requested` · `password_reset` · `password_set` · `expert_created` · `expert_deactivated` · `expert_reactivated` · `expert_password_resent` | `all` |
 | `result` | `all` · `success` · `failure` | `all` |
 | `order` | `asc` · `desc` (by time) | `desc` |
 | `page` / `pageSize` | ≥ 1 / 1–50 | 1 / 20 |
@@ -434,8 +434,8 @@ opened:
 }
 ```
 
-`GET /api/auth/me` returns `user.mustChangePassword` (boolean) for this purpose (İP-34a adds it to the existing
-answer). A password reset (K-23) also clears the flag.
+`GET /api/auth/me` and the sign-in answer return `user.mustChangePassword` (boolean) for this purpose and `user.title`
+(text or `null`; an expert's title, İP-34a adds both to the existing user object). A password reset (K-23) also clears the flag.
 
 ## New error codes in this area
 
