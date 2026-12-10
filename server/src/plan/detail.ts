@@ -1,19 +1,13 @@
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { readExerciseVersions, readLockedExerciseIds } from '../clinical-data/index.js';
 import { db } from '../db/client.js';
+import { exerciseVersion } from '../db/schema/exercise.js';
 import { exercisePlan, planExercise } from '../db/schema/plan.js';
 import { addDays, istanbulDate } from '../domain/clinical/index.js';
 import { AppError } from '../errors/app-error.js';
 import type { PlanDayExercise, PlanDetail } from './contract.js';
 
 type PlanRow = typeof exercisePlan.$inferSelect;
-
-/**
- * DECISION: how `mode` (reps / timed) is derived — chose "an exercise whose repetition limit is at most 5 is timed
- * (a hold)" over adding a column, because the panel's `ExerciseVersion.measure` (İP-15a) is not in this branch and
- * docs/api/plan.md suggests this rule; KAPSAM silent. Replace by `measure` once it is in main.
- */
-const TIMED_MAX_REPS = 5;
 
 /** The plan as the API shows it: four weeks of seven days (K-10). Exercise texts are specialist content, as stored. */
 export async function loadPlanDetail(plan: PlanRow, now: Date): Promise<PlanDetail> {
@@ -23,6 +17,16 @@ export async function loadPlanDetail(plan: PlanRow, now: Date): Promise<PlanDeta
     rows.map((row) => ({ exerciseId: row.exerciseId, version: row.exerciseVersion })),
   );
   const byKey = new Map(versions.map((v) => [`${v.id}:${v.version}`, v]));
+  // How the dose is shown comes from the version's own `measure` (reps -> sets x reps, duration -> timed)
+  const exerciseIds = [...new Set(rows.map((row) => row.exerciseId))];
+  const measures =
+    exerciseIds.length === 0
+      ? []
+      : await db
+          .select({ exerciseId: exerciseVersion.exerciseId, version: exerciseVersion.version, measure: exerciseVersion.measure })
+          .from(exerciseVersion)
+          .where(and(inArray(exerciseVersion.exerciseId, exerciseIds)));
+  const measureOf = new Map(measures.map((m) => [`${m.exerciseId}:${m.version}`, m.measure]));
   // K-17: a locked exercise stays in the plan but cannot be marked
   const locked = await readLockedExerciseIds(db, [...new Set(rows.map((row) => row.exerciseId))]);
 
@@ -45,7 +49,7 @@ export async function loadPlanDetail(plan: PlanRow, now: Date): Promise<PlanDeta
             name: version.name,
             region: version.region,
             difficulty: version.difficulty,
-            mode: version.repsMax <= TIMED_MAX_REPS ? 'timed' : 'reps',
+            mode: measureOf.get(`${row.exerciseId}:${row.exerciseVersion}`) === 'duration' ? 'timed' : 'reps',
             sets: row.sets,
             reps: row.reps,
             durationSeconds: row.durationSeconds,

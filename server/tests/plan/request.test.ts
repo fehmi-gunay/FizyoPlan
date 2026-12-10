@@ -339,8 +339,8 @@ describe('K-2 access', () => {
 });
 
 describe('PlanExercise.locked and mode', () => {
-  it('shows a locked exercise as locked and derives timed mode from the repetition limit', async () => {
-    const hold = await seedExercise({ repsMax: 5 });
+  it('shows a locked exercise as locked and derives timed mode from the measure', async () => {
+    const hold = await seedExercise({ measure: 'duration' });
     const { provider } = spyProvider((ids) => ids.map((exerciseId) => ({ exerciseId, week: 1, day: 1, sets: 2, reps: 5, durationSeconds: 60 })));
     const { agent } = buildPlanApp({ ai: provider });
     const { id, cookie } = await signUp();

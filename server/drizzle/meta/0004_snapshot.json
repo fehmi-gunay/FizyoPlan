@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "2941e556-2c77-4c0f-bdec-d3ff204655c8",
+  "id": "f2bd0bb2-fdf1-476e-91c4-8dbbb03f412c",
   "prevId": "1866d31f-e9cf-4404-b4c1-38fddf6b1f4b",
   "tables": {
     "ClinicalListItem": {
@@ -382,6 +382,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "measure": {
+          "name": "measure",
+          "type": "enum('reps','duration')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'reps'"
         },
         "approved": {
           "name": "approved",
@@ -817,258 +825,6 @@
       },
       "uniqueConstraints": {},
       "checkConstraint": {}
-    },
-    "ExercisePlan": {
-      "name": "ExercisePlan",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "survey_id": {
-          "name": "survey_id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "status": {
-          "name": "status",
-          "type": "enum('pending_approval','active','suspended','under_review','completed','terminated')",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'pending_approval'"
-        },
-        "start_date": {
-          "name": "start_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "end_date": {
-          "name": "end_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "rule_version": {
-          "name": "rule_version",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "prompt_version": {
-          "name": "prompt_version",
-          "type": "varchar(50)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "generator": {
-          "name": "generator",
-          "type": "enum('ai','rule_based')",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'ai'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "datetime(3)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "exercise_plan_user_status_idx": {
-          "name": "exercise_plan_user_status_idx",
-          "columns": [
-            "user_id",
-            "status"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "ExercisePlan_user_id_User_id_fk": {
-          "name": "ExercisePlan_user_id_User_id_fk",
-          "tableFrom": "ExercisePlan",
-          "tableTo": "User",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "ExercisePlan_survey_id_HealthSurvey_id_fk": {
-          "name": "ExercisePlan_survey_id_HealthSurvey_id_fk",
-          "tableFrom": "ExercisePlan",
-          "tableTo": "HealthSurvey",
-          "columnsFrom": [
-            "survey_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "ExercisePlan_id": {
-          "name": "ExercisePlan_id",
-          "columns": [
-            "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraint": {}
-    },
-    "PlanExercise": {
-      "name": "PlanExercise",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "plan_id": {
-          "name": "plan_id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "exercise_id": {
-          "name": "exercise_id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "exercise_version": {
-          "name": "exercise_version",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "week": {
-          "name": "week",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "day": {
-          "name": "day",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "sets": {
-          "name": "sets",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "reps": {
-          "name": "reps",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "duration_seconds": {
-          "name": "duration_seconds",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "plan_exercise_slot_uq": {
-          "name": "plan_exercise_slot_uq",
-          "columns": [
-            "plan_id",
-            "exercise_id",
-            "week",
-            "day"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "PlanExercise_plan_id_ExercisePlan_id_fk": {
-          "name": "PlanExercise_plan_id_ExercisePlan_id_fk",
-          "tableFrom": "PlanExercise",
-          "tableTo": "ExercisePlan",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "PlanExercise_exercise_id_Exercise_id_fk": {
-          "name": "PlanExercise_exercise_id_Exercise_id_fk",
-          "tableFrom": "PlanExercise",
-          "tableTo": "Exercise",
-          "columnsFrom": [
-            "exercise_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "PlanExercise_id": {
-          "name": "PlanExercise_id",
-          "columns": [
-            "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraint": {
-        "plan_exercise_week_range": {
-          "name": "plan_exercise_week_range",
-          "value": "`PlanExercise`.`week` between 1 and 4"
-        },
-        "plan_exercise_day_range": {
-          "name": "plan_exercise_day_range",
-          "value": "`PlanExercise`.`day` between 1 and 7"
-        }
-      }
     }
   },
   "views": {},

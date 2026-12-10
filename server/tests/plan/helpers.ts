@@ -62,6 +62,7 @@ export interface ExerciseSeed {
   approved?: boolean;
   contraindications?: string[];
   repsMax?: number;
+  measure?: 'reps' | 'duration';
   name?: string;
   approvalRemoved?: boolean;
 }
@@ -84,6 +85,7 @@ export async function insertVersion(exerciseId: number, version: number, seed: E
     description: 'd',
     steps: 's',
     videoUrl: 'https://example.com/v.mp4',
+    measure: seed.measure ?? 'reps',
     region: seed.region ?? 'lower_back',
     difficulty: 'easy',
     contraindications: seed.contraindications ?? [],
