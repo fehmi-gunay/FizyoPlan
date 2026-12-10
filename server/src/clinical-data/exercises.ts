@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, like, max, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, max, sql, type SQL } from 'drizzle-orm';
 import { clinicalListItem } from '../db/schema/clinical-list-item.js';
 import { exercise, exerciseVersion, type ExerciseMeasure } from '../db/schema/exercise.js';
 import { user } from '../db/schema/user.js';
@@ -119,7 +119,8 @@ async function readPerson(db: Executor, userId: number | null): Promise<Person |
 export async function listExercises(db: Db, filters: ListFilters): Promise<ExerciseListPage> {
   const { latest, join } = currentVersionRows(db);
   const conditions: SQL[] = [];
-  if (filters.q) conditions.push(like(exerciseVersion.name, `%${escapeLike(filters.q)}%`));
+  if (filters.q) // Turkish collation: ı/I and i/İ match as Turkish readers expect, accents ignored
+    conditions.push(sql`${exerciseVersion.name} LIKE ${`%${escapeLike(filters.q)}%`} COLLATE utf8mb4_tr_0900_ai_ci`);
   if (filters.region) conditions.push(eq(exerciseVersion.region, filters.region));
   if (filters.difficulty) conditions.push(eq(exerciseVersion.difficulty, filters.difficulty));
   if (filters.approval === 'approved') conditions.push(effectivelyApproved);

@@ -268,3 +268,55 @@ describe('list and filters', () => {
     expect((await get('pageSize=51')).status).toBe(400);
   });
 });
+
+describe('K-16 concurrent saves', () => {
+  it('two PUTs with the same baseVersion: one saves, one gets ERR_VERSION_CONFLICT, exactly one new version row', async () => {
+    const expert = await account('expert');
+    const created = await createAs(expert.cookie);
+    const put = (name: string) => agent.put(`${BASE}/${created.id}`).set('Cookie', expert.cookie).send({ ...body({ name }), baseVersion: 1 });
+
+    const results = await Promise.all([put('A'), put('B')]);
+
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    const loser = results.find((r) => r.status === 409)!;
+    expect(loser.body.code).toBe('ERR_VERSION_CONFLICT');
+    expect(loser.body.conflict.currentVersion).toBe(2);
+    const rows = await db.select().from(exerciseVersion).where(eq(exerciseVersion.exerciseId, created.id));
+    expect(rows.map((r) => r.version).sort()).toEqual([1, 2]);
+  });
+
+  it('approve and PUT at once on the same version: the approval never lands on a version nobody read', async () => {
+    const expert = await account('expert');
+    const created = await createAs(expert.cookie);
+
+    const [approve, edit] = await Promise.all([
+      agent.post(`${BASE}/${created.id}/approve`).set('Cookie', expert.cookie).send({ baseVersion: 1 }),
+      agent.put(`${BASE}/${created.id}`).set('Cookie', expert.cookie).send({ ...body({ name: 'Edit' }), baseVersion: 1 }),
+    ]);
+
+    const rows = await db.select().from(exerciseVersion).where(eq(exerciseVersion.exerciseId, created.id));
+    // Either order is valid, but never an approved version 2 and never two versions both approved
+    if (approve.status === 200) {
+      expect(edit.status).toBe(200);
+      expect(rows.map((r) => [r.version, r.approved]).sort()).toEqual([[1, true], [2, false]]);
+    } else {
+      expect(approve.status).toBe(409);
+      expect(approve.body.code).toBe('ERR_VERSION_CONFLICT');
+      expect(rows.map((r) => [r.version, r.approved]).sort()).toEqual([[1, false], [2, false]]);
+    }
+  });
+});
+
+describe('Turkish search', () => {
+  it('q matches ı / I and İ / i the Turkish way', async () => {
+    const expert = await account('expert');
+    await createAs(expert.cookie, { name: 'Isınma hareketi' });
+    await createAs(expert.cookie, { name: 'İleri esneme' });
+    const count = async (q: string) => (await agent.get(`${BASE}`).query({ q }).set('Cookie', expert.cookie)).body.total as number;
+
+    expect(await count('ısınma')).toBe(1);
+    expect(await count('ISINMA')).toBe(1);
+    expect(await count('ileri')).toBe(1);
+    expect(await count('İLERİ')).toBe(1);
+  });
+});
