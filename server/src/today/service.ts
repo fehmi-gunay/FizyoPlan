@@ -5,6 +5,7 @@ import { healthSurvey } from '../db/schema/survey.js';
 import { checkCompletion, istanbulDate } from '../domain/clinical/index.js';
 import { AppError } from '../errors/app-error.js';
 import { loadPlanDetail } from '../plan/detail.js';
+import { readSusOffer } from '../sus/service.js';
 import { readDoneMarks, readPlanExercisesForCompletion, readSuspension } from '../exercise-day/marks.js';
 import { buildActive, buildSuspendedWeek, buildSummary } from './build.js';
 import type { GetTodayResponse } from './contract.js';
@@ -12,11 +13,6 @@ import type { GetTodayResponse } from './contract.js';
 type PlanRow = typeof exercisePlan.$inferSelect;
 
 const planRef = (plan: PlanRow) => ({ id: plan.id, status: plan.status, startDate: plan.startDate, endDate: plan.endDate });
-
-/** TODO(İP-36a): true while the SUS status is `offered` (K-21). SusResponse does not exist yet: never offered. */
-function readSusOffer(): Promise<boolean> {
-  return Promise.resolve(false);
-}
 
 /** K-15: an `active` plan whose end date has passed becomes `completed` (checked whenever the plan is opened). */
 async function closeIfOver(plan: PlanRow, now: Date): Promise<PlanRow> {
@@ -43,7 +39,7 @@ export async function resolveToday(userId: number, now: Date): Promise<GetTodayR
 
 async function resolve(userId: number, now: Date): Promise<GetTodayResponse> {
   const today = istanbulDate(now);
-  const susOffer = await readSusOffer();
+  const susOffer = await readSusOffer(userId, now); // K-21: true while the SUS status is `offered`
   const base = { date: today, susOffer };
 
   const [open] = await db
