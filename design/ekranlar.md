@@ -2071,8 +2071,19 @@ kayıtlarına yazılır), KAPSAM § 5 (e-posta), § 6 (unvan, ad, e-posta). Form
   yok, hemen açılır, bildirim "Hesap yeniden açıldı."; durum kutusu ve rozet kalkar.
 - **"Şifre" satırı:** ilk giriş bekleniyorsa "Geçici şifre; ilk girişte değişecek", sonra "Uzmanın kendi şifresi".
 - **Son giriş:** hiç girmediyse "Henüz giriş yapmadı".
-- **İlk giriş bekleniyor kutusu** (bilgi): **"Geçici şifre <e-posta> adresine gönderildi."** "E-posta gelmediyse uzman,
-  giriş sayfasındaki "Şifremi unuttum" bağlantısıyla kendi şifresini belirleyebilir."
+- **İlk giriş bekleniyor kutusu** (bilgi): **"Geçici şifre <e-posta> adresine gönderildi."** "E-posta gelmediyse yeni bir
+  geçici şifre gönderebilirsiniz; eski geçici şifre o zaman çalışmaz. Uzman, giriş sayfasındaki "Şifremi unuttum"
+  bağlantısıyla da kendi şifresini belirleyebilir." Kutunun eylemi (§ 7.7, çerçeveli düğme): **"Geçici şifreyi yeniden
+  gönder"** (İP-52; Fehmi, 11 Aralık 2026). Pencere yok (yeniden gönderilebilir). Gönderilirken düğme "Gönderiliyor…"
+  (§ 7.0 yükleniyor).
+  - Gönderildi → bildirim "Yeni geçici şifre <e-posta> adresine gönderildi." (AD-3h); kutu kalır, odak düğmede.
+  - E-posta gidemedi (`ERR_EMAIL_NOT_SENT`) → kutunun üstünde hata kutusu (§ 7.7, `role="alert"`): **"E-posta
+    gönderilemedi."** "Eski geçici şifre hâlâ geçerli. Biraz sonra yeniden deneyin." (AD-3i). Düğme yeniden basılabilir;
+    sonraki basışta hata kutusu kalkar.
+  - Uzman bu arada kendi şifresini belirlemiş ya da hesap kapanmış (`ERR_INVALID_STATE`) → sayfa hesabı yeniden okur;
+    ilk giriş kutusu kalkar. Şifre belirlenmişse yerine bilgi kutusu: **"Uzman kendi şifresini belirlemiş; yeni geçici
+    şifre gerekmiyor."** Kapanmışsa kapalı hesap kutusu (AD-3f kalıbı). Odak `h1`'e gider.
+  - Başka bir hata → GE-1 genel hata kutusu, kutunun üstünde.
 - **Kapalı hesap kutusu** (bilgi): **"Bu hesap kapalı."** "<Ad> <tarih>'de kapattı. Uzman giriş yapamaz; onayları ve
   kararları adıyla duruyor." "Hesap bilgileri"ne "Hesabı kapatan" satırı eklenir.
 - **"Hesabı kapat" penceresi** (§ 7.15): başlık "<Ad>'ın hesabını kapatmak istiyor musunuz?" (Türkçe ek adın son sesine
@@ -2111,6 +2122,12 @@ Hesabı açan "Kerem Aydın · 1 Mart 2027, 14:00" · Hesabı kapatan "Kerem Ayd
 2027, 16:20" · Şifre "Uzmanın kendi şifresi".
 
 **AD-3g · Yükleniyor** — Geri bağlantısı hazır; başlık iki çizgi ve bir kart şeklinde iskelet.
+
+**AD-3h · Geçici şifre yeniden gönderildi** — AD-3c'nin sayfası (Fzt. Selin Koç); ilk giriş kutusu ve düğmesi duruyor;
+bildirim "Yeni geçici şifre selin.koc@ornek.com adresine gönderildi."
+
+**AD-3i · E-posta gönderilemedi** — AD-3c'nin sayfası; ilk giriş kutusunun üstünde hata kutusu **"E-posta
+gönderilemedi."** "Eski geçici şifre hâlâ geçerli. Biraz sonra yeniden deneyin."; bildirim yok.
 
 ## 37. AD-4 · Giriş kayıtları
 
@@ -2371,3 +2388,9 @@ boş blok `monitoring` "Henüz plan yok." "Kullanıcılar plan oluşturdukça bu
 - Kodlar: PL-6 ve PL-5 → İP-24b, PR-1 → İP-25b, kilitli kart ve EX-1h → İP-23b; XP-3, XP-7, XP-4 (XP-4f dahil) →
   İP-15b; XP-5, XP-8, XP-6 → İP-16b; XP-1, XP-2 → İP-17b; AU-3, AU-4 → İP-33b; AU-5, AD-1, AD-2, AD-3, AD-4 → İP-34b;
   ST-1, ST-2, ST-3, panel menüsünde Ayarlar → İP-35b; SU-1, TD-1n, TD-1o, TD-1i kartı, AD-5 → İP-36b; LA-1, AU-6 → İP-37.
+
+## Değişiklikler
+
+| Tarih | Değişiklik | Neden | İP |
+|-------|------------|-------|----|
+| 2026-12-11 | AD-3 Uzman hesabı: ilk giriş kutusunda "Geçici şifreyi yeniden gönder" düğmesi, gönderildi / gönderilemedi / şifre belirlenmiş durumları; yeni çerçeveler AD-3h, AD-3i | "Sona kalanlar" cevabı (Fehmi) | İP-52 |
