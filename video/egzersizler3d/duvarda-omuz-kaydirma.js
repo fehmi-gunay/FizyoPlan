@@ -8,7 +8,6 @@ import {
 
 // W 1 s, up 1.8 s, top 0.6 s, down 1.8 s, W 0.4 s
 const KEYS = [[1.0, 0, 0], [1.8, 0, 1], [0.6, 1, 1], [1.8, 1, 0], [0.4, 0, 0]];
-export const model = 'model/Superhero_Female_FullBody.gltf';
 export const duration = timelineLength(KEYS);
 const WALL_Z = -0.32;
 

@@ -5,7 +5,6 @@ import { aim, dressAsMannequin, hangArms, measure, rigOf, standUpright, timeline
 
 // Neutral 1 s, glide back 1.2 s, hold 3 s, return 1.2 s, neutral 0.6 s
 const KEYS = [[1.0, 0, 0], [1.2, 0, 1], [3.0, 1, 1], [1.2, 1, 0], [0.6, 0, 0]];
-export const model = 'model/Superhero_Female_FullBody.gltf';
 export const duration = timelineLength(KEYS);
 const GLIDE = 0.055; // metres the head moves back
 const NOD = THREE.MathUtils.degToRad(7); // the chin drops a little
