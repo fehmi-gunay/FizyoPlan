@@ -209,7 +209,7 @@ that picks deterministically from the candidate list, so the whole flow works be
 | İP-51a | Exercise measure, server (K-8, KAPSAM § 6, Fehmi 2026-12-11): the sets range and the chosen measure's range are required, the other range is empty (nullable columns, a migration that empties the unused range of existing exercises); the candidate list sent to the AI carries only the exercise's own range; a plan exercise stores sets + reps or sets + duration; K-8 and K-14 check and reduce only the values the exercise has 🧪 (test-first); contract, `docs/api/panel-exercises.md` and seed content follow | İP-15a, İP-11a, İP-24a | any ready | ✅ | fehmi/measure-server |
 | İP-51b | **XP-4 Exercise form**: only the chosen measure's range is shown and required (the design already hides the other); XP-7 and the user pages show only the measure the exercise has | İP-15b | any ready | ✅ | fehmi/measure-web |
 | İP-52 | **AD-3 Expert account**: "Geçici şifreyi yeniden gönder" in the "İlk giriş bekleniyor" box, calling `POST /api/admin/experts/:id/resend-password` (exists); designed first with `tasarim` mode 5 (button, success and error states) (Fehmi, 2026-12-11) | İP-34b | any ready | ✅ | fehmi/design-resend-password, fehmi/resend-password |
-| İP-53 | Version conflict on the client: `web/src/api/client.ts` keeps the 409 `conflict` object of `ERR_VERSION_CONFLICT`; XP-4 and XP-6 show who saved which version from it instead of re-reading the record (K-16) (Fehmi, 2026-12-11) | İP-15b, İP-16b | any ready | ⬜ | |
+| İP-53 | Version conflict on the client: `web/src/api/client.ts` keeps the 409 `conflict` object of `ERR_VERSION_CONFLICT`; XP-4 and XP-6 show who saved which version from it instead of re-reading the record (K-16) (Fehmi, 2026-12-11) | İP-15b, İP-16b | any ready | ✅ | fehmi/version-conflict |
 
 ## Content track — the library and videos (no code)
 
@@ -429,6 +429,8 @@ Goes here, not into code. Items from KAPSAM § 10 are not repeated; this list ho
 
 ### Technical debt
 
+- `VersionConflictAlert` moves focus into the box only when it mounts: a second conflict after "Yine de kaydet" updates
+  the text without moving focus (role="alert" still announces it); key the box by the conflict version (İP-53 review).
 - A missing `measure` (and any missing enum field) answers `invalid` instead of `required`: zod 4 `z.enum` gives
   `invalid_value`; map it to "required" in `server/src/middleware/validate.ts` when the field is absent (İP-51a review).
 - The web has no unit-test runner: `pageItems` (pagination) and `shouldBlock` (unsaved-changes guard) were proven with a temporary script in İP-44 and have no permanent test; add vitest to `web/` if more pure web logic appears (İP-44, 2026-12-10).
