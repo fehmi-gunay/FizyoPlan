@@ -40,7 +40,7 @@ import {
   fieldOfServerPath,
   formPathOfServerPath,
   FIELD_NAMES,
-  isHttpsUrl,
+  isVideoPath,
   serverFieldMessage,
   toExerciseInput,
   type ExerciseDraft,
@@ -71,14 +71,14 @@ function fieldMessage(errors: FieldErrors<ExerciseDraft>, name: FieldName): stri
   return (errors[name] as { message?: string } | undefined)?.message;
 }
 
-// The address typed so far, once it has stayed the same for a moment and is a usable https:// address
+// The address typed so far, once it has stayed the same for a moment and is a usable /videolar/ path
 function usePreviewUrl(text: string): string {
   const [settled, setSettled] = useState(text);
   useEffect(() => {
     const timer = setTimeout(() => setSettled(text), PREVIEW_DELAY_MS);
     return () => clearTimeout(timer);
   }, [text]);
-  return isHttpsUrl(settled) ? settled.trim() : '';
+  return isVideoPath(settled) ? settled.trim() : '';
 }
 
 interface ExerciseFormProps {
@@ -359,7 +359,7 @@ export function ExerciseForm({ exercise, contraindicationOptions }: ExerciseForm
               render={({ field }) => (
                 <TextField
                   label={f.fields.videoUrl}
-                  type="url"
+                  type="text"
                   autoComplete="off"
                   value={field.value}
                   onChange={field.onChange}

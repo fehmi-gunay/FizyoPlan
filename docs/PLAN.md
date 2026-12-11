@@ -218,14 +218,14 @@ thresholds" and record it in KAPSAM.
 **Before İP-41:** decide KAPSAM § 11 "Final red-flag list, chronic-condition list, θa/θz and intensity limits" (work of
 İP-19) and record it in KAPSAM.
 **İP-20 done (2026-12-11):** 3D mannequin videos made with `video/` (KAPSAM § 2, `CLAUDE.md`); recipe: one exercise =
-One `video/egzersizler3d/<slug>.js`, `node render.mjs <slug>`, copy `cikti/<slug>.mp4` to `web/public/videolar/`. Was: where the
+one `video/egzersizler3d/<slug>.js`, `node render.mjs <slug>`, copy `cikti/<slug>.mp4` to `web/public/videolar/`. Was: where the
 video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN without user data).
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
 | İP-19 | Specialist lists: the red-flag list, the chronic-condition list, θa / θz and intensity limits reviewed and approved by the specialist, entered as clinical rules (KAPSAM § 7) | İP-18 | any code package | ⬜ | |
 | İP-20 | Video tool and recipe: try the chosen tool on 5 exercises (looping, silent, short), fix format, length, file size and storage; plan B images + text if it fails (KAPSAM § 2) | — | any code package | ✅ | fehmi/video-tool |
-| İP-54 | Videos from our own server (KAPSAM § 2, § 6, Fehmi 2026-12-11): MP4 files in `web/public/videolar/` served at `/videolar/` by Vite and nginx; `videoUrl` accepts only `/videolar/<name>.mp4` on the server (zod) and the XP-4 form, with the form's help and error texts; CSP `media-src 'self'`; the video player shows a same-origin file; seed content points at `/videolar/<slug>.mp4` | İP-15a, İP-15b | any ready | 🟨 | fehmi/video-serving |
+| İP-54 | Videos from our own server (KAPSAM § 2, § 6, Fehmi 2026-12-11): MP4 files in `web/public/videolar/` served at `/videolar/` by Vite and nginx; `videoUrl` accepts only `/videolar/<name>.mp4` on the server (zod) and the XP-4 form, with the form's help and error texts; CSP `media-src 'self'`; the video player shows a same-origin file; seed content points at `/videolar/<slug>.mp4` | İP-15a, İP-15b | any ready | ✅ | fehmi/video-serving |
 | İP-21 | Exercise library: at least 100 exercises over the four regions entered in the panel with steps, limits, contraindications and a video, approved by the specialist (200 is the target); if specialist support is late, narrow to lower back + neck (KAPSAM § 2) | İP-18, İP-19, İP-20 | any code package | ⬜ | |
 
 ## Prototype 3 — The user does the plan day by day
@@ -431,6 +431,8 @@ Goes here, not into code. Items from KAPSAM § 10 are not repeated; this list ho
 
 ### Technical debt
 
+- Videos reach the live server inside the web image (`web/public/videolar/` is copied into `dist/`); if the library grows
+  large, move them to a mounted volume (İP-54 review, 2026-12-11).
 - `VersionConflictAlert` moves focus into the box only when it mounts: a second conflict after "Yine de kaydet" updates
   the text without moving focus (role="alert" still announces it); key the box by the conflict version (İP-53 review).
 - A missing `measure` (and any missing enum field) answers `invalid` instead of `required`: zod 4 `z.enum` gives

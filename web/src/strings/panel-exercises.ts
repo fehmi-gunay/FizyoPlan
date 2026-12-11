@@ -194,7 +194,7 @@ export const panelExercisesStrings = {
         steps: 'Adımlar',
         stepsHelp: 'Her adımı ayrı satıra yazın; kullanıcı numaralı liste olarak görür.',
         videoUrl: 'Video adresi',
-        videoHelp: 'Videonun https:// ile başlayan adresi. Videosuz egzersiz kaydedilemez.',
+        videoHelp: 'Videonun sitedeki adresi, örneğin /videolar/kopru-kurma.mp4. Videosuz egzersiz kaydedilemez.',
         doseHelp: 'Plan bu sınırların dışına çıkamaz.',
         measure: 'Ölçü',
         sets: 'Set sayısı',
@@ -236,7 +236,7 @@ export const panelExercisesStrings = {
         // other length messages
         stepsTooLong: 'Adımlar en çok 10000 karakter olabilir.',
         videoRequired: 'Video adresini yazın.',
-        videoNotHttps: 'Video adresi https:// ile başlamalı.',
+        videoWrongForm: 'Video adresi /videolar/ ile başlayan bir .mp4 dosyası olmalı.',
         // DECISION: text for the 500-character cap of the API contract (KAPSAM has none)
         videoTooLong: 'Video adresi en çok 500 karakter olabilir.',
         rangeRequired: 'En az ve en çok değeri yazın.',

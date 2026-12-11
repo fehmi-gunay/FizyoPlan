@@ -123,7 +123,7 @@ export async function seedContent(
           name: sample.name,
           description: EXERCISE_DESCRIPTION,
           steps: EXERCISE_STEPS,
-          videoUrl: `${EXERCISE_VIDEO_BASE}${sample.slug}`,
+          videoUrl: `${EXERCISE_VIDEO_BASE}${sample.slug}.mp4`,
           region: sample.region,
           difficulty: sample.difficulty,
           contraindications: [...sample.contraindications],

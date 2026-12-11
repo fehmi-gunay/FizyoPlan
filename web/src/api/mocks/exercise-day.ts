@@ -17,9 +17,9 @@ import { registerMocks, type MockResponse } from './registry.ts';
 // with field errors) · save_slow (answers after 4 s, EX-2e "Kaydediliyor…")
 // Query `kaynak=plan&hafta=3` on the page address is the "Planım" back link; the mock ignores it.
 
-const DEAD_VIDEO = 'https://videos.fizyoplan.example/kopru-kurma.mp4';
-// Dev only: a short public sample so the playing state can be seen
-const SAMPLE_VIDEO = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+const DEAD_VIDEO = '/videolar/olmayan-video.mp4';
+// Plays once the file exists in web/public/videolar/; until then it shows the failed state
+const SAMPLE_VIDEO = '/videolar/kopru-kurma.mp4';
 
 const BRIDGE_STEPS = [
   'Sırtüstü uzanın, dizlerinizi bükün, ayak tabanlarınızı kalça genişliğinde yere basın.',

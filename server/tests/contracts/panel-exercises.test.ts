@@ -50,8 +50,19 @@ describe('panel-exercises contract', () => {
     expect(bad({ name: 'x'.repeat(101) })).toBe(false);
     expect(bad({ description: 'x'.repeat(2001) })).toBe(false);
     expect(bad({ steps: '   ' })).toBe(false);
+    // KAPSAM § 6: only /videolar/<name>.mp4 on our own server (K-16 content)
+    expect(bad({ videoUrl: 'https://video.example/a.mp4' })).toBe(false);
     expect(bad({ videoUrl: 'http://video.example/a.mp4' })).toBe(false);
     expect(bad({ videoUrl: 'video.example/a.mp4' })).toBe(false);
+    expect(bad({ videoUrl: '/baska/a.mp4' })).toBe(false);
+    expect(bad({ videoUrl: '/videolar/A.mp4' })).toBe(false);
+    expect(bad({ videoUrl: '/videolar/a b.mp4' })).toBe(false);
+    expect(bad({ videoUrl: '/videolar/a.webm' })).toBe(false);
+    expect(bad({ videoUrl: '/videolar/-a.mp4' })).toBe(false);
+    expect(bad({ videoUrl: '/videolar/a--b.mp4' })).toBe(false);
+    expect(bad({ videoUrl: '/videolar/../a.mp4' })).toBe(false);
+    expect(bad({ videoUrl: '/videolar/kopru-kurma.mp4' })).toBe(true);
+    expect(bad({ videoUrl: '/videolar/kopru-2.mp4' })).toBe(true);
     expect(bad({ videoUrl: '' })).toBe(false);
     expect(bad({ region: 'hip' })).toBe(false);
     expect(bad({ difficulty: 'extreme' })).toBe(false);

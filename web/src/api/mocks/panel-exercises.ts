@@ -82,7 +82,7 @@ function sample(
     difficulty,
     description: `${name} egzersizi, ilgili bölgenin hareket açıklığını ve gücünü artırır.`,
     steps: STEPS,
-    videoUrl: 'https://video.fizyoplan.example/ornek.mp4',
+    videoUrl: '/videolar/ornek.mp4',
     measure: 'reps',
     sets: { min: 2, max: 3 },
     reps: { min: 8, max: 12 },
@@ -107,7 +107,7 @@ function initialStore(): Exercise[] {
       description: 'Sırtüstü yatarak kalçayı yukarı kaldırıp indirerek bel ve kalça kaslarını güçlendirir.',
       steps:
         'Sırtüstü yatın, dizlerinizi bükün.\nAyaklarınız kalça genişliğinde yerde olsun.\nKalçanızı omuzlarınızla aynı hizaya gelene kadar kaldırın.\nBir saniye bekleyip yavaşça indirin.',
-      videoUrl: 'https://video.fizyoplan.example/kopru-kurma.mp4',
+      videoUrl: '/videolar/kopru-kurma.mp4',
       reps: { min: 8, max: 15 },
       contraindications: labelsOf(['lumbar_disc_herniation']),
       activePlans: [{ version: 2, count: 14 }],
@@ -119,7 +119,7 @@ function initialStore(): Exercise[] {
       description: 'Elleri duvarda yukarı kaydırarak omuz hareket açıklığını artırır.',
       steps:
         'Duvara dönük durun.\nAvuçlarınızı omuz hizasında duvara koyun.\nEllerinizi yavaşça yukarı kaydırın.\nAğrı olmayan yerde durup geri inin.',
-      videoUrl: 'https://video.fizyoplan.example/duvarda-omuz-kaydirma.mp4',
+      videoUrl: '/videolar/duvarda-omuz-kaydirma.mp4',
       measure: 'duration',
       reps: null,
       duration: { min: 30, max: 120 },

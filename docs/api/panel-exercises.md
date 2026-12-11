@@ -135,7 +135,7 @@ Response 200 (approved current version, XP-7a):
   "difficulty": "medium",
   "description": "Sırtüstü yatarak kalçayı yukarı kaldırıp indirerek bel ve kalça kaslarını güçlendirir.",
   "steps": "Sırtüstü yatın, dizlerinizi bükün.\nAyaklarınız kalça genişliğinde yerde olsun.\nKalçanızı omuzlarınızla aynı hizaya gelene kadar kaldırın.\nBir saniye bekleyip yavaşça indirin.",
-  "videoUrl": "https://video.fizyoplan.example/kopru-kurma.mp4",
+  "videoUrl": "/videolar/kopru-kurma.mp4",
   "measure": "reps",
   "sets": {
     "min": 2,
@@ -187,7 +187,7 @@ approved version, `activePlans` still counts plans on the older approved version
   "difficulty": "easy",
   "description": "Elleri duvarda yukarı kaydırarak omuz hareket açıklığını artırır.",
   "steps": "Duvara dönük durun.\nAvuçlarınızı omuz hizasında duvara koyun.\nEllerinizi yavaşça yukarı kaydırın.\nAğrı olmayan yerde durup geri inin.",
-  "videoUrl": "https://video.fizyoplan.example/duvarda-omuz-kaydirma.mp4",
+  "videoUrl": "/videolar/duvarda-omuz-kaydirma.mp4",
   "measure": "reps",
   "sets": {
     "min": 2,
@@ -262,7 +262,7 @@ Request (body; limits from KAPSAM § 6):
 | `difficulty` | `easy` · `medium` · `hard` |
 | `description` | text, trimmed, 1–2000 |
 | `steps` | text, trimmed, 1–10000; one step per line |
-| `videoUrl` | `https://…`, ≤ 500; required (an exercise without a video cannot be saved) |
+| `videoUrl` | a path on our own server, `/videolar/<name>.mp4` (name: lowercase letters, digits, single hyphens; no outside address), ≤ 500; required (an exercise without a video cannot be saved) |
 | `measure` | `reps` · `duration`; required |
 | `sets`, `reps`, `duration` | each `{ "min", "max" }`, whole numbers ≥ 1, `min ≤ max`; sets ≤ 999, reps ≤ 999, duration (seconds) ≤ 3600. `sets` and the range named by `measure` are required (a missing one is `required`, e.g. `duration: required` for a `duration` exercise; an explicit `null` there is `invalid`); the other range is left out or `null`. A range sent for the unused measure is ignored and stored as null |
 | `contraindications` | array of chronic-condition keys from `GET /options`, each key once (a duplicate is `invalid`); `[]` = "Hiçbiri"; an unknown key is `invalid` |
@@ -276,7 +276,7 @@ Request (body; limits from KAPSAM § 6):
   "difficulty": "easy",
   "description": "Kapı aralığında göğüs kaslarını esneterek omuz duruşunu rahatlatır.",
   "steps": "Kapı aralığında durun.\nİki kolunuzu kapı pervazına dayayın.\nGöğsünüzü hafifçe öne verin ve bekleyin.",
-  "videoUrl": "https://video.fizyoplan.example/kapi-gogus-esnetme.mp4",
+  "videoUrl": "/videolar/kapi-gogus-esnetme.mp4",
   "measure": "duration",
   "sets": {
     "min": 2,
@@ -313,7 +313,7 @@ It is only compared with the current version, never written.
   "difficulty": "medium",
   "description": "Sırtüstü yatarak kalçayı yukarı kaldırıp indirerek bel ve kalça kaslarını güçlendirir.",
   "steps": "Sırtüstü yatın, dizlerinizi bükün.\nKalçanızı omuzlarınızla aynı hizaya gelene kadar kaldırın.\nBir saniye bekleyip yavaşça indirin.",
-  "videoUrl": "https://video.fizyoplan.example/kopru-kurma.mp4",
+  "videoUrl": "/videolar/kopru-kurma.mp4",
   "measure": "reps",
   "sets": {
     "min": 2,

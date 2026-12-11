@@ -220,7 +220,7 @@ describe('GET /api/admin/users and /overview (§ 8)', () => {
       name: 'x',
       description: 'x',
       steps: 'x',
-      videoUrl: 'https://example.com/x',
+      videoUrl: '/videolar/x.mp4',
       region: 'neck' as const,
       difficulty: 'easy' as const,
       contraindications: [],

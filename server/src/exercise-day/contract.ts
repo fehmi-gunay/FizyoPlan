@@ -131,7 +131,7 @@ const bridge = {
       '2 saniye bekleyin, sonra kalçanızı yavaşça indirin.',
       'Ağrınız artarsa durun.',
     ],
-    videoUrl: 'https://videos.fizyoplan.example/kopru-kurma.mp4',
+    videoUrl: '/videolar/kopru-kurma.mp4',
   },
 };
 

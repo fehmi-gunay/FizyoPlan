@@ -2,6 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '../../components/Button.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { tr } from '../../strings/tr.ts';
+import { isVideoPath } from '../panel-exercises/exerciseSchema.ts';
 import styles from './VideoPlayer.module.css';
 import { formatClock } from './useSetTimer.ts';
 
@@ -20,9 +21,10 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia(REDUCED_MOTION).matches;
 }
 
-// Only https addresses are played (EX-1 package rule); anything else is treated like a video that did not load
+// Only files of our own server (/videolar/…, KAPSAM § 6) are played; anything else is treated like a video that did
+// not load
 function isSecureUrl(url: string | null): url is string {
-  return url !== null && /^https:\/\//i.test(url);
+  return url !== null && isVideoPath(url);
 }
 
 interface VideoPlayerProps {
