@@ -1,4 +1,4 @@
-import { api, isApiError } from './client.ts';
+import { api, isApiError, VERSION_CONFLICT_CODE, type VersionConflict } from './client.ts';
 
 // Contract: docs/api/panel-exercises.md (server İP-15a). Specialist content (names, texts, condition labels) comes
 // from the database and is shown as given (CLAUDE.md "Decisions").
@@ -115,12 +115,8 @@ export interface ExerciseInput {
   contraindications: string[];
 }
 
-// What the 409 `ERR_VERSION_CONFLICT` answer says: who saved which version and when
-export interface VersionConflict {
-  currentVersion: number;
-  savedBy: Person | null;
-  savedAt: string;
-}
+// What the 409 `ERR_VERSION_CONFLICT` answer says: who saved which version and when (kept by the shared client)
+export type { VersionConflict };
 
 export const exerciseQueryKeys = {
   all: ['panel-exercises'] as const,
@@ -173,11 +169,11 @@ export function removeExerciseApproval(id: number): Promise<Exercise> {
 }
 
 export function isVersionConflict(error: unknown): boolean {
-  return isApiError(error) && error.code === 'ERR_VERSION_CONFLICT';
+  return isApiError(error) && error.code === VERSION_CONFLICT_CODE;
 }
 
-// The shared client keeps only `code` and `fields` of an error answer, not the `conflict` object of the 409. The
-// same facts are on the current version (highest version, who saved it, when), so they are read from there.
+// Fallback only: used when a 409 answer came without a readable `conflict` object. The same facts are on the
+// current version (highest version, who saved it, when), so they are read from there.
 export async function fetchVersionConflict(id: number, signal?: AbortSignal): Promise<VersionConflict> {
   const current = await fetchExercise(id, undefined, signal);
   return { currentVersion: current.currentVersion, savedBy: current.savedBy, savedAt: current.savedAt };

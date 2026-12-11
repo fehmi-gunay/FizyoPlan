@@ -133,9 +133,14 @@ export function ExerciseForm({ exercise, contraindicationOptions }: ExerciseForm
 
   async function handleSaveError(error: unknown) {
     if (isVersionConflict(error) && exercise) {
-      // K-16: nothing was saved; the typed values stay. Who saved which version comes from the current version.
+      // K-16: nothing was saved; the typed values stay. Who saved which version comes from the answer's `conflict`;
+      // only an answer without it falls back to reading the current version.
+      setSaveError(null);
+      if (isApiError(error) && error.conflict) {
+        setConflict(error.conflict);
+        return;
+      }
       try {
-        setSaveError(null);
         setConflict(await fetchVersionConflict(exercise.id));
       } catch (reading) {
         setSaveError(reading);
