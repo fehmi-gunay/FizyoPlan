@@ -227,7 +227,16 @@ function RuleForm({ rule: loadedRule, chronicConditions }: RuleFormProps) {
       void navigate(ruleDetailHref(saved.ruleKey));
     } catch (error) {
       if (isApiError(error) && error.code === "ERR_VERSION_CONFLICT" && rule) {
-        // The error answer's `conflict` is not kept by the shared client: the newest version tells who saved what
+        // K-16: who saved which version comes from the answer's `conflict`; only an answer without it falls back
+        // to reading the newest version
+        if (error.conflict) {
+          setConflict({
+            version: error.conflict.currentVersion,
+            savedBy: error.conflict.savedBy?.displayName ?? t.conflict.someone,
+            savedAt: error.conflict.savedAt,
+          });
+          return;
+        }
         try {
           const newest = await fetchRule(rule.ruleKey);
           setConflict({

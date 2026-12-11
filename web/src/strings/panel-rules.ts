@@ -244,6 +244,8 @@ export const panelRulesStrings = {
         text: (who: string, when: string, version: number, nextVersion: number) =>
           `${who} ${when} ${version}. sürümü kaydetti. Yazdıklarınız duruyor. "Yine de kaydet"e basarsanız sizin hâliniz ${nextVersion}. sürüm olur ve onun değişikliklerinin yerine geçer; o da uzman onayı bekler.`,
         openVersion: (version: number) => `${version}. sürümü yeni sekmede aç`,
+        // The saver is unknown (the answer's `savedBy` is null); same wording as the exercise form
+        someone: 'Başka bir kullanıcı',
       },
       // Field messages (ekranlar.md § 24.1)
       errors: {
