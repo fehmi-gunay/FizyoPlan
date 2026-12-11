@@ -129,8 +129,8 @@ function exerciseRow(spec: ExerciseSpec, index: number, date: string, dayIndex: 
     difficulty: 'easy',
     mode: spec.mode,
     sets: dose.sets,
-    reps: dose.reps,
-    durationSeconds: dose.seconds,
+    reps: spec.mode === 'reps' ? dose.reps : null,
+    durationSeconds: spec.mode === 'timed' ? dose.seconds : null,
     done,
     locked,
     feedback: done ? (o.feedback?.(date, index) ?? { pain: 2, difficulty: 3 }) : null,
@@ -365,8 +365,8 @@ function startAnswer(kind: ResultKind): MockResponse {
     exerciseName: bridge.name,
     mode: bridge.mode,
     action: 'reduced' as const,
-    before: { sets: 3, reps: 12, durationSeconds: 90 },
-    after: { sets: 2, reps: 8, durationSeconds: 60 },
+    before: { sets: 3, reps: 12, durationSeconds: null },
+    after: { sets: 2, reps: 8, durationSeconds: null },
     remainingDays: 7,
   };
   const info = (status: PlanStatus) => ({ id: 7, status, startDate: START, endDate: addDays(START, 27) });

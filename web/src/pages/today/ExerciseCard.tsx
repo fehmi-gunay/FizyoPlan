@@ -22,7 +22,7 @@ export function ExerciseCard({ exercise, kind }: { exercise: TodayExercise; kind
   const titleId = useId();
   const meta: string[] = [t.regions[exercise.region], t.difficulties[exercise.difficulty]];
   if (kind === 'missed') meta.push(dayMonthWeekday(exercise.date));
-  const dose = t.dose(exercise.mode, exercise.sets, exercise.reps, exercise.durationSeconds);
+  const dose = t.dose(exercise.mode, exercise.sets, exercise.reps ?? 0, exercise.durationSeconds ?? 0);
 
   return (
     <article className={styles.card} aria-labelledby={titleId} data-kind={kind}>

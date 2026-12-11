@@ -13,9 +13,9 @@ type Dose = Pick<PlanExerciseDetail, 'mode' | 'sets' | 'reps' | 'durationSeconds
 function RepsDose({ dose }: { dose: Dose }) {
   return (
     <>
-      <span className="visually-hidden">{t.dose.repsSpoken(dose.sets, dose.reps)}</span>
+      <span className="visually-hidden">{t.dose.repsSpoken(dose.sets, dose.reps ?? 0)}</span>
       <p className={styles.value} aria-hidden="true">
-        {t.dose.repsValue(dose.sets, dose.reps)}
+        {t.dose.repsValue(dose.sets, dose.reps ?? 0)}
       </p>
       <p className={styles.unit} aria-hidden="true">
         {t.dose.repsUnit}
@@ -26,7 +26,7 @@ function RepsDose({ dose }: { dose: Dose }) {
 
 // Timer under the dose (ekranlar.md § 10.2): "Set 1 / 2", the clock, "Başlat" / "Duraklat", "Sıfırla"; no sound.
 function Timer({ dose }: { dose: Dose }) {
-  const timer = useSetTimer(dose.sets, dose.durationSeconds);
+  const timer = useSetTimer(dose.sets, dose.durationSeconds ?? 0);
   const { phase } = timer;
   // Said once when a set ends, never on every second (ekranlar.md § 10.1 accessibility)
   const spoken =
@@ -88,9 +88,9 @@ export function DoseCard({ dose, withTimer }: { dose: Dose; withTimer: boolean }
           <RepsDose dose={dose} />
         ) : (
           <>
-            <span className="visually-hidden">{t.dose.timedSpoken(dose.sets, dose.durationSeconds)}</span>
+            <span className="visually-hidden">{t.dose.timedSpoken(dose.sets, dose.durationSeconds ?? 0)}</span>
             <p className={styles.value} aria-hidden="true">
-              {t.dose.timedValue(dose.sets, dose.durationSeconds)}
+              {t.dose.timedValue(dose.sets, dose.durationSeconds ?? 0)}
             </p>
           </>
         )}

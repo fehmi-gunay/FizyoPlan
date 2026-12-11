@@ -19,7 +19,7 @@ import pageStyles from './Pages.module.css';
 const t = tr.reassessment.result;
 
 function doseText(dose: DoseValues, mode: 'reps' | 'timed'): string {
-  return mode === 'timed' ? t.dose.timed(dose.sets, dose.durationSeconds) : t.dose.reps(dose.sets, dose.reps);
+  return mode === 'timed' ? t.dose.timed(dose.sets, dose.durationSeconds ?? 0) : t.dose.reps(dose.sets, dose.reps ?? 0);
 }
 
 function changeRows(changes: readonly PlanChange[]): ChangeRow[] {

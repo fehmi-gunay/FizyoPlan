@@ -57,8 +57,8 @@ export interface PlanItem {
   planExerciseId: number;
   exercise: { id: number; name: string; version: number };
   sets: number;
-  reps: number;
-  durationSeconds: number;
+  reps: number | null;
+  durationSeconds: number | null;
   locked: boolean;
   done: boolean;
   markedAt: string | null;

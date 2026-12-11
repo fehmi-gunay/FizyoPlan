@@ -77,8 +77,9 @@ export function emptyDraft(): ExerciseDraft {
   };
 }
 
-function rangeDraft(range: Range): RangeDraft {
-  return { min: String(range.min), max: String(range.max) };
+// A range the exercise does not use (null) opens empty
+function rangeDraft(range: Range | null): RangeDraft {
+  return range ? { min: String(range.min), max: String(range.max) } : { min: '', max: '' };
 }
 
 // An edit opens on the current version. An empty list was saved as "Hiçbiri", so that box is ticked.
@@ -120,13 +121,13 @@ function rangeProblem(draft: RangeDraft, cap: number): { message: string; min: b
   return null;
 }
 
-function range(name: RangeName) {
-  return z.object({ min: z.string(), max: z.string() }).superRefine((value, ctx) => {
-    const problem = rangeProblem(value, RANGE_CAPS[name]);
-    if (!problem) return;
-    if (problem.min) ctx.addIssue({ code: 'custom', path: ['min'], message: problem.message });
-    if (problem.max) ctx.addIssue({ code: 'custom', path: ['max'], message: problem.message });
-  });
+const rangeText = z.object({ min: z.string(), max: z.string() });
+
+function checkRange(value: RangeDraft, name: RangeName, ctx: z.RefinementCtx) {
+  const problem = rangeProblem(value, RANGE_CAPS[name]);
+  if (!problem) return;
+  if (problem.min) ctx.addIssue({ code: 'custom', path: [name, 'min'], message: problem.message });
+  if (problem.max) ctx.addIssue({ code: 'custom', path: [name, 'max'], message: problem.message });
 }
 
 // KAPSAM § 6: name ≤ 100, description ≤ 2000, an https:// video address; caps from docs/api/panel-exercises.md
@@ -143,12 +144,16 @@ export const exerciseSchema = z.object({
     .max(VIDEO_URL_MAX, e.videoTooLong)
     .refine((text) => isHttpsUrl(text), e.videoNotHttps),
   measure: z.enum(EXERCISE_MEASURES),
-  sets: range('sets'),
-  reps: range('reps'),
-  duration: range('duration'),
+  sets: rangeText,
+  // KAPSAM § 6: only the chosen measure's range is checked; the other one stays as typed but is not sent
+  reps: rangeText,
+  duration: rangeText,
   contraindications: z
     .object({ items: z.array(z.string()), none: z.boolean() })
     .refine((value) => value.none || value.items.length > 0, e.contraindicationsRequired),
+}).superRefine((value, ctx) => {
+  checkRange(value.sets, 'sets', ctx);
+  checkRange(value.measure === 'reps' ? value.reps : value.duration, value.measure === 'reps' ? 'reps' : 'duration', ctx);
 });
 
 export function isHttpsUrl(text: string): boolean {
@@ -175,8 +180,9 @@ export function toExerciseInput(draft: ExerciseDraft): ExerciseInput {
     videoUrl: draft.videoUrl.trim(),
     measure: draft.measure,
     sets: toRange(draft.sets),
-    reps: toRange(draft.reps),
-    duration: toRange(draft.duration),
+    // The range of the measure not chosen is sent as null (KAPSAM § 6)
+    reps: draft.measure === 'reps' ? toRange(draft.reps) : null,
+    duration: draft.measure === 'duration' ? toRange(draft.duration) : null,
     // "Hiçbiri" is an empty list
     contraindications: draft.contraindications.none ? [] : draft.contraindications.items,
   };
@@ -184,8 +190,15 @@ export function toExerciseInput(draft: ExerciseDraft): ExerciseInput {
 
 // The field of the form a server field path (`sets.max`, `videoUrl`) belongs to
 export function fieldOfServerPath(path: string): FieldName | null {
-  const top = path.split('.')[0];
+  // A flat name (`repsMin`) belongs to the same range as the dot path (`reps.min`)
+  const top = path.split('.')[0].replace(/(Min|Max)$/, '');
   return (FIELD_NAMES as readonly string[]).includes(top) ? (top as FieldName) : null;
+}
+
+// The form path of a server path: `repsMin` becomes `reps.min`
+export function formPathOfServerPath(path: string): string {
+  const flat = /^(sets|reps|duration)(Min|Max)$/.exec(path);
+  return flat ? `${flat[1]}.${flat[2].toLowerCase()}` : path;
 }
 
 // The server checks the same limits again (K-2); its answer is shown with the same words as the page's own checks

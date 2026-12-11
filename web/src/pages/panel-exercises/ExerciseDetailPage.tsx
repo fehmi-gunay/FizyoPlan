@@ -62,20 +62,23 @@ function activePlansValue(exercise: Exercise): string {
 
 function infoItems(exercise: Exercise): InfoItem[] {
   const info = d.info;
-  return [
+  const items: (InfoItem | null)[] = [
     { label: info.region, value: t.regions[exercise.region] },
     { label: info.difficulty, value: t.difficulties[exercise.difficulty] },
     { label: info.measure, value: t.measures[exercise.measure] },
     { label: info.sets, value: d.range(exercise.sets.min, exercise.sets.max) },
-    // DECISION: the detail shows the reps range and the duration range both — chose both over only the chosen measure
-    // (ekranlar.md § 15.1) because the form stores and shows both (docs/api/panel-exercises.md); KAPSAM silent
-    { label: info.reps, value: d.range(exercise.reps.min, exercise.reps.max) },
-    { label: info.duration, value: `${d.range(exercise.duration.min, exercise.duration.max)} ${t.seconds}` },
+    // Only the measure the exercise has (ekranlar.md § 15.1); a null range is never printed
+    exercise.measure === 'reps' && exercise.reps
+      ? { label: info.reps, value: d.range(exercise.reps.min, exercise.reps.max) }
+      : exercise.duration
+        ? { label: info.duration, value: `${d.range(exercise.duration.min, exercise.duration.max)} ${t.seconds}` }
+        : null,
     {
       label: info.contraindications,
       value: exercise.contraindications.length > 0 ? exercise.contraindications.map((item) => item.label).join(', ') : d.none,
     },
   ];
+  return items.filter((item): item is InfoItem => item !== null);
 }
 
 function approvalItems(exercise: Exercise): InfoItem[] {

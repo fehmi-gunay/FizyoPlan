@@ -38,6 +38,7 @@ import {
   emptyDraft,
   exerciseSchema,
   fieldOfServerPath,
+  formPathOfServerPath,
   FIELD_NAMES,
   isHttpsUrl,
   serverFieldMessage,
@@ -104,7 +105,8 @@ export function ExerciseForm({ exercise, contraindicationOptions }: ExerciseForm
     // The error summary takes focus, not the first field (tasarim-dili.md § 7.8)
     shouldFocusError: false,
   });
-  const { control, handleSubmit, setError, formState } = form;
+  const { control, handleSubmit, setError, clearErrors, formState } = form;
+  const measure = useWatch({ control, name: 'measure' });
   const { dialog, markSaved } = useUnsavedChangesGuard(formState.isDirty);
   const previewUrl = usePreviewUrl(useWatch({ control, name: 'videoUrl' }));
 
@@ -144,7 +146,7 @@ export function ExerciseForm({ exercise, contraindicationOptions }: ExerciseForm
       let shown = false;
       for (const [path, reason] of Object.entries(error.fields)) {
         if (fieldOfServerPath(path) === null) continue;
-        setError(path as FieldPath<ExerciseDraft>, { type: 'server', message: serverFieldMessage(path, reason) });
+        setError(formPathOfServerPath(path) as FieldPath<ExerciseDraft>, { type: 'server', message: serverFieldMessage(path, reason) });
         shown = true;
       }
       if (shown) {
@@ -375,16 +377,22 @@ export function ExerciseForm({ exercise, contraindicationOptions }: ExerciseForm
             name="measure"
             render={({ field }) => (
               <div className={styles.segments}>
-                <Segmented label={f.fields.measure} options={measureOptions} value={field.value} onChange={field.onChange} />
+                <Segmented
+                  label={f.fields.measure}
+                  options={measureOptions}
+                  value={field.value}
+                  onChange={(value) => {
+                    field.onChange(value);
+                    // The range of the measure left behind is not checked or sent; its old message goes away
+                    clearErrors(['reps', 'duration']);
+                  }}
+                />
               </div>
             )}
           />
-          {/* DECISION: all three ranges show whatever "Ölçü" says — chose the contract over the design (which hides the
-              range not chosen) because K-8 checks sets, reps and duration of every plan item and no stored value
-              may stay unseen; lead decision in docs/api/panel-exercises.md, Fehmi decides at the end */}
+          {/* KAPSAM § 6: sets and the chosen measure's range only; the other range keeps what was typed but is not sent */}
           {range('sets', f.fields.sets)}
-          {range('reps', f.fields.reps)}
-          {range('duration', f.fields.duration, t.seconds)}
+          {measure === 'reps' ? range('reps', f.fields.reps) : range('duration', f.fields.duration, t.seconds)}
         </FormSection>
 
         <FormSection title={f.sections.contraindications} description={f.fields.contraindicationsHelp}>
