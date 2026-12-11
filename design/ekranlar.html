@@ -988,7 +988,7 @@ const XFORM = (o = {}) => {
     ${segOf("Zorluk", ["Kolay", "Orta", "Zor"], k ? "Orta" : e ? "Kolay" : "", "Zorluk bu seçenek olur.")}
     <div class="field"><label>Açıklama</label>${area(k ? KOPRU.desc : e ? "Omuz bıçaklarını geriye toplar, duruşu destekler." : "", k ? "65 / 2000" : e ? "49 / 2000" : "0 / 2000")}</div>`)}
   ${fsec("Nasıl yapılır?", field("Adımlar", area(k ? STEPS_KOPRU.join("<br>") : e ? "Dik oturun, kollarınız yanlarda.<br>Kürek kemiklerinizi birbirine yaklaştırın.<br>3 saniye tutup bırakın." : ""), { help: "Her adımı ayrı satıra yazın; kullanıcı numaralı liste olarak görür." }))}
-  ${fsec("Video", `${field("Video adresi", urlBox(k ? "https://video.ornek.com/kopru-kurma.mp4" : e ? "video.ornek.com/omuz.mp4" : "", e), { help: "Videonun https:// ile başlayan adresi. Videosuz egzersiz kaydedilemez.", err: e && "Video adresi https:// ile başlamalı." })}
+  ${fsec("Video", `${field("Video adresi", urlBox(k ? "/videolar/kopru-kurma.mp4" : e ? "https://video.ornek.com/omuz.mp4" : "", e), { help: "Videonun sitedeki adresi, örneğin /videolar/kopru-kurma.mp4. Videosuz egzersiz kaydedilemez.", err: e && "Video adresi /videolar/ ile başlayan bir .mp4 dosyası olmalı." })}
     <span class="lab" style="font-weight:600">Önizleme</span>${k ? pVideo("Önizleme: Köprü kurma", "0:45") : NOVIDEO}`)}
   ${fsec("Doz sınırları", `<span class="help">Plan bu sınırların dışına çıkamaz.</span>${segOf("Ölçü", ["Tekrar", "Süre"], "Tekrar", "Süre seçilince Tekrar aralığı gizlenir, Süre (sn) aralığı çıkar.")}
     ${rng("Set sayısı", k ? "2" : e ? "3" : "", k ? "3" : e ? "2" : "", { bad: e, err: e && "En az değer en çok değerden büyük olamaz." })}${rng("Tekrar", k ? "8" : e ? "10" : "", k ? "15" : e ? "15" : "")}`)}
