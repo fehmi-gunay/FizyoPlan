@@ -89,6 +89,70 @@ export function laySupine(model) {
   model.updateMatrixWorld(true);
 }
 
+/** Stands the model up, facing `facing` ('x' = toward +x, side view; 'z' = toward the camera), feet on the floor. */
+export function standUpright(model, facing = 'x', x = 0, z = 0) {
+  model.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), facing === 'x' ? Math.PI / 2 : 0);
+  model.position.set(0, 0, 0);
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model);
+  model.position.set(x, -box.min.y, z);
+  model.updateMatrixWorld(true);
+}
+
+/** Lays the model face down and horizontal (head toward -x), for kneeling on all fours; height is set by the pose. */
+export function layProne(model) {
+  const m = new THREE.Matrix4().makeBasis(
+    new THREE.Vector3(0, 0, 1),
+    new THREE.Vector3(-1, 0, 0),
+    new THREE.Vector3(0, -1, 0),
+  );
+  model.quaternion.setFromRotationMatrix(m);
+  model.position.set(0, 0, 0);
+  model.updateMatrixWorld(true);
+}
+
+/** Moves a bone (and everything under it) so that its joint is at a world point. */
+export function moveTo(bone, target) {
+  bone.parent.updateMatrixWorld(true);
+  bone.position.copy(bone.parent.worldToLocal(target.clone()));
+  bone.updateMatrixWorld(true);
+}
+
+/** Arms hanging beside the body, slightly away from the thighs. `out` is the world direction away from the body. */
+export function hangArms(b, len, sides = ['l', 'r']) {
+  for (const s of sides) {
+    const shoulder = worldPos(b[`upperarm_${s}`]);
+    const out = Math.sign(shoulder.z - worldPos(b.spine_03).z) || 1;
+    const outX = Math.sign(shoulder.x - worldPos(b.spine_03).x);
+    const lateral = Math.abs(shoulder.z - worldPos(b.spine_03).z) > Math.abs(shoulder.x - worldPos(b.spine_03).x)
+      ? new THREE.Vector3(0, 0, out) : new THREE.Vector3(outX, 0, 0);
+    const elbow = shoulder.clone().add(new THREE.Vector3(0, -len.upperArm, 0)).add(lateral.clone().multiplyScalar(0.05));
+    aim(b[`upperarm_${s}`], b[`lowerarm_${s}`], elbow);
+    const hand = elbow.clone().add(new THREE.Vector3(0, -len.forearm, 0)).add(lateral.clone().multiplyScalar(0.03));
+    aim(b[`lowerarm_${s}`], b[`hand_${s}`], hand);
+  }
+}
+
+/** Bone lengths every exercise needs, measured on the model. */
+export function measure(b) {
+  const d = (x, y) => worldPos(b[x]).distanceTo(worldPos(b[y]));
+  return {
+    thigh: d('thigh_l', 'calf_l'), calf: d('calf_l', 'foot_l'), foot: d('foot_l', 'ball_l'),
+    upperArm: d('upperarm_l', 'lowerarm_l'), forearm: d('lowerarm_l', 'hand_l'), hand: d('hand_l', 'middle_01_l'),
+  };
+}
+
+/** Piecewise timeline: [[seconds, from, to], …] → the value at t, eased between keys. */
+export function timeline(keys, t) {
+  let start = 0;
+  for (const [secs, from, to] of keys) {
+    if (t < start + secs) return from + (to - from) * easeInOut(clamp01((t - start) / secs));
+    start += secs;
+  }
+  return keys[keys.length - 1][2];
+}
+export const timelineLength = (keys) => keys.reduce((sum, [secs]) => sum + secs, 0);
+
 /** One plain material on every mesh: a neutral mannequin, no skin tone or underwear on screen. */
 export function dressAsMannequin(model) {
   const material = new THREE.MeshStandardMaterial({ color: MANNEQUIN.skin, roughness: MANNEQUIN.roughness });

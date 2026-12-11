@@ -9,9 +9,8 @@ import puppeteer from 'puppeteer-core';
 
 const FPS = 30;
 const PORT = process.env.VIDEO_PORT ?? '5191';
-const DEFAULT_MODEL = 'model/Superhero_Male_FullBody.gltf';
 const slug = process.argv[2];
-const model = process.argv[3] ?? DEFAULT_MODEL;
+const model = process.argv[3]; // optional override; otherwise the exercise's own model
 if (!slug) {
   console.error('Usage: node render.mjs <slug> [model path]');
   process.exit(1);
@@ -51,7 +50,7 @@ const browser = await puppeteer.launch({
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
-  const url = `http://127.0.0.1:${PORT}/sahne3d.html?durgun=1&egzersiz=${encodeURIComponent(slug)}&model=${encodeURI(model)}`;
+  const url = `http://127.0.0.1:${PORT}/sahne3d.html?durgun=1&egzersiz=${encodeURIComponent(slug)}${model ? `&model=${encodeURI(model)}` : ''}`;
   await page.goto(url, { waitUntil: 'networkidle0' });
   await page.waitForFunction(() => typeof window.renderAt === 'function' && window.exerciseDuration > 0, { timeout: 60000 });
   const duration = await page.evaluate(() => window.exerciseDuration);

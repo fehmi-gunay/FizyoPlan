@@ -1,4 +1,4 @@
-Superhero_Male_FullBody.gltf / .bin
+Superhero_Male_FullBody.gltf / .bin, Superhero_Female_FullBody.gltf / .bin
 
 Source: "Universal Base Characters" (Standard, free version) by Quaternius, https://quaternius.com
 License: CC0 1.0 Universal (Public Domain Dedication), https://creativecommons.org/publicdomain/zero/1.0/
