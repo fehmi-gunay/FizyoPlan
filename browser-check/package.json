@@ -1,0 +1,12 @@
+{
+  "name": "fizyoplan-browser-check",
+  "private": true,
+  "description": "Cross-browser page check (Firefox, Edge, WebKit) against the web app in mock mode — İP-38",
+  "type": "module",
+  "scripts": {
+    "check": "node check.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}
