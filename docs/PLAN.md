@@ -208,7 +208,7 @@ that picks deterministically from the candidate list, so the whole flow works be
 | İP-18 | Prototype 2 trial + seam review (an exercise added and approved in the panel reaches a new plan; removing approval keeps it out; no name, email or birth date in any panel view) | İP-15a, İP-15b, İP-16a, İP-16b, İP-17a, İP-17b | any ready | ⬜ | |
 | İP-51a | Exercise measure, server (K-8, KAPSAM § 6, Fehmi 2026-12-11): the sets range and the chosen measure's range are required, the other range is empty (nullable columns, a migration that empties the unused range of existing exercises); the candidate list sent to the AI carries only the exercise's own range; a plan exercise stores sets + reps or sets + duration; K-8 and K-14 check and reduce only the values the exercise has 🧪 (test-first); contract, `docs/api/panel-exercises.md` and seed content follow | İP-15a, İP-11a, İP-24a | any ready | 🟨 | fehmi/measure-server |
 | İP-51b | **XP-4 Exercise form**: only the chosen measure's range is shown and required (the design already hides the other); XP-7 and the user pages show only the measure the exercise has | İP-15b | any ready | 🟨 | fehmi/measure-web |
-| İP-52 | **AD-3 Expert account**: "Geçici şifreyi yeniden gönder" in the "İlk giriş bekleniyor" box, calling `POST /api/admin/experts/:id/resend-password` (exists); designed first with `tasarim` mode 5 (button, success and error states) (Fehmi, 2026-12-11) | İP-34b | any ready | 🟨 | fehmi/design-resend-password, fehmi/resend-password |
+| İP-52 | **AD-3 Expert account**: "Geçici şifreyi yeniden gönder" in the "İlk giriş bekleniyor" box, calling `POST /api/admin/experts/:id/resend-password` (exists); designed first with `tasarim` mode 5 (button, success and error states) (Fehmi, 2026-12-11) | İP-34b | any ready | ✅ | fehmi/design-resend-password, fehmi/resend-password |
 | İP-53 | Version conflict on the client: `web/src/api/client.ts` keeps the 409 `conflict` object of `ERR_VERSION_CONFLICT`; XP-4 and XP-6 show who saved which version from it instead of re-reading the record (K-16) (Fehmi, 2026-12-11) | İP-15b, İP-16b | any ready | ⬜ | |
 
 ## Content track — the library and videos (no code)
@@ -365,6 +365,7 @@ temporary password on AD-3 → added (İP-52); version-conflict object on the cl
 on Today (stays hidden); Plan inceleme suspension box (İP-23a) and reassessment source (İP-24a) → the safe choices
 stay; Turkish page addresses (İP-43b) stay; production CSP `media-src` → decided with the video host (İP-20).
 Still open below: everything not named here.
+- İP-52 (Uzman hesabı ekranı, sarı "e-posta gönderilemedi" kutusu açılışta, hesap yeni açılıp e-posta gitmediğinde): "Geçici şifreyi yeniden gönder" düğmesi o kutuya da kondu (design § 36.2) — approved by Fehmi 2026-12-11, closed.
 Already known:
 - Content: the specialist is known; their expert account is opened in the release packages (İP-34a / İP-41).
 - Videos: the video tool is chosen with Fehmi before release; Claude then produces the videos (İP-20, İP-21).

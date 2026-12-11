@@ -2084,6 +2084,8 @@ kayıtlarına yazılır), KAPSAM § 5 (e-posta), § 6 (unvan, ad, e-posta). Form
     ilk giriş kutusu kalkar. Şifre belirlenmişse yerine bilgi kutusu: **"Uzman kendi şifresini belirlemiş; yeni geçici
     şifre gerekmiyor."** Kapanmışsa kapalı hesap kutusu (AD-3f kalıbı). Odak `h1`'e gider.
   - Başka bir hata → GE-1 genel hata kutusu, kutunun üstünde.
+  - Hesap açılırken e-posta gidemediyse sayfa sarı uyarı kutusuyla açılır; aynı düğme o kutuda durur (kutuda tek eylem).
+    Gönderilince sarı kutu ilk giriş kutusuna döner, odak yeni düğmeye gider (İP-52; Fehmi onayladı, 11 Aralık 2026).
 - **Kapalı hesap kutusu** (bilgi): **"Bu hesap kapalı."** "<Ad> <tarih>'de kapattı. Uzman giriş yapamaz; onayları ve
   kararları adıyla duruyor." "Hesap bilgileri"ne "Hesabı kapatan" satırı eklenir.
 - **"Hesabı kapat" penceresi** (§ 7.15): başlık "<Ad>'ın hesabını kapatmak istiyor musunuz?" (Türkçe ek adın son sesine
