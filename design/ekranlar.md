@@ -82,7 +82,7 @@ satır → 7 sayfa. Listenin ilk sayfası (ada göre A → Z):
 
 - **Köprü kurma** (ayrıntı ve form örneği): sürüm 2, Elif Kara 26 Şubat 2027'de onayladı; 14 aktif planda. Açıklama
   "Kalça ve bel kaslarını güçlendirir; bel ağrısında sık kullanılır." Adımlar EX-1'deki beş adım (bu belge § 10.1).
-  Video adresi `https://video.ornek.com/kopru-kurma.mp4` (0:45). Ölçü tekrar; set 2-3, tekrar 8-15 (Ayşe'nin planındaki
+  Video adresi `/videolar/kopru-kurma.mp4` (0:06). Ölçü tekrar; set 2-3, tekrar 8-15 (Ayşe'nin planındaki
   2 × 10 ve 3 × 12 bu sınırların içinde). Uygun olmadığı rahatsızlık: Bel fıtığı.
 - **Duvarda omuz kaydırma** (onay bekleyen sürüm örneği): sürüm 4 onay bekliyor; 3. sürümü Elif Kara 2 Mart 2027'de
   onaylamıştı ve 5 aktif plan o sürümle sürüyor. Omuz · Kolay; ölçü tekrar, set 2-3, tekrar 10-15; uygun olmadığı
@@ -915,7 +915,7 @@ filtrenin sınırlarıdır). Bu sayfa **form kalıbıdır**: Klinik kural formu 
 | 5 | Hata özeti (hatada) | § 7.8 | "N alanı düzeltin:" + bağlantılar |
 | 6 | Bölüm "Temel bilgiler" | § 7.28 | Ad (metin) · Bölge (açılır liste: Seçin, Bel, Boyun, Omuz, Diz) · Zorluk (segment Kolay / Orta / Zor) · Açıklama (çok satırlı, sayaç "0 / 2000") |
 | 7 | Bölüm "Nasıl yapılır?" | § 7.28 | Adımlar (çok satırlı, en az 6 satır yüksekliği); yardım "Her adımı ayrı satıra yazın; kullanıcı numaralı liste olarak görür." |
-| 8 | Bölüm "Video" | § 7.28 + § 7.22 | Video adresi (zorunlu, `type=url`; KAPSAM § 6, Fehmi, 6 Ara 2026); yardım "Videonun https:// ile başlayan adresi. Videosuz egzersiz kaydedilemez."; altında "Önizleme" (`labelLarge`) ve video çerçevesi; adres boşsa önizleme yerinde `videocam_off` "Video eklenmedi." |
+| 8 | Bölüm "Video" | § 7.28 + § 7.22 | Video adresi (zorunlu, metin; KAPSAM § 6, Fehmi, 6 ve 11 Ara 2026); yardım "Videonun sitedeki adresi, örneğin /videolar/kopru-kurma.mp4. Videosuz egzersiz kaydedilemez."; altında "Önizleme" (`labelLarge`) ve video çerçevesi; adres boşsa önizleme yerinde `videocam_off` "Video eklenmedi." |
 | 9 | Bölüm "Doz sınırları" | § 7.28 | yardım "Plan bu sınırların dışına çıkamaz."; Ölçü (segment Tekrar / Süre) · Set sayısı (§ 7.8 sayı aralığı) · Tekrar (sayı aralığı) ya da Süre (sayı aralığı, birim "sn") |
 | 10 | Bölüm "Uygun olmadığı rahatsızlıklar" | § 7.28 + § 7.9 | yardım "Bu rahatsızlıklardan birini seçen kullanıcının planına girmez."; onay kutuları uzman listesinden (taslak: Bel fıtığı, Boyun fıtığı, Kemik erimesi (osteoporoz), Romatoid artrit) + ayırıcı + "Hiçbiri" |
 | 11 | Eylemler | § 7.28 | "Vazgeç" (metin) · "Kaydet" (ana) |
@@ -942,7 +942,7 @@ filtrenin sınırlarıdır). Bu sayfa **form kalıbıdır**: Klinik kural formu 
 | Zorluk | seçilmedi | "Zorluğu seçin." |
 | Açıklama | boş / 2000'den uzun | "Kısa bir açıklama yazın." / "Açıklama en çok 2000 karakter olabilir." |
 | Adımlar | boş | "En az bir adım yazın." |
-| Video adresi | boş / https değil | "Video adresini yazın." / "Video adresi https:// ile başlamalı." |
+| Video adresi | boş / kurala uymuyor | "Video adresini yazın." / "Video adresi /videolar/ ile başlayan bir .mp4 dosyası olmalı." |
 | Set, tekrar, süre aralığı | boş | "En az ve en çok değeri yazın." |
 | Set, tekrar, süre aralığı | tam sayı değil ya da 0 | "0'dan büyük bir tam sayı yazın." |
 | Set, tekrar, süre aralığı | en az > en çok | "En az değer en çok değerden büyük olamaz." |
@@ -963,7 +963,7 @@ Zorluk seçimsiz, Ölçü "Tekrar", önizleme "Video eklenmedi.", hiçbir kutu s
 
 **XP-4c · Hata özeti** (yeni egzersiz, "Kaydet"e basılmış; odak özette) — Özet "3 alanı düzeltin:" · "Ad" · "Video
 adresi" · "Set sayısı". Ad boş → "Egzersizin adını yazın."; Bölge Omuz, Zorluk Kolay, açıklama ve adımlar dolu; Video
-adresi `video.ornek.com/omuz.mp4` → "Video adresi https:// ile başlamalı."; Set 3 – 2 → "En az değer en çok değerden
+adresi `https://video.ornek.com/omuz.mp4` → "Video adresi /videolar/ ile başlayan bir .mp4 dosyası olmalı."; Set 3 – 2 → "En az değer en çok değerden
 büyük olamaz." (iki kutu da kırmızı); Tekrar 10 – 15; "Hiçbiri" seçili.
 
 **XP-4d · Kaydetmeden çık penceresi** — XP-4a'da adımlar değiştirilmiş, geri bağlantısına basılmış. § 7.28 penceresi:
@@ -2396,3 +2396,4 @@ boş blok `monitoring` "Henüz plan yok." "Kullanıcılar plan oluşturdukça bu
 | Tarih | Değişiklik | Neden | İP |
 |-------|------------|-------|----|
 | 2026-12-11 | AD-3 Uzman hesabı: ilk giriş kutusunda "Geçici şifreyi yeniden gönder" düğmesi, gönderildi / gönderilemedi / şifre belirlenmiş durumları; yeni çerçeveler AD-3h, AD-3i | "Sona kalanlar" cevabı (Fehmi) | İP-52 |
+| 2026-12-11 | XP-4 video adresi: yalnız `/videolar/<ad>.mp4` (kendi sunucumuz), yardım ve hata metinleri | Videolar kendi sunucumuzda (Fehmi) | İP-54 |
