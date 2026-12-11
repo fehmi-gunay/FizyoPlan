@@ -1,0 +1,15 @@
+{
+  "name": "fizyoplan-video",
+  "private": true,
+  "description": "Exercise video tool: a 3D figure posed by code, rendered in Chrome, encoded with ffmpeg (KAPSAM § 2 Videos)",
+  "type": "module",
+  "scripts": {
+    "preview": "python sunucu.py 5191"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "26.1.0"
+  }
+}

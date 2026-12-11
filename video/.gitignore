@@ -1,0 +1,5 @@
+node_modules/
+# The downloaded model pack (large); only the one model the videos use is copied into model/
+modeller/
+# Rendered frames and videos before they are copied to the web app
+cikti/

@@ -57,6 +57,10 @@
 - Own JWT + bcrypt sign-in — email/password accounts and reset codes (K-1, K-23, K-24), health data stays on our
   server (KAPSAM § 8), so no Firebase. `express-rate-limit` in memory for K-27 (one server, no Redis).
 - zod validates every request. nodemailer for email; Mailpit catches mail locally (KAPSAM § 5).
+- Exercise videos (`video/`, a dev tool, not part of the app): Three.js poses a CC0 Quaternius base character by code
+  (one plain mannequin colour), puppeteer-core drives the local Chrome frame by frame, ffmpeg (installed with winget)
+  encodes a silent looping H.264 MP4 — free, one consistent look, a specialist's correction is a number in code
+  (Fehmi, 2026-12-11). The app serves the files itself from `/videolar/` (no outside host, KVKK).
 - AI: behind an `AiProvider` interface; Anthropic Claude Haiku 5.5 (`claude-haiku-5-5`) through the official
   `@anthropic-ai/sdk` — cheapest and fastest Claude model for a short structured answer (Fehmi, 2026-12-11, KAPSAM § 2);
   the key `ANTHROPIC_API_KEY` is Fehmi's. Tests use the fake provider, never the real API.

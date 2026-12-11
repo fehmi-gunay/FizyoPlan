@@ -40,7 +40,7 @@ referral, the AI never sees identity data, and nothing reaches the user without 
 | Body regions | Lower back, neck, shoulder, knee only (2209-A). If specialist support is late, the scope narrows to lower back + neck (2209-A risk table). |
 | Diagnosis input | The user does not type a diagnosis. They choose pain regions and items from specialist-defined lists (chronic conditions, red-flag symptoms), as in ÖT. |
 | Exercise library | At least **100** specialist-approved exercises is the acceptance criterion (2209-A form); **200** is the target (GŞÖA, ÖT). |
-| Videos | Every exercise gets a short **animated** video, produced by Claude with a tool chosen later (§ 11). If production falls behind, images + text (2209-A plan B). |
+| Videos | Every exercise gets a short **animated** video, produced by Claude. If production falls behind, images + text (2209-A plan B). Tool (Fehmi, 2026-12-11): a 3D figure (CC0 Quaternius base character in one plain mannequin colour) posed by code with Three.js, rendered in Chrome and encoded with ffmpeg to a silent, looping H.264 MP4 of one repetition (`video/` in the repo). The files are served by our own server under `/videolar/`; no outside video host (§ 6, § 8). |
 | AI | A ready-made LLM behind a provider interface; provider and model chosen by testing in the AI work package (§ 11). AI failure → no plan (İG-14). A rule-based mode that picks from the same candidate list exists only as the documented plan B if the model fails testing (§ 11); it never skips the clinical filter. Provider and model (Fehmi, 2026-12-11): Anthropic, Claude Haiku 5.5 (`claude-haiku-5-5`), chosen for low cost and speed; İP-27 confirms it on fixed anonymised profiles, a stronger Claude model only if it fails. The privacy texts name the provider (İP-37b). |
 | Plan length | 4 weeks (28 days). |
 | Plans at once | One open plan per user (K-9). |
@@ -329,7 +329,7 @@ No reminders, no plan or health content in any email, no browser notifications.
 | Plan sets / reps / duration | `sets`, `reps`, `durationSeconds` | Positive whole numbers within K-8 limits; sets always, then reps for a reps exercise or duration for a timed one (K-8, 2026-12-11) |
 | Exercise measure and ranges | `measure`, `setsMin…durationMax` | Measure required: reps or duration. The sets range and the range of the chosen measure are required; the other range stays empty (K-8, Fehmi 2026-12-11) |
 | Exercise name, description | `name`, `description` | Required; name ≤ 100, description ≤ 2000 characters [default] |
-| Exercise video URL | `videoUrl` | Required, an `https://` address; an exercise without a video cannot be saved, so it never reaches a user (2026-12-06). If plan B (images + text, § 2) is taken, this rule is changed first. |
+| Exercise video URL | `videoUrl` | Required, a path on our own server: `/videolar/<name>.mp4`, the name in lowercase letters, digits and hyphens (Fehmi, 2026-12-11; no outside address); an exercise without a video cannot be saved, so it never reaches a user (2026-12-06). If plan B (images + text, § 2) is taken, this rule is changed first. |
 | Expert review note | `note` | Optional, at most 500 characters |
 | Clinical rule description | `description` | Required, at most 500 characters (2026-12-10) |
 | Threshold values (θa, θz) | `pain`, `difficulty` | Required, whole numbers 0–10 (2026-12-10) |
@@ -457,7 +457,6 @@ unsaved changes (2026-12-06).
 
 | Question | Blocks work? | When it is decided |
 |----------|--------------|--------------------|
-| Tool for producing animated exercise videos (site, CLI, MCP or browser) | Yes, for the video package | Fehmi and Claude together before release; Claude then produces the videos (Fehmi, 2026-12-09) |
 | Who is the physiotherapist / specialist who approves exercises, lists and thresholds | Yes, for content approval | The specialist is known (Fehmi, 2026-12-09); their expert account is opened in the release packages |
 | Final red-flag list, chronic-condition list, θa/θz and intensity limits | Yes, for the SUS test | With the specialist |
 | Live hosting, domain, HTTPS and email service for the SUS test | Yes, before the SUS test | Release work package (stage 5 plan), before the SUS test |
