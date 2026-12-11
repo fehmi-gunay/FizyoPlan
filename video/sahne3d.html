@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egzersiz videosu 3B önizleme</title>
+<style>
+  body { margin: 0; background: #1B232B; display: grid; place-items: center; min-height: 100vh; font: 14px system-ui, sans-serif; color: #E6EBEF; }
+  canvas { width: min(100vw, 1280px); height: auto; aspect-ratio: 16 / 9; display: block; }
+  pre { max-width: 1280px; white-space: pre-wrap; margin: 8px 16px; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div>
+  <canvas id="frame" width="1280" height="720"></canvas>
+  <pre id="info"></pre>
+</div>
+<script type="module">
+  // 3D preview: sahne3d.html?model=<path to .glb/.gltf>&egzersiz=<slug>. Without an exercise it lists the bones of the
+  // model (first step after a new model is chosen). The render script calls window.renderAt(t) for an exact frame.
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+  const params = new URLSearchParams(location.search);
+  const canvas = document.getElementById('frame');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(1280, 720, false);
+  renderer.shadowMap.enabled = true;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#F4F6F8');
+  scene.add(new THREE.HemisphereLight('#ffffff', '#b8c4cf', 1.6));
+  const sun = new THREE.DirectionalLight('#ffffff', 2.2);
+  sun.position.set(2, 4, 3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  scene.add(sun);
+
+  // The floor fades into the background, so there is no horizon line behind the figure
+  scene.fog = new THREE.Fog('#F4F6F8', 5, 11);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: '#E8EDF1' }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+  const mat = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.015, 0.7), new THREE.MeshStandardMaterial({ color: '#DCE6EF' }));
+  mat.position.y = 0.0075;
+  mat.receiveShadow = true;
+  scene.add(mat);
+
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 50);
+  camera.position.set(0, 0.9, 4.2);
+  camera.lookAt(0, 0.45, 0);
+
+  const gltf = await new GLTFLoader().loadAsync(params.get('model'));
+  const model = gltf.scene;
+  model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(model);
+
+  const bones = [];
+  model.traverse((o) => { if (o.isBone) bones.push(o.name); });
+  const box = new THREE.Box3().setFromObject(model);
+  document.getElementById('info').textContent =
+    `height ${(box.max.y - box.min.y).toFixed(2)} m · ${bones.length} bones: ${bones.join(', ')}`;
+  window.modelBones = bones;
+
+  let exercise = null;
+  if (params.get('egzersiz')) exercise = await import(`./egzersizler3d/${params.get('egzersiz')}.js`);
+  if (exercise) exercise.setup?.({ THREE, scene, model, camera });
+  window.exerciseDuration = exercise?.duration ?? 1;
+  window.renderAt = (t) => { exercise?.pose({ THREE, model, camera }, t); renderer.render(scene, camera); };
+  if (!params.has('durgun')) {
+    const start = performance.now();
+    const loop = (now) => { window.renderAt(((now - start) / 1000) % window.exerciseDuration); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  } else {
+    window.renderAt(0);
+  }
+</script>
+</body>
+</html>

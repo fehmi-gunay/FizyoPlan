@@ -1,0 +1,8 @@
+Superhero_Male_FullBody.gltf / .bin
+
+Source: "Universal Base Characters" (Standard, free version) by Quaternius, https://quaternius.com
+License: CC0 1.0 Universal (Public Domain Dedication), https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded by Fehmi Can Günay on 2026-12-11; the license file in the pack says CC0.
+
+Changed for FizyoPlan: all textures removed (the exercise videos draw the figure in one plain mannequin material),
+mesh and skeleton unchanged.

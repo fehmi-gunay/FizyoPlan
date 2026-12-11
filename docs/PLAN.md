@@ -223,7 +223,8 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
 | İP-19 | Specialist lists: the red-flag list, the chronic-condition list, θa / θz and intensity limits reviewed and approved by the specialist, entered as clinical rules (KAPSAM § 7) | İP-18 | any code package | ⬜ | |
-| İP-20 | Video tool and recipe: try the chosen tool on 5 exercises (looping, silent, short), fix format, length, file size and storage; plan B images + text if it fails (KAPSAM § 2) | — | any code package | ⬜ | |
+| İP-20 | Video tool and recipe: try the chosen tool on 5 exercises (looping, silent, short), fix format, length, file size and storage; plan B images + text if it fails (KAPSAM § 2) | — | any code package | 🟨 | fehmi/video-tool |
+| İP-54 | Videos from our own server (KAPSAM § 2, § 6, Fehmi 2026-12-11): MP4 files in `web/public/videolar/` served at `/videolar/` by Vite and nginx; `videoUrl` accepts only `/videolar/<name>.mp4` on the server (zod) and the XP-4 form, with the form's help and error texts; CSP `media-src 'self'`; the video player shows a same-origin file; seed content points at `/videolar/<slug>.mp4` | İP-15a, İP-15b | any ready | 🟨 | fehmi/video-serving |
 | İP-21 | Exercise library: at least 100 exercises over the four regions entered in the panel with steps, limits, contraindications and a video, approved by the specialist (200 is the target); if specialist support is late, narrow to lower back + neck (KAPSAM § 2) | İP-18, İP-19, İP-20 | any code package | ⬜ | |
 
 ## Prototype 3 — The user does the plan day by day

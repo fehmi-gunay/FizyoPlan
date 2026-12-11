@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egzersiz videosu önizleme</title>
+<style>
+  body { margin: 0; background: #1B232B; display: grid; place-items: center; min-height: 100vh; font: 16px system-ui, sans-serif; color: #E6EBEF; }
+  canvas { width: min(100vw, 1280px); height: auto; aspect-ratio: 16 / 9; display: block; }
+  p { margin: 8px 16px; }
+</style>
+</head>
+<body>
+<div>
+  <canvas id="frame" width="1280" height="720"></canvas>
+  <p id="label"></p>
+</div>
+<script type="module">
+  // Plays one exercise in a loop: onizleme.html?egzersiz=kopru-kurma. The render script calls window.renderAt(t)
+  // to draw an exact frame.
+  const slug = new URLSearchParams(location.search).get('egzersiz') ?? 'kopru-kurma';
+  const exercise = await import(`./egzersizler/${slug}.js`);
+  const ctx = document.getElementById('frame').getContext('2d');
+  document.getElementById('label').textContent = `${slug} · ${exercise.duration} sn döngü`;
+  window.exerciseDuration = exercise.duration;
+  window.renderAt = (t) => exercise.draw(ctx, t);
+  if (!new URLSearchParams(location.search).has('durgun')) {
+    const start = performance.now();
+    const loop = (now) => { exercise.draw(ctx, ((now - start) / 1000) % exercise.duration); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+</script>
+</body>
+</html>
