@@ -74,7 +74,7 @@ function parseConflict(value: unknown): VersionConflict | undefined {
   if (!isRecord(value)) return undefined;
   const { currentVersion, savedBy, savedAt } = value;
   if (typeof currentVersion !== 'number' || !Number.isInteger(currentVersion) || currentVersion < 1) return undefined;
-  if (typeof savedAt !== 'string') return undefined;
+  if (typeof savedAt !== 'string' || Number.isNaN(Date.parse(savedAt))) return undefined;
   if (savedBy === null) return { currentVersion, savedBy: null, savedAt };
   if (isRecord(savedBy) && typeof savedBy.displayName === 'string') {
     return { currentVersion, savedBy: { displayName: savedBy.displayName }, savedAt };
