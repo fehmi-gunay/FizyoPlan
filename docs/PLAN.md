@@ -175,8 +175,8 @@ that picks deterministically from the candidate list, so the whole flow works be
 | İP-11b | **PL-1 Creating the plan**, **PL-2 Risk warning**, **PL-3 Plan could not be created**, **PL-4 Plan preview and approval** | İP-45, İP-46 | any ready | ✅ | fehmi/plan-pages |
 | İP-12a | Today API: current plan with state, today's exercises and the week's progress | İP-11a | any ready | ✅ | fehmi/today-api |
 | İP-12b | **TD-1 Today** (no survey / no plan / pending / active / suspended), user menu (Bugün, Planım, İlerleme, Profil) | İP-45, İP-46 | any ready | ✅ | fehmi/today-page |
-| İP-13 | Prototype 1 trial in the browser (375 px and desktop) + seam review (sign-up → survey → risk → plan → approval → Today, SV-1 against the real server; every `ERR_` code has a Turkish message) | İP-07b, İP-10a, İP-11a, İP-11b, İP-12a, İP-12b | any ready | ✅ | fe| İP-50 | Prototype 1 trial fixes (from İP-13): plan and today web types match the server, "Plan oluştur" with an active plan goes to Today, admin log label for `expert_password_resent`, panel-review doc threshold sentence | İP-13 | any ready | ✅ | fehmi/p1-fixes |
-hmi/p1-fixes |
+| İP-13 | Prototype 1 trial in the browser (375 px and desktop) + seam review (sign-up → survey → risk → plan → approval → Today, SV-1 against the real server; every `ERR_` code has a Turkish message) | İP-07b, İP-10a, İP-11a, İP-11b, İP-12a, İP-12b | any ready | ✅ | fehmi/p1-fixes |
+| İP-50 | Prototype 1 trial fixes (from İP-13): plan and today web types match the server, "Plan oluştur" with an active plan goes to Today, admin log label for `expert_password_resent`, panel-review doc threshold sentence | İP-13 | any ready | ✅ | fehmi/p1-fixes |
 
 ## Prototype 2 — The expert manages exercises and clinical rules and reviews plans
 
@@ -206,6 +206,10 @@ hmi/p1-fixes |
 | İP-17a | Plan review API: anonymised plans with user code, survey values, plan, status and progress; one decision per expert, changeable, never changes the plan (K-19) 🧪 | İP-11a, İP-47 | any ready | ✅ | fehmi/review-api |
 | İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/review-pages |
 | İP-18 | Prototype 2 trial + seam review (an exercise added and approved in the panel reaches a new plan; removing approval keeps it out; no name, email or birth date in any panel view) | İP-15a, İP-15b, İP-16a, İP-16b, İP-17a, İP-17b | any ready | ⬜ | |
+| İP-51a | Exercise measure, server (K-8, KAPSAM § 6, Fehmi 2026-12-11): the sets range and the chosen measure's range are required, the other range is empty (nullable columns, a migration that empties the unused range of existing exercises); the candidate list sent to the AI carries only the exercise's own range; a plan exercise stores sets + reps or sets + duration; K-8 and K-14 check and reduce only the values the exercise has 🧪 (test-first); contract, `docs/api/panel-exercises.md` and seed content follow | İP-15a, İP-11a, İP-24a | any ready | ⬜ | |
+| İP-51b | **XP-4 Exercise form**: only the chosen measure's range is shown and required (the design already hides the other); XP-7 and the user pages show only the measure the exercise has | İP-15b | any ready | ⬜ | |
+| İP-52 | **AD-3 Expert account**: "Geçici şifreyi yeniden gönder" in the "İlk giriş bekleniyor" box, calling `POST /api/admin/experts/:id/resend-password` (exists); designed first with `tasarim` mode 5 (button, success and error states) (Fehmi, 2026-12-11) | İP-34b | any ready | ⬜ | |
+| İP-53 | Version conflict on the client: `web/src/api/client.ts` keeps the 409 `conflict` object of `ERR_VERSION_CONFLICT`; XP-4 and XP-6 show who saved which version from it instead of re-reading the record (K-16) (Fehmi, 2026-12-11) | İP-15b, İP-16b | any ready | ⬜ | |
 
 ## Content track — the library and videos (no code)
 
@@ -350,11 +354,17 @@ KAPSAM. The public release is 3–4 weeks before the SUS test (June 2027).
 | 2026-12-10 | New İP-48: test-run lock for parallel worktrees | Parallel `npm test` runs on the shared `fizyoplan_test` broke each other (lead) | İP-48 |
 | 2026-12-10 | New İP-49: empty the test database on every run | Stale migration rows from unmerged branches made drizzle skip migrations in `fizyoplan_test` (lead) | İP-49 |
 | 2026-12-10 | Prototype 1 trial done (İP-13, browser on the real server: sign-up → survey → plan → approve → Today); new fix package İP-50 | Trial findings become fix packages | İP-13, İP-50 |
+| 2026-12-11 | End-list answers: an exercise has only the range of its own measure (K-8 note, § 6) → İP-51a/b; "Geçici şifreyi yeniden gönder" on AD-3 → İP-52; the client keeps the version-conflict object → İP-53; no video length on Today; the other safe choices and the page addresses stay | Fehmi's answers to "Sona kalanlar" | İP-51a, İP-51b, İP-52, İP-53 |
 
 ## Sona kalanlar (end list)
 
 Autonomous mode (stage 7, Fehmi 2026-12-09): every open point found while building goes here, one line each
 (package, what, why, the safe choice taken or the command held). Fehmi answers the whole list once, before release.
+Answered by Fehmi (2026-12-11), closed: exercise form ranges → B, only the chosen measure (İP-51a/b); resend the
+temporary password on AD-3 → added (İP-52); version-conflict object on the client → fixed (İP-53); no video length
+on Today (stays hidden); Plan inceleme suspension box (İP-23a) and reassessment source (İP-24a) → the safe choices
+stay; Turkish page addresses (İP-43b) stay; production CSP `media-src` → decided with the video host (İP-20).
+Still open below: everything not named here.
 Already known:
 - Content: the specialist is known; their expert account is opened in the release packages (İP-34a / İP-41).
 - Videos: the video tool is chosen with Fehmi before release; Claude then produces the videos (İP-20, İP-21).
@@ -406,10 +416,7 @@ Goes here, not into code. Items from KAPSAM § 10 are not repeated; this list ho
 
 ### Technical debt
 
-- `PlanStatus` is declared in four web API files (today, reassessment, panel-review, profile); move it to one shared module (İP-50 review).
 - The web has no unit-test runner: `pageItems` (pagination) and `shouldBlock` (unsaved-changes guard) were proven with a temporary script in İP-44 and have no permanent test; add vitest to `web/` if more pure web logic appears (İP-44, 2026-12-10).
-- The web build warns that the main chunk is over 500 kB (zod, react-hook-form, react-aria); split routes with lazy
-  loading before release (İP-07b, 2026-12-07).
 - Sessions across browser tabs: after sign-out in one tab, another tab shows the old user until its next API call,
   then "Oturumunuzun süresi doldu." (İP-07b, 2026-12-07).
 - The design language has no hover colour for the danger button; the web uses `filter: brightness(0.92)` until a
