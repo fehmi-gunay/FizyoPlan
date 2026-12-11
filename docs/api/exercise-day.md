@@ -29,7 +29,7 @@ Everything EX-1 shows for one exercise on one day.
     "mode": "reps",
     "sets": 3,
     "reps": 12,
-    "durationSeconds": 90,
+    "durationSeconds": null,
     "done": false,
     "locked": false,
     "canMark": true,
@@ -57,7 +57,7 @@ Everything EX-1 shows for one exercise on one day.
 Fields:
 - `week` 1-4 and `weekDay` 1-7 give "3. hafta, 3. gün". `date` is the day of the plan the exercise belongs to; `isToday`
   tells EX-1a (today) from EX-1e (an earlier day: "Bu egzersiz 6 Nisan Salı gününe ait", open until `planEndDate`).
-- `mode`: `reps` shows sets × reps, `timed` shows sets × `durationSeconds` and the timer; all three numbers always present.
+- `mode`: `reps` shows sets × reps, `timed` shows sets × `durationSeconds` and the timer; `sets` is always a number; of `reps` and `durationSeconds` only the one of the mode is a number, the other is `null` (K-8).
 - `done: true` → EX-1d: `feedback` holds `{ pain, difficulty, note, recordedAt }` (note `null` when none); `canMark` is false.
 - `locked: true` → EX-1h: `canMark` is false and `exercise.description`, `exercise.steps` and `exercise.videoUrl` are
   `null` (a locked exercise shows only its warning, K-17); `name`, `region`, `difficulty` stay.

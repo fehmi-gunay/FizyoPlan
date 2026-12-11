@@ -16,9 +16,11 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
-    "db:seed-content": "tsx src/db/seed-content.ts"
+    "db:seed-content": "tsx src/db/seed-content.ts",
+    "ai:trial": "tsx scripts/ai-trial.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "drizzle-orm": "^0.45.4",

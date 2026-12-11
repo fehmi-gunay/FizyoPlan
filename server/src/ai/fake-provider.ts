@@ -26,8 +26,8 @@ export function createFakeAiProvider(): AiProvider {
               week,
               day,
               sets: candidate.setsMin,
-              reps: candidate.repsMin,
-              durationSeconds: candidate.durationMin,
+              reps: candidate.measure === 'reps' ? candidate.repsMin : null,
+              durationSeconds: candidate.measure === 'duration' ? candidate.durationMin : null,
             });
           }
           next += count;

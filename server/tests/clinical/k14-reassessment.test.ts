@@ -10,9 +10,10 @@ import {
   thresholdRule,
 } from './fixtures.js';
 
-// Exercise 1 and 2 have minimum 1 set / 5 reps / 30 s. Thresholds θa = 7, θz = 9 (fixture values).
+// Exercise 1 and 2 are reps exercises with minimum 1 set / 5 reps (no duration range); `timed` is a timed one: 1 set / 30 s. Thresholds θa = 7, θz = 9 (fixture values).
 const rules = [redFlagRule('groin_numbness'), thresholdRule(7, 9)];
-const exercises = [makeExercise({ id: 1 }), makeExercise({ id: 2 })];
+const timed = makeExercise({ id: 3, measure: 'duration', repsMin: null, repsMax: null, durationMin: 30, durationMax: 120 });
+const exercises = [makeExercise({ id: 1 }), makeExercise({ id: 2 }), timed];
 
 // Unless a test passes `suspendingFeedback`, the first feedback of `latestFeedback` that reaches the fixture
 // thresholds (θa 7, θz 9) is the one that suspended the plan.
@@ -99,10 +100,10 @@ describe('K-14 reassessment adjustment', () => {
 
   describe('eligible: reduce or remove', () => {
     const items = [
-      makePlanExercise({ id: 10, exerciseId: 1, day: 1, done: true, sets: 3, reps: 12, durationSeconds: 100 }),
-      makePlanExercise({ id: 11, exerciseId: 1, day: 2, done: false, sets: 3, reps: 12, durationSeconds: 100 }),
-      makePlanExercise({ id: 12, exerciseId: 1, day: 3, done: false, sets: 2, reps: 10, durationSeconds: 60 }),
-      makePlanExercise({ id: 20, exerciseId: 2, day: 2, done: false, sets: 3, reps: 12, durationSeconds: 100 }),
+      makePlanExercise({ id: 10, exerciseId: 1, day: 1, done: true, sets: 3, reps: 12, durationSeconds: null }),
+      makePlanExercise({ id: 11, exerciseId: 1, day: 2, done: false, sets: 3, reps: 12, durationSeconds: null }),
+      makePlanExercise({ id: 12, exerciseId: 1, day: 3, done: false, sets: 2, reps: 10, durationSeconds: null }),
+      makePlanExercise({ id: 20, exerciseId: 2, day: 2, done: false, sets: 3, reps: 12, durationSeconds: null }),
     ];
 
     it('K-14 reduces the remaining days of an exercise whose pain crossed θa to the minimum allowed', () => {
@@ -113,8 +114,8 @@ describe('K-14 reassessment adjustment', () => {
       expect(result).toEqual({
         kind: 'active',
         updated: [
-          { ...items[1], sets: 1, reps: 5, durationSeconds: 30 },
-          { ...items[2], sets: 1, reps: 5, durationSeconds: 30 },
+          { ...items[1], sets: 1, reps: 5, durationSeconds: null },
+          { ...items[2], sets: 1, reps: 5, durationSeconds: null },
         ],
         removedIds: [],
       });
@@ -127,7 +128,7 @@ describe('K-14 reassessment adjustment', () => {
       });
       expect(result).toEqual({
         kind: 'active',
-        updated: [{ ...items[3], sets: 1, reps: 5, durationSeconds: 30 }],
+        updated: [{ ...items[3], sets: 1, reps: 5, durationSeconds: null }],
         removedIds: [],
       });
     });
@@ -140,7 +141,7 @@ describe('K-14 reassessment adjustment', () => {
       });
       expect(result).toEqual({
         kind: 'active',
-        updated: [{ ...items[3], sets: 1, reps: 5, durationSeconds: 30 }],
+        updated: [{ ...items[3], sets: 1, reps: 5, durationSeconds: null }],
         removedIds: [],
       });
     });
@@ -179,7 +180,7 @@ describe('K-14 reassessment adjustment', () => {
     // Fehmi, 2026-12-07 (D)
     it('K-14 removes the exercise instead of raising a value when a rule minimum is above the current value', () => {
       const strict = intensityRule({ region: 'lower_back' }, { repsMin: 8 });
-      const low = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 2, reps: 5, durationSeconds: 60 });
+      const low = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 2, reps: 5, durationSeconds: null });
       const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
       const result = run({
         rules: [...rules, strict],
@@ -191,14 +192,60 @@ describe('K-14 reassessment adjustment', () => {
 
     it('K-14 reduces (does not remove) when every current value is above the rule minimum', () => {
       const strict = intensityRule({ region: 'lower_back' }, { repsMin: 8 });
-      const ok = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 2, reps: 9, durationSeconds: 60 });
+      const ok = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 2, reps: 9, durationSeconds: null });
       const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
       const result = run({
         rules: [...rules, strict],
         planExercises: [ok, other],
         suspendingFeedback: { planExerciseId: 30, pain: 9, difficulty: 0 },
       });
-      expect(result).toMatchObject({ kind: 'active', updated: [{ id: 30, sets: 1, reps: 8, durationSeconds: 30 }] });
+      expect(result).toMatchObject({ kind: 'active', updated: [{ id: 30, sets: 1, reps: 8, durationSeconds: null }] });
+    });
+
+    describe('timed exercises (İP-51a)', () => {
+      it('K-14 removes a plan row whose own-measure value is null (bad data), never raising it', () => {
+        const row = makePlanExercise({ id: 30, exerciseId: 3, day: 4, sets: 3, reps: 8, durationSeconds: null });
+        const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
+        const result = run({ planExercises: [row, other], latestFeedback: [{ planExerciseId: 30, pain: 9, difficulty: 0 }] });
+        expect(result).toEqual({ kind: 'active', updated: [], removedIds: [30] });
+      });
+
+      it('K-14 removes a timed exercise that has no duration range (bad data)', () => {
+        const noRange = makeExercise({ id: 4, measure: 'duration', repsMin: null, repsMax: null, durationMin: null, durationMax: null });
+        const row = makePlanExercise({ id: 30, exerciseId: 4, day: 4, sets: 3, reps: null, durationSeconds: 60 });
+        const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
+        const result = run({
+          exercises: [...exercises, noRange],
+          planExercises: [row, other],
+          latestFeedback: [{ planExerciseId: 30, pain: 9, difficulty: 0 }],
+        });
+        expect(result).toEqual({ kind: 'active', updated: [], removedIds: [30] });
+      });
+
+      const feedback = (planExerciseId: number) => ({ planExerciseId, pain: 9, difficulty: 0 });
+      const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
+
+      it('K-14 reduces sets and duration of a timed exercise and keeps reps null', () => {
+        const row = makePlanExercise({ id: 30, exerciseId: 3, day: 4, sets: 3, reps: null, durationSeconds: 90 });
+        const result = run({ planExercises: [row, other], latestFeedback: [feedback(30)] });
+        expect(result).toEqual({ kind: 'active', updated: [{ ...row, sets: 1, reps: null, durationSeconds: 30 }], removedIds: [] });
+      });
+
+      it('K-14 judges "already at the minimum" on sets and duration only', () => {
+        const row = makePlanExercise({ id: 30, exerciseId: 3, day: 4, sets: 1, reps: null, durationSeconds: 30 });
+        const result = run({ planExercises: [row, other], latestFeedback: [feedback(30)] });
+        expect(result).toEqual({ kind: 'active', updated: [], removedIds: [30] });
+      });
+
+      it('K-14 does not let a reps rule touch a timed exercise, and a duration rule raises its minimum', () => {
+        const repsRule = intensityRule({}, { repsMin: 8 });
+        const row = makePlanExercise({ id: 30, exerciseId: 3, day: 4, sets: 2, reps: null, durationSeconds: 90 });
+        const first = run({ rules: [...rules, repsRule], planExercises: [row, other], latestFeedback: [feedback(30)] });
+        expect(first).toMatchObject({ kind: 'active', updated: [{ id: 30, sets: 1, reps: null, durationSeconds: 30 }] });
+        const durationRule = intensityRule({}, { durationMin: 45 });
+        const second = run({ rules: [...rules, durationRule], planExercises: [row, other], latestFeedback: [feedback(30)] });
+        expect(second).toMatchObject({ kind: 'active', updated: [{ id: 30, sets: 1, reps: null, durationSeconds: 45 }] });
+      });
     });
 
     it('K-14 does not change days already done', () => {
@@ -209,8 +256,8 @@ describe('K-14 reassessment adjustment', () => {
       expect(result).toEqual({
         kind: 'active',
         updated: [
-          { ...items[1], sets: 1, reps: 5, durationSeconds: 30 },
-          { ...items[2], sets: 1, reps: 5, durationSeconds: 30 },
+          { ...items[1], sets: 1, reps: 5, durationSeconds: null },
+          { ...items[2], sets: 1, reps: 5, durationSeconds: null },
         ],
         removedIds: [],
       });
@@ -218,7 +265,7 @@ describe('K-14 reassessment adjustment', () => {
     });
 
     it('K-14 removes an exercise that is already at the minimum from the remaining days', () => {
-      const atMinimum = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 1, reps: 5, durationSeconds: 30 });
+      const atMinimum = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 1, reps: 5, durationSeconds: null });
       const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
       const result = run({
         planExercises: [atMinimum, other],
@@ -228,7 +275,7 @@ describe('K-14 reassessment adjustment', () => {
     });
 
     it('K-14 reduces when only some values are above the minimum', () => {
-      const partly = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 1, reps: 5, durationSeconds: 31 });
+      const partly = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 1, reps: 6, durationSeconds: null });
       const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
       const result = run({
         planExercises: [partly, other],
@@ -236,13 +283,13 @@ describe('K-14 reassessment adjustment', () => {
       });
       expect(result).toEqual({
         kind: 'active',
-        updated: [{ ...partly, durationSeconds: 30 }],
+        updated: [{ ...partly, reps: 5 }],
         removedIds: [],
       });
     });
 
     it('K-14 takes the minimum from a stricter intensity_limit rule too', () => {
-      const strict = intensityRule({ region: 'lower_back' }, { repsMin: 8, durationMin: 45 });
+      const strict = intensityRule({ region: 'lower_back' }, { repsMin: 8 });
       const result = run({
         rules: [...rules, strict],
         planExercises: items,
@@ -251,8 +298,8 @@ describe('K-14 reassessment adjustment', () => {
       expect(result).toMatchObject({
         kind: 'active',
         updated: [
-          { id: 11, sets: 1, reps: 8, durationSeconds: 45 },
-          { id: 12, sets: 1, reps: 8, durationSeconds: 45 },
+          { id: 11, sets: 1, reps: 8, durationSeconds: null },
+          { id: 12, sets: 1, reps: 8, durationSeconds: null },
         ],
       });
     });
@@ -284,7 +331,7 @@ describe('K-14 reassessment adjustment', () => {
     });
 
     it('K-14 removes a locked exercise that crossed the threshold and is already at the minimum', () => {
-      const locked = makePlanExercise({ id: 30, exerciseId: 1, day: 4, locked: true, sets: 1, reps: 5, durationSeconds: 30 });
+      const locked = makePlanExercise({ id: 30, exerciseId: 1, day: 4, locked: true, sets: 1, reps: 5, durationSeconds: null });
       const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
       const result = run({
         planExercises: [locked, other],
@@ -311,13 +358,13 @@ describe('K-14 reassessment adjustment', () => {
       });
       expect(result).toEqual({
         kind: 'active',
-        updated: [{ ...items[3], sets: 1, reps: 5, durationSeconds: 30 }],
+        updated: [{ ...items[3], sets: 1, reps: 5, durationSeconds: null }],
         removedIds: [],
       });
     });
 
     it('K-14 terminates when no exercise remains after the adjustment', () => {
-      const atMinimum = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 1, reps: 5, durationSeconds: 30 });
+      const atMinimum = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 1, reps: 5, durationSeconds: null });
       const result = run({
         planExercises: [atMinimum],
         latestFeedback: [{ planExerciseId: 30, pain: 9, difficulty: 0 }],
@@ -336,7 +383,7 @@ describe('K-14 reassessment adjustment', () => {
 
     it('K-14 terminates when the only not-done exercises were removed, even if others are done', () => {
       const done = makePlanExercise({ id: 29, exerciseId: 2, done: true });
-      const atMinimum = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 1, reps: 5, durationSeconds: 30 });
+      const atMinimum = makePlanExercise({ id: 30, exerciseId: 1, day: 4, sets: 1, reps: 5, durationSeconds: null });
       const result = run({
         planExercises: [done, atMinimum],
         suspendingFeedback: { planExerciseId: 30, pain: 9, difficulty: 0 },
@@ -391,17 +438,17 @@ describe('K-14 reassessment adjustment', () => {
     });
 
     it('K-14 looks the exercise up by id and the version the plan was built with', () => {
-      const v1 = makeExercise({ id: 1, version: 1, setsMin: 1, repsMin: 5, durationMin: 30 });
-      const v2 = makeExercise({ id: 1, version: 2, setsMin: 2, repsMin: 6, durationMin: 40 });
+      const v1 = makeExercise({ id: 1, version: 1, setsMin: 1, repsMin: 5 });
+      const v2 = makeExercise({ id: 1, version: 2, setsMin: 2, repsMin: 6 });
       const planExercises = [
-        makePlanExercise({ id: 10, exerciseId: 1, exerciseVersion: 1, day: 2, sets: 3, reps: 12, durationSeconds: 100 }),
+        makePlanExercise({ id: 10, exerciseId: 1, exerciseVersion: 1, day: 2, sets: 3, reps: 12, durationSeconds: null }),
       ];
       const result = run({
         exercises: [v1, v2],
         planExercises,
         latestFeedback: [{ planExerciseId: 10, pain: 9, difficulty: 0 }],
       });
-      expect(result).toMatchObject({ kind: 'active', updated: [{ id: 10, sets: 1, reps: 5, durationSeconds: 30 }] });
+      expect(result).toMatchObject({ kind: 'active', updated: [{ id: 10, sets: 1, reps: 5, durationSeconds: null }] });
     });
 
     it('K-14 fails when the version the plan was built with is missing from the library', () => {

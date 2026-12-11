@@ -171,10 +171,64 @@ describe('§ 6 field limits', () => {
     expect((await post({ videoUrl: 'http://video.example/a.mp4' })).body.fields).toEqual({ videoUrl: 'invalid' });
     expect((await post({ name: 'x'.repeat(101) })).body.fields).toEqual({ name: 'too_big' });
     expect((await post({ sets: { min: 4, max: 2 } })).body.fields).toEqual({ 'sets.min': 'invalid', 'sets.max': 'invalid' });
-    expect((await post({ reps: undefined })).body.fields).toEqual({ reps: 'required' });
+    // the createBody example is a duration exercise: its own range is required, the reps range is not
+    expect((await post({ duration: undefined })).body.fields).toEqual({ duration: 'required' });
+    // an explicit null for the chosen range is a wrong value, not a missing one
+    expect((await post({ duration: null })).body.fields).toEqual({ duration: 'invalid' });
+    expect((await post({ measure: 'reps' })).body.fields).toEqual({ reps: 'required' });
+    expect((await post({ measure: undefined })).body.fields).toEqual({ measure: 'invalid' });
     expect((await post({ contraindications: ['nope'] })).body).toEqual({ code: 'ERR_INVALID_INPUT', fields: { contraindications: 'invalid' } });
     expect((await post({ contraindications: ['osteoporosis', 'osteoporosis'] })).status).toBe(400);
     expect(await db.select().from(exerciseVersion)).toHaveLength(0);
+  });
+});
+
+describe('K-8 / § 6 the range of the unused measure is empty', () => {
+  it('a duration exercise stores no reps range and a reps exercise no duration range', async () => {
+    const expert = await account('expert');
+    const timed = await agent.post(BASE).set('Cookie', expert.cookie).send(body());
+    expect(timed.body).toMatchObject({ measure: 'duration', reps: null, duration: { min: 20, max: 40 } });
+    const reps = await agent
+      .post(BASE)
+      .set('Cookie', expert.cookie)
+      .send(body({ measure: 'reps', reps: { min: 8, max: 15 }, duration: undefined }));
+    expect(reps.status).toBe(201);
+    expect(reps.body).toMatchObject({ measure: 'reps', reps: { min: 8, max: 15 }, duration: null });
+    const rows = await db.select().from(exerciseVersion).orderBy(exerciseVersion.id);
+    expect(rows.map((r) => [r.measure, r.repsMin, r.repsMax, r.durationMin, r.durationMax])).toEqual([
+      ['duration', null, null, 20, 40],
+      ['reps', 8, 15, null, null],
+    ]);
+  });
+
+  it('a range sent for the unused measure is ignored and stored as null, even a malformed one', async () => {
+    const expert = await account('expert');
+    const res = await agent
+      .post(BASE)
+      .set('Cookie', expert.cookie)
+      .send(body({ reps: { min: 9, max: 2 } }));
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ measure: 'duration', reps: null, duration: { min: 20, max: 40 } });
+    const [row] = await db.select().from(exerciseVersion);
+    expect(row).toMatchObject({ repsMin: null, repsMax: null, durationMin: 20, durationMax: 40 });
+  });
+
+  it('an edit can switch the measure: the old range is emptied in the new version, the old version keeps its own', async () => {
+    const expert = await account('expert');
+    const created = await createAs(expert.cookie);
+    const res = await agent
+      .put(`${BASE}/${created.id}`)
+      .set('Cookie', expert.cookie)
+      .send({ ...body({ measure: 'reps', reps: { min: 5, max: 10 } }), baseVersion: 1 });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ version: 2, measure: 'reps', reps: { min: 5, max: 10 }, duration: null });
+    const old = await agent.get(`${BASE}/${created.id}?version=1`).set('Cookie', expert.cookie);
+    expect(old.body).toMatchObject({ measure: 'duration', reps: null, duration: { min: 20, max: 40 } });
+    const missing = await agent
+      .put(`${BASE}/${created.id}`)
+      .set('Cookie', expert.cookie)
+      .send({ ...body({ measure: 'reps' }), reps: undefined, baseVersion: 2 });
+    expect(missing.body).toEqual({ code: 'ERR_INVALID_INPUT', fields: { reps: 'required' } });
   });
 });
 

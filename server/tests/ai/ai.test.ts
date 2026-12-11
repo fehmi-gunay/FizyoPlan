@@ -14,14 +14,15 @@ import {
 
 const candidate: AiCandidate = {
   exerciseId: 7,
+  measure: 'reps',
   region: 'lower_back',
   difficulty: 'easy',
   setsMin: 1,
   setsMax: 3,
   repsMin: 5,
   repsMax: 15,
-  durationMin: 30,
-  durationMax: 120,
+  durationMin: null,
+  durationMax: null,
 };
 
 describe('K-6 the AI request holds only the allowed fields', () => {
@@ -46,8 +47,13 @@ describe('K-6 the AI request holds only the allowed fields', () => {
       ['activityLevel', 'age', 'candidates', 'chronicConditions', 'heightCm', 'painRegions', 'weightKg'],
     );
     expect(Object.keys(request.candidates[0]!).sort()).toEqual(
-      ['difficulty', 'exerciseId', 'region', 'repsMax', 'repsMin', 'setsMax', 'setsMin', 'durationMax', 'durationMin'].sort(),
+      ['difficulty', 'exerciseId', 'measure', 'region', 'repsMax', 'repsMin', 'setsMax', 'setsMin', 'durationMax', 'durationMin'].sort(),
     );
+    // Only the exercise's own range leaves the server, even when the row carries both (K-6, K-8)
+    const [both] = buildAiRequest(survey, [{ ...candidate, durationMin: 30, durationMax: 120 }]).candidates;
+    expect(both).toMatchObject({ measure: 'reps', repsMin: 5, repsMax: 15, durationMin: null, durationMax: null });
+    const [timed] = buildAiRequest(survey, [{ ...candidate, measure: 'duration', durationMin: 20, durationMax: 60 }]).candidates;
+    expect(timed).toMatchObject({ measure: 'duration', repsMin: null, repsMax: null, durationMin: 20, durationMax: 60 });
     const prompt = renderPrompt(request);
     const sent = prompt.system + prompt.user;
     for (const forbidden of ['a@example.com', 'Ayşe', '1990-05-20', 'free text', 'night_pain', 'Köprü', 'userId']) {
@@ -58,11 +64,13 @@ describe('K-6 the AI request holds only the allowed fields', () => {
 });
 
 describe('K-6 the answer is checked against the JSON schema', () => {
-  const ok = { exerciseId: 1, week: 1, day: 1, sets: 2, reps: 10, durationSeconds: 60 };
+  const ok = { exerciseId: 1, week: 1, day: 1, sets: 2, reps: 10, durationSeconds: null };
 
   it('accepts a list of valid items, including an empty list', () => {
     expect(parseAiAnswer([ok])).toEqual([ok]);
     expect(parseAiAnswer([])).toEqual([]);
+    const timed = { ...ok, reps: null, durationSeconds: 45 };
+    expect(parseAiAnswer([timed])).toEqual([timed]);
   });
 
   it.each([
@@ -72,6 +80,7 @@ describe('K-6 the answer is checked against the JSON schema', () => {
     ['missing field', [{ exerciseId: 1, week: 1, day: 1, sets: 2, reps: 10 }]],
     ['a text number', [{ ...ok, sets: '2' }]],
     ['a fraction', [{ ...ok, reps: 1.5 }]],
+    ['zero seconds', [{ ...ok, durationSeconds: 0 }]],
     ['an extra field', [{ ...ok, note: 'hi' }]],
     ['null', null],
   ])('rejects %s as ERR_AI_INVALID_RESPONSE', (_name, raw) => {
@@ -119,6 +128,17 @@ describe('fake provider', () => {
     expect(a.length).toBeGreaterThan(0);
     expect(a.every((item) => [7, 8].includes(item.exerciseId))).toBe(true);
     expect(new Set(a.map((item) => item.week))).toEqual(new Set([1, 2, 3, 4]));
+    // the value of the candidate's own measure only (reps candidates here)
+    expect(a.every((item) => item.reps !== null && item.durationSeconds === null)).toBe(true);
+  });
+
+  it('fills the duration of a timed candidate and leaves reps null', async () => {
+    const timedRequest = buildAiRequest(
+      { age: 35, heightCm: 175, weightKg: 70, activityLevel: 'low', painRegions: ['lower_back'], chronicConditions: [] },
+      [{ ...candidate, measure: 'duration', repsMin: null, repsMax: null, durationMin: 20, durationMax: 60 }],
+    );
+    const answer = parseAiAnswer(await createFakeAiProvider().suggest(renderPrompt(timedRequest), timedRequest, { signal: new AbortController().signal }));
+    expect(answer.every((item) => item.reps === null && item.durationSeconds === 20)).toBe(true);
   });
 
   it('answers an empty list when there is no candidate', async () => {

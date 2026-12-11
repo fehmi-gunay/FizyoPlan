@@ -36,8 +36,10 @@ export const getExerciseDayResponse = z.object({
     planEndDate: calendarDay,
     mode: z.enum(['reps', 'timed']),
     sets: z.number().int().positive(),
-    reps: z.number().int().positive(),
-    durationSeconds: z.number().int().positive(),
+    /** The value of a reps exercise (`mode` reps); null for a timed one (K-8, KAPSAM § 6) */
+    reps: z.number().int().positive().nullable(),
+    /** Seconds, the value of a timed exercise (`mode` timed); null for a reps exercise */
+    durationSeconds: z.number().int().positive().nullable(),
     done: z.boolean(),
     locked: z.boolean(),
     /** True when "Tamamladım" may be shown: not done, not locked (the plan is active and the day has come, else the request fails) */
@@ -110,7 +112,7 @@ const bridge = {
   mode: 'reps',
   sets: 3,
   reps: 12,
-  durationSeconds: 90,
+  durationSeconds: null,
   done: false,
   locked: false,
   canMark: true,
@@ -152,7 +154,7 @@ export const examples = {
       canMark: false,
       mode: 'timed',
       sets: 2,
-      reps: 1,
+      reps: null,
       durationSeconds: 25,
       exercise: {
         id: 22,
