@@ -57,7 +57,9 @@
 - Own JWT + bcrypt sign-in — email/password accounts and reset codes (K-1, K-23, K-24), health data stays on our
   server (KAPSAM § 8), so no Firebase. `express-rate-limit` in memory for K-27 (one server, no Redis).
 - zod validates every request. nodemailer for email; Mailpit catches mail locally (KAPSAM § 5).
-- AI: behind an `AiProvider` interface; provider and model are chosen in the AI work package (KAPSAM § 11).
+- AI: behind an `AiProvider` interface; Anthropic Claude Haiku 5.5 (`claude-haiku-5-5`) through the official
+  `@anthropic-ai/sdk` — cheapest and fastest Claude model for a short structured answer (Fehmi, 2026-12-11, KAPSAM § 2);
+  the key `ANTHROPIC_API_KEY` is Fehmi's. Tests use the fake provider, never the real API.
 - Web (`web/`): React + Vite + TypeScript single-page app, React Router, TanStack Query (loading, error and retry
   states, GE-1), react-hook-form + zod.
 - Styling: the design language as CSS custom properties (tokens) + CSS Modules; `react-aria-components` for keyboard
