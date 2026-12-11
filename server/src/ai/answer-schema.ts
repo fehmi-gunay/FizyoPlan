@@ -12,8 +12,10 @@ export const aiAnswerSchema = z
       week: z.number().int().min(1).max(4),
       day: z.number().int().min(1).max(7),
       sets: z.number().int().positive(),
-      reps: z.number().int().positive(),
-      durationSeconds: z.number().int().positive(),
+      // The value of the candidate's own measure is a positive whole number, the other one is null (the clinical
+      // filter ignores a value of the unused measure, K-8)
+      reps: z.number().int().positive().nullable(),
+      durationSeconds: z.number().int().positive().nullable(),
     }),
   )
   .max(MAX_SUGGESTIONS);

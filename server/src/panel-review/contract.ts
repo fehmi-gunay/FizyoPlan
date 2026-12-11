@@ -88,8 +88,9 @@ const planItem = z.strictObject({
   planExerciseId: z.number().int().positive(),
   exercise: z.strictObject({ id: z.number().int().positive(), name: z.string(), version: z.number().int().min(1) }),
   sets: z.number().int().min(1),
-  reps: z.number().int().min(1),
-  durationSeconds: z.number().int().min(1),
+  // The value of the exercise's own measure; the other one is null (K-8)
+  reps: z.number().int().min(1).nullable(),
+  durationSeconds: z.number().int().min(1).nullable(),
   // Approval removed: shown but not counted (K-17)
   locked: z.boolean(),
   done: z.boolean(),
@@ -180,7 +181,7 @@ function item(planExerciseId: number, exercise: PlanItem['exercise'], patch: Par
     exercise,
     sets: 2,
     reps: 10,
-    durationSeconds: 60,
+    durationSeconds: null,
     locked: false,
     done: true,
     markedAt: '2027-03-22T16:10:00.000Z',

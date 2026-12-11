@@ -22,7 +22,6 @@ import {
   PAIN_REGIONS,
   type ActivityLevel,
   type ClinicalRule,
-  type ExerciseLimits,
   type PainRegion,
 } from './types.js';
 
@@ -46,7 +45,7 @@ export interface IntensityLimitRule {
   /** Every key that is present must match; an empty condition applies to everyone. */
   condition: { region?: PainRegion; condition?: string; activityLevel?: ActivityLevel };
   /** Only the limits the rule sets; they can only tighten the exercise limits. */
-  constraint: Partial<ExerciseLimits>;
+  constraint: Partial<Record<(typeof LIMIT_KEYS)[number], number>>;
 }
 
 const LIMIT_KEYS = ['setsMin', 'setsMax', 'repsMin', 'repsMax', 'durationMin', 'durationMax'] as const;
@@ -78,7 +77,7 @@ export function parseIntensityLimitRule(rule: ClinicalRule): IntensityLimitRule 
     parsedCondition.activityLevel = normalizeKey(activityLevel) as ActivityLevel;
   }
 
-  const parsedConstraint: Partial<ExerciseLimits> = {};
+  const parsedConstraint: IntensityLimitRule['constraint'] = {};
   for (const key of LIMIT_KEYS) {
     const value = constraint[key];
     if (value === undefined) continue;

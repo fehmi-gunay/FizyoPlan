@@ -34,6 +34,7 @@ describe('toClinicalExercise', () => {
     expect(toClinicalExercise(versionRow)).toEqual({
       id: 7,
       version: 3,
+      measure: 'reps',
       approved: true,
       region: 'lower_back',
       contraindications: ['lumbar_disc_herniation'],

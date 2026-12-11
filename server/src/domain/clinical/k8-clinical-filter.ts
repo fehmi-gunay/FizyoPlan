@@ -1,6 +1,6 @@
 // KAPSAM § 4.4 K-8: clinical filter (KlinikDogrulama, Denklem 1 of the 2209-A form).
 // A suggestion e for user k enters the plan only if approved(e), region(e) in regions(k), K(e) and H(k) are disjoint,
-// and s, r, d lie inside the limits of the exercise narrowed by any stricter intensity_limit rule.
+// and sets and the value of the exercise's own measure (reps r or duration d) lie inside the limits of the exercise narrowed by any stricter intensity_limit rule.
 import { effectiveLimits, isPositiveWholeNumber, withinLimits } from './limits.js';
 import { isCandidate } from './k7-candidate-list.js';
 import { isStringList } from './normalize.js';
@@ -65,22 +65,23 @@ export function filterSuggestions(input: FilterInput): FilterResult {
     // nothing outside the 28-day plan can be saved.
     if (!Number.isInteger(suggestion.week) || suggestion.week < 1 || suggestion.week > 4) continue;
     if (!Number.isInteger(suggestion.day) || suggestion.day < 1 || suggestion.day > 7) continue;
-    // § 6: sets, reps and duration are positive whole numbers within the K-8 limits.
-    if (
-      !isPositiveWholeNumber(suggestion.sets) ||
-      !isPositiveWholeNumber(suggestion.reps) ||
-      !isPositiveWholeNumber(suggestion.durationSeconds)
-    ) {
-      continue;
-    }
+    // § 6: sets and the value of the exercise's own measure are positive whole numbers within the K-8 limits.
+    // DECISION: the value of the measure the exercise does not use is ignored and stored as null (not a rejection) —
+    // chose ignore over reject because the AI may fill both fields and the unused one carries no meaning; KAPSAM silent.
+    const value = exercise.measure === 'reps' ? suggestion.reps : suggestion.durationSeconds;
+    if (value === null || !isPositiveWholeNumber(value) || !isPositiveWholeNumber(suggestion.sets)) continue;
     const limits = effectiveLimits(exercise, survey, intensityRules);
-    if (!withinLimits(suggestion.sets, suggestion.reps, suggestion.durationSeconds, limits)) continue;
+    if (!withinLimits(exercise.measure, suggestion.sets, value, limits)) continue;
     // DECISION: the same (exercise, week, day) suggested more than once keeps only the first; the rest are dropped.
     // Otherwise three copies would give three times the maximum sets on one day. K-8 does not say; this is the safe side.
     const slot = `${suggestion.exerciseId}:${suggestion.week}:${suggestion.day}`;
     if (taken.has(slot)) continue;
     taken.add(slot);
-    accepted.push(suggestion);
+    accepted.push({
+      ...suggestion,
+      reps: exercise.measure === 'reps' ? value : null,
+      durationSeconds: exercise.measure === 'duration' ? value : null,
+    });
   }
 
   if (accepted.length === 0) {

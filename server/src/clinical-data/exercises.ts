@@ -29,8 +29,9 @@ export interface ExerciseInput {
   videoUrl: string;
   measure: ExerciseMeasure;
   sets: Range;
-  reps: Range;
-  duration: Range;
+  /** The range of the chosen measure; null for the other one (K-8, KAPSAM § 6). */
+  reps: Range | null;
+  duration: Range | null;
   contraindications: string[];
 }
 
@@ -77,14 +78,18 @@ export interface ExerciseDetail {
   videoUrl: string;
   measure: ExerciseMeasure;
   sets: Range;
-  reps: Range;
-  duration: Range;
+  reps: Range | null;
+  duration: Range | null;
   contraindications: { key: string; label: string }[];
   approval: { approved: boolean; approvalRemoved: boolean; approvedBy: Person | null; approvedAt: string | null };
   lastApproved: { version: number; approvedBy: Person; approvedAt: string } | null;
   savedBy: Person | null;
   savedAt: string;
   activePlans: { version: number; count: number }[];
+}
+
+function toRange(min: number | null, max: number | null): Range | null {
+  return min === null || max === null ? null : { min, max };
 }
 
 /** SQL for "this exercise's current version row": the version row whose number is the exercise's highest. */
@@ -214,8 +219,8 @@ async function toDetail(db: Executor, shown: VersionRow, currentVersion: number,
     videoUrl: shown.videoUrl,
     measure: shown.measure,
     sets: { min: shown.setsMin, max: shown.setsMax },
-    reps: { min: shown.repsMin, max: shown.repsMax },
-    duration: { min: shown.durationMin, max: shown.durationMax },
+    reps: toRange(shown.repsMin, shown.repsMax),
+    duration: toRange(shown.durationMin, shown.durationMax),
     // An unknown key (list changed since) is kept with its key as label rather than dropped silently
     contraindications: shown.contraindications.map((key) => ({ key, label: labelOf.get(key) ?? key })),
     approval: {
@@ -278,10 +283,10 @@ function versionValues(input: ExerciseInput, exerciseId: number, version: number
     contraindications: input.contraindications,
     setsMin: input.sets.min,
     setsMax: input.sets.max,
-    repsMin: input.reps.min,
-    repsMax: input.reps.max,
-    durationMin: input.duration.min,
-    durationMax: input.duration.max,
+    repsMin: input.reps?.min ?? null,
+    repsMax: input.reps?.max ?? null,
+    durationMin: input.duration?.min ?? null,
+    durationMax: input.duration?.max ?? null,
     measure: input.measure,
     // K-16: every new or edited version awaits an expert's approval, whatever the caller sent
     approved: false,

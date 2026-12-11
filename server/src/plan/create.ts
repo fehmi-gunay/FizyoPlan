@@ -121,6 +121,7 @@ export async function createPlan(userId: number, deps: CreatePlanDeps): Promise<
     );
     candidates = details.map((detail) => ({
       exerciseId: detail.id,
+      measure: detail.measure,
       region: detail.region,
       difficulty: detail.difficulty,
       setsMin: detail.setsMin,

@@ -90,8 +90,9 @@ export const startReassessmentBody = z.object({});
 
 const dose = z.object({
   sets: z.number().int().positive(),
-  reps: z.number().int().positive(),
-  durationSeconds: z.number().int().positive(),
+  // The value of the exercise's own measure; the other one is null (K-8)
+  reps: z.number().int().positive().nullable(),
+  durationSeconds: z.number().int().positive().nullable(),
 });
 
 /**
@@ -211,8 +212,8 @@ export const examples = {
         exerciseName: 'Köprü kurma',
         mode: 'reps',
         action: 'reduced',
-        before: { sets: 3, reps: 12, durationSeconds: 90 },
-        after: { sets: 2, reps: 8, durationSeconds: 60 },
+        before: { sets: 3, reps: 12, durationSeconds: null },
+        after: { sets: 2, reps: 8, durationSeconds: null },
         remainingDays: 7,
       },
     ],

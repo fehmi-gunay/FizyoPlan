@@ -51,7 +51,7 @@ PL-5 data: the open plan with all four weeks, and the finished plans.
 Fields:
 - `plan`: the open plan (`pending_approval`, `active`, `suspended` or `under_review`), or `null` when there is none. A
   `pending_approval` plan is returned too (dates are a preview, `startDate` / `endDate` null); the page shows the "Planı incele" box instead of the week view.
-- `plan.weeks[].days[].exercises[]`: `id`, `exerciseId`, `name`, `region`, `difficulty`, `mode`, `sets`, `reps`, `durationSeconds`,
+- `plan.weeks[].days[].exercises[]`: `id`, `exerciseId`, `name`, `region`, `difficulty`, `mode`, `sets`, `reps` (`number | null`), `durationSeconds` (`number | null`; only the exercise's own measure is a number),
   `done`, `locked`, `feedback` (`{pain, difficulty}` or null). The page derives each row's state: done / "Yapılmadı" (not done and the day is before `today`) /
   "Bekliyor" / "Uzman incelemesinde" (`locked`); a row is a link (→ EX-1) only for a today-or-past day of an `active` plan: a locked row of such a day is a link too (EX-1h shows its locked state, PL-5d); a future day and a plan that is not `active` have no links.
 - `currentWeek` / `currentWeekDay`: where today is inside the plan (1-4, 1-7); `null` before the start or after the end. Default selected week: `currentWeek`, else week 4.
@@ -142,8 +142,8 @@ call returns when the result is known (a few seconds).
       "exerciseName": "Köprü kurma",
       "mode": "reps",
       "action": "reduced",
-      "before": { "sets": 3, "reps": 12, "durationSeconds": 90 },
-      "after": { "sets": 2, "reps": 8, "durationSeconds": 60 },
+      "before": { "sets": 3, "reps": 12, "durationSeconds": null },
+      "after": { "sets": 2, "reps": 8, "durationSeconds": null },
       "remainingDays": 7
     }
   ],

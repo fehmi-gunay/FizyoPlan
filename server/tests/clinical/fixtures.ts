@@ -25,6 +25,7 @@ export function makeSurvey(overrides: Partial<SurveyValues> = {}): SurveyValues 
 export function makeExercise(overrides: Partial<Exercise> = {}): Exercise {
   return {
     id: 1,
+    measure: 'reps',
     approved: true,
     region: 'lower_back',
     contraindications: [],
@@ -33,8 +34,8 @@ export function makeExercise(overrides: Partial<Exercise> = {}): Exercise {
     setsMax: 3,
     repsMin: 5,
     repsMax: 15,
-    durationMin: 30,
-    durationMax: 120,
+    durationMin: null,
+    durationMax: null,
     ...overrides,
   };
 }
@@ -57,7 +58,7 @@ export function intensityRule(
 }
 
 export function makeSuggestion(overrides: Partial<Suggestion> = {}): Suggestion {
-  return { exerciseId: 1, week: 1, day: 1, sets: 2, reps: 10, durationSeconds: 60, ...overrides };
+  return { exerciseId: 1, week: 1, day: 1, sets: 2, reps: 10, durationSeconds: null, ...overrides };
 }
 
 export function makePlanExercise(overrides: Partial<PlanExercise> = {}): PlanExercise {
@@ -69,7 +70,7 @@ export function makePlanExercise(overrides: Partial<PlanExercise> = {}): PlanExe
     day: 1,
     sets: 2,
     reps: 10,
-    durationSeconds: 60,
+    durationSeconds: null,
     done: false,
     locked: false,
     ...overrides,

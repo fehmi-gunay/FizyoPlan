@@ -60,8 +60,7 @@ const videoUrl = z
     }
   });
 
-/** XP-4 form values: the body of create and, with `baseVersion`, of update. */
-export const exerciseBody = z.object({
+const exerciseFields = {
   name: z.string().trim().min(1).max(100),
   region: z.enum(EXERCISE_REGIONS),
   difficulty: z.enum(EXERCISE_DIFFICULTIES),
@@ -71,24 +70,56 @@ export const exerciseBody = z.object({
   // answers small; KAPSAM § 6 silent.
   steps: z.string().trim().min(1).max(10000),
   videoUrl,
-  // Which range the exercise is measured in; the other range is still sent and stored (the plan needs both, K-8)
+  // The measure of the exercise (KAPSAM § 6, K-8): the sets range and the range of this measure are required
   measure: z.enum(EXERCISE_MEASURES),
   sets: range(999),
-  reps: range(999),
-  duration: range(3600),
+  // Only the chosen measure's range is read; the other one is stored as null whatever was sent
+  reps: range(999).nullish(),
+  duration: range(3600).nullish(),
   // Chronic-condition keys from `GET /options`; an empty array is "Hiçbiri"
   // Each key once: a duplicate is `invalid`
   contraindications: z
     .array(z.string().min(1).max(60))
     .max(100)
     .refine((keys) => new Set(keys).size === keys.length),
-});
+};
 
-export const updateExerciseBody = exerciseBody.extend({
-  // The version number the form was opened on. Compared with the current version; a difference answers
-  // ERR_VERSION_CONFLICT. "Yine de kaydet" sends the same body again with `baseVersion` = conflict.currentVersion.
-  baseVersion: version,
-});
+// DECISION: a range sent for the measure the exercise does not use is ignored and stored as null (not a rejection) —
+// chose ignore over reject because the form hides that range and an old client may still send it; KAPSAM § 6 silent.
+function dropUnusedRange(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null) return raw;
+  const body = raw as Record<string, unknown>;
+  if (body['measure'] !== 'reps' && body['measure'] !== 'duration') return raw;
+  const other = body['measure'] === 'reps' ? 'duration' : 'reps';
+  return { ...body, [other]: null };
+}
+
+/** The chosen measure's range must be present; a missing one is `required` like any missing field. */
+function requireOwnRange(body: { measure: 'reps' | 'duration'; reps?: unknown; duration?: unknown }, ctx: z.RefinementCtx) {
+  const key = body.measure === 'reps' ? 'reps' : 'duration';
+  if (body[key] === null || body[key] === undefined) {
+    ctx.addIssue({ code: 'invalid_type', expected: 'object', path: [key], input: undefined });
+  }
+}
+
+type RangeValue = { min: number; max: number };
+function normalizeRanges<T extends { reps?: RangeValue | null | undefined; duration?: RangeValue | null | undefined }>(body: T) {
+  return { ...body, reps: body.reps ?? null, duration: body.duration ?? null };
+}
+
+/** XP-4 form values: the body of create and, with `baseVersion`, of update. */
+export const exerciseBody = z
+  .preprocess(dropUnusedRange, z.object(exerciseFields).superRefine(requireOwnRange))
+  .transform(normalizeRanges);
+
+export const updateExerciseBody = z
+  .preprocess(
+    dropUnusedRange,
+    // The version number the form was opened on. Compared with the current version; a difference answers
+    // ERR_VERSION_CONFLICT. "Yine de kaydet" sends the same body again with `baseVersion` = conflict.currentVersion.
+    z.object({ ...exerciseFields, baseVersion: version }).superRefine(requireOwnRange),
+  )
+  .transform(normalizeRanges);
 
 /** "Onayla": the version the expert looked at; approving a newer, unseen version is refused. */
 export const approveExerciseBody = z.object({ baseVersion: version });
@@ -96,6 +127,8 @@ export const approveExerciseBody = z.object({ baseVersion: version });
 // ---------- responses ----------
 
 const range2 = z.strictObject({ min: z.number().int(), max: z.number().int() });
+// The range of the measure the exercise does not use is null (KAPSAM § 6, K-8)
+const range2OrNull = range2.nullable();
 const listEntry = z.strictObject({ key: z.string(), label: z.string() });
 
 export const listItem = z.strictObject({
@@ -136,8 +169,8 @@ export const exerciseResponse = z.strictObject({
   videoUrl: z.string(),
   measure: z.enum(EXERCISE_MEASURES),
   sets: range2,
-  reps: range2,
-  duration: range2,
+  reps: range2OrNull,
+  duration: range2OrNull,
   contraindications: z.array(listEntry),
   approval: z.strictObject({
     // This version is approved and approval was not removed since (K-16, K-17); removal is per exercise, so every
@@ -173,8 +206,8 @@ export const versionConflictResponse = z.strictObject({
 });
 
 export type ListQuery = z.infer<typeof listQuery>;
-export type ExerciseBody = z.infer<typeof exerciseBody>;
-export type UpdateExerciseBody = z.infer<typeof updateExerciseBody>;
+export type ExerciseBody = z.output<typeof exerciseBody>;
+export type UpdateExerciseBody = z.output<typeof updateExerciseBody>;
 export type ApproveExerciseBody = z.infer<typeof approveExerciseBody>;
 export type ListResponse = z.infer<typeof listResponse>;
 export type OptionsResponse = z.infer<typeof optionsResponse>;
@@ -194,7 +227,7 @@ const bridge = {
   measure: 'reps',
   sets: { min: 2, max: 3 },
   reps: { min: 8, max: 15 },
-  duration: { min: 30, max: 180 },
+  duration: null,
   contraindications: [{ key: 'lumbar_disc_herniation', label: 'Bel fıtığı' }],
   approval: {
     approved: true,
@@ -259,7 +292,7 @@ export const examples = {
     measure: 'reps',
     sets: { min: 2, max: 3 },
     reps: { min: 8, max: 12 },
-    duration: { min: 30, max: 120 },
+    duration: null,
     contraindications: [],
     approval: { approved: false, approvalRemoved: false, approvedBy: null, approvedAt: null },
     lastApproved: { version: 3, approvedBy: { displayName: 'Dr. Fzt. Elif Kara' }, approvedAt: '2027-03-02T09:00:00.000Z' },
@@ -276,7 +309,6 @@ export const examples = {
     videoUrl: 'https://video.fizyoplan.example/kapi-gogus-esnetme.mp4',
     measure: 'duration',
     sets: { min: 2, max: 3 },
-    reps: { min: 1, max: 5 },
     duration: { min: 20, max: 40 },
     contraindications: ['osteoporosis'],
   },
@@ -290,7 +322,6 @@ export const examples = {
     measure: 'reps',
     sets: { min: 2, max: 3 },
     reps: { min: 8, max: 15 },
-    duration: { min: 30, max: 180 },
     contraindications: ['lumbar_disc_herniation'],
     baseVersion: 2,
   },

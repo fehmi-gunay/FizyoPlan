@@ -1,5 +1,5 @@
 import type { ClinicalListKind } from './schema/clinical-list-item.js';
-import type { EXERCISE_DIFFICULTIES, EXERCISE_REGIONS } from './schema/exercise.js';
+import type { EXERCISE_DIFFICULTIES, EXERCISE_MEASURES, EXERCISE_REGIONS } from './schema/exercise.js';
 
 // Draft clinical content for the specialist (KAPSAM § 7, K-18). Everything here is a draft the specialist reviews:
 // lists and rules are seeded as `draft` ("uzman onayı bekliyor" in the panel), the sample exercises are test content
@@ -56,15 +56,16 @@ export interface ExerciseSeed {
   contraindications: readonly string[];
   slug: string;
   sets: readonly [number, number];
-  reps: readonly [number, number];
-  /** Seconds. */
-  duration: readonly [number, number];
+  /** KAPSAM § 6: the exercise is measured in reps or in duration and has only that range. */
+  measure: (typeof EXERCISE_MEASURES)[number];
+  /** The range of the measure: reps, or seconds for `duration`. */
+  range: readonly [number, number];
 }
 
-// Repetition exercises: 8-15 reps, 30-180 s; hold exercises: 1-5 reps, 15-60 s. Plausible sample limits only; the
+// Repetition exercises: 8-15 reps; hold exercises (timed): 15-60 s. Plausible sample limits only; the
 // specialist sets the real ones.
-const REPS = { reps: [8, 15], duration: [30, 180] } as const;
-const HOLD = { reps: [1, 5], duration: [15, 60] } as const;
+const REPS = { measure: 'reps', range: [8, 15] } as const;
+const HOLD = { measure: 'duration', range: [15, 60] } as const;
 
 export const EXERCISES: readonly ExerciseSeed[] = [
   { name: 'Kedi-deve esnetmesi', region: 'lower_back', difficulty: 'easy', contraindications: [], slug: 'kedi-deve-esnetmesi', sets: [2, 3], ...REPS },

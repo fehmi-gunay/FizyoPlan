@@ -52,7 +52,7 @@ list (K-7) → AI (K-6) → clinical filter (K-8) → save in one transaction. M
                 "mode": "reps",
                 "sets": 2,
                 "reps": 10,
-                "durationSeconds": 90,
+                "durationSeconds": null,
                 "done": false,
                 "locked": false,
                 "feedback": null
@@ -78,7 +78,7 @@ list (K-7) → AI (K-6) → clinical filter (K-8) → save in one transaction. M
 ```
 
 Fields: `weeks` always has 4 entries and each `days` 7; an empty `exercises` list is a rest day (K-10).
-`mode` is `reps` (show sets × reps) or `timed` (show sets × `durationSeconds`); all three numbers are always present.
+`mode` is `reps` (show sets × reps) or `timed` (show sets × `durationSeconds`); `sets` is always a number; of `reps` and `durationSeconds` only the one of the mode is a number (`reps` for `reps`, `durationSeconds` for `timed`), the other is `null` (K-8, KAPSAM § 6).
 While the plan is `pending_approval`, `startDate` / `endDate` are `null` and every `date` is the date the day would
 have if the plan were approved today; approval fixes them. `riskReason.kind`: `red_flag` (with the list `key` and its
 specialist `label` as stored), `recent_surgery`, `trauma_history`. The page builds "Yakın zamanda ameliyat: Evet" from the kind.

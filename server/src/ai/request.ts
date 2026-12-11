@@ -24,14 +24,16 @@ export function buildAiRequest(survey: AiSurveyInput, candidates: readonly AiCan
     chronicConditions: [...survey.chronicConditions],
     candidates: candidates.map((c) => ({
       exerciseId: c.exerciseId,
+      measure: c.measure,
       region: c.region,
       difficulty: c.difficulty,
       setsMin: c.setsMin,
       setsMax: c.setsMax,
-      repsMin: c.repsMin,
-      repsMax: c.repsMax,
-      durationMin: c.durationMin,
-      durationMax: c.durationMax,
+      // Only the exercise's own range leaves the server (K-6); the other one is null whatever the row holds
+      repsMin: c.measure === 'reps' ? c.repsMin : null,
+      repsMax: c.measure === 'reps' ? c.repsMax : null,
+      durationMin: c.measure === 'duration' ? c.durationMin : null,
+      durationMax: c.measure === 'duration' ? c.durationMax : null,
     })),
   };
 }
