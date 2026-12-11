@@ -29,8 +29,8 @@ export function formatDayTitle(day: string): string {
 // "2 × 8 tekrar" or "2 × 20 sn" (the server says which one, `mode`)
 export function formatDose(exercise: PlanDayExercise): string {
   return exercise.mode === 'timed'
-    ? t.preview.doseTimed(exercise.sets, exercise.durationSeconds)
-    : t.preview.doseReps(exercise.sets, exercise.reps);
+    ? t.preview.doseTimed(exercise.sets, exercise.durationSeconds ?? 0)
+    : t.preview.doseReps(exercise.sets, exercise.reps ?? 0);
 }
 
 export function regionName(region: PlanRegion): string {

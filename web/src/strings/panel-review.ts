@@ -164,7 +164,7 @@ export const panelReviewStrings = {
       // The contract gives no body region per exercise, so the second line names the version the user got
       exerciseVersion: (version: number) => `Sürüm ${version}`,
       doseSetsReps: (sets: number, reps: number) => `${sets} × ${reps}`,
-      doseDuration: (seconds: number) => `${seconds} sn`,
+      doseSetsSeconds: (sets: number, seconds: number) => `${sets} × ${seconds} sn`,
       planCard: {
         title: 'Plan',
         status: 'Durum',

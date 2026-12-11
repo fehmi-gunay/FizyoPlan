@@ -15,8 +15,8 @@ export interface PlanDayExercise {
   difficulty: 'easy' | 'medium' | 'hard';
   mode: ExerciseMode;
   sets: number;
-  reps: number;
-  durationSeconds: number;
+  reps: number | null;
+  durationSeconds: number | null;
   done: boolean;
   locked: boolean;
   feedback: { pain: number; difficulty: number } | null;

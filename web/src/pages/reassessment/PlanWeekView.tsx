@@ -20,8 +20,8 @@ function rowStatus(exercise: PlanExercise, date: string, today: string): DayRowS
 
 function doseText(exercise: PlanExercise): string {
   return exercise.mode === 'timed'
-    ? t.dose.timed(exercise.sets, exercise.durationSeconds)
-    : t.dose.reps(exercise.sets, exercise.reps);
+    ? t.dose.timed(exercise.sets, exercise.durationSeconds ?? 0)
+    : t.dose.reps(exercise.sets, exercise.reps ?? 0);
 }
 
 interface BuildRowOptions {

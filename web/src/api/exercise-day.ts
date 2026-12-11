@@ -23,8 +23,8 @@ export interface PlanExerciseDetail {
   planEndDate: string;
   mode: 'reps' | 'timed';
   sets: number;
-  reps: number;
-  durationSeconds: number;
+  reps: number | null;
+  durationSeconds: number | null;
   // EX-1d
   done: boolean;
   // EX-1h (K-17): no description, steps or video

@@ -15,8 +15,8 @@ export interface PlanExercise {
   difficulty: string;
   mode: 'reps' | 'timed';
   sets: number;
-  reps: number;
-  durationSeconds: number;
+  reps: number | null;
+  durationSeconds: number | null;
   done: boolean;
   // K-17: "Uzman incelemesinde"
   locked: boolean;
@@ -117,8 +117,8 @@ export type ReassessmentOutcome = 'resumed' | 'terminated_no_exercises' | 'termi
 
 export interface DoseValues {
   sets: number;
-  reps: number;
-  durationSeconds: number;
+  reps: number | null;
+  durationSeconds: number | null;
 }
 
 export interface PlanChange {

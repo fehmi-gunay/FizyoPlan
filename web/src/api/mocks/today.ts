@@ -17,10 +17,10 @@ import { registerMocks, type MockResponse } from './registry.ts';
 
 type Kind = Pick<TodayExercise, 'exerciseId' | 'name' | 'region' | 'difficulty' | 'mode' | 'sets' | 'reps' | 'durationSeconds'>;
 
-const KEDI: Kind = { exerciseId: 11, name: 'Kedi-deve esnetmesi', region: 'lower_back', difficulty: 'easy', mode: 'reps', sets: 2, reps: 10, durationSeconds: 90 };
-const KOPRU: Kind = { exerciseId: 12, name: 'Köprü kurma', region: 'lower_back', difficulty: 'medium', mode: 'reps', sets: 3, reps: 12, durationSeconds: 90 };
-const CENE: Kind = { exerciseId: 21, name: 'Çene içe çekme', region: 'neck', difficulty: 'easy', mode: 'timed', sets: 2, reps: 1, durationSeconds: 30 };
-const BOYUN: Kind = { exerciseId: 22, name: 'Boyun yana esnetme', region: 'neck', difficulty: 'easy', mode: 'timed', sets: 2, reps: 1, durationSeconds: 20 };
+const KEDI: Kind = { exerciseId: 11, name: 'Kedi-deve esnetmesi', region: 'lower_back', difficulty: 'easy', mode: 'reps', sets: 2, reps: 10, durationSeconds: null };
+const KOPRU: Kind = { exerciseId: 12, name: 'Köprü kurma', region: 'lower_back', difficulty: 'medium', mode: 'reps', sets: 3, reps: 12, durationSeconds: null };
+const CENE: Kind = { exerciseId: 21, name: 'Çene içe çekme', region: 'neck', difficulty: 'easy', mode: 'timed', sets: 2, reps: null, durationSeconds: 30 };
+const BOYUN: Kind = { exerciseId: 22, name: 'Boyun yana esnetme', region: 'neck', difficulty: 'easy', mode: 'timed', sets: 2, reps: null, durationSeconds: 20 };
 
 function exercise(
   id: number,

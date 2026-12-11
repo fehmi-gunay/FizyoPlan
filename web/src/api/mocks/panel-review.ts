@@ -172,7 +172,7 @@ function buildWeeks(planId: number, status: PlanStatus, start: string | null): P
         exercise,
         sets: 2,
         reps: 10,
-        durationSeconds: 60,
+        durationSeconds: null,
         locked: planId === 42 && week === 4 && index === 4,
         done: false,
         markedAt: null,

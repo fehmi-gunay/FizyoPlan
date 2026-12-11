@@ -25,8 +25,8 @@ export interface TodayExercise {
   // `reps` = sets × reps, `timed` = sets × durationSeconds
   mode: 'reps' | 'timed';
   sets: number;
-  reps: number;
-  durationSeconds: number;
+  reps: number | null;
+  durationSeconds: number | null;
   done: boolean;
   // K-17: lost approval; cannot be marked, not counted
   locked: boolean;

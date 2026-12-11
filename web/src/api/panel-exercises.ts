@@ -88,8 +88,9 @@ export interface Exercise {
   videoUrl: string;
   measure: ExerciseMeasure;
   sets: Range;
-  reps: Range;
-  duration: Range;
+  // Null for the measure the exercise does not use (KAPSAM § 6): reps is null iff measure = duration, and the reverse
+  reps: Range | null;
+  duration: Range | null;
   contraindications: ListOption[];
   approval: ExerciseApproval;
   lastApproved: { version: number; approvedBy: Person | null; approvedAt: string | null } | null;
@@ -109,8 +110,8 @@ export interface ExerciseInput {
   videoUrl: string;
   measure: ExerciseMeasure;
   sets: Range;
-  reps: Range;
-  duration: Range;
+  reps: Range | null;
+  duration: Range | null;
   contraindications: string[];
 }
 
