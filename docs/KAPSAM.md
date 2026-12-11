@@ -198,6 +198,9 @@ Lists (enums): role, pain region (`lower_back`, `neck`, `shoulder`, `knee`), act
   hold:
   `approved(e)` ∧ `region(e) ∈ regions(k)` ∧ `K(e) ∩ H(k) = ∅` ∧ `smin ≤ s ≤ smax` ∧ `rmin ≤ r ≤ rmax` ∧
   `dmin ≤ d ≤ dmax`, where the limits come from the exercise and any stricter `intensity_limit` rule.
+  Each exercise is measured in reps or in duration (its measure, chosen on the exercise form): it has a sets range and
+  the range of its own measure only, and a plan exercise carries sets and that one value. K-8 checks every value the
+  exercise has: sets and reps for a reps exercise, sets and duration for a timed one (Fehmi, 2026-12-11).
   Failing suggestions are dropped (counted, not shown). If none remain → `ERR_PLAN_NOT_CREATED`. If the rules or
   exercises cannot be read → the check fails and no plan is created (`ERR_DB_CONNECTION`). The plan stores the
   rule version and the prompt version.
@@ -323,7 +326,8 @@ No reminders, no plan or health content in any email, no browser notifications.
 | Trauma history | `traumaHistory` | Required yes / no (yes → no plan) |
 | Pain, difficulty | `pain`, `difficulty` | Required, whole numbers 0–10 |
 | Feedback note | `note` | Optional, at most 500 characters |
-| Plan sets / reps / duration | `sets`, `reps`, `durationSeconds` | Positive whole numbers within K-8 limits |
+| Plan sets / reps / duration | `sets`, `reps`, `durationSeconds` | Positive whole numbers within K-8 limits; sets always, then reps for a reps exercise or duration for a timed one (K-8, 2026-12-11) |
+| Exercise measure and ranges | `measure`, `setsMin…durationMax` | Measure required: reps or duration. The sets range and the range of the chosen measure are required; the other range stays empty (K-8, Fehmi 2026-12-11) |
 | Exercise name, description | `name`, `description` | Required; name ≤ 100, description ≤ 2000 characters [default] |
 | Exercise video URL | `videoUrl` | Required, an `https://` address; an exercise without a video cannot be saved, so it never reaches a user (2026-12-06). If plan B (images + text, § 2) is taken, this rule is changed first. |
 | Expert review note | `note` | Optional, at most 500 characters |
