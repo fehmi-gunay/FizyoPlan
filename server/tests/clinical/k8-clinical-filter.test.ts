@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { effectiveLimits } from '../../src/domain/clinical/limits.js';
 import { filterSuggestions } from '../../src/domain/clinical/k8-clinical-filter.js';
 import {
   intensityRule,
@@ -10,7 +11,10 @@ import {
 } from './fixtures.js';
 
 const rules = [redFlagRule('groin_numbness'), thresholdRule()];
-const exercise = makeExercise(); // sets 1-3, reps 5-15, duration 30-120 s
+const exercise = makeExercise(); // a reps exercise: sets 1-3, reps 5-15, no duration range
+const timedExercise = makeExercise({ id: 2, measure: 'duration', repsMin: null, repsMax: null, durationMin: 30, durationMax: 120 });
+const timedSuggestion = (overrides: Partial<ReturnType<typeof makeSuggestion>> = {}) =>
+  makeSuggestion({ exerciseId: 2, reps: null, durationSeconds: 60, ...overrides });
 
 function run(
   suggestions = [makeSuggestion()],
@@ -63,14 +67,50 @@ describe('K-8 clinical filter (Denklem 1)', () => {
     ['reps at rmax', { reps: 15 }, true],
     ['reps below rmin', { reps: 4 }, false],
     ['reps above rmax', { reps: 16 }, false],
-    ['duration at dmin', { durationSeconds: 30 }, true],
-    ['duration at dmax', { durationSeconds: 120 }, true],
-    ['duration below dmin', { durationSeconds: 29 }, false],
-    ['duration above dmax', { durationSeconds: 121 }, false],
+    ['reps missing for a reps exercise', { reps: null }, false],
   ])('K-8 limits are inclusive: %s', (_name, overrides, kept) => {
     const other = makeSuggestion({ day: 2 }); // always valid, so "none remaining" never hides the result
     const result = run([makeSuggestion(overrides), other]);
     expect(result).toMatchObject({ kind: 'ok', droppedCount: kept ? 0 : 1 });
+  });
+
+  it.each([
+    ['sets at smin', { sets: 1 }, true],
+    ['sets above smax', { sets: 4 }, false],
+    ['duration at dmin', { durationSeconds: 30 }, true],
+    ['duration at dmax', { durationSeconds: 120 }, true],
+    ['duration below dmin', { durationSeconds: 29 }, false],
+    ['duration above dmax', { durationSeconds: 121 }, false],
+    ['duration missing for a timed exercise', { durationSeconds: null }, false],
+  ])('K-8 a timed exercise is checked on sets and duration: %s', (_name, overrides, kept) => {
+    const other = timedSuggestion({ day: 2 });
+    const result = run([timedSuggestion(overrides), other], { exercises: [timedExercise] });
+    expect(result).toMatchObject({ kind: 'ok', droppedCount: kept ? 0 : 1 });
+  });
+
+  it('K-8 ignores the value of the measure the exercise does not use and stores it as null', () => {
+    // a reps exercise with an out-of-range duration value, a timed exercise with an out-of-range reps value
+    const reps = makeSuggestion({ durationSeconds: 99999 });
+    const timed = timedSuggestion({ day: 2, reps: 99999 });
+    const result = run([reps, timed], { exercises: [exercise, timedExercise] });
+    expect(result).toEqual({
+      kind: 'ok',
+      accepted: [
+        { ...reps, durationSeconds: null },
+        { ...timed, reps: null },
+      ],
+      droppedCount: 0,
+      ruleVersion: 1,
+    });
+  });
+
+  it('K-8 drops a suggestion for an exercise that has no range for its own measure (bad data)', () => {
+    const broken = makeExercise({ repsMin: null, repsMax: null });
+    expect(run([makeSuggestion()], { exercises: [broken] })).toEqual({
+      kind: 'failed',
+      code: 'ERR_PLAN_NOT_CREATED',
+      reason: 'none_remaining',
+    });
   });
 
   it('K-8 drops suggestions with non-whole or negative numbers (§ 6: positive whole numbers)', () => {
@@ -78,13 +118,12 @@ describe('K-8 clinical filter (Denklem 1)', () => {
     const bad = [
       makeSuggestion({ sets: 2.5 }),
       makeSuggestion({ reps: 10.5 }),
-      makeSuggestion({ durationSeconds: 60.5 }),
+      makeSuggestion({ reps: 0 }),
       makeSuggestion({ sets: Number.NaN }),
       makeSuggestion({ sets: -1 }),
       makeSuggestion({ reps: -5 }),
-      makeSuggestion({ durationSeconds: -30 }),
     ];
-    expect(run([...bad, other])).toMatchObject({ kind: 'ok', accepted: [other], droppedCount: 7 });
+    expect(run([...bad, other])).toMatchObject({ kind: 'ok', accepted: [other], droppedCount: 6 });
   });
 
   it('K-8 drops a suggestion outside week 1-4 or day 1-7 (K-6 slot range)', () => {
@@ -128,16 +167,16 @@ describe('K-8 clinical filter (Denklem 1)', () => {
     });
 
     it('K-8 never loosens the limits of the exercise: a looser intensity_limit changes nothing', () => {
-      const loose = intensityRule({ region: 'lower_back' }, { setsMax: 10, setsMin: 0, durationMax: 600 });
+      const loose = intensityRule({ region: 'lower_back' }, { setsMax: 10, setsMin: 0, repsMax: 600 });
       const tooMany = makeSuggestion({ sets: 4 });
       const other = makeSuggestion({ day: 2 });
       expect(run([tooMany, other], { rules: [...rules, loose] })).toMatchObject({ accepted: [other], droppedCount: 1 });
     });
 
     it('K-8 applies an intensity_limit for a chronic condition of the user only when the user has it', () => {
-      const rule = intensityRule({ condition: 'osteoporosis' }, { durationMax: 60 });
-      const long = makeSuggestion({ durationSeconds: 90 });
-      const other = makeSuggestion({ day: 2, durationSeconds: 60 });
+      const rule = intensityRule({ condition: 'osteoporosis' }, { repsMax: 9 });
+      const long = makeSuggestion({ reps: 12 });
+      const other = makeSuggestion({ day: 2, reps: 8 });
       const withCondition = run([long, other], {
         rules: [...rules, rule],
         survey: makeSurvey({ chronicConditions: ['osteoporosis'] }),
@@ -245,6 +284,27 @@ describe('K-8 clinical filter (Denklem 1)', () => {
       expect(suggestions).toEqual(copy);
     });
   });
+  describe('measure-specific ranges (İP-51a)', () => {
+    it('K-8 an intensity_limit on reps does not create a reps range for a timed exercise', () => {
+      const rule = intensityRule({}, { repsMin: 3, repsMax: 4 });
+      const limits = effectiveLimits(timedExercise, makeSurvey(), [{ condition: {}, constraint: { repsMin: 3, repsMax: 4 } }]);
+      expect(limits).toMatchObject({ repsMin: null, repsMax: null, durationMin: 30, durationMax: 120 });
+      // and the timed suggestion is still judged on sets + duration only
+      expect(run([timedSuggestion()], { exercises: [timedExercise], rules: [...rules, rule] })).toMatchObject({ kind: 'ok' });
+    });
+
+    it('K-8 an intensity_limit on duration narrows a timed exercise but never touches a reps exercise', () => {
+      const rule = intensityRule({}, { durationMax: 45 });
+      const long = timedSuggestion({ durationSeconds: 60 });
+      const short = timedSuggestion({ day: 2, durationSeconds: 45 });
+      expect(run([long, short], { exercises: [timedExercise], rules: [...rules, rule] })).toMatchObject({
+        accepted: [short],
+        droppedCount: 1,
+      });
+      expect(run([makeSuggestion()], { rules: [...rules, rule] })).toMatchObject({ kind: 'ok', droppedCount: 0 });
+    });
+  });
+
   describe('findings of the review', () => {
     it('K-8 keeps only the first suggestion per exercise, week and day and counts the rest as dropped', () => {
       const first = makeSuggestion({ week: 1, day: 1, sets: 3 });

@@ -29,20 +29,26 @@ export interface SurveyValues {
   traumaHistory: boolean;
 }
 
-// KAPSAM § 4.1 Exercise: the set / rep / duration limits (duration in seconds).
+export const EXERCISE_MEASURES = ['reps', 'duration'] as const;
+/** KAPSAM § 6: an exercise is measured in reps or in duration, never both. */
+export type ExerciseMeasure = (typeof EXERCISE_MEASURES)[number];
+
+// KAPSAM § 4.1 Exercise: the set / rep / duration limits (duration in seconds). The range of the measure the exercise
+// does not use is null (K-8): a reps exercise has no duration range and the other way round.
 export interface ExerciseLimits {
   setsMin: number;
   setsMax: number;
-  repsMin: number;
-  repsMax: number;
-  durationMin: number;
-  durationMax: number;
+  repsMin: number | null;
+  repsMax: number | null;
+  durationMin: number | null;
+  durationMax: number | null;
 }
 
 // Every edit raises `version` (K-16). A new, unapproved version arrives with approved = false, so it never enters a
 // new plan (K-7, K-8); plans keep the version they were built with (`PlanExercise.exerciseVersion`).
 export interface Exercise extends ExerciseLimits {
   id: number;
+  measure: ExerciseMeasure;
   approved: boolean;
   region: PainRegion;
   contraindications: readonly string[];
@@ -66,8 +72,10 @@ export interface Suggestion {
   week: number;
   day: number;
   sets: number;
-  reps: number;
-  durationSeconds: number;
+  /** The value of a reps exercise; null for a timed one. */
+  reps: number | null;
+  /** Seconds, the value of a timed exercise; null for a reps exercise. */
+  durationSeconds: number | null;
 }
 
 // KAPSAM § 4.1 PlanExercise. `done` comes from the progress record; `locked` is true while the exercise has lost its
@@ -80,8 +88,8 @@ export interface PlanExercise {
   week: number;
   day: number;
   sets: number;
-  reps: number;
-  durationSeconds: number;
+  reps: number | null;
+  durationSeconds: number | null;
   done: boolean;
   locked: boolean;
 }

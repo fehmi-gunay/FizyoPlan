@@ -49,7 +49,7 @@ Everything TD-1 shows, in one answer. The `state` field says which block the pag
       "mode": "reps",
       "sets": 3,
       "reps": 12,
-      "durationSeconds": 90,
+      "durationSeconds": null,
       "done": false,
       "locked": false,
       "feedback": null,
@@ -64,7 +64,7 @@ Everything TD-1 shows, in one answer. The `state` field says which block the pag
   "missedThisWeek": [
     {
       "id": 7046, "exerciseId": 21, "name": "Çene içe çekme", "region": "neck", "difficulty": "easy", "mode": "timed",
-      "sets": 2, "reps": 1, "durationSeconds": 30, "done": false, "locked": false, "feedback": null,
+      "sets": 2, "reps": null, "durationSeconds": 30, "done": false, "locked": false, "feedback": null,
       "date": "2027-04-06", "week": 3, "day": 16
     }
   ],

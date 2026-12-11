@@ -121,10 +121,12 @@ describe('seedContent', () => {
       expect(v.videoUrl.startsWith('https://')).toBe(true);
       expect(v.setsMin).toBeGreaterThanOrEqual(1);
       expect(v.setsMin).toBeLessThanOrEqual(v.setsMax);
-      expect(v.repsMin).toBeGreaterThanOrEqual(1);
-      expect(v.repsMin).toBeLessThanOrEqual(v.repsMax);
-      expect(v.durationMin).toBeGreaterThanOrEqual(1);
-      expect(v.durationMin).toBeLessThanOrEqual(v.durationMax);
+      // K-8, KAPSAM § 6: only the range of the exercise's own measure is filled, the other one is empty
+      const own = v.measure === 'reps' ? [v.repsMin, v.repsMax, v.durationMin, v.durationMax] : [v.durationMin, v.durationMax, v.repsMin, v.repsMax];
+      expect(own[0]).toBeGreaterThanOrEqual(1);
+      expect(own[0]!).toBeLessThanOrEqual(own[1]!);
+      expect(own[2]).toBeNull();
+      expect(own[3]).toBeNull();
     }
   });
 

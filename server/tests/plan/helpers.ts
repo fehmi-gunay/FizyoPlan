@@ -67,7 +67,7 @@ export interface ExerciseSeed {
   approvalRemoved?: boolean;
 }
 
-/** One exercise with one version (limits: sets 1-3, reps 5-repsMax, duration 30-120); returns its id. */
+/** One exercise with one version (limits: sets 1-3, reps 5-repsMax for `reps`, duration 30-120 for `duration`); returns its id. */
 export async function seedExercise(seed: ExerciseSeed = {}): Promise<number> {
   const [created] = await db
     .insert(exercise)
@@ -91,10 +91,11 @@ export async function insertVersion(exerciseId: number, version: number, seed: E
     contraindications: seed.contraindications ?? [],
     setsMin: 1,
     setsMax: 3,
-    repsMin: 5,
-    repsMax: seed.repsMax ?? 15,
-    durationMin: 30,
-    durationMax: 120,
+    // Only the range of the exercise's own measure is filled (K-8, KAPSAM § 6)
+    repsMin: (seed.measure ?? 'reps') === 'reps' ? 5 : null,
+    repsMax: (seed.measure ?? 'reps') === 'reps' ? (seed.repsMax ?? 15) : null,
+    durationMin: seed.measure === 'duration' ? 30 : null,
+    durationMax: seed.measure === 'duration' ? 120 : null,
     approved: seed.approved ?? true,
     createdAt: FIXED_NOW,
   });

@@ -51,8 +51,9 @@ export const planExercise = mysqlTable(
     week: int('week').notNull(),
     day: int('day').notNull(),
     sets: int('sets').notNull(),
-    reps: int('reps').notNull(),
-    durationSeconds: int('duration_seconds').notNull(),
+    // The value of the exercise's own measure; the other one is NULL (İP-51a, K-8)
+    reps: int('reps'),
+    durationSeconds: int('duration_seconds'),
   },
   (table) => [
     uniqueIndex('plan_exercise_slot_uq').on(table.planId, table.exerciseId, table.week, table.day),

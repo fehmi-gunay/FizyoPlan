@@ -1,17 +1,21 @@
 // The AI seam (KAPSAM § 4.4 K-5, K-6; § 8 privacy). The plan area talks to an `AiProvider`; the real provider arrives
 // in İP-28. Nothing in this folder imports Express, Drizzle or the database.
 
-/** One exercise the AI may choose from (K-6: id, region, difficulty and the set / rep / duration limits). */
+/**
+ * One exercise the AI may choose from (K-6: id, region, difficulty and the set / rep / duration limits). `measure` is
+ * exercise data, not user data. Only the range of the exercise's own measure is filled; the other range is null.
+ */
 export interface AiCandidate {
   exerciseId: number;
+  measure: 'reps' | 'duration';
   region: 'lower_back' | 'neck' | 'shoulder' | 'knee';
   difficulty: 'easy' | 'medium' | 'hard';
   setsMin: number;
   setsMax: number;
-  repsMin: number;
-  repsMax: number;
-  durationMin: number;
-  durationMax: number;
+  repsMin: number | null;
+  repsMax: number | null;
+  durationMin: number | null;
+  durationMax: number | null;
 }
 
 /**
