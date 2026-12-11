@@ -77,6 +77,21 @@ describe('K-6 the real provider sends only the rendered prompt', () => {
     expect(schema).not.toContain('"minimum"');
   });
 
+  it('keeps the null branch of the nullable reps and durationSeconds after stripping (İP-51a)', () => {
+    const root = buildOutputSchema() as { properties: { suggestions: { items: { properties: Record<string, unknown> } } } };
+    const props = root.properties.suggestions.items.properties;
+    for (const key of ['reps', 'durationSeconds']) {
+      const text = JSON.stringify(props[key]);
+      expect(text).toContain('"anyOf"');
+      expect(text).toContain('"type":"null"');
+      expect(text).toContain('"type":"integer"');
+      expect(text).not.toContain('"minimum"');
+      expect(text).not.toContain('"exclusiveMinimum"');
+    }
+    // sets stays a plain integer, never null
+    expect(JSON.stringify(props['sets'])).not.toContain('null');
+  });
+
   it('returns the unwrapped array, which the caller then checks with parseAiAnswer', async () => {
     const { client } = fakeClient(() => Promise.resolve(reply()));
     const raw = await providerWith(client).suggest(prompt, request, { signal: new AbortController().signal });

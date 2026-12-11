@@ -5,7 +5,7 @@ import {
   readExerciseVersions,
   readListItems,
 } from '../clinical-data/index.js';
-import { AI_TIMEOUT_MS, AiError, buildAiRequest, requestSuggestions, type AiCandidate, type AiProvider } from '../ai/index.js';
+import { AI_TIMEOUT_MS, AiError, buildAiRequest, requestSuggestions, toAiCandidate, type AiCandidate, type AiProvider } from '../ai/index.js';
 import { db } from '../db/client.js';
 import { exercisePlan, OPEN_PLAN_STATUSES, planExercise } from '../db/schema/plan.js';
 import { healthSurvey } from '../db/schema/survey.js';
@@ -119,18 +119,7 @@ export async function createPlan(userId: number, deps: CreatePlanDeps): Promise<
       db,
       eligible.map((exercise) => ({ exerciseId: exercise.id, version: exercise.version })),
     );
-    candidates = details.map((detail) => ({
-      exerciseId: detail.id,
-      measure: detail.measure,
-      region: detail.region,
-      difficulty: detail.difficulty,
-      setsMin: detail.setsMin,
-      setsMax: detail.setsMax,
-      repsMin: detail.repsMin,
-      repsMax: detail.repsMax,
-      durationMin: detail.durationMin,
-      durationMax: detail.durationMax,
-    }));
+    candidates = details.map(toAiCandidate);
   } catch {
     throw new AppError('ERR_DB_CONNECTION');
   }

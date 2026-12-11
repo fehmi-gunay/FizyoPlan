@@ -6,6 +6,7 @@ import {
   DEFAULT_AI_MODEL,
   parseAiAnswer,
   renderPrompt,
+  toAiCandidate,
   type AiCandidate,
   type AiProvider,
   type AnthropicUsage,
@@ -87,18 +88,7 @@ async function main(): Promise<void> {
       db,
       eligible.map((exercise) => ({ exerciseId: exercise.id, version: exercise.version })),
     );
-    // Same mapping as plan/create.ts; keep in step with AiCandidate
-    const candidates: AiCandidate[] = details.map((detail) => ({
-      exerciseId: detail.id,
-      region: detail.region,
-      difficulty: detail.difficulty,
-      setsMin: detail.setsMin,
-      setsMax: detail.setsMax,
-      repsMin: detail.repsMin,
-      repsMax: detail.repsMax,
-      durationMin: detail.durationMin,
-      durationMax: detail.durationMax,
-    }));
+        const candidates: AiCandidate[] = details.map(toAiCandidate);
     if (candidates.length === 0) {
       row.status = 'no_candidates';
       continue;

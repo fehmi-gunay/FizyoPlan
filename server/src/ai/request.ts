@@ -37,3 +37,34 @@ export function buildAiRequest(survey: AiSurveyInput, candidates: readonly AiCan
     })),
   };
 }
+
+/**
+ * One candidate from an exercise version, shared by plan creation and the AI trial script: `measure` and only the
+ * range of that measure (K-6, K-8); the other range is null.
+ */
+export function toAiCandidate(detail: {
+  id: number;
+  measure: AiCandidate['measure'];
+  region: AiCandidate['region'];
+  difficulty: AiCandidate['difficulty'];
+  setsMin: number;
+  setsMax: number;
+  repsMin: number | null;
+  repsMax: number | null;
+  durationMin: number | null;
+  durationMax: number | null;
+}): AiCandidate {
+  const reps = detail.measure === 'reps';
+  return {
+    exerciseId: detail.id,
+    measure: detail.measure,
+    region: detail.region,
+    difficulty: detail.difficulty,
+    setsMin: detail.setsMin,
+    setsMax: detail.setsMax,
+    repsMin: reps ? detail.repsMin : null,
+    repsMax: reps ? detail.repsMax : null,
+    durationMin: reps ? null : detail.durationMin,
+    durationMax: reps ? null : detail.durationMax,
+  };
+}

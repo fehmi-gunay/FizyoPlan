@@ -203,6 +203,25 @@ describe('K-14 reassessment adjustment', () => {
     });
 
     describe('timed exercises (İP-51a)', () => {
+      it('K-14 removes a plan row whose own-measure value is null (bad data), never raising it', () => {
+        const row = makePlanExercise({ id: 30, exerciseId: 3, day: 4, sets: 3, reps: 8, durationSeconds: null });
+        const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
+        const result = run({ planExercises: [row, other], latestFeedback: [{ planExerciseId: 30, pain: 9, difficulty: 0 }] });
+        expect(result).toEqual({ kind: 'active', updated: [], removedIds: [30] });
+      });
+
+      it('K-14 removes a timed exercise that has no duration range (bad data)', () => {
+        const noRange = makeExercise({ id: 4, measure: 'duration', repsMin: null, repsMax: null, durationMin: null, durationMax: null });
+        const row = makePlanExercise({ id: 30, exerciseId: 4, day: 4, sets: 3, reps: null, durationSeconds: 60 });
+        const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
+        const result = run({
+          exercises: [...exercises, noRange],
+          planExercises: [row, other],
+          latestFeedback: [{ planExerciseId: 30, pain: 9, difficulty: 0 }],
+        });
+        expect(result).toEqual({ kind: 'active', updated: [], removedIds: [30] });
+      });
+
       const feedback = (planExerciseId: number) => ({ planExerciseId, pain: 9, difficulty: 0 });
       const other = makePlanExercise({ id: 31, exerciseId: 2, day: 4 });
 
