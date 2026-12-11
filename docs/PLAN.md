@@ -365,7 +365,7 @@ temporary password on AD-3 → added (İP-52); version-conflict object on the cl
 on Today (stays hidden); Plan inceleme suspension box (İP-23a) and reassessment source (İP-24a) → the safe choices
 stay; Turkish page addresses (İP-43b) stay; production CSP `media-src` → decided with the video host (İP-20).
 Still open below: everything not named here.
-- İP-52 (Uzman hesabı ekranı, sarı "e-posta gönderilemedi" kutusu açılışta, hesap yeni açılıp e-posta gitmediğinde): "Geçici şifreyi yeniden gönder" düğmesi o kutuya da kondu (design § 36.2 updated, waiting for Fehmi's approval); başarıda kutu bilgi kutusuna döner ve odak yeni düğmeye gider. Safe choice taken; alternative: no button there, only "Şifremi unuttum".
+- İP-52 (Uzman hesabı ekranı, sarı "e-posta gönderilemedi" kutusu açılışta, hesap yeni açılıp e-posta gitmediğinde): "Geçici şifreyi yeniden gönder" düğmesi o kutuya da kondu (design § 36.2) — approved by Fehmi 2026-12-11, closed.
 Already known:
 - Content: the specialist is known; their expert account is opened in the release packages (İP-34a / İP-41).
 - Videos: the video tool is chosen with Fehmi before release; Claude then produces the videos (İP-20, İP-21).
