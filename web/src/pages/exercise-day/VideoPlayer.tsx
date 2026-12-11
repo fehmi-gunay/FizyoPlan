@@ -2,6 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '../../components/Button.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { tr } from '../../strings/tr.ts';
+import { isVideoPath } from '../panel-exercises/exerciseSchema.ts';
 import styles from './VideoPlayer.module.css';
 import { formatClock } from './useSetTimer.ts';
 
@@ -23,7 +24,7 @@ function prefersReducedMotion(): boolean {
 // Only files of our own server (/videolar/…, KAPSAM § 6) are played; anything else is treated like a video that did
 // not load
 function isSecureUrl(url: string | null): url is string {
-  return url !== null && /^\/videolar\/[^/\s]+$/.test(url);
+  return url !== null && isVideoPath(url);
 }
 
 interface VideoPlayerProps {
