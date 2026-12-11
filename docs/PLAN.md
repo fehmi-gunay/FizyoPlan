@@ -206,9 +206,9 @@ that picks deterministically from the candidate list, so the whole flow works be
 | İP-17a | Plan review API: anonymised plans with user code, survey values, plan, status and progress; one decision per expert, changeable, never changes the plan (K-19) 🧪 | İP-11a, İP-47 | any ready | ✅ | fehmi/review-api |
 | İP-17b | **XP-1 Plans** (filters), **XP-2 Plan review** | İP-44, İP-45, İP-47 | any ready | ✅ | fehmi/review-pages |
 | İP-18 | Prototype 2 trial + seam review (an exercise added and approved in the panel reaches a new plan; removing approval keeps it out; no name, email or birth date in any panel view) | İP-15a, İP-15b, İP-16a, İP-16b, İP-17a, İP-17b | any ready | ⬜ | |
-| İP-51a | Exercise measure, server (K-8, KAPSAM § 6, Fehmi 2026-12-11): the sets range and the chosen measure's range are required, the other range is empty (nullable columns, a migration that empties the unused range of existing exercises); the candidate list sent to the AI carries only the exercise's own range; a plan exercise stores sets + reps or sets + duration; K-8 and K-14 check and reduce only the values the exercise has 🧪 (test-first); contract, `docs/api/panel-exercises.md` and seed content follow | İP-15a, İP-11a, İP-24a | any ready | ⬜ | |
-| İP-51b | **XP-4 Exercise form**: only the chosen measure's range is shown and required (the design already hides the other); XP-7 and the user pages show only the measure the exercise has | İP-15b | any ready | ⬜ | |
-| İP-52 | **AD-3 Expert account**: "Geçici şifreyi yeniden gönder" in the "İlk giriş bekleniyor" box, calling `POST /api/admin/experts/:id/resend-password` (exists); designed first with `tasarim` mode 5 (button, success and error states) (Fehmi, 2026-12-11) | İP-34b | any ready | ⬜ | |
+| İP-51a | Exercise measure, server (K-8, KAPSAM § 6, Fehmi 2026-12-11): the sets range and the chosen measure's range are required, the other range is empty (nullable columns, a migration that empties the unused range of existing exercises); the candidate list sent to the AI carries only the exercise's own range; a plan exercise stores sets + reps or sets + duration; K-8 and K-14 check and reduce only the values the exercise has 🧪 (test-first); contract, `docs/api/panel-exercises.md` and seed content follow | İP-15a, İP-11a, İP-24a | any ready | 🟨 | fehmi/measure-server |
+| İP-51b | **XP-4 Exercise form**: only the chosen measure's range is shown and required (the design already hides the other); XP-7 and the user pages show only the measure the exercise has | İP-15b | any ready | 🟨 | fehmi/measure-web |
+| İP-52 | **AD-3 Expert account**: "Geçici şifreyi yeniden gönder" in the "İlk giriş bekleniyor" box, calling `POST /api/admin/experts/:id/resend-password` (exists); designed first with `tasarim` mode 5 (button, success and error states) (Fehmi, 2026-12-11) | İP-34b | any ready | ✅ | fehmi/design-resend-password, fehmi/resend-password |
 | İP-53 | Version conflict on the client: `web/src/api/client.ts` keeps the 409 `conflict` object of `ERR_VERSION_CONFLICT`; XP-4 and XP-6 show who saved which version from it instead of re-reading the record (K-16) (Fehmi, 2026-12-11) | İP-15b, İP-16b | any ready | ⬜ | |
 
 ## Content track — the library and videos (no code)
@@ -249,14 +249,14 @@ video files are stored is recorded in `CLAUDE.md` (KAPSAM § 8: storage/CDN with
 
 ## Prototype 4 — The real AI builds the plan
 
-**Before İP-27:** KAPSAM § 11 "AI provider and model" is decided in this package by testing and recorded in KAPSAM § 2
-and `CLAUDE.md`; a new provider package is asked first. The provider accounts and keys are Fehmi's (sign-ins and
+**İP-27 decided (Fehmi, 2026-12-11):** Claude Haiku 5.5, cheap and fast first (KAPSAM § 2, `CLAUDE.md`); İP-27 is now
+the confirmation run `npm run ai:trial` (from İP-28) on about 20 fixed anonymised profiles once the key is in place. The provider accounts and keys are Fehmi's (sign-ins and
 secrets), so İP-27 waits for Fehmi; in the orchestra it goes on "Sona kalanlar".
 
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
-| İP-27 | AI provider choice: a fixed set of about 20 anonymised profiles with expected qualities; compare 2–3 providers on JSON-schema support, answer quality after the clinical filter, time, cost and KVKK retention terms; decide whether the rule-based plan B is needed (KAPSAM § 11) | İP-11a | any ready | ⬜ | |
-| İP-28 | Real `AiProvider`: model id in config, HTTPS, 30-second timeout, `ERR_AI_*` mapping, a test that the request holds only the K-6 fields (K-6) 🧪, per-user plan-request limit as a cost cap (K-27) | İP-27 | any ready | ⬜ | |
+| İP-27 | AI provider choice: a fixed set of about 20 anonymised profiles with expected qualities; compare 2–3 providers on JSON-schema support, answer quality after the clinical filter, time, cost and KVKK retention terms; decide whether the rule-based plan B is needed (KAPSAM § 11) | İP-11a | any ready | 🟨 | — |
+| İP-28 | Real `AiProvider`: model id in config, HTTPS, 30-second timeout, `ERR_AI_*` mapping, a test that the request holds only the K-6 fields (K-6) 🧪, per-user plan-request limit as a cost cap (K-27) | İP-27 | any ready | ✅ | fehmi/ai-provider |
 | İP-29 | Prototype 4 trial + seam review: the whole user flow with the real AI on the fixed profiles; a risky profile never reaches the AI; error and timeout show PL-3 | İP-26, İP-28 | any ready | ⬜ | |
 
 **Notes for İP-28 (from İP-27):** if the model fails the tests, add a rule-based provider package here (it uses the
@@ -286,6 +286,8 @@ AI; only İP-37b waits for İP-28 (the privacy text names the AI provider).
   event `expert_account_change`.
 - İP-35a: before deleting a user, set their `LoginLog` rows to `subject = 'deleted_user'` (the FK then sets
   `user_id` to NULL).
+- İP-40 (from İP-28): the live server sets `DEPLOY_ENV=live`, `AI_PROVIDER=anthropic` and the key; the local Docker
+  app defaults to the fake AI.
 - İP-40: `trust proxy` is 1 (nginx only); if another proxy is put in front, raise it or every user shares one
   rate limit.
 İP-31 design notes (2026-12-10): İP-33a — "Kodu yeniden gönder" 60 s after the last code, a new code makes the older
@@ -365,6 +367,10 @@ temporary password on AD-3 → added (İP-52); version-conflict object on the cl
 on Today (stays hidden); Plan inceleme suspension box (İP-23a) and reassessment source (İP-24a) → the safe choices
 stay; Turkish page addresses (İP-43b) stay; production CSP `media-src` → decided with the video host (İP-20).
 Still open below: everything not named here.
+- İP-28 (AI settings): the local app and tests use the fake AI by default; only `DEPLOY_ENV=live` requires the real
+  model (Fehmi: keep going with the fake provider, 2026-12-11). The trial script `npm run ai:trial` is run with Fehmi
+  (İP-27); its candidate mapping copies plan creation and follows İP-51a.
+- İP-52 (Uzman hesabı ekranı, sarı "e-posta gönderilemedi" kutusu açılışta, hesap yeni açılıp e-posta gitmediğinde): "Geçici şifreyi yeniden gönder" düğmesi o kutuya da kondu (design § 36.2) — approved by Fehmi 2026-12-11, closed.
 Already known:
 - Content: the specialist is known; their expert account is opened in the release packages (İP-34a / İP-41).
 - Videos: the video tool is chosen with Fehmi before release; Claude then produces the videos (İP-20, İP-21).
