@@ -9,6 +9,7 @@ export function toClinicalExercise(row: ExerciseVersionRow): Exercise {
   return {
     id: row.exerciseId,
     version: row.version,
+    measure: row.measure,
     approved: row.approved,
     region: row.region,
     contraindications: row.contraindications,

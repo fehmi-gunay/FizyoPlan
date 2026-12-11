@@ -1408,7 +1408,9 @@ const EXPERTS = {
 const CLOSE_BTN = to => btn("outline", "Hesabı kapat", "", to || "not", to ? "" : "Hesabı kapat penceresi açılır (Deniz Uçar örneğindeki kalıp).");
 const AD3D = (x, o = {}) => ADMIN("Kullanıcılar", `${BACK_U}<div class="narrowpage" style="margin-inline:0">${dhead(x.name, o.bdg, "Uzman · " + x.mail, o.acts)}${o.box || ""}
   ${info("Hesap bilgileri", x.rows)}<a class="btn text backlink" href="#"${git(o.logs || "not", o.logs ? "" : "Giriş kayıtları bu hesapla ve Son 1 yıl süzülmüş açılır (Deniz Uçar örneğindeki kalıp).")}>${ic("history")}Giriş kayıtlarını gör</a></div>`, o);
-const FIRST_BOX = alert("info", "info", "Geçici şifre selin.koc@ornek.com adresine gönderildi.", "E-posta gelmediyse uzman, giriş sayfasındaki “Şifremi unuttum” bağlantısıyla kendi şifresini belirleyebilir.");
+const FIRST_BOX = alert("info", "info", "Geçici şifre selin.koc@ornek.com adresine gönderildi.", "E-posta gelmediyse yeni bir geçici şifre gönderebilirsiniz; eski geçici şifre o zaman çalışmaz. Uzman, giriş sayfasındaki “Şifremi unuttum” bağlantısıyla da kendi şifresini belirleyebilir.",
+  btn("outline", "Geçici şifreyi yeniden gönder", "", "AD-3h", "Gönderilirken düğme Gönderiliyor… olur. E-posta gidemezse E-posta gönderilemedi kutusu çıkar (AD-3i)."));
+const RESEND_FAIL = alert("danger", "error", "E-posta gönderilemedi.", "Eski geçici şifre hâlâ geçerli. Biraz sonra yeniden deneyin.", "", ' role="alert"');
 const OFF_BOX = alert("info", "info", "Bu hesap kapalı.", "Kerem Aydın 2 Nisan 2027'de kapattı. Uzman giriş yapamaz; onayları ve kararları adıyla duruyor.");
 const CLOSE_DLG = dialog("Deniz Uçar'ın hesabını kapatmak istiyor musunuz?", `<p style="margin:0">Uzman hemen çıkış yapar ve giriş yapamaz. Verdiği onaylar ve plan kararları adıyla kalır. Hesabı istediğiniz zaman yeniden açabilirsiniz.</p>`,
   `${btn("text", "Vazgeç", "", "geri")}${btn("primary", "Hesabı kapat", "", "not", "Hesap kapanır, bildirim: Hesap kapatıldı. Sayfa kapalı hesap hâline döner (Burak Tekin örneğindeki kalıp).")}`);
@@ -1756,7 +1758,9 @@ const GROUPS = [
   { no:"AD-3d", name:"Açık hesap", html: AD3D(EXPERTS.deniz, { acts: CLOSE_BTN("AD-3e"), logs:"AD-4c" }) },
   { no:"AD-3e", name:"Hesabı kapat penceresi", html: AD3D(EXPERTS.deniz, { acts: CLOSE_BTN("AD-3e"), logs:"AD-4c", over: CLOSE_DLG }) },
   { no:"AD-3f", name:"Kapalı hesap", html: AD3D(EXPERTS.burak, { bdg: B_OFF, box: OFF_BOX, acts: btn("primary", "Hesabı yeniden aç", "", "not", "Hesap hemen açılır; bildirim: Hesap yeniden açıldı. Rozet ve kutu kalkar (Deniz Uçar örneğindeki kalıp).") }) },
-  { no:"AD-3g", name:"Yükleniyor", html: ADMIN("Kullanıcılar", `${BACK_U}<div class="narrowpage" style="margin-inline:0"><div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 45)}${sk(1, 35)}${sk(18, 100, 1)}</div></div>`) } ]},
+  { no:"AD-3g", name:"Yükleniyor", html: ADMIN("Kullanıcılar", `${BACK_U}<div class="narrowpage" style="margin-inline:0"><div class="skel" aria-busy="true" aria-label="Yükleniyor" style="width:100%">${sk(2.25, 45)}${sk(1, 35)}${sk(18, 100, 1)}</div></div>`) },
+  { no:"AD-3h", name:"Geçici şifre yeniden gönderildi", html: AD3D(EXPERTS.selin, { bdg: B_FIRST, box: FIRST_BOX, acts: CLOSE_BTN(), toast:"Yeni geçici şifre selin.koc@ornek.com adresine gönderildi." }) },
+  { no:"AD-3i", name:"E-posta gönderilemedi", html: AD3D(EXPERTS.selin, { bdg: B_FIRST, box: RESEND_FAIL + FIRST_BOX, acts: CLOSE_BTN() }) } ]},
  { id:"AD-4", title:"AD-4 · Giriş kayıtları", md:"ekranlar.md § 37 · Liste kalıbı ve tarih aralığı süzgeci. Giriş, çıkış, şifre sıfırlama ve uzman hesabı olayları; sağlık bilgisi yok; 1 yıl saklanır (K-25).", screens:[
   { no:"AD-4a", name:"Son 7 gün", html: AD4(lTable(LROWS) + gPager("1–20 / 312 kayıt", 16)) },
   { no:"AD-4b", name:"Bugünün başarısız girişleri", html: AD4(lTable([LROWS[3], LROWS[8]]) + gPager("1–2 / 2 kayıt", 1), { date:"Bugün", fail:1, clear:1, desc:"Bugün · 2 kayıt · Kayıtlar 1 yıl saklanır." }) },

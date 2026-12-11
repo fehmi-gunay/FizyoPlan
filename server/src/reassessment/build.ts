@@ -48,7 +48,7 @@ export function percentage(done: number, total: number): number {
 type Change = StartReassessmentResponse['changes'][number];
 type Dose = Change['before'];
 
-const doseOf = (row: { sets: number; reps: number; durationSeconds: number }): Dose => ({
+const doseOf = (row: { sets: number; reps: number | null; durationSeconds: number | null }): Dose => ({
   sets: row.sets,
   reps: row.reps,
   durationSeconds: row.durationSeconds,

@@ -43,7 +43,7 @@ interface Slot {
   day: number;
   sets?: number;
   reps?: number;
-  durationSeconds?: number;
+  durationSeconds?: number | null;
 }
 
 async function insertPlan(userId: number, slots: Slot[], status: Status, dates: { startDate: string; endDate: string } | null = { startDate: '2027-03-10', endDate: '2027-04-06' }) {
@@ -56,7 +56,7 @@ async function insertPlan(userId: number, slots: Slot[], status: Status, dates: 
   for (const slot of slots) {
     const [row] = await db
       .insert(planExercise)
-      .values({ planId: created!.id, exerciseId: slot.exerciseId, week: slot.week, day: slot.day, exerciseVersion: 1, sets: slot.sets ?? 2, reps: slot.reps ?? 10, durationSeconds: slot.durationSeconds ?? 60 })
+      .values({ planId: created!.id, exerciseId: slot.exerciseId, week: slot.week, day: slot.day, exerciseVersion: 1, sets: slot.sets ?? 2, reps: slot.reps ?? 10, durationSeconds: slot.durationSeconds ?? null })
       .$returningId();
     ids.push(row!.id);
   }
@@ -160,10 +160,10 @@ describe('POST /start: K-14 outcomes', () => {
     const body = startReassessmentResponse.parse(res.body);
     expect(body).toMatchObject({ outcome: 'resumed', plan: { id: made.planId, status: 'active' }, reasons: [] });
     expect(body.changes).toEqual([
-      { planExerciseId: made.ids[1], exerciseName: 'Köprü', mode: 'reps', action: 'reduced', before: { sets: 2, reps: 10, durationSeconds: 60 }, after: { sets: 1, reps: 5, durationSeconds: 30 }, remainingDays: 2 },
+      { planExerciseId: made.ids[1], exerciseName: 'Köprü', mode: 'reps', action: 'reduced', before: { sets: 2, reps: 10, durationSeconds: null }, after: { sets: 1, reps: 5, durationSeconds: null }, remainingDays: 2 },
     ]);
     const rows = await rowsOf(made.planId);
-    expect(rows.map((r) => [r.sets, r.reps, r.durationSeconds])).toEqual([[2, 10, 60], [1, 5, 30], [1, 5, 30], [2, 10, 60]]); // the done row keeps its dose
+    expect(rows.map((r) => [r.sets, r.reps, r.durationSeconds])).toEqual([[2, 10, null], [1, 5, null], [1, 5, null], [2, 10, null]]); // the done row keeps its dose
     expect(rows.every((r) => r.exerciseVersion === 1)).toBe(true);
     expect(await planStatus(made.planId)).toBe('active');
   });
@@ -172,7 +172,7 @@ describe('POST /start: K-14 outcomes', () => {
     await seedClinicalData();
     const u = await signUp();
     const a = await seedExercise({ name: 'Köprü' });
-    const min = { sets: 1, reps: 5, durationSeconds: 30 };
+    const min = { sets: 1, reps: 5, durationSeconds: null };
     const made = await suspendedPlan(u.id, u.cookie, [
       { exerciseId: a, week: 1, day: 6, ...min },
       { exerciseId: a, week: 1, day: 7, ...min },
@@ -462,6 +462,6 @@ describe('suspension data', () => {
     expect(body.changes.map((c) => c.exerciseName)).toEqual(['Köprü']);
     const rows = await rowsOf(made.planId);
     // b's day-7 row was reduced by the first reassessment and stays so (not removed by its old feedback)
-    expect(rows.find((r) => r.id === made.ids[2])).toMatchObject({ sets: 1, reps: 5, durationSeconds: 30 });
+    expect(rows.find((r) => r.id === made.ids[2])).toMatchObject({ sets: 1, reps: 5, durationSeconds: null });
   });
 });

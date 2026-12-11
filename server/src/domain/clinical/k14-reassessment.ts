@@ -6,7 +6,7 @@
 //                 sets/reps/duration the rules allow; already at the minimum -> removed from the remaining days.
 //                 Plan becomes `active`; if no exercise remains it becomes `terminated`.
 //   risky / unassessable -> `terminated` and the referral warning (K-4).
-import { effectiveLimits } from './limits.js';
+import { effectiveLimits, ownRange } from './limits.js';
 import { assessRisk, type RiskResult } from './k4-risk-assessment.js';
 import { hasValidVersions, parseIntensityLimitRules, readThresholds } from './rule-data.js';
 import type { ClinicalRule, Exercise, Feedback, PlanExercise, PlanStatus, SurveyValues } from './types.js';
@@ -117,26 +117,23 @@ export function reassess(input: ReassessmentInput): ReassessmentResult {
       return { kind: 'failed', code: 'ERR_DB_CONNECTION', reason: 'exercises_unreadable' };
     }
     const limits = effectiveLimits(exercise, survey, intensityRules);
-    const noAllowedValue =
-      limits.setsMin > limits.setsMax || limits.repsMin > limits.repsMax || limits.durationMin > limits.durationMax;
-    // DECISION (Fehmi, 2026-12-07): "reduce to the minimum" never raises a value: if any field is below the allowed
-    // minimum, or all fields are already at it, the exercise is removed from the remaining days instead.
-    const wouldRaise =
-      planExercise.sets < limits.setsMin ||
-      planExercise.reps < limits.repsMin ||
-      planExercise.durationSeconds < limits.durationMin;
-    const alreadyAtMinimum =
-      planExercise.sets <= limits.setsMin &&
-      planExercise.reps <= limits.repsMin &&
-      planExercise.durationSeconds <= limits.durationMin;
-    if (noAllowedValue || wouldRaise || alreadyAtMinimum) {
+    // Only sets and the exercise's own measure count; the other value is null and stays null.
+    const range = ownRange(exercise.measure, limits);
+    const current = exercise.measure === 'reps' ? planExercise.reps : planExercise.durationSeconds;
+    // An exercise without a range for its own measure, or a plan value that is missing, is bad data: remove it.
+    const noAllowedValue = limits.setsMin > limits.setsMax || range === null || range[0] > range[1] || current === null;
+    // DECISION (Fehmi, 2026-12-07): "reduce to the minimum" never raises a value: if any value is below the allowed
+    // minimum, or all values are already at it, the exercise is removed from the remaining days instead.
+    if (noAllowedValue || planExercise.sets < limits.setsMin || current < range[0]) {
+      removedIds.push(planExercise.id);
+    } else if (planExercise.sets <= limits.setsMin && current <= range[0]) {
       removedIds.push(planExercise.id);
     } else {
       updated.push({
         ...planExercise,
         sets: limits.setsMin,
-        reps: limits.repsMin,
-        durationSeconds: limits.durationMin,
+        reps: exercise.measure === 'reps' ? range[0] : null,
+        durationSeconds: exercise.measure === 'duration' ? range[0] : null,
       });
     }
   }

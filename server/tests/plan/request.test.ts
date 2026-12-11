@@ -117,15 +117,15 @@ describe('K-5 / K-7 / K-8 a plan is created from approved candidates only', () =
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((r) => r.exerciseId === good && r.exerciseVersion === 1)).toBe(true);
     const [plan] = await plans();
-    expect(plan).toMatchObject({ userId: id, status: 'pending_approval', ruleVersion: 1, promptVersion: 'plan-v1', generator: 'ai' });
+    expect(plan).toMatchObject({ userId: id, status: 'pending_approval', ruleVersion: 1, promptVersion: 'plan-v2', generator: 'ai' });
     expect(plan!.startDate).toBeNull();
   });
 
   it('K-8 drops suggestions outside the library or the limits; none left is ERR_PLAN_NOT_CREATED and nothing is saved', async () => {
     const good = await seedExercise();
     const { provider } = spyProvider(() => [
-      { exerciseId: good, week: 1, day: 1, sets: 99, reps: 10, durationSeconds: 60 }, // sets above the limit
-      { exerciseId: 424242, week: 1, day: 2, sets: 2, reps: 10, durationSeconds: 60 }, // not in the library
+      { exerciseId: good, week: 1, day: 1, sets: 99, reps: 10, durationSeconds: null }, // sets above the limit
+      { exerciseId: 424242, week: 1, day: 2, sets: 2, reps: 10, durationSeconds: null }, // not in the library
     ]);
     const { agent } = buildPlanApp({ ai: provider });
     const { id, cookie } = await signUp();
@@ -140,8 +140,8 @@ describe('K-5 / K-7 / K-8 a plan is created from approved candidates only', () =
   it('keeps passing suggestions and drops the failing ones', async () => {
     const good = await seedExercise();
     const { provider } = spyProvider(() => [
-      { exerciseId: good, week: 1, day: 1, sets: 2, reps: 10, durationSeconds: 60 },
-      { exerciseId: good, week: 1, day: 2, sets: 99, reps: 10, durationSeconds: 60 },
+      { exerciseId: good, week: 1, day: 1, sets: 2, reps: 10, durationSeconds: null },
+      { exerciseId: good, week: 1, day: 2, sets: 99, reps: 10, durationSeconds: null },
     ]);
     const { agent } = buildPlanApp({ ai: provider });
     const { id, cookie } = await signUp();
@@ -338,10 +338,33 @@ describe('K-2 access', () => {
   });
 });
 
+describe('K-8 a plan exercise stores sets and the value of its own measure (İP-51a)', () => {
+  it('sends measure and only the own range to the AI, and stores the unused value as null whatever the AI answered', async () => {
+    const reps = await seedExercise();
+    const hold = await seedExercise({ measure: 'duration' });
+    // the AI fills both values for both exercises: the unused one must be ignored and stored as null
+    const { provider, calls } = spyProvider((ids) => ids.map((exerciseId) => ({ exerciseId, week: 1, day: 1, sets: 2, reps: 8, durationSeconds: 45 })));
+    const { agent } = buildPlanApp({ ai: provider });
+    const { id, cookie } = await signUp();
+    await seedSurvey(id);
+    expect((await agent.post('/api/plans').set('Cookie', cookie)).status).toBe(201);
+
+    const byId = new Map(calls[0]!.candidates.map((c) => [c.exerciseId, c]));
+    expect(byId.get(reps)).toMatchObject({ measure: 'reps', repsMin: 5, repsMax: 15, durationMin: null, durationMax: null });
+    expect(byId.get(hold)).toMatchObject({ measure: 'duration', repsMin: null, repsMax: null, durationMin: 30, durationMax: 120 });
+    const rows = await db.select().from(planExercise);
+    expect(rows.find((r) => r.exerciseId === reps)).toMatchObject({ sets: 2, reps: 8, durationSeconds: null });
+    expect(rows.find((r) => r.exerciseId === hold)).toMatchObject({ sets: 2, reps: null, durationSeconds: 45 });
+    const detail = await agent.get('/api/plans/pending').set('Cookie', cookie);
+    const items = (detail.body as { plan: { weeks: { days: { exercises: { exerciseId: number; reps: number | null; durationSeconds: number | null }[] }[] }[] } }).plan.weeks[0]!.days[0]!.exercises;
+    expect(items.find((e) => e.exerciseId === hold)).toMatchObject({ reps: null, durationSeconds: 45 });
+  });
+});
+
 describe('PlanExercise.locked and mode', () => {
   it('shows a locked exercise as locked and derives timed mode from the measure', async () => {
     const hold = await seedExercise({ measure: 'duration' });
-    const { provider } = spyProvider((ids) => ids.map((exerciseId) => ({ exerciseId, week: 1, day: 1, sets: 2, reps: 5, durationSeconds: 60 })));
+    const { provider } = spyProvider((ids) => ids.map((exerciseId) => ({ exerciseId, week: 1, day: 1, sets: 2, reps: null, durationSeconds: 30 })));
     const { agent } = buildPlanApp({ ai: provider });
     const { id, cookie } = await signUp();
     await seedSurvey(id);

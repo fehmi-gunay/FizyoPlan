@@ -177,6 +177,11 @@ export function deactivateExpert(id: number): Promise<ExpertAccount> {
   return api.post<ExpertAccount>(`/admin/experts/${id}/deactivate`);
 }
 
+// ERR_INVALID_STATE 409 (own password already set, or closed), ERR_EMAIL_NOT_SENT 503 (the old temporary password stays valid)
+export function resendExpertPassword(id: number): Promise<ExpertAccount> {
+  return api.post<ExpertAccount>(`/admin/experts/${id}/resend-password`);
+}
+
 export function reactivateExpert(id: number): Promise<ExpertAccount> {
   return api.post<ExpertAccount>(`/admin/experts/${id}/reactivate`);
 }

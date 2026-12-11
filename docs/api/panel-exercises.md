@@ -19,8 +19,9 @@ Common errors (every endpoint):
 | `ERR_INVALID_INPUT` | 400 | a query, path or body field breaks the limits (with `fields`) |
 
 Exercise shape: an exercise has versions (K-16). "Current" is the highest version. A version is **approved** when it
-is approved and "Onayı kaldır" was not used since (K-17). `measure` says whether the form shows the reps or the
-duration range; both ranges are stored (the plan needs both, K-8).
+is approved and "Onayı kaldır" was not used since (K-17). `measure` says which range the exercise has: a `reps`
+exercise has a `reps` range and `duration: null`, a `duration` exercise has a `duration` range and `reps: null`; the sets range is
+always there (K-8, KAPSAM § 6). In responses `reps` and `duration` are `{ "min", "max" }` or `null`.
 
 ### GET /api/panel/exercises
 
@@ -144,10 +145,7 @@ Response 200 (approved current version, XP-7a):
     "min": 8,
     "max": 15
   },
-  "duration": {
-    "min": 30,
-    "max": 180
-  },
+  "duration": null,
   "contraindications": [
     {
       "key": "lumbar_disc_herniation",
@@ -199,10 +197,7 @@ approved version, `activePlans` still counts plans on the older approved version
     "min": 8,
     "max": 12
   },
-  "duration": {
-    "min": 30,
-    "max": 120
-  },
+  "duration": null,
   "contraindications": [],
   "approval": {
     "approved": false,
@@ -268,8 +263,8 @@ Request (body; limits from KAPSAM § 6):
 | `description` | text, trimmed, 1–2000 |
 | `steps` | text, trimmed, 1–10000; one step per line |
 | `videoUrl` | `https://…`, ≤ 500; required (an exercise without a video cannot be saved) |
-| `measure` | `reps` · `duration` (see the DECISION below: the form shows both ranges) |
-| `sets`, `reps`, `duration` | each `{ "min", "max" }`, whole numbers ≥ 1, `min ≤ max`; sets ≤ 999, reps ≤ 999, duration (seconds) ≤ 3600. All three are required; the one not chosen by `measure` is sent too |
+| `measure` | `reps` · `duration`; required |
+| `sets`, `reps`, `duration` | each `{ "min", "max" }`, whole numbers ≥ 1, `min ≤ max`; sets ≤ 999, reps ≤ 999, duration (seconds) ≤ 3600. `sets` and the range named by `measure` are required (a missing one is `required`, e.g. `duration: required` for a `duration` exercise; an explicit `null` there is `invalid`); the other range is left out or `null`. A range sent for the unused measure is ignored and stored as null |
 | `contraindications` | array of chronic-condition keys from `GET /options`, each key once (a duplicate is `invalid`); `[]` = "Hiçbiri"; an unknown key is `invalid` |
 
 `min > max` marks `<range>.min` and `<range>.max` as `invalid`.
@@ -286,10 +281,6 @@ Request (body; limits from KAPSAM § 6):
   "sets": {
     "min": 2,
     "max": 3
-  },
-  "reps": {
-    "min": 1,
-    "max": 5
   },
   "duration": {
     "min": 20,
@@ -331,10 +322,6 @@ It is only compared with the current version, never written.
   "reps": {
     "min": 8,
     "max": 15
-  },
-  "duration": {
-    "min": 30,
-    "max": 180
   },
   "contraindications": [
     "lumbar_disc_herniation"
@@ -434,13 +421,10 @@ to **İP-15a** (`server/src/errors/codes/panel-exercises.ts`); İP-16a (`panel-r
 ## Open points
 
 - DECISION: `measure` (reps or duration) is stored with the version. `ExerciseVersion` has no such column today:
-  İP-15a adds a migration (`measure`, default `reps` for existing rows). KAPSAM silent; chosen over deriving it
-  because both ranges always exist.
-- DECISION: XP-4 shows **both** measure ranges (reps and duration) next to the sets range, and all three ranges are
-  required, because K-8 checks sets, reps and duration of every plan item. This deviates from the design, which hides
-  the range not chosen by "Ölçü"; chosen as the safe side (no hidden value is stored unseen). `measure` stays in the
-  contract as the exercise's main measure (the "Ölçü" choice); Fehmi decides at the end whether the design or this
-  contract changes.
+  İP-15a adds a migration (`measure`, default `reps` for existing rows). KAPSAM silent; chosen over deriving it.
+  İP-51a (Fehmi, 2026-12-11): the range of the unused measure is NULL (migration `0012` emptied it for existing rows).
+- DECISION: a range sent for the measure the exercise does not use is ignored and stored as null, not rejected (İP-51a);
+  KAPSAM § 6 says the other range stays empty and is silent on a client that still sends it.
 - DECISION: upper caps (sets and reps ≤ 999, duration ≤ 3600 s, steps ≤ 10000 characters). KAPSAM § 6 has no caps.
 - DECISION: `approve` carries `baseVersion` and refuses a newer, unseen version (stricter than K-16 asks).
 - DECISION: `remove-approval` and `approve` are separate POST routes; "Yine de kaydet" is a repeat of PUT with the new

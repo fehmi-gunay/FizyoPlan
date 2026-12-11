@@ -49,7 +49,8 @@ export type PlanRef = z.infer<typeof planRef>;
 
 /**
  * One exercise on one plan day. `mode` says how the dose is shown: `reps` = sets x reps, `timed` = sets x
- * durationSeconds. All three numbers are always present (KAPSAM § 6 "Plan sets / reps / duration").
+ * durationSeconds. `sets` is always present; of `reps` and `durationSeconds` only the one of the exercise's measure is
+ * a number, the other is null (KAPSAM § 6 "Plan sets / reps / duration", K-8).
  * `feedback` is set once the exercise is done. `locked` = the exercise lost approval (K-17): it cannot be marked and is
  * not counted in `doneCount` / `totalCount` anywhere.
  */
@@ -61,8 +62,8 @@ export const planDayExercise = z.object({
   difficulty: exerciseDifficulty,
   mode: z.enum(['reps', 'timed']),
   sets: z.number().int().positive(),
-  reps: z.number().int().positive(),
-  durationSeconds: z.number().int().positive(),
+  reps: z.number().int().positive().nullable(),
+  durationSeconds: z.number().int().positive().nullable(),
   done: z.boolean(),
   locked: z.boolean(),
   feedback: z.object({ pain: scale010, difficulty: scale010 }).nullable(),
@@ -157,10 +158,10 @@ export const rejectPlanResponse = z.object({ plan: planRef });
 // ---- Examples (the JSON of docs/api/plan.md; the shared builder is used by the other areas' examples too) -------
 
 const EXAMPLE_EXERCISES = [
-  { exerciseId: 11, name: 'Kedi-deve esnetmesi', region: 'lower_back', difficulty: 'easy', mode: 'reps', durationSeconds: 90, sets: 2, reps: 10 },
-  { exerciseId: 12, name: 'Köprü kurma', region: 'lower_back', difficulty: 'medium', mode: 'reps', durationSeconds: 90, sets: 3, reps: 12 },
-  { exerciseId: 21, name: 'Çene içe çekme', region: 'neck', difficulty: 'easy', mode: 'timed', durationSeconds: 30, sets: 2, reps: 1 },
-  { exerciseId: 22, name: 'Boyun yana esnetme', region: 'neck', difficulty: 'easy', mode: 'timed', durationSeconds: 20, sets: 2, reps: 1 },
+  { exerciseId: 11, name: 'Kedi-deve esnetmesi', region: 'lower_back', difficulty: 'easy', mode: 'reps', durationSeconds: null, sets: 2, reps: 10 },
+  { exerciseId: 12, name: 'Köprü kurma', region: 'lower_back', difficulty: 'medium', mode: 'reps', durationSeconds: null, sets: 3, reps: 12 },
+  { exerciseId: 21, name: 'Çene içe çekme', region: 'neck', difficulty: 'easy', mode: 'timed', durationSeconds: 30, sets: 2, reps: null },
+  { exerciseId: 22, name: 'Boyun yana esnetme', region: 'neck', difficulty: 'easy', mode: 'timed', durationSeconds: 20, sets: 2, reps: null },
 ] as const;
 
 /** Days 1-7 of a week with exercises: Monday to Thursday and Saturday; Friday and Sunday are rest days. */

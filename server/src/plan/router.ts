@@ -1,7 +1,8 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { Router } from 'express';
-import { createFakeAiProvider, type AiProvider } from '../ai/index.js';
+import type { AiProvider } from '../ai/index.js';
 import { requireAuth, requireRole } from '../auth/middleware.js';
+import { createConfiguredAiProvider } from '../config/ai-provider.js';
 import { db } from '../db/client.js';
 import { exercisePlan } from '../db/schema/plan.js';
 import { planDates } from '../domain/clinical/index.js';
@@ -15,7 +16,7 @@ import { loadPlanDetail } from './detail.js';
 export interface PlanRouterDeps {
   /** The current time; a parameter so time rules can be tested. */
   now: () => Date;
-  /** The AI behind the plan request; the fake provider until the real one (İP-28). */
+  /** The AI behind the plan request; chosen by `AI_PROVIDER` when not given (İP-28). */
   ai?: AiProvider;
   /** The AI time limit in milliseconds (K-6: 30 seconds); a parameter so a test need not wait. */
   aiTimeoutMs?: number;
@@ -38,7 +39,7 @@ const REQUEST_LIMIT = 10;
  */
 export function createPlanRouter(deps: PlanRouterDeps): Router {
   const router = Router();
-  const ai = deps.ai ?? createFakeAiProvider();
+  const ai = deps.ai ?? createConfiguredAiProvider();
 
   router.post(
     '/',

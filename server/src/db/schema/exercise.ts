@@ -60,12 +60,14 @@ export const exerciseVersion = mysqlTable(
     contraindications: json('contraindications').$type<string[]>().notNull(),
     setsMin: int('sets_min').notNull(),
     setsMax: int('sets_max').notNull(),
-    repsMin: int('reps_min').notNull(),
-    repsMax: int('reps_max').notNull(),
+    // KAPSAM § 6, K-8: the sets range and the range of the exercise's own measure are filled; the range of the other
+    // measure is NULL (İP-51a).
+    repsMin: int('reps_min'),
+    repsMax: int('reps_max'),
     // Seconds
-    durationMin: int('duration_min').notNull(),
-    durationMax: int('duration_max').notNull(),
-    // Which range the exercise is mainly measured in (İP-15a); both ranges are always stored (K-8). Existing rows: reps
+    durationMin: int('duration_min'),
+    durationMax: int('duration_max'),
+    // The measure of the exercise (İP-15a): its own range is filled, the other range is NULL (İP-51a). Existing rows: reps
     measure: mysqlEnum('measure', EXERCISE_MEASURES).notNull().default('reps'),
     approved: boolean('approved').notNull().default(false),
     // RESTRICT: K-24 experts are never deleted and K-16 keeps who approved a version
