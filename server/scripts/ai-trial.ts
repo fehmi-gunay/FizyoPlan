@@ -88,7 +88,7 @@ async function main(): Promise<void> {
       db,
       eligible.map((exercise) => ({ exerciseId: exercise.id, version: exercise.version })),
     );
-        const candidates: AiCandidate[] = details.map(toAiCandidate);
+    const candidates: AiCandidate[] = details.map(toAiCandidate);
     if (candidates.length === 0) {
       row.status = 'no_candidates';
       continue;
