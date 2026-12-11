@@ -27,8 +27,8 @@ function reply(overrides: Partial<AnthropicLikeResponse> = {}): AnthropicLikeRes
   };
 }
 
-function fakeClient(handler: (params: Record<string, unknown>, signal: AbortSignal) => Promise<AnthropicLikeResponse>) {
-  const calls: Array<{ params: Record<string, unknown>; signal: AbortSignal }> = [];
+function fakeClient(handler: (params: Anthropic.MessageCreateParamsNonStreaming, signal: AbortSignal) => Promise<AnthropicLikeResponse>) {
+  const calls: Array<{ params: Anthropic.MessageCreateParamsNonStreaming; signal: AbortSignal }> = [];
   const client: AnthropicLikeClient = {
     messages: {
       create(params, options) {
@@ -61,9 +61,9 @@ describe('K-6 the real provider sends only the rendered prompt', () => {
 
     expect(calls).toHaveLength(1);
     const params = calls[0]!.params;
-    expect(params['model']).toBe(model);
-    expect(params['system']).toBe('SYSTEM-TEXT');
-    expect(params['messages']).toEqual([{ role: 'user', content: 'USER-TEXT-WITH-REQUEST' }]);
+    expect(params.model).toBe(model);
+    expect(params.system).toBe('SYSTEM-TEXT');
+    expect(params.messages).toEqual([{ role: 'user', content: 'USER-TEXT-WITH-REQUEST' }]);
     // no metadata (user id), no extra free text: only these keys travel
     expect(Object.keys(params).sort()).toEqual(['max_tokens', 'messages', 'model', 'output_config', 'system']);
     expect(calls[0]!.signal).toBe(signal);

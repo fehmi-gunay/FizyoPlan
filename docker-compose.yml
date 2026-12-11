@@ -60,7 +60,8 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       MAIL_FROM: ${MAIL_FROM:-FizyoPlan <noreply@fizyoplan.local>}
-      AI_PROVIDER: ${AI_PROVIDER:-}
+      DEPLOY_ENV: ${DEPLOY_ENV:-local}
+      AI_PROVIDER: ${AI_PROVIDER:-fake}
       AI_MODEL: ${AI_MODEL:-claude-haiku-5-5}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     depends_on:

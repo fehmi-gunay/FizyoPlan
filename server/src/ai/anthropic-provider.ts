@@ -19,7 +19,7 @@ export interface AnthropicLikeResponse {
 /** The slice of the SDK client this provider calls (`client.messages.create`). */
 export interface AnthropicLikeClient {
   messages: {
-    create(params: Record<string, unknown>, options: { signal: AbortSignal }): Promise<AnthropicLikeResponse>;
+    create(params: Anthropic.MessageCreateParamsNonStreaming, options: { signal: AbortSignal }): Promise<AnthropicLikeResponse>;
   };
 }
 
@@ -92,7 +92,14 @@ export function createAnthropicAiProvider(options: AnthropicProviderOptions): Ai
   // maxRetries 0: the 30-second K-6 limit is the whole budget, a retry would only eat it
   const client: AnthropicLikeClient =
     options.client ??
-    (new Anthropic({ apiKey: options.apiKey, maxRetries: 0, timeout: 30_000 }) as unknown as AnthropicLikeClient);
+    new Anthropic({
+      apiKey: options.apiKey,
+      // Fixed HTTPS address: ANTHROPIC_BASE_URL is ignored (K-6). No SDK logging: a debug log holds request bodies (K-26)
+      baseURL: 'https://api.anthropic.com',
+      logLevel: 'off',
+      maxRetries: 0,
+      timeout: 30_000,
+    });
   const outputSchema = buildOutputSchema();
 
   return {
