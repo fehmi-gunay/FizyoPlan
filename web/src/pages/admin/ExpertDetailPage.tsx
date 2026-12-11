@@ -6,6 +6,7 @@ import {
   deactivateExpert,
   fetchExpert,
   reactivateExpert,
+  resendExpertPassword,
   type ExpertAccount,
 } from '../../api/admin.ts';
 import { isApiError } from '../../api/client.ts';
@@ -102,7 +103,10 @@ export function ExpertDetailPage() {
   const queryClient = useQueryClient();
   const [closing, setClosing] = useState(false);
   const [actionError, setActionError] = useState<unknown>(null);
-  const emailNotSent = (location.state as ExpertCreatedState | null)?.emailNotSent === true;
+  const [resendMailFailed, setResendMailFailed] = useState(false);
+  const [resendStale, setResendStale] = useState(false);
+  const [mailWarningDone, setMailWarningDone] = useState(false);
+  const emailNotSent = (location.state as ExpertCreatedState | null)?.emailNotSent === true && !mailWarningDone;
 
   const query = useQuery({
     queryKey: adminQueryKeys.expert(id),
@@ -132,6 +136,33 @@ export function ExpertDetailPage() {
       if (isApiError(error) && error.code === 'ERR_INVALID_STATE') void query.refetch();
     },
   });
+  const resend = useMutation({
+    mutationFn: () => resendExpertPassword(id),
+    onSuccess: (account) => {
+      applyAccount(account);
+      setMailWarningDone(true);
+      toast(t.resend.toast(account.email));
+    },
+    onError: (error) => {
+      if (isApiError(error) && error.code === 'ERR_EMAIL_NOT_SENT') {
+        setResendMailFailed(true);
+      } else if (isApiError(error) && error.code === 'ERR_INVALID_STATE') {
+        // The expert set their own password or the account was closed meanwhile: read it again, focus to the h1
+        setResendStale(true);
+        void queryClient
+          .invalidateQueries({ queryKey: adminQueryKeys.expert(id) })
+          .then(() => queryClient.invalidateQueries({ queryKey: ['admin', 'users'] }))
+          .then(focusHeading);
+      } else {
+        setActionError(error);
+      }
+    },
+  });
+  function pressResend() {
+    setResendMailFailed(false);
+    setActionError(null);
+    resend.mutate();
+  }
   const reactivate = useMutation({
     mutationFn: () => reactivateExpert(id),
     onSuccess: (account) => {
@@ -173,6 +204,11 @@ export function ExpertDetailPage() {
   const name = displayName(account);
   const plainName = `${account.firstName} ${account.lastName}`;
   const actionMessage = actionError ? messageForError(actionError) : null;
+  const resendButton = (
+    <Button variant="outline" isPending={resend.isPending} pendingText={t.resend.sending} onPress={pressResend}>
+      {t.resend.button}
+    </Button>
+  );
 
   return (
     <div className={`${styles.page} ${styles.narrow}`}>
@@ -200,14 +236,19 @@ export function ExpertDetailPage() {
         }
       />
       <div className={styles.stack}>
-        {emailNotSent ? (
-          <Alert tone="warning" title={tr.admin.expertForm.emailNotSent.title}>
-            {tr.admin.expertForm.emailNotSent.text}
-          </Alert>
-        ) : null}
         {actionMessage ? (
           <Alert tone="danger" icon={iconForError(actionError)} title={actionMessage.title} announce>
             {actionMessage.text}
+          </Alert>
+        ) : null}
+        {resendMailFailed && account.active && account.firstSignInPending ? (
+          <Alert tone="danger" title={t.resend.emailNotSent.title} announce>
+            {t.resend.emailNotSent.text}
+          </Alert>
+        ) : null}
+        {emailNotSent ? (
+          <Alert tone="warning" title={tr.admin.expertForm.emailNotSent.title} action={resendButton}>
+            {tr.admin.expertForm.emailNotSent.text}
           </Alert>
         ) : null}
         {!account.active ? (
@@ -219,9 +260,11 @@ export function ExpertDetailPage() {
               : null}
           </Alert>
         ) : account.firstSignInPending && !emailNotSent ? (
-          <Alert tone="info" title={t.pendingBox.title(account.email)}>
+          <Alert tone="info" title={t.pendingBox.title(account.email)} action={resendButton}>
             {t.pendingBox.text}
           </Alert>
+        ) : account.active && resendStale ? (
+          <Alert tone="info" title={t.resend.ownPasswordBox} />
         ) : null}
         <InfoCard title={t.card} items={accountItems(account)} />
         <div>

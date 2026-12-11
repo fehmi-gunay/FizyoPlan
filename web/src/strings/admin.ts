@@ -158,7 +158,18 @@ export const adminStrings = {
       description: (email: string) => `Uzman · ${email}`,
       pendingBox: {
         title: (email: string) => `Geçici şifre ${email} adresine gönderildi.`,
-        text: 'E-posta gelmediyse uzman, giriş sayfasındaki "Şifremi unuttum" bağlantısıyla kendi şifresini belirleyebilir.',
+        text: 'E-posta gelmediyse yeni bir geçici şifre gönderebilirsiniz; eski geçici şifre o zaman çalışmaz. Uzman, giriş sayfasındaki "Şifremi unuttum" bağlantısıyla da kendi şifresini belirleyebilir.',
+      },
+      // İP-52 (ekranlar.md § 36.2, AD-3h, AD-3i)
+      resend: {
+        button: 'Geçici şifreyi yeniden gönder',
+        sending: 'Gönderiliyor…',
+        toast: (email: string) => `Yeni geçici şifre ${email} adresine gönderildi.`,
+        emailNotSent: {
+          title: 'E-posta gönderilemedi.',
+          text: 'Eski geçici şifre hâlâ geçerli. Biraz sonra yeniden deneyin.',
+        } satisfies Message,
+        ownPasswordBox: 'Uzman kendi şifresini belirlemiş; yeni geçici şifre gerekmiyor.',
       },
       closedBox: {
         title: 'Bu hesap kapalı.',

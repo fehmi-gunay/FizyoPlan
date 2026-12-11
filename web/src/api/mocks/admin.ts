@@ -19,7 +19,10 @@ import { registerMocks, type MockRequest, type MockResponse } from './registry.t
 //   empty        first setup (AD-1b): zero counts, only the admin account, no log entries
 //   error        every admin read fails like a lost connection (AD-1d, AD-2e, AD-3 error, AD-4g)
 //   slow         every answer takes 4 seconds (loading skeletons AD-1c, AD-2d, AD-3g, AD-4f)
-//   mailfail     creating an expert keeps the account but answers ERR_EMAIL_NOT_SENT (AD-3 warning box)
+//   mailfail     creating an expert keeps the account but answers ERR_EMAIL_NOT_SENT (AD-3 warning box); resending
+//                a temporary password answers ERR_EMAIL_NOT_SENT too (AD-3i)
+//   ownpassword  resending a temporary password finds that the expert set their own password meanwhile:
+//                ERR_INVALID_STATE, the account then reads as an open one with its own password (AD-3 info box)
 //   firstsignin  the signed-in expert (or admin) must set their own credential first: any other route answers
 //                ERR_PASSWORD_CHANGE_REQUIRED and the pages open AU-5. A new value that starts with "gecici" answers
 //                ERR_PASSWORD_SAME_AS_TEMPORARY (AU-5b). A valid one ends the state; `?mockAdmin=firstsignin` again
@@ -32,8 +35,8 @@ const FIRST_SIGNIN_DONE_KEY = 'fizyoplan.mockAdminFirstSignInDone';
 // Same key as mocks/auth.ts (not imported: importing it would register its handlers before these)
 const ROLE_KEY = 'fizyoplan.mockRole';
 
-type State = 'normal' | 'empty' | 'error' | 'slow' | 'mailfail' | 'firstsignin';
-const STATES: readonly string[] = ['normal', 'empty', 'error', 'slow', 'mailfail', 'firstsignin'];
+type State = 'normal' | 'empty' | 'error' | 'slow' | 'mailfail' | 'firstsignin' | 'ownpassword';
+const STATES: readonly string[] = ['normal', 'empty', 'error', 'slow', 'mailfail', 'firstsignin', 'ownpassword'];
 
 function currentState(): State {
   const fromQuery = new URLSearchParams(window.location.search).get('mockAdmin');
@@ -521,6 +524,26 @@ registerMocks([
       found.deactivatedBy = ADMIN_NAME;
       found.deactivatedAt = new Date().toISOString();
       writeLog(found, 'expert_deactivated');
+      return { status: 200, body: expertView(found) };
+    }),
+  },
+  {
+    method: 'POST',
+    path: '/admin/experts/:id/resend-password',
+    respond: slow((request) => {
+      const blocked = gate();
+      if (blocked) return blocked;
+      const found = store().find((a) => a.id === Number(request.params.id) && a.role === 'expert');
+      if (!found) return fail('ERR_NOT_FOUND', 404);
+      if (!found.active || !found.firstSignInPending) return fail('ERR_INVALID_STATE', 409);
+      // The old temporary password stays valid (docs/api/admin.md)
+      if (currentState() === 'mailfail') return fail('ERR_EMAIL_NOT_SENT', 503);
+      // Own try-out of the "own password set meanwhile" case: the account changes, then the answer is a conflict
+      if (currentState() === 'ownpassword') {
+        found.firstSignInPending = false;
+        return fail('ERR_INVALID_STATE', 409);
+      }
+      writeLog(found, 'expert_password_resent');
       return { status: 200, body: expertView(found) };
     }),
   },
