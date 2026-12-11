@@ -256,7 +256,7 @@ secrets), so İP-27 waits for Fehmi; in the orchestra it goes on "Sona kalanlar"
 | No | Work package | Önce | Paralel | Status | Branch |
 |----|--------------|------|---------|--------|--------|
 | İP-27 | AI provider choice: a fixed set of about 20 anonymised profiles with expected qualities; compare 2–3 providers on JSON-schema support, answer quality after the clinical filter, time, cost and KVKK retention terms; decide whether the rule-based plan B is needed (KAPSAM § 11) | İP-11a | any ready | 🟨 | — |
-| İP-28 | Real `AiProvider`: model id in config, HTTPS, 30-second timeout, `ERR_AI_*` mapping, a test that the request holds only the K-6 fields (K-6) 🧪, per-user plan-request limit as a cost cap (K-27) | İP-27 | any ready | 🟨 | fehmi/ai-provider |
+| İP-28 | Real `AiProvider`: model id in config, HTTPS, 30-second timeout, `ERR_AI_*` mapping, a test that the request holds only the K-6 fields (K-6) 🧪, per-user plan-request limit as a cost cap (K-27) | İP-27 | any ready | ✅ | fehmi/ai-provider |
 | İP-29 | Prototype 4 trial + seam review: the whole user flow with the real AI on the fixed profiles; a risky profile never reaches the AI; error and timeout show PL-3 | İP-26, İP-28 | any ready | ⬜ | |
 
 **Notes for İP-28 (from İP-27):** if the model fails the tests, add a rule-based provider package here (it uses the
@@ -286,6 +286,8 @@ AI; only İP-37b waits for İP-28 (the privacy text names the AI provider).
   event `expert_account_change`.
 - İP-35a: before deleting a user, set their `LoginLog` rows to `subject = 'deleted_user'` (the FK then sets
   `user_id` to NULL).
+- İP-40 (from İP-28): the live server sets `DEPLOY_ENV=live`, `AI_PROVIDER=anthropic` and the key; the local Docker
+  app defaults to the fake AI.
 - İP-40: `trust proxy` is 1 (nginx only); if another proxy is put in front, raise it or every user shares one
   rate limit.
 İP-31 design notes (2026-12-10): İP-33a — "Kodu yeniden gönder" 60 s after the last code, a new code makes the older
@@ -365,6 +367,9 @@ temporary password on AD-3 → added (İP-52); version-conflict object on the cl
 on Today (stays hidden); Plan inceleme suspension box (İP-23a) and reassessment source (İP-24a) → the safe choices
 stay; Turkish page addresses (İP-43b) stay; production CSP `media-src` → decided with the video host (İP-20).
 Still open below: everything not named here.
+- İP-28 (AI settings): the local app and tests use the fake AI by default; only `DEPLOY_ENV=live` requires the real
+  model (Fehmi: keep going with the fake provider, 2026-12-11). The trial script `npm run ai:trial` is run with Fehmi
+  (İP-27); its candidate mapping copies plan creation and follows İP-51a.
 - İP-52 (Uzman hesabı ekranı, sarı "e-posta gönderilemedi" kutusu açılışta, hesap yeni açılıp e-posta gitmediğinde): "Geçici şifreyi yeniden gönder" düğmesi o kutuya da kondu (design § 36.2) — approved by Fehmi 2026-12-11, closed.
 Already known:
 - Content: the specialist is known; their expert account is opened in the release packages (İP-34a / İP-41).

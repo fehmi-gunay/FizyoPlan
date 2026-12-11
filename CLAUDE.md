@@ -82,6 +82,13 @@
   needs `SEED_CONFIRM=yes`, `SEED_EXPERT_EMAIL` and the expert account from `db:seed`; the ~20 sample exercises,
   marked test content and never moved live, only with `SEED_TEST_EXERCISES=yes`; prints the target database first,
   adds only, a second run writes nothing)
+- AI (İP-28): `AI_PROVIDER` (`fake` default | `anthropic`), `AI_MODEL` (default `claude-haiku-5-5`), `ANTHROPIC_API_KEY`
+  (Fehmi's, only for `anthropic`); `DEPLOY_ENV` (`local` default | `live`): only `live` refuses `fake` and requires
+  `AI_PROVIDER=anthropic` plus the key at startup. Tests (`NODE_ENV=test`) always use `fake`; the local Docker app uses
+  `fake` unless chosen otherwise — Claude never switches on the real provider by itself.
+- AI trial (İP-27, by hand with Fehmi, real API, costs money): in `server/`, `npm run ai:trial` (key in the root `.env`,
+  seeded dev database; prints the target database first, saves nothing, prints latency / tokens / USD / K-8 drops per
+  profile and totals)
 - Mail: `SMTP_HOST` (default 127.0.0.1), `SMTP_PORT` (1025), `MAIL_FROM`; `npm run dev` sends to Mailpit on
   127.0.0.1:1025, the Docker server uses `SMTP_HOST=mailpit`
 - Web (`web/`): `npm run dev` (http://localhost:5173, `/api` → 4000)
@@ -163,6 +170,8 @@ A test expectation is never changed just to make it pass; a changed clinical rul
   and run it from a separate terminal.
 - npm installs TypeScript 7, then `eslint` fails → typescript-eslint supports TypeScript < 6.1 → keep
   `typescript ~6.0.x` in `server/` and `web/` until typescript-eslint supports 7.
+- The local Docker app runs a production build (`NODE_ENV=production`) → "production" never means live → the live
+  server sets `DEPLOY_ENV=live` (then the fake AI is refused and the key is required).
 - Database queries fail with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` → MySQL 8.4 `caching_sha2_password` without TLS
   and mysql2 ≥ 3.26 refuses to fetch the server key → `allowPublicKeyRetrieval: true` in `server/src/db/client.ts`
   (MySQL is reachable only on 127.0.0.1 and the Compose network).
