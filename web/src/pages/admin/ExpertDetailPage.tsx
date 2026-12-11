@@ -6,6 +6,7 @@ import {
   deactivateExpert,
   fetchExpert,
   reactivateExpert,
+  resendExpertPassword,
   type ExpertAccount,
 } from '../../api/admin.ts';
 import { isApiError } from '../../api/client.ts';
@@ -31,6 +32,8 @@ import type { ExpertCreatedState } from './ExpertFormPage.tsx';
 import { displayName, formatDate, formatDateTime } from './format.ts';
 
 const t = tr.admin.expertDetail;
+
+const RESEND_BUTTON_ID = 'resend-password-button';
 
 // Focus goes to the h1: the button that was pressed disappears when the account changes (ekranlar.md § 36.2)
 function focusHeading() {
@@ -102,7 +105,10 @@ export function ExpertDetailPage() {
   const queryClient = useQueryClient();
   const [closing, setClosing] = useState(false);
   const [actionError, setActionError] = useState<unknown>(null);
-  const emailNotSent = (location.state as ExpertCreatedState | null)?.emailNotSent === true;
+  const [resendMailFailed, setResendMailFailed] = useState(false);
+  const [resendStale, setResendStale] = useState(false);
+  const [mailWarningDone, setMailWarningDone] = useState(false);
+  const createdWithoutMail = (location.state as ExpertCreatedState | null)?.emailNotSent === true && !mailWarningDone;
 
   const query = useQuery({
     queryKey: adminQueryKeys.expert(id),
@@ -132,11 +138,44 @@ export function ExpertDetailPage() {
       if (isApiError(error) && error.code === 'ERR_INVALID_STATE') void query.refetch();
     },
   });
+  const resend = useMutation({
+    mutationFn: () => resendExpertPassword(id),
+    onSuccess: (account) => {
+      applyAccount(account);
+      setMailWarningDone(true);
+      toast(t.resend.toast(account.email));
+      // The yellow box (if it was the one pressed) turns into the info box: its new button takes the focus
+      if (createdWithoutMail) {
+        requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(RESEND_BUTTON_ID)?.focus()));
+      }
+    },
+    onError: (error) => {
+      if (isApiError(error) && error.code === 'ERR_EMAIL_NOT_SENT') {
+        setResendMailFailed(true);
+      } else if (isApiError(error) && error.code === 'ERR_INVALID_STATE') {
+        // The expert set their own password or the account was closed meanwhile: read it again, focus to the h1
+        setResendStale(true);
+        void queryClient
+          .invalidateQueries({ queryKey: adminQueryKeys.expert(id) })
+          .then(() => queryClient.invalidateQueries({ queryKey: ['admin', 'users'] }))
+          .then(focusHeading);
+      } else {
+        setActionError(error);
+      }
+    },
+  });
+  function pressResend() {
+    setResendMailFailed(false);
+    setResendStale(false);
+    setActionError(null);
+    resend.mutate();
+  }
   const reactivate = useMutation({
     mutationFn: () => reactivateExpert(id),
     onSuccess: (account) => {
       applyAccount(account);
       setActionError(null);
+      setResendStale(false);
       toast(t.reopenedToast);
       focusHeading();
     },
@@ -172,7 +211,14 @@ export function ExpertDetailPage() {
   const account = query.data;
   const name = displayName(account);
   const plainName = `${account.firstName} ${account.lastName}`;
+  // The yellow box lives only while the account still waits for its first sign-in (a 409 or a closed account ends it)
+  const emailNotSent = createdWithoutMail && account.active && account.firstSignInPending;
   const actionMessage = actionError ? messageForError(actionError) : null;
+  const resendButton = (
+    <Button id={RESEND_BUTTON_ID} variant="outline" isPending={resend.isPending} pendingText={t.resend.sending} onPress={pressResend}>
+      {t.resend.button}
+    </Button>
+  );
 
   return (
     <div className={`${styles.page} ${styles.narrow}`}>
@@ -200,14 +246,19 @@ export function ExpertDetailPage() {
         }
       />
       <div className={styles.stack}>
-        {emailNotSent ? (
-          <Alert tone="warning" title={tr.admin.expertForm.emailNotSent.title}>
-            {tr.admin.expertForm.emailNotSent.text}
-          </Alert>
-        ) : null}
         {actionMessage ? (
           <Alert tone="danger" icon={iconForError(actionError)} title={actionMessage.title} announce>
             {actionMessage.text}
+          </Alert>
+        ) : null}
+        {resendMailFailed && account.active && account.firstSignInPending ? (
+          <Alert tone="danger" title={t.resend.emailNotSent.title} announce>
+            {t.resend.emailNotSent.text}
+          </Alert>
+        ) : null}
+        {emailNotSent ? (
+          <Alert tone="warning" title={tr.admin.expertForm.emailNotSent.title} action={resendButton}>
+            {tr.admin.expertForm.emailNotSent.text}
           </Alert>
         ) : null}
         {!account.active ? (
@@ -219,9 +270,11 @@ export function ExpertDetailPage() {
               : null}
           </Alert>
         ) : account.firstSignInPending && !emailNotSent ? (
-          <Alert tone="info" title={t.pendingBox.title(account.email)}>
+          <Alert tone="info" title={t.pendingBox.title(account.email)} action={resendButton}>
             {t.pendingBox.text}
           </Alert>
+        ) : account.active && resendStale ? (
+          <Alert tone="info" title={t.resend.ownPasswordBox} />
         ) : null}
         <InfoCard title={t.card} items={accountItems(account)} />
         <div>
