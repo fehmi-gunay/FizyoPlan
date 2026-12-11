@@ -130,7 +130,7 @@ function checkRange(value: RangeDraft, name: RangeName, ctx: z.RefinementCtx) {
   if (problem.max) ctx.addIssue({ code: 'custom', path: [name, 'max'], message: problem.message });
 }
 
-// KAPSAM § 6: name ≤ 100, description ≤ 2000, an https:// video address; caps from docs/api/panel-exercises.md
+// KAPSAM § 6: name ≤ 100, description ≤ 2000, a /videolar/ video path; caps from docs/api/panel-exercises.md
 export const exerciseSchema = z.object({
   name: z.string().trim().min(1, e.nameRequired).max(NAME_MAX, e.nameTooLong),
   region: z.enum(EXERCISE_REGIONS, e.regionRequired),
@@ -142,7 +142,7 @@ export const exerciseSchema = z.object({
     .trim()
     .min(1, e.videoRequired)
     .max(VIDEO_URL_MAX, e.videoTooLong)
-    .refine((text) => isHttpsUrl(text), e.videoNotHttps),
+    .refine((text) => isVideoPath(text), e.videoWrongForm),
   measure: z.enum(EXERCISE_MEASURES),
   sets: rangeText,
   // KAPSAM § 6: only the chosen measure's range is checked; the other one stays as typed but is not sent
@@ -156,13 +156,11 @@ export const exerciseSchema = z.object({
   checkRange(value.measure === 'reps' ? value.reps : value.duration, value.measure === 'reps' ? 'reps' : 'duration', ctx);
 });
 
-export function isHttpsUrl(text: string): boolean {
-  if (!/^https:\/\/\S+$/i.test(text.trim())) return false;
-  try {
-    return new URL(text.trim()).hostname !== '';
-  } catch {
-    return false;
-  }
+// Same rule as the server (KAPSAM § 6): a file on our own server, /videolar/<name>.mp4
+const VIDEO_PATH_PATTERN = /^\/videolar\/[a-z0-9]+(-[a-z0-9]+)*\.mp4$/;
+
+export function isVideoPath(text: string): boolean {
+  return VIDEO_PATH_PATTERN.test(text.trim());
 }
 
 function toRange(draft: RangeDraft): Range {
@@ -216,7 +214,7 @@ export function serverFieldMessage(path: string, reason: FieldReason): string {
     case 'steps':
       return reason === 'too_big' ? e.stepsTooLong : e.stepsRequired;
     case 'videoUrl':
-      return reason === 'required' ? e.videoRequired : reason === 'too_big' ? e.videoTooLong : e.videoNotHttps;
+      return reason === 'required' ? e.videoRequired : reason === 'too_big' ? e.videoTooLong : e.videoWrongForm;
     case 'sets':
     case 'reps':
     case 'duration':

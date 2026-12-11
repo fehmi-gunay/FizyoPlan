@@ -93,4 +93,4 @@ export const EXERCISES: readonly ExerciseSeed[] = [
 // Neutral placeholders: the specialist writes the real description and steps.
 export const EXERCISE_DESCRIPTION = 'Örnek egzersiz (test içeriği). Açıklamayı uzman yazacak.';
 export const EXERCISE_STEPS = 'Örnek egzersiz (test içeriği). Adım adım anlatımı uzman yazacak.';
-export const EXERCISE_VIDEO_BASE = 'https://example.com/videos/';
+export const EXERCISE_VIDEO_BASE = '/videolar/';

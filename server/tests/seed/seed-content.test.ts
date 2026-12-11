@@ -118,7 +118,7 @@ describe('seedContent', () => {
     for (const v of versions) {
       expect(v.name.length).toBeLessThanOrEqual(100);
       expect(v.description.length).toBeLessThanOrEqual(2000);
-      expect(v.videoUrl.startsWith('https://')).toBe(true);
+      expect(v.videoUrl).toMatch(/^\/videolar\/[a-z0-9]+(-[a-z0-9]+)*\.mp4$/);
       expect(v.setsMin).toBeGreaterThanOrEqual(1);
       expect(v.setsMin).toBeLessThanOrEqual(v.setsMax);
       // K-8, KAPSAM § 6: only the range of the exercise's own measure is filled, the other one is empty

@@ -168,7 +168,9 @@ describe('§ 6 field limits', () => {
     const post = (patch: Record<string, unknown>) => agent.post(BASE).set('Cookie', expert.cookie).send(body(patch));
 
     expect((await post({ videoUrl: undefined })).body).toEqual({ code: 'ERR_INVALID_INPUT', fields: { videoUrl: 'required' } });
-    expect((await post({ videoUrl: 'http://video.example/a.mp4' })).body.fields).toEqual({ videoUrl: 'invalid' });
+    expect((await post({ videoUrl: 'https://video.example/a.mp4' })).body.fields).toEqual({ videoUrl: 'invalid' });
+    expect((await post({ videoUrl: '/baska/a.mp4' })).body.fields).toEqual({ videoUrl: 'invalid' });
+    expect((await post({ videoUrl: '/videolar/Kopru Kurma.mp4' })).body.fields).toEqual({ videoUrl: 'invalid' });
     expect((await post({ name: 'x'.repeat(101) })).body.fields).toEqual({ name: 'too_big' });
     expect((await post({ sets: { min: 4, max: 2 } })).body.fields).toEqual({ 'sets.min': 'invalid', 'sets.max': 'invalid' });
     // the createBody example is a duration exercise: its own range is required, the reps range is not
@@ -180,6 +182,8 @@ describe('§ 6 field limits', () => {
     expect((await post({ contraindications: ['nope'] })).body).toEqual({ code: 'ERR_INVALID_INPUT', fields: { contraindications: 'invalid' } });
     expect((await post({ contraindications: ['osteoporosis', 'osteoporosis'] })).status).toBe(400);
     expect(await db.select().from(exerciseVersion)).toHaveLength(0);
+    // a path on our own server is accepted
+    expect((await post({ videoUrl: '/videolar/kopru-kurma.mp4' })).status).toBe(201);
   });
 });
 

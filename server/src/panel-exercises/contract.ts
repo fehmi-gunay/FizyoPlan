@@ -46,19 +46,13 @@ function range(max: number) {
     });
 }
 
-// https only (KAPSAM § 6); 500 = column length
+// A path on our own server only, /videolar/<name>.mp4 (KAPSAM § 6); 500 = column length
+export const VIDEO_PATH_PATTERN = /^\/videolar\/[a-z0-9]+(-[a-z0-9]+)*\.mp4$/;
 const videoUrl = z
   .string()
   .trim()
   .max(500)
-  .refine((value) => {
-    if (!value.startsWith('https://')) return false;
-    try {
-      return new URL(value).hostname.length > 0;
-    } catch {
-      return false;
-    }
-  });
+  .refine((value) => VIDEO_PATH_PATTERN.test(value));
 
 const exerciseFields = {
   name: z.string().trim().min(1).max(100),
@@ -223,7 +217,7 @@ const bridge = {
   difficulty: 'medium',
   description: 'Sırtüstü yatarak kalçayı yukarı kaldırıp indirerek bel ve kalça kaslarını güçlendirir.',
   steps: 'Sırtüstü yatın, dizlerinizi bükün.\nAyaklarınız kalça genişliğinde yerde olsun.\nKalçanızı omuzlarınızla aynı hizaya gelene kadar kaldırın.\nBir saniye bekleyip yavaşça indirin.',
-  videoUrl: 'https://video.fizyoplan.example/kopru-kurma.mp4',
+  videoUrl: '/videolar/kopru-kurma.mp4',
   measure: 'reps',
   sets: { min: 2, max: 3 },
   reps: { min: 8, max: 15 },
@@ -288,7 +282,7 @@ export const examples = {
     difficulty: 'easy',
     description: 'Elleri duvarda yukarı kaydırarak omuz hareket açıklığını artırır.',
     steps: 'Duvara dönük durun.\nAvuçlarınızı omuz hizasında duvara koyun.\nEllerinizi yavaşça yukarı kaydırın.\nAğrı olmayan yerde durup geri inin.',
-    videoUrl: 'https://video.fizyoplan.example/duvarda-omuz-kaydirma.mp4',
+    videoUrl: '/videolar/duvarda-omuz-kaydirma.mp4',
     measure: 'reps',
     sets: { min: 2, max: 3 },
     reps: { min: 8, max: 12 },
@@ -306,7 +300,7 @@ export const examples = {
     difficulty: 'easy',
     description: 'Kapı aralığında göğüs kaslarını esneterek omuz duruşunu rahatlatır.',
     steps: 'Kapı aralığında durun.\nİki kolunuzu kapı pervazına dayayın.\nGöğsünüzü hafifçe öne verin ve bekleyin.',
-    videoUrl: 'https://video.fizyoplan.example/kapi-gogus-esnetme.mp4',
+    videoUrl: '/videolar/kapi-gogus-esnetme.mp4',
     measure: 'duration',
     sets: { min: 2, max: 3 },
     duration: { min: 20, max: 40 },
@@ -318,7 +312,7 @@ export const examples = {
     difficulty: 'medium',
     description: 'Sırtüstü yatarak kalçayı yukarı kaldırıp indirerek bel ve kalça kaslarını güçlendirir.',
     steps: 'Sırtüstü yatın, dizlerinizi bükün.\nKalçanızı omuzlarınızla aynı hizaya gelene kadar kaldırın.\nBir saniye bekleyip yavaşça indirin.',
-    videoUrl: 'https://video.fizyoplan.example/kopru-kurma.mp4',
+    videoUrl: '/videolar/kopru-kurma.mp4',
     measure: 'reps',
     sets: { min: 2, max: 3 },
     reps: { min: 8, max: 15 },

@@ -20,9 +20,10 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia(REDUCED_MOTION).matches;
 }
 
-// Only https addresses are played (EX-1 package rule); anything else is treated like a video that did not load
+// Only files of our own server (/videolar/…, KAPSAM § 6) are played; anything else is treated like a video that did
+// not load
 function isSecureUrl(url: string | null): url is string {
-  return url !== null && /^https:\/\//i.test(url);
+  return url !== null && /^\/videolar\/[^/\s]+$/.test(url);
 }
 
 interface VideoPlayerProps {

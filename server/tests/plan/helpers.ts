@@ -84,7 +84,7 @@ export async function insertVersion(exerciseId: number, version: number, seed: E
     name: seed.name ?? `Egzersiz ${exerciseId}`,
     description: 'd',
     steps: 's',
-    videoUrl: 'https://example.com/v.mp4',
+    videoUrl: '/videolar/v.mp4',
     measure: seed.measure ?? 'reps',
     region: seed.region ?? 'lower_back',
     difficulty: 'easy',

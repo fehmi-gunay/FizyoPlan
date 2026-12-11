@@ -37,7 +37,7 @@ async function addExercise(versions: { approved: boolean; name?: string; setsMax
       name: v.name ?? `Test ${exerciseId}`,
       description: 'd',
       steps: 's',
-      videoUrl: 'https://example.com/v',
+      videoUrl: '/videolar/v.mp4',
       region: 'neck',
       difficulty: 'easy',
       contraindications: [],

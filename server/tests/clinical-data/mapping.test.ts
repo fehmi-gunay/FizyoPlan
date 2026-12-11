@@ -11,7 +11,7 @@ const versionRow = {
   name: 'Köprü kurma',
   description: 'Kısa açıklama',
   steps: '1. Sırtüstü yatın.',
-  videoUrl: 'https://example.com/video',
+  videoUrl: '/videolar/video.mp4',
   region: 'lower_back' as const,
   difficulty: 'medium' as const,
   contraindications: ['lumbar_disc_herniation'],
