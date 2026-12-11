@@ -68,8 +68,10 @@ function infoItems(exercise: Exercise): InfoItem[] {
     { label: info.measure, value: t.measures[exercise.measure] },
     { label: info.sets, value: d.range(exercise.sets.min, exercise.sets.max) },
     // Only the measure the exercise has (ekranlar.md § 15.1); a null range is never printed
-    exercise.measure === 'reps' && exercise.reps
-      ? { label: info.reps, value: d.range(exercise.reps.min, exercise.reps.max) }
+    exercise.measure === 'reps'
+      ? exercise.reps
+        ? { label: info.reps, value: d.range(exercise.reps.min, exercise.reps.max) }
+        : null
       : exercise.duration
         ? { label: info.duration, value: `${d.range(exercise.duration.min, exercise.duration.max)} ${t.seconds}` }
         : null,

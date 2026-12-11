@@ -51,7 +51,8 @@ function dayWithLocative(day: string): string {
 function dose(item: PlanItem): string {
   // Only the measure the exercise has (KAPSAM § 6)
   if (item.reps !== null) return t.doseSetsReps(item.sets, item.reps);
-  return t.doseSetsSeconds(item.sets, item.durationSeconds ?? 0);
+  if (item.durationSeconds !== null) return t.doseSetsSeconds(item.sets, item.durationSeconds);
+  return String(item.sets);
 }
 
 // Row state of the panel view (tasarim-dili.md § 7.25): a locked row (K-17) says so; a day not yet come has no state
